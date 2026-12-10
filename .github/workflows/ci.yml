@@ -15,7 +15,7 @@ env:
 
 jobs:
   native:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: ocaml/setup-ocaml@v3
@@ -67,7 +67,7 @@ jobs:
 
   ocaml-4_14:
     # The packages that allow OCaml 4.14.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: ocaml/setup-ocaml@v3
@@ -82,7 +82,7 @@ jobs:
   opam-install:
     # Each package installed by opam from this checkout, as opam-repository
     # builds it: on its own, against the others installed.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: ocaml/setup-ocaml@v3
@@ -95,7 +95,7 @@ jobs:
   lower-bounds:
     # The oldest versions the opam files allow, as opam-repository's
     # lower-bounds check.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       OPAMCRITERIA: "+removed,+count[version-lag,solution]"
       OPAMFIXUPCRITERIA: "+removed,+count[version-lag,solution]"
@@ -116,7 +116,7 @@ jobs:
   pages:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [native, ocaml-4_14, opam-install, lower-bounds]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
