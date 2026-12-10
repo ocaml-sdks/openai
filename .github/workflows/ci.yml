@@ -1,0 +1,128 @@
+# Build and test the OCaml packages.
+name: CI
+
+on:
+  push:
+  pull_request:
+  # The spec-update workflow starts it on its branch: its pushes do not.
+  workflow_dispatch:
+
+# openapi-gen is not released yet: pinned at a commit, bumped with the
+# code that needs it, so that its pushes do not break this build.
+env:
+  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#4140d251b81616ed0ad95932d8188c0a8f1694f4
+  PACKAGES: ./openai-api.opam ./openai-api-lwt.opam ./openai-api-eio.opam ./openai-api-async.opam
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.4"
+      - run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: opam install --deps-only --with-test $PACKAGES
+      # Not dependencies of a package: gen/gen-api.sh needs the generator and
+      # ocamlformat; the examples and checks link the curl backend and
+      # eio_main, and the README's code needs mdx.
+      - run: opam install openapi-gen ocamlformat.0.30.0 openapi-lwt-curl eio_main async mdx
+      # The opam files (generated from dune-project) as opam-repository
+      # checks them.
+      - run: opam lint *.opam
+      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-eio,openai-api-async @install
+      - run: opam exec -- dune test test
+      # The README's code must compile.
+      - run: opam exec -- dune build ./examples
+      # Streamed responses through the three runners, against a local
+      # stand-in for the API.
+      - run: opam exec -- sh checks/stream/run.sh
+      # api/ must be what gen/gen-api.sh writes from gen/spec/.
+      - run: opam exec -- ./gen/gen-api.sh && git diff --stat --exit-code -- api
+      # The API documentation, with no odoc warning.
+      - run: opam install odoc
+      - run: |
+          set -o pipefail
+          opam exec -- dune build @doc 2>&1 | tee doc.log
+          ! grep -q -i warning doc.log
+      # The site: the API documentation, whose top page leads to
+      # openai-api's page, which lists the other packages.
+      - run: |
+          cp -r _build/default/_doc/_html site
+          chmod -R u+w site
+          cat > site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <meta charset="utf-8">
+          <title>OpenAI API for OCaml</title>
+          <meta http-equiv="refresh" content="0; url=openai-api/index.html">
+          <p><a href="openai-api/index.html">openai-api</a></p>
+          HTML
+          test -f site/openai-api/index.html
+      # Published on GitHub Pages by the pages job (pushes to main).
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  ocaml-4_14:
+    # The packages that allow OCaml 4.14.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "4.14"
+      - run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: opam install --deps-only --with-test ./openai-api.opam ./openai-api-lwt.opam
+      - run: opam exec -- dune build -p openai-api,openai-api-lwt @install
+      - run: opam exec -- dune test test
+
+  opam-install:
+    # Each package installed by opam from this checkout, as opam-repository
+    # builds it: on its own, against the others installed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.4"
+      - run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: opam install $PACKAGES
+
+  lower-bounds:
+    # The oldest versions the opam files allow, as opam-repository's
+    # lower-bounds check.
+    runs-on: ubuntu-latest
+    env:
+      OPAMCRITERIA: "+removed,+count[version-lag,solution]"
+      OPAMFIXUPCRITERIA: "+removed,+count[version-lag,solution]"
+      OPAMUPGRADECRITERIA: "+removed,+count[version-lag,solution]"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.4"
+      - run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: opam install --deps-only $PACKAGES
+      - run: opam list --installed --columns=name,version
+      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-eio,openai-api-async @install
+
+  # The API documentation (built by the native job) on GitHub Pages, once
+  # every job has passed on main.
+  pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [native, ocaml-4_14, opam-install, lower-bounds]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

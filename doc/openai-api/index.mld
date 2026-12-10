@@ -1,0 +1,38 @@
+{0 openai-api}
+
+Bindings for the whole OpenAI API: every operation, generated from
+OpenAI's OpenAPI specification. A function describes a request and
+decodes its response; a runner sends it:
+{{:https://ocaml-sdks.github.io/openai/openai-api-lwt/index.html}openai-api-lwt},
+{{:https://ocaml-sdks.github.io/openai/openai-api-eio/index.html}openai-api-eio} or
+{{:https://ocaml-sdks.github.io/openai/openai-api-async/index.html}openai-api-async}.
+
+{[
+let main () =
+  let client = Openai_lwt.Client.from_env () in
+  Openai_lwt.all client (Openai_api.Files.list ())
+]}
+
+{1 Where to start}
+
+{ul
+{- {{:https://github.com/ocaml-sdks/openai#readme}The README}: installing, a first response,
+   streaming, chat completions, errors and retries.}
+{- {!Openai_api}: the groups of operations, such as
+   {!Openai_api.Responses}, {!Openai_api.Chat} and {!Openai_api.Files},
+   and every schema's type.}
+{- {!Openai_stream}, in the library [openai-api.stream]: the response or
+   chat completion that a stream makes.}}
+
+{1 The packages}
+
+{ul
+{- openai-api, this package: the operations and their types, with no
+   I/O.}
+{- {{:https://ocaml-sdks.github.io/openai/openai-api-lwt/index.html}openai-api-lwt},
+   {{:https://ocaml-sdks.github.io/openai/openai-api-eio/index.html}openai-api-eio} and
+   {{:https://ocaml-sdks.github.io/openai/openai-api-async/index.html}openai-api-async}: the runners,
+   which send them with Lwt, Eio or Async, and stream responses and chat
+   completions.}}
+
+{!modules: Openai_api Openai_stream}

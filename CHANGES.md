@@ -1,0 +1,25 @@
+# Changes
+
+## Unreleased
+
+The first version.
+
+- `openai-api`: every operation of the OpenAI API, generated from
+  OpenAI's OpenAPI specification with its documentation, one module per
+  group (`Openai_api.Responses`, `Openai_api.Chat`, `Openai_api.Files`,
+  ...), with a type and a jsont codec for each schema, and the events of
+  streams. Lists come a page at a time, in the four ways the API pages
+  them. Operations whose identifiers run their words together get names
+  from their path (`Organization.list_external_keys`).
+- `openai-api.stream`, `Openai_stream`: decoders that rebuild a chat
+  completion from its chunks, tool calls included, and give the response
+  that ends a Responses stream.
+- `openai-api-lwt`, `openai-api-eio` and `openai-api-async`: the runners
+  with the API's base URL, the key in `OPENAI_API_KEY`, retries as
+  OpenAI's own SDKs make them (408, 409, 429 and 5xx, whatever the
+  method, unless `x-should-retry` says otherwise) and a timeout of 10
+  minutes; and `chat_stream`, `responses_stream` and
+  `beta_responses_stream`, which give a stream's chunks or events as
+  they come and what they make, with an optional `~deadline`.
+- `gen/update-spec.sh` and a weekly workflow, which follow the
+  specification and open a pull request when it changes.

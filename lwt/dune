@@ -1,0 +1,5 @@
+; The OpenAI API with openapi-lwt (a virtual library): link with openapi-lwt-curl, openapi-lwt-cohttp, or openapi-lwt-js (fetch, for js_of_ocaml / wasm_of_ocaml).
+(library
+ (name openai_lwt)
+ (public_name openai-api-lwt)
+ (libraries openai_api openai_stream openapi-runtime openapi-runtime.runner openapi-lwt lwt))

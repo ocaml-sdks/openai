@@ -1,0 +1,20 @@
+chat, text in pieces, with usage: 5 chunks
+  {"id":"chatcmpl-123","choices":[{"finish_reason":"stop","index":0,"message":{"content":"Hello there","role":"assistant"},"logprobs":null}],"created":1694268190,"model":"gpt-6.2-astra","system_fingerprint":"fp_44709d6fcb","object":"chat.completion","usage":{"completion_tokens":2,"prompt_tokens":9,"total_tokens":11}}
+chat, two tool calls, their arguments in pieces: 5 chunks
+  {"id":"chatcmpl-123","choices":[{"finish_reason":"tool_calls","index":0,"message":{"content":null,"tool_calls":[{"type":"function","id":"call_1","function":{"name":"get_weather","arguments":"{\"city\":\"Paris\"}"}},{"type":"function","id":"call_2","function":{"name":"get_time","arguments":"{}"}}],"role":"assistant"},"logprobs":null}],"created":1694268190,"model":"gpt-6.2-astra","system_fingerprint":"fp_44709d6fcb","object":"chat.completion"}
+chat, two choices, interleaved: 4 chunks
+  {"id":"chatcmpl-123","choices":[{"finish_reason":"stop","index":0,"message":{"content":"Aa","role":"assistant"},"logprobs":null},{"finish_reason":"length","index":1,"message":{"content":"Bb","role":"assistant"},"logprobs":null}],"created":1694268190,"model":"gpt-6.2-astra","system_fingerprint":"fp_44709d6fcb","object":"chat.completion"}
+chat, a refusal: 4 chunks
+  {"id":"chatcmpl-123","choices":[{"finish_reason":"stop","index":0,"message":{"content":null,"refusal":"I can't help with that.","role":"assistant"},"logprobs":null}],"created":1694268190,"model":"gpt-6.2-astra","system_fingerprint":"fp_44709d6fcb","object":"chat.completion"}
+chat, an error in the stream: Status 200, server_error: The server had an error.
+chat, ended before [DONE]: Unexpected: the stream ended before [DONE]
+chat, a chunk that does not decode: Unexpected, data that does not decode
+responses, the specification's example: created, in_progress, output_item.added, content_part.added, output_text.delta "Hi", output_text.done, content_part.done, output_item.done, completed
+  status completed, text "Hi there! How can I assist you today?"
+responses, incomplete: created, in_progress, output_item.added, content_part.added, output_text.delta "Hi", output_text.done, content_part.done, output_item.done, incomplete
+  status incomplete, text "Hi there! How can I assist you today?"
+responses, failed: Status 200, server_error: The model failed. (code server_error)
+responses, an error event: Status 200, rate_limit_exceeded: Slow down. (code rate_limit_exceeded)
+responses, ended before the response: Unexpected: the stream ended before the response did
+responses, an event of a new type: created, in_progress, output_item.added, content_part.added, output_text.delta "Hi", other, output_text.done, content_part.done, output_item.done, completed
+  status completed, text "Hi there! How can I assist you today?"

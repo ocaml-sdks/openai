@@ -1,0 +1,23 @@
+; Streamed chat completions and responses through each runner, against a
+; local stand-in for the API (server.py): run.sh starts it and compares
+; the outputs with expected.txt. No key and no network needed.
+(library
+ (name stream_check_common)
+ (modules common)
+ (wrapped false)
+ (libraries openai_api openapi-runtime.runner))
+
+(executable
+ (name check_lwt)
+ (modules check_lwt)
+ (libraries stream_check_common openai_lwt openapi-lwt-curl openapi-runtime.runner lwt lwt.unix))
+
+(executable
+ (name check_eio)
+ (modules check_eio)
+ (libraries stream_check_common openai_eio openapi-eio openapi-runtime.runner eio eio_main))
+
+(executable
+ (name check_async)
+ (modules check_async)
+ (libraries stream_check_common openai_async openapi-runtime.runner async async_unix))

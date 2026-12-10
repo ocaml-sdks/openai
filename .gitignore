@@ -1,0 +1,4 @@
+_build/
+*.install
+# A checkout of openapi-gen for development (see README.md)
+/openapi-gen

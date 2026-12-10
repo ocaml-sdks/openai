@@ -1,0 +1,238 @@
+# OCaml bindings for the OpenAI API
+
+This repository lets you use OpenAI's API from OCaml:
+
+- **Every operation**, in modules such as `Openai_api.Responses`,
+  `Openai_api.Chat`, `Openai_api.Files` and `Openai_api.Models`, and the
+  administration API (`Openai_api.Organization`, `Openai_api.Projects`),
+  generated from OpenAI's OpenAPI specification with its documentation.
+- **Streamed responses and chat completions**: the events or chunks as
+  they come, and the response or completion they make.
+
+One client sends them, with Lwt, Eio or Async, natively or, with Lwt, in
+JavaScript and WebAssembly. It retries failed requests as OpenAI's own
+SDKs do, and waits up to 10 minutes for an answer.
+
+The generator, the runtime and the runners are a separate project,
+[openapi-gen](https://github.com/ocaml-sdks/openapi-gen).
+
+## Getting started
+
+The packages are not released yet. Pin them from this repository and
+from openapi-gen:
+
+<!-- $MDX skip -->
+```sh
+opam pin add -n git+https://github.com/ocaml-sdks/openapi-gen.git
+opam pin add -n git+https://github.com/ocaml-sdks/openai.git
+opam install openai-api-lwt openapi-lwt-curl
+```
+
+### A first response
+
+This program asks a model a question and prints the answer. Its `dune`
+file:
+
+<!-- $MDX skip -->
+```dune
+(executable
+ (name main)
+ (libraries openai-api openai-api-lwt openapi-lwt-curl lwt.unix))
+```
+
+and `main.ml`:
+
+```ocaml
+module A = Openai_api
+
+(* The text of a response: that of its messages. *)
+let text (r : A.Responses.Response.t) =
+  String.concat ""
+    (List.concat_map
+       (fun (item : A.Responses.Output_item.t) ->
+         match item.type_ with
+         | Message m ->
+             List.filter_map
+               (function { A.Responses.Output_message_content.type_ = Output_text t } -> Some t.text | _ -> None)
+               m.content
+         | _ -> [])
+       r.output)
+
+let () =
+  let client = Openai_lwt.Client.from_env () in
+  let op =
+    A.Responses.create
+      ~body:(A.Responses.Create_response.make ~model:(String "gpt-6.2-astra") ~input:(Text_input "Why is the sky blue? Two sentences.") ())
+      ()
+  in
+  print_endline (text (Lwt_main.run (Openai_lwt.run client op)))
+```
+
+`A.Responses.create` describes the request, and `Openai_lwt.run` sends
+it and decodes the answer, an `A.Responses.Response.t`. Its `output` is
+a list of items: messages, but also reasoning or a call to one of your
+tools, each a case of `A.Responses.Output_item.t`.
+
+`Client.from_env` reads your key in `OPENAI_API_KEY`. Set
+`OPENAI_LOG=debug` to see each request on stderr, without the key.
+
+### Streaming the answer
+
+A long answer takes a while. Ask for it as a stream, with `~stream:true`,
+and `Openai_lwt.responses_stream` gives each event as it comes: here,
+the text, printed piece by piece. It returns the whole response once the
+stream ends, as `run` would have:
+
+```ocaml
+let ask client question =
+  let print (e : A.Responses.Response_stream_event.t) =
+    (match e.type_ with Response_output_text_delta d -> print_string d.delta | _ -> ());
+    Lwt.return_unit
+  in
+  let op =
+    A.Responses.create
+      ~body:(A.Responses.Create_response.make ~model:(String "gpt-6.2-astra") ~input:(Text_input question) ~stream:true ())
+      ()
+  in
+  Openai_lwt.responses_stream ~on_event:print client op
+```
+
+If the API reports an error in the middle of the stream, or the response
+fails, the promise fails with that error. A response cut short, by
+`max_output_tokens` for instance, ends with the status `incomplete`.
+
+### Chat completions
+
+The Chat Completions API, in `A.Chat`, works the same way.
+`Openai_lwt.chat_stream` gives each chunk as it comes and returns the
+whole chat completion, with the pieces of each message and of its tool
+calls put together:
+
+```ocaml
+let chat client question =
+  let user = A.Chat.Chat_completion_request_user_message.make ~content:(Text_content question) () in
+  let op =
+    A.Chat.create_completion
+      ~body:
+        (A.Chat.Create_chat_completion_request.make ~model:"gpt-6.2-astra" ~stream:true
+           ~messages:[ A.Chat.Chat_completion_request_message.make ~role:(User user) () ]
+           ())
+      ()
+  in
+  let print (c : A.Chat.Create_chat_completion_stream_response.t) =
+    List.iter
+      (fun (ch : A.Chat.Create_chat_completion_stream_response_choices_item.t) -> Option.iter print_string ch.delta.content)
+      c.choices;
+    Lwt.return_unit
+  in
+  Openai_lwt.chat_stream ~on_chunk:print client op
+```
+
+A stream gives the number of tokens used only when asked, with
+`~stream_options` and `include_usage`.
+
+### Errors, retries and timeouts
+
+A failure raises `Openai_lwt.Error`, whose argument says what went
+wrong: `Status` for an error the API answered, with its type, such as
+`invalid_request_error`, and its message; `Rate_limited` for a rate limit
+once retries are spent; `Transport` when no answer came.
+`Openapi_runner.pp_error` prints them:
+
+```ocaml
+let model_owner client id =
+  Lwt.catch
+    (fun () -> Lwt.map (fun (m : A.Models.Model.t) -> m.owned_by) (Openai_lwt.run client (A.Models.retrieve ~model:id ())))
+    (function
+      | Openai_lwt.Error e -> Lwt.return (Format.asprintf "%s: %a" id Openapi_runner.pp_error e)
+      | e -> Lwt.fail e)
+```
+
+Requests are retried after a network error, a 408, a 409, a 429 or a
+5xx, as OpenAI's SDKs do, unless the API's `x-should-retry` header says
+not to. Each attempt may take 10 minutes; `Client.make ~timeout` or the
+`~timeout` of one call changes that. A stream's timeout is the longest
+wait for its next piece, and `~deadline` limits the whole call.
+
+### Lists, organizations and projects
+
+The operations that list things, such as `A.Files.list`, return a page
+at a time. `Openai_lwt.all` follows the pages, and `Openai_lwt.items`
+gives the items as a lazy sequence:
+
+```ocaml
+let files client =
+  Lwt.map (List.map (fun (f : A.Files.Open_ai_file.t) -> f.filename)) (Openai_lwt.all client (A.Files.list ()))
+```
+
+The administration API, in `A.Organization`, `A.Projects`, `A.Usage`
+and their neighbours, needs an admin key in `OPENAI_API_KEY`. A key
+used with several organizations or projects says which with the
+`OpenAI-Organization` and `OpenAI-Project` headers, which
+`Client.make ~headers` sends with every request.
+
+### With Eio or Async
+
+`openai-api-eio` and `openai-api-async` have the same functions, in
+`Openai_eio` and `Openai_async`. With Eio, a client needs the network
+and a clock:
+
+```ocaml
+let eio_models () =
+  Eio_main.run @@ fun env ->
+  let conn = Openapi_eio.make ~net:(Eio.Stdenv.net env) ~clock:(Eio.Stdenv.clock env) () in
+  let client = Openai_eio.Client.from_env conn in
+  let models = Openai_eio.run client (A.Models.list ()) in
+  List.iter (fun (m : A.Models.Model.t) -> print_endline m.id) models.data
+```
+
+## The packages
+
+| Package | What it has |
+|---|---|
+| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response or a chat completion from its stream |
+| `openai-api-lwt` | The runner for Lwt: link `openapi-lwt-curl` or `openapi-lwt-cohttp` natively, or `openapi-lwt-js` in JavaScript |
+| `openai-api-eio` | The runner for Eio (OCaml 5.1 or later) |
+| `openai-api-async` | The runner for Async (OCaml 5.1 or later) |
+
+## Working on the bindings
+
+`api/` is generated, and committed so that building the packages needs
+neither the specification nor the generator:
+
+- `gen/gen-api.sh` regenerates it from `gen/spec/openai.json`, with the
+  front end `gen/src/openai_gen.ml`, which holds what the specification
+  does not say: the names of the operations whose identifiers run their
+  words together, the shapes of the lists' pages, the events of streams,
+  the retries and the timeout.
+- `gen/update-spec.sh` fetches the latest specification, which OpenAI
+  publishes in [openai/openai-openapi](https://github.com/openai/openai-openapi),
+  regenerates `api/` and lists what changed. A weekly workflow runs it
+  and opens a pull request when something changed.
+
+Development uses a checkout of openapi-gen, linked as `openapi-gen`:
+
+<!-- $MDX skip -->
+```sh
+git clone https://github.com/ocaml-sdks/openapi-gen.git ../openapi-gen
+ln -s ../openapi-gen openapi-gen
+dune build
+dune test
+```
+
+The checks:
+
+- `checks/stream/run.sh` streams chat completions and responses through
+  the three runners from a local stand-in for the API, with no key and
+  no network.
+- `checks/live/models_check.exe` lists the models and the files, which
+  is not billed.
+- `checks/live/stream_check.exe` streams two short answers, a chat
+  completion and a response, which costs a few hundred tokens of the
+  model in `OPENAI_CHECK_MODEL`.
+
+## License
+
+ISC, for the code of this repository. OpenAI's specification, in
+`gen/spec/`, is Copyright OpenAI, under the MIT License; see
+[gen/spec/README.md](gen/spec/README.md).

@@ -1,0 +1,12 @@
+chat_stream
+stream       "" "Hello" " there" chunk usage -> "Hello there", stop, 7 tokens
+error        "" "Hello" -> error: 200 server_error: The server had an error.
+cut          "" "Hello" " there" -> error: unexpected: the stream ended before [DONE]
+whole         -> "Hello there", stop, 7 tokens
+unavailable   -> error: 503 server_error: The engine is currently overloaded.
+responses_stream
+stream       created "Hello" " there" completed -> "Hello there", completed
+error        created "Hello" " there" -> error: 200 server_error: The server had an error.
+cut          created "Hello" " there" -> error: unexpected: the stream ended before the response did
+whole         -> "Hello there", completed
+unavailable   -> error: 503 server_error: The engine is currently overloaded.

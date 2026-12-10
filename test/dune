@@ -1,0 +1,8 @@
+; Offline tests, without the network: streamed chat completions and
+; responses rebuilt from their chunks and events (openai-api.stream).
+(test
+ (name test_stream)
+ (modules test_stream)
+ (package openai-api)
+ (deps (glob_files data/*))
+ (libraries openai_api openai_stream openapi-runtime openapi-runtime.runner jsont jsont.bytesrw))

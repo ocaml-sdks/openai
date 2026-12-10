@@ -1,0 +1,5 @@
+; The OpenAI API with openapi-async (libcurl).
+(library
+ (name openai_async)
+ (public_name openai-api-async)
+ (libraries openai_api openai_stream openapi-runtime openapi-runtime.runner openapi-async async_kernel))

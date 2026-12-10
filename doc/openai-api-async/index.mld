@@ -1,0 +1,7 @@
+{0 openai-api-async}
+
+Send the OpenAI API's operations with Async, with the API's base URL,
+retry rules and a 10-minute timeout, and stream responses and chat
+completions. See {!Openai_async} and the {{:https://github.com/ocaml-sdks/openai#readme}README}.
+
+{!modules: Openai_async}

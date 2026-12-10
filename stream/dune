@@ -1,0 +1,8 @@
+; Streamed chat completions and responses: their chunks or events, and
+; what they make. No I/O: the runners of openai-api-lwt, -eio and -async
+; use it.
+(library
+ (name openai_stream)
+ (wrapped false)
+ (public_name openai-api.stream)
+ (libraries openai_api openapi-runtime openapi-runtime.runner jsont jsont.bytesrw))

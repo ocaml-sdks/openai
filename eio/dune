@@ -1,0 +1,5 @@
+; The OpenAI API with openapi-eio (cohttp-eio, TLS from tls-eio).
+(library
+ (name openai_eio)
+ (public_name openai-api-eio)
+ (libraries openai_api openai_stream openapi-runtime openapi-runtime.runner openapi-eio eio))

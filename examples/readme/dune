@@ -1,0 +1,14 @@
+; README.md's OCaml examples, compiled but not run: `ocaml-mdx pp`
+; extracts its ```ocaml blocks (all but those marked skip) into a module,
+; and a block that stops compiling fails the build, with the README's
+; line number. Dev profile only.
+(rule
+ (enabled_if (and (= %{profile} dev) %{bin-available:ocaml-mdx}))
+ (action (with-stdout-to readme.ml (run ocaml-mdx pp %{dep:../../README.md}))))
+
+(library
+ (name readme_examples)
+ (modules readme)
+ (enabled_if (and (= %{profile} dev) %{bin-available:ocaml-mdx}))
+ (libraries openai_api openai_lwt openai_eio openai_stream openapi-runtime openapi-runtime.runner openapi-lwt openapi-lwt-curl
+  openapi-eio lwt lwt.unix eio eio_main))
