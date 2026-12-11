@@ -264,7 +264,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 return self.wfile.write(body)
-            return self.send_stream(self.ending(model, speech_events(), SPEECH_DONE))
+            parts = self.ending(model, speech_events(), SPEECH_DONE)
+            # The API ends speech with [DONE]: its decoder failed on it
+            # before it took it (seen on 2026-12-11).
+            if model == "stream":
+                parts = parts + ["data: [DONE]\n\n"]
+            return self.send_stream(parts)
         if self.path == "/v1/audio/transcriptions":
             if model == "whole":
                 return self.send_json(200, {"text": "Hello there"})

@@ -13,14 +13,11 @@
   are. The `websocket` package could
   carry them: its core is a functor over cohttp's I/O, with
   `websocket-lwt-unix` for Lwt; JavaScript has its own WebSocket.
-- `checks/live/media_check`, run on 2026-12-11 before the fixes that
-  followed, failed on speech (an event that was not an object: probably
-  a final `data: [DONE]`, which the decoders now accept) and on the image
-  model, which the account did not have (it now picks one the account
-  lists). Run it again to see speech, transcriptions and images live. It
-  showed that uploads in parts work, that files of purpose `assistants`
-  cannot be downloaded, and that the API refuses a part beyond the
-  upload's size. Still unseen: an `error` event in the middle of a
-  stream.
+- An `error` event in the middle of a media stream has not been seen
+  live: the decoders take one as the Responses API's, with its error in
+  `error` or in its own members. `checks/live/media_check` passed on
+  2026-12-11 (speech, its transcription, an image, uploads in parts);
+  it also showed that files of purpose `assistants` cannot be
+  downloaded, and that the API refuses a part beyond an upload's size.
 - `upload_in_parts` sends the parts one after the other; the API takes
   them in parallel too, at the cost of holding several in memory.
