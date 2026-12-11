@@ -1,6 +1,6 @@
 ; Offline tests, without the network: streamed chat completions,
-; responses, speech, transcriptions and images rebuilt from their chunks
-; and events (openai-api.stream).
+; responses, speech, transcriptions, images and agent sessions rebuilt
+; from their chunks and events (openai-api.stream).
 (test
  (name test_stream)
  (modules test_stream)

@@ -9,7 +9,7 @@ let run name f items print =
   | Error (Openai_async.Error e) -> line name !items (error e)
   | Error e -> raise e
 
-let section title stream op on_event result =
+let section ?(cases = cases) title stream op on_event result =
   print_endline title;
   Deferred.List.iter ~how:`Sequential cases ~f:(fun name ->
       let items = ref [] in
@@ -83,6 +83,13 @@ let main () =
       Openai_async.image_edit_stream ~retry:no_retry ~on_event client op)
     image_edit_op image_edit_event images
   >>= fun () ->
+  section ~cases:agent_cases "agent_session_stream"
+    (fun ~on_event op ->
+      Openai_async.agent_session_stream ~retry:no_retry ~on_event client op)
+    agent_op agent_event session
+  >>= fun () ->
+  Openai_async.run client last_agent_stream_op >>= fun s ->
+  Stdlib.Printf.printf "open: %s\n%!" s;
   print_endline "upload_in_parts";
   Deferred.List.iter ~how:`Sequential upload_cases ~f:(upload client)
 

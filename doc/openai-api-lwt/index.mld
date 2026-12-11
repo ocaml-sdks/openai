@@ -2,7 +2,7 @@
 
 Send the OpenAI API's operations with Lwt, with the API's base URL,
 retry rules and a 10-minute timeout; stream responses, chat
-completions, speech, transcriptions and images; and upload large files
-in parts. See {!Openai_lwt} and the {{:https://github.com/ocaml-sdks/openai#readme}README}.
+completions, speech, transcriptions, images and agent sessions; and
+upload large files in parts. See {!Openai_lwt} and the {{:https://github.com/ocaml-sdks/openai#readme}README}.
 
 {!modules: Openai_lwt}

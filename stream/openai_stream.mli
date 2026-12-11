@@ -7,12 +7,15 @@
     ended by [response.completed], whose [response] is the whole response.
 
     Speech, transcriptions and images stream as typed events too, ended
-    by one that holds the result or its last piece.
+    by one that holds the result or its last piece. So does an agent
+    session, until it stops working, with an event that holds the
+    session.
 
     These decoders give the chunks or events, typed, and what they make,
     as a request without streaming would get it. The runners'
     [chat_stream], [responses_stream], [speech_stream],
-    [transcription_stream], [image_stream] and [image_edit_stream] use
+    [transcription_stream], [image_stream], [image_edit_stream] and
+    [agent_session_stream] use
     them: most programs need nothing else. They have no I/O, so that
     a program that reads the body itself can use them too: feed them its
     chunks as they come ([Openapi_runner.Stream]). *)
@@ -59,8 +62,9 @@ val beta_responses :
 (** {1 Speech, transcriptions and images}
 
     These streams end with an event that holds the result, or its last
-    piece, which a [data: [DONE]] may follow. Each decoder raises [Openapi_runner.Error] as a [Status] error
-    when the stream reports an error in an [error] event; as an
+    piece, which a [data: [DONE]] may follow. Each decoder raises
+    [Openapi_runner.Error] as a [Status] error when the stream reports an
+    error in an [error] event; as an
     [Unexpected] error when an event is not what the specification
     describes, or when the body ends before the event that ends the
     stream. *)
@@ -108,3 +112,41 @@ val image_edits :
 (** {!images} for [Images.create_edit] and [Images.create_edit_multipart],
     whose events are [image_edit.partial_image] and
     [image_edit.completed]. *)
+
+(** {1 Agent sessions}
+
+    An agent session created with [stream: true] gives its events as it
+    works: its turns, their items and their pieces of text. When it stops
+    working, it says so with an event that holds the whole session: it is
+    idle, waiting for actions such as tool results
+    ([agent.session.requires_action]), paused at its spending limit
+    ([agent.session.budget_reached]), or failed. *)
+
+val session_end :
+  Openai_api.Agents.Session_event.t ->
+  Openai_api.Agents.Session_resource.t option
+(** [session_end event] is the session that [event] holds, when [event]
+    says that the session stopped working: [agent.session.idle],
+    [agent.session.requires_action], [agent.session.budget_reached] or
+    [agent.session.failed]. A program that follows a session's events
+    ([Agents.list_session_events]) can use it to see where each run of
+    the session ends. *)
+
+val agent_session :
+  unit ->
+  ( Openai_api.Agents.Session_event.t,
+    Openai_api.Agents.Session_resource.t )
+  Openapi_runner.Stream.t
+(** A decoder for [Agents.create_session] with [stream] set to [true]:
+    each event until the session stops working ({!session_end}), and the
+    session as that event holds it, as a request without streaming would
+    get it. A failed session is a result, as without streaming: its
+    [status] says so. The events after it, if the stream goes on, are left
+    out.
+
+    An [error] event may tell of a turn that failed while the session
+    goes on: it is given as an event. The decoder raises
+    [Openapi_runner.Error] as a [Status] error with the last of them when
+    the body ends before the session stops, as an [Unexpected] error
+    without one, and as an [Unexpected] error when an event is not what
+    the specification describes. *)

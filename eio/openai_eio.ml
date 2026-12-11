@@ -42,6 +42,23 @@ let image_edit_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
     ?on_response ?on_retry ?credentials ?deadline ?on_item:on_event
     ~whole:Fun.id client Openai_stream.image_edits op
 
+(* An agent session: the stream is not read past the event that says the
+   session stopped, in case the server keeps it open. *)
+let agent_session_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
+    ?on_response ?on_retry ?credentials ?deadline ?on_event client op =
+  let exception Stopped of Openai_api.Agents.Session_resource.t in
+  let on_item ev =
+    Option.iter (fun f -> f ev) on_event;
+    match Openai_stream.session_end ev with
+    | Some session -> raise (Stopped session)
+    | None -> ()
+  in
+  try
+    stream_with ?timeout ?retry ?idempotent ?follow_redirects ?headers
+      ?on_response ?on_retry ?credentials ?deadline ~on_item ~whole:Fun.id
+      client Openai_stream.agent_session op
+  with Stopped session -> session
+
 (* Uploads in parts: create, add the parts in order, complete; cancel on
    failure. *)
 module U = Openai_api.Uploads

@@ -1,15 +1,20 @@
 """A stand-in for the OpenAI API's POST /v1/chat/completions,
 /v1/responses, /v1/audio/speech, /v1/audio/transcriptions,
-/v1/images/generations and /v1/images/edits, and for its uploads in
-parts, for checks/stream.
+/v1/images/generations, /v1/images/edits and /v1/agents/sessions, and
+for its uploads in parts, for checks/stream.
 
-python3 server.py PORT. The request's model picks the answer:
+python3 server.py PORT. The request's model (an agent session's
+agent_id) picks the answer:
   stream       a stream, sent 5 bytes at a time
   error        the start of a stream, then an error
   cut          a stream that ends early (before [DONE], or before
                response.completed)
   whole        the whole answer as JSON (a request without stream)
   unavailable  a 503 with an error body
+  open         (agent sessions) a stream that goes on after the
+               session is idle, for 5 seconds: GET
+               /v1/debug/last-agent-stream says, once it is over,
+               whether the client closed it first
 Each answer is checked against the request: the key (Authorization:
 Bearer test) and, but for whole, "stream": true ("stream_format": "sse"
 for speech). A mismatch is a 400 that says what is wrong.
@@ -125,7 +130,34 @@ def multipart(content_type, body):
     return parts
 
 
+def agent_session(status):
+    return {"id": "sess_1", "object": "agent.session", "created_at": 1700000000, "last_active_at": 1700000060,
+            "status": status, "required_actions": [], "error": None, "metadata": {}, "vault_ids": [],
+            "spend_control": {"limit": None, "consumed": 3},
+            "agent": {"id": "agent_1", "name": None, "model": "test", "reasoning": {"effort": "low", "summary": None},
+                      "text": {"format": {"type": "text"}, "verbosity": "medium"}, "service_tier": "auto",
+                      "instructions": None, "tools": [],
+                      "multi_agent": {"enabled": False, "max_concurrent_subagents": None}},
+            "environment": {"type": "none"},
+            "usage": {"input_tokens": 3, "input_tokens_details": {"cached_tokens": 0}, "output_tokens": 2,
+                      "output_tokens_details": {"reasoning_tokens": 0}, "total_tokens": 5}}
+
+
+def agent_events():
+    def delta(i, text):
+        return event({"type": "agent.session.turn.output_text.delta", "event_id": "evt_%d" % i,
+                      "session_id": "sess_1", "turn_id": "turn_1", "item_id": "msg_1", "output_index": 0,
+                      "content_index": 0, "delta": text})
+    return [event({"type": "agent.session.in_progress", "event_id": "evt_1", "session": agent_session("in_progress")}),
+            delta(2, "Hello"), delta(3, " there")]
+
+
+AGENT_IDLE = {"type": "agent.session.idle", "event_id": "evt_4", "session": agent_session("idle")}
+AGENT_ERROR = {"type": "error", "event_id": "evt_4", "session_id": "sess_1",
+               "error": {"type": "server_error", "code": None, "message": "The server had an error.", "param": None}}
+
 uploads = {}
+last_agent_stream = ["none"]
 last_upload = [None]
 
 
@@ -144,10 +176,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def send_stream(self, parts):
-        self.send_response(200)
-        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-        self.send_header("Connection", "close")
-        self.end_headers()
+        self.send_stream_head()
         data = "".join(parts).encode()
         for i in range(0, len(data), 5):
             self.wfile.write(data[i:i + 5])
@@ -155,7 +184,42 @@ class Handler(BaseHTTPRequestHandler):
             time.sleep(0.001)
         self.close_connection = True
 
+    def send_open_stream(self, parts):
+        """parts, then more events for 5 seconds, unless the client closes
+        the stream first."""
+        last_agent_stream[0] = "pending"
+        self.send_stream_head()
+        try:
+            self.wfile.write("".join(parts).encode())
+            self.wfile.flush()
+            for i in range(50):
+                time.sleep(0.1)
+                self.wfile.write(event(dict(AGENT_IDLE, event_id="evt_late_%d" % i)).encode())
+                self.wfile.flush()
+            last_agent_stream[0] = "sent to the end"
+        except (BrokenPipeError, ConnectionResetError):
+            last_agent_stream[0] = "closed by the client"
+        self.close_connection = True
+
+    def send_stream_head(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Connection", "close")
+        self.end_headers()
+
     def do_GET(self):
+        if self.path == "/v1/debug/last-agent-stream":
+            # Once the stream is over, whoever ended it.
+            for _ in range(100):
+                if last_agent_stream[0] != "pending":
+                    break
+                time.sleep(0.1)
+            body = last_agent_stream[0].encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
         if self.path == "/v1/debug/last-upload":
             body = (uploads[last_upload[0]]["status"] if last_upload[0] else "none").encode()
             self.send_response(200)
@@ -228,7 +292,7 @@ class Handler(BaseHTTPRequestHandler):
             req = json.loads(raw or b"{}")
         if self.path == "/v1/audio/speech":
             req["stream"] = req.get("stream_format") == "sse"
-        model = req.get("model")
+        model = req.get("agent_id") if self.path == "/v1/agents/sessions" else req.get("model")
         problem = None
         if model != "whole" and req.get("stream") is not True:
             problem = "stream: true"
@@ -280,12 +344,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(200, {"created": 1700000000, "data": [{"b64_json": "aW1hZ2U="}], "usage": IMAGE_USAGE})
             partial = [event(image_event(kind + ".partial_image", partial_image_index=0))]
             return self.send_stream(self.ending(model, partial, image_event(kind + ".completed", usage=IMAGE_USAGE)))
+        if self.path == "/v1/agents/sessions":
+            if model == "whole":
+                return self.send_json(201, agent_session("idle"))
+            if model == "open":
+                return self.send_open_stream(agent_events() + [event(AGENT_IDLE)])
+            return self.send_stream(self.ending(model, agent_events(), AGENT_IDLE, error=AGENT_ERROR))
         self.send_json(404, {"error": {"message": "unknown path " + self.path, "type": "invalid_request_error"}})
 
     @staticmethod
-    def ending(model, parts, last):
+    def ending(model, parts, last, error=STREAM_ERROR):
         if model == "error":
-            return parts + [event(STREAM_ERROR)]
+            return parts + [event(error)]
         if model == "cut":
             return parts
         return parts + [event(last)]

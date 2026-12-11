@@ -182,6 +182,33 @@ val image_edit_stream :
 
 (** {1 Uploads in parts} *)
 
+val agent_session_stream :
+  ?timeout:float ->
+  ?retry:retry ->
+  ?idempotent:bool ->
+  ?follow_redirects:bool ->
+  ?headers:(string * string) list ->
+  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
+  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
+  ?credentials:bool ->
+  ?deadline:float ->
+  ?on_event:(Openai_api.Agents.Session_event.t -> unit Lwt.t) ->
+  Client.t ->
+  Openai_api.Agents.Session_resource.t Openapi_runtime.op ->
+  Openai_api.Agents.Session_resource.t Lwt.t
+(** [agent_session_stream client op] sends [op], from
+    [Agents.create_session] with [stream] set to [true] in its body, and
+    is the session once it stops working: idle, waiting for actions such
+    as tool results, paused at its spending limit, or failed
+    ({!Openai_stream.agent_session}). [on_event] gets each event as it
+    comes, the one that says the session stopped included; the body is
+    not read past it. It is retried, times out and fails as
+    {!chat_stream}. Without [stream], the session comes as it is, without
+    events. To follow the session's later runs, such as after sending it
+    tool results, [stream_with] can read [Agents.list_session_events]
+    with [Openapi_runner.Stream.sse_json Agents.Session_event.jsont], and
+    {!Openai_stream.session_end} tells where each one ends. *)
+
 val upload_in_parts :
   ?part_size:int ->
   ?md5:string ->

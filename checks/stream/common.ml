@@ -226,3 +226,32 @@ let invalid m =
   | Some i ->
       "Invalid_argument:" ^ String.sub m (i + 1) (String.length m - i - 1)
   | None -> "Invalid_argument: " ^ m
+
+(* Agent sessions, picked by their agent_id; [open] goes on after the
+   session is idle. *)
+
+let agent_cases = cases @ [ "open" ]
+
+let agent_op agent_id =
+  A.Agents.create_session
+    ~body:
+      (A.Agents.Create_agent_session_params.make
+         ~environment:(A.Agents.Environment_param.make ~type_:None ())
+         ~agent_id ~stream:(agent_id <> "whole") ())
+    ()
+
+let agent_event (e : A.Agents.Session_event.t) =
+  match e.type_ with
+  | Agent_session_in_progress _ -> "in_progress"
+  | Agent_session_turn_output_text_delta d -> Printf.sprintf "%S" d.delta
+  | Agent_session_idle _ -> "idle"
+  | Error _ -> "error"
+  | _ -> "event"
+
+let session (s : A.Agents.Session_resource.t) =
+  Printf.sprintf "%s, %s" s.id
+    (A.Agents.Session_status_resource.to_string s.status)
+
+let last_agent_stream_op =
+  Openapi_runtime.make ~meth:`GET ~path:"/debug/last-agent-stream"
+    ~response:Openapi_runtime.Text ()

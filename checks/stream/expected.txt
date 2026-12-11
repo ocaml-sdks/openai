@@ -34,6 +34,14 @@ error        partial -> error: 200 server_error: The server had an error.
 cut          partial -> error: unexpected: the stream ended before image_edit.completed
 whole         -> 1 image aW1hZ2U=, usage
 unavailable   -> error: 503 server_error: The engine is currently overloaded.
+agent_session_stream
+stream       in_progress "Hello" " there" idle -> sess_1, idle
+error        in_progress "Hello" " there" error -> error: 200 server_error: The server had an error.
+cut          in_progress "Hello" " there" -> error: unexpected: the stream ended before the session stopped (agent.session.idle, requires_action, budget_reached or failed)
+whole         -> sess_1, idle
+unavailable   -> error: 503 server_error: The engine is currently overloaded.
+open         in_progress "Hello" " there" idle -> sess_1, idle
+open: closed by the client
 upload_in_parts
 upload             completed, file of 20 bytes: "0123456789abcdefghij" (last upload: completed)
 a part refused     error: 400 invalid_request_error: This part is refused. (last upload: cancelled)

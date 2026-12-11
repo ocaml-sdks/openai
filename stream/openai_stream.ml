@@ -431,3 +431,39 @@ let image_edits () =
       | Image_edit_partial_image _ -> `Partial
       | Other j -> `Other j)
     ()
+
+(* Agents sessions: a session streams its events until it stops working,
+   with an event that holds it whole. An [error] event may tell of a turn
+   that failed, after which the session goes on: it is an error only if
+   the stream ends before the session stops. *)
+
+let session_end (ev : A.Agents.Session_event.t) =
+  match ev.type_ with
+  | Agent_session_idle e -> Some e.session
+  | Agent_session_requires_action e -> Some e.session
+  | Agent_session_budget_reached e -> Some e.session
+  | Agent_session_failed e -> Some e.session
+  | _ -> None
+
+let agent_session () =
+  let ended = ref None and error = ref None in
+  R.Stream.sse ~stop:"[DONE]" (fun (e : Openapi_runtime.Sse.event) ->
+      match !ended with
+      | Some _ -> None
+      | None ->
+          let ev = typed A.Agents.Session_event.jsont e.data in
+          (match ev.type_ with Error _ -> error := Some e.data | _ -> ());
+          ended := session_end ev;
+          Some ev)
+  |> R.Stream.map (fun _ ->
+      match (!ended, !error) with
+      | Some session, _ -> session
+      | None, Some data ->
+          let j = parse data in
+          raise
+            (stream_error data (Option.value (present "error" j) ~default:j))
+      | None, None ->
+          raise
+            (ended_before
+               "the session stopped (agent.session.idle, requires_action, \
+                budget_reached or failed)"))

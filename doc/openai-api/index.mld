@@ -17,14 +17,14 @@ let main () =
 
 {ul
 {- {{:https://github.com/ocaml-sdks/openai#readme}The README}: installing, a first response,
-   streaming, chat completions, speech, transcriptions and images, large
-   files, errors and retries.}
+   streaming, chat completions, speech, transcriptions and images, agent
+   sessions, large files, errors and retries.}
 {- {!Openai_api}: the groups of operations, such as
    {!Openai_api.Responses}, {!Openai_api.Chat} and {!Openai_api.Files},
    and every schema's type.}
 {- {!Openai_stream}, in the library [openai-api.stream]: what a stream
-   makes: a response, a chat completion, speech, a transcription or
-   images.}}
+   makes: a response, a chat completion, speech, a transcription,
+   images or an agent session.}}
 
 {1 The packages}
 

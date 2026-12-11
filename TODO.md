@@ -1,8 +1,10 @@
 # To do
 
-- The streams of `A.Agents` are typed, but nothing rebuilds what they
-  make, as `Openai_stream` does for responses, chat completions, speech,
-  transcriptions and images.
+- `agent_session_stream` has met only the stand-in. A live check would
+  show whether the API closes the stream when the session stops (the
+  runners stop reading there either way), and what an `error` event in
+  a session looks like. A session runs on OpenAI's hosts, so it may cost
+  more than a few tokens: see the pricing first.
 - The Realtime API, over WebSocket, is out of reach of the runners: only
   its REST operations (client secrets, calls) are bound. Its client and
   server events, schemas of the specification, are not generated, since

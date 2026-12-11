@@ -7,7 +7,7 @@ let run name f items print =
   | r -> line name !items (print r)
   | exception Openai_eio.Error e -> line name !items (error e)
 
-let section title stream op on_event result =
+let section ?(cases = cases) title stream op on_event result =
   print_endline title;
   List.iter
     (fun name ->
@@ -74,5 +74,10 @@ let () =
     (fun ~on_event op ->
       Openai_eio.image_edit_stream ~retry:no_retry ~on_event client op)
     image_edit_op image_edit_event images;
+  section ~cases:agent_cases "agent_session_stream"
+    (fun ~on_event op ->
+      Openai_eio.agent_session_stream ~retry:no_retry ~on_event client op)
+    agent_op agent_event session;
+  Printf.printf "open: %s\n%!" (Openai_eio.run client last_agent_stream_op);
   print_endline "upload_in_parts";
   List.iter (upload client) upload_cases

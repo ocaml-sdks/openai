@@ -276,6 +276,22 @@ let events l =
            j)
        l)
 
+(* An agent session, with the members that the specification requires. *)
+let session status =
+  Printf.sprintf
+    {|{"id":"sess_123","object":"agent.session","created_at":1780000000,"last_active_at":1780000060,"status":"%s","required_actions":[],"error":null,"metadata":{},"vault_ids":[],"spend_control":{"limit":null,"consumed":12},"agent":{"id":"agent_123","name":null,"model":"gpt-6.2","reasoning":{"effort":"low","summary":null},"text":{"format":{"type":"text"},"verbosity":"medium"},"service_tier":"auto","instructions":null,"tools":[],"multi_agent":{"enabled":false,"max_concurrent_subagents":null}},"environment":{"type":"none"},"usage":{"input_tokens":20,"input_tokens_details":{"cached_tokens":0},"output_tokens":5,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":25}}|}
+    status
+
+let session_event kind status =
+  Printf.sprintf {|{"type":"%s","event_id":"evt_9","session":%s}|} kind
+    (session status)
+
+let text_delta =
+  {|{"type":"agent.session.turn.output_text.delta","event_id":"evt_2","session_id":"sess_123","turn_id":"turn_1","item_id":"msg_1","output_index":0,"content_index":0,"delta":"Hello"}|}
+
+let session_error =
+  {|{"type":"error","event_id":"evt_3","session_id":"sess_123","error":{"type":"server_error","code":"turn_failed","message":"The turn failed.","param":null}}|}
+
 let show name decoder print body =
   match run decoder body with
   | Ok (items, r) ->
@@ -337,6 +353,32 @@ let () =
   let images name decoder l =
     show name decoder (json A.Images.Images_response.jsont) (events l)
   in
+  let agent name l =
+    show name Openai_stream.agent_session
+      (fun (s : A.Agents.Session_resource.t) ->
+        Printf.sprintf "%s, %s" s.id
+          (json A.Agents.Session_status_resource.jsont s.status))
+      (events l)
+  in
+  agent "agent session, text, then idle; an event after it left out"
+    [
+      text_delta;
+      session_event "agent.session.idle" "idle";
+      session_event "agent.session.in_progress" "in_progress";
+    ];
+  agent "agent session, waiting for tool results"
+    [
+      text_delta;
+      session_event "agent.session.requires_action" "requires_action";
+    ];
+  agent "agent session, at its spending limit"
+    [ session_event "agent.session.budget_reached" "budget_reached" ];
+  agent "agent session, failed: a result"
+    [ session_error; session_event "agent.session.failed" "failed" ];
+  agent "agent session, a turn failed, then idle"
+    [ text_delta; session_error; session_event "agent.session.idle" "idle" ];
+  agent "agent session, ended after an error" [ text_delta; session_error ];
+  agent "agent session, ended before it stopped" [ text_delta ];
   images "images, a partial image, then the image" Openai_stream.images
     [
       partial "image_generation.partial_image";

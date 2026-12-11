@@ -7,8 +7,8 @@ This repository lets you use OpenAI's API from OCaml:
   administration API (`Openai_api.Organization`, `Openai_api.Projects`),
   generated from OpenAI's OpenAPI specification with its documentation.
 - **Streamed answers**: the events or chunks of responses, chat
-  completions, speech, transcriptions and images as they come, and what
-  they make.
+  completions, speech, transcriptions, images and agent sessions as they
+  come, and what they make.
 - **Large files**, uploaded in parts.
 
 One client sends them, with Lwt, Eio or Async, natively or, with Lwt, in
@@ -159,6 +159,32 @@ let transcribe client ~filename audio =
 images of a request with `~stream:true`; their events come as they
 do, the partial images included.
 
+### Agent sessions
+
+A session of a managed agent streams its work as it goes.
+`Openai_lwt.agent_session_stream` gives its events, here to print its
+text, and returns the session once it stops working: idle, waiting for
+actions such as tool results, at its spending limit, or failed. The
+session's `status` says which, and its `required_actions` what it waits
+for:
+
+```ocaml
+let ask_agent client ~agent_id question =
+  let print (e : A.Agents.Session_event.t) =
+    (match e.type_ with Agent_session_turn_output_text_delta d -> print_string d.delta | _ -> ());
+    Lwt.return_unit
+  in
+  let op =
+    A.Agents.create_session
+      ~body:
+        (A.Agents.Create_agent_session_params.make
+           ~environment:(A.Agents.Environment_param.make ~type_:None ())
+           ~agent_id ~input:(String question) ~stream:true ())
+      ()
+  in
+  Openai_lwt.agent_session_stream ~on_event:print client op
+```
+
 ### Large files
 
 A large file can go in parts, with the Uploads API: up to 64 MB a part,
@@ -278,7 +304,8 @@ dune test
 The checks:
 
 - `checks/stream/run.sh` streams chat completions, responses, speech,
-  transcriptions and images, and uploads files in parts, through the
+  transcriptions, images and agent sessions, and uploads files in parts,
+  through the
   three runners from a local stand-in for the API, with no key and no
   network.
 - `checks/live/models_check.exe` lists the models and the files, which
