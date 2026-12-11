@@ -6,8 +6,10 @@ This repository lets you use OpenAI's API from OCaml:
   `Openai_api.Chat`, `Openai_api.Files` and `Openai_api.Models`, and the
   administration API (`Openai_api.Organization`, `Openai_api.Projects`),
   generated from OpenAI's OpenAPI specification with its documentation.
-- **Streamed responses and chat completions**: the events or chunks as
-  they come, and the response or completion they make.
+- **Streamed answers**: the events or chunks of responses, chat
+  completions, speech, transcriptions and images as they come, and what
+  they make.
+- **Large files**, uploaded in parts.
 
 One client sends them, with Lwt, Eio or Async, natively or, with Lwt, in
 JavaScript and WebAssembly. It retries failed requests as OpenAI's own
@@ -131,6 +133,59 @@ let chat client question =
 A stream gives the number of tokens used only when asked, with
 `~stream_options` and `include_usage`.
 
+### Speech, transcriptions and images
+
+The audio and image APIs stream too. `Openai_lwt.transcription_stream`
+gives the pieces of text as they are transcribed, and returns the whole
+transcription:
+
+```ocaml
+let transcribe client ~filename audio =
+  let print (e : A.Audio.Create_transcription_response_stream_event.t) =
+    (match e.type_ with Transcript_text_delta d -> print_string d.delta | _ -> ());
+    Lwt.return_unit
+  in
+  let file = Openapi_runtime.Multipart.file ~filename ~content_type:"audio/wav" audio in
+  let op =
+    A.Audio.create_transcription
+      ~body:(A.Audio.Create_transcription_body.make ~file ~model:"gpt-transcribe" ~stream:true ())
+      ()
+  in
+  Openai_lwt.transcription_stream ~on_event:print client op
+```
+
+`Openai_lwt.speech_stream` returns the audio of speech asked for with
+`~stream_format:Sse`, and `image_stream` and `image_edit_stream` the
+images of a request with `~stream:true`; their events come as they
+do, the partial images included.
+
+### Large files
+
+A large file can go in parts, with the Uploads API: up to 64 MB a part,
+and 8 GB in all.
+`Openai_lwt.upload_in_parts` creates the upload, sends the parts one
+after the other, reading each when it is needed, and completes the
+upload, whose `file` is then ready. If a part fails, the upload is
+cancelled:
+
+```ocaml
+let upload_file client path =
+  let open Lwt.Syntax in
+  Lwt_io.with_file ~mode:Input path (fun ic ->
+      let* bytes = Lwt_io.length ic in
+      let request =
+        A.Uploads.Create_upload_request.make ~filename:(Filename.basename path) ~purpose:Batch
+          ~bytes:(Int64.to_int bytes) ~mime_type:"application/jsonl" ()
+      in
+      let read n =
+        let buf = Bytes.create n in
+        let+ () = Lwt_io.read_into_exactly ic buf 0 n in
+        Bytes.unsafe_to_string buf
+      in
+      let+ (upload : A.Uploads.Upload.t) = Openai_lwt.upload_in_parts client request read in
+      Option.map (fun (f : A.Files.Open_ai_file.t) -> f.id) upload.file)
+```
+
 ### Errors, retries and timeouts
 
 A failure raises `Openai_lwt.Error`, whose argument says what went
@@ -190,7 +245,7 @@ let eio_models () =
 
 | Package | What it has |
 |---|---|
-| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response or a chat completion from its stream |
+| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream |
 | `openai-api-lwt` | The runner for Lwt: link `openapi-lwt-curl` or `openapi-lwt-cohttp` natively, or `openapi-lwt-js` in JavaScript |
 | `openai-api-eio` | The runner for Eio (OCaml 5.1 or later) |
 | `openai-api-async` | The runner for Async (OCaml 5.1 or later) |
@@ -222,9 +277,10 @@ dune test
 
 The checks:
 
-- `checks/stream/run.sh` streams chat completions and responses through
-  the three runners from a local stand-in for the API, with no key and
-  no network.
+- `checks/stream/run.sh` streams chat completions, responses, speech,
+  transcriptions and images, and uploads files in parts, through the
+  three runners from a local stand-in for the API, with no key and no
+  network.
 - `checks/live/models_check.exe` lists the models and the files, which
   is not billed.
 - `checks/live/stream_check.exe` streams two short answers, a chat

@@ -18,3 +18,20 @@ responses, an error event: Status 200, rate_limit_exceeded: Slow down. (code rat
 responses, ended before the response: Unexpected: the stream ended before the response did
 responses, an event of a new type: created, in_progress, output_item.added, content_part.added, output_text.delta "Hi", other, output_text.done, content_part.done, output_item.done, completed
   status completed, text "Hi there! How can I assist you today?"
+speech, two pieces of audio: 3 events
+  "hello world"
+speech, ended before speech.audio.done: Unexpected: the stream ended before speech.audio.done
+speech, audio that is not base64: Unexpected, data that does not decode
+speech, an error event: Status 200, server_error: The server had an error.
+transcription, pieces, a segment, then the text: 3 events
+  {"text":"I see skies of blue and clouds of white, the bright blessed days, the dark sacred nights, and I think to myself, what a wonderful world.","usage":{"type":"tokens","input_tokens":14,"input_token_details":{"text_tokens":10,"audio_tokens":4},"output_tokens":31,"total_tokens":45}}
+transcription, ended before transcript.text.done: Unexpected: the stream ended before transcript.text.done
+transcription, an error event: Status 200, server_error: The server had an error.
+images, a partial image, then the image: 2 events
+  {"created":1620000000,"data":[{"b64_json":"aW1hZ2U="}],"background":"transparent","output_format":"png","size":"1024x1024","quality":"high","usage":{"input_tokens":50,"total_tokens":100,"output_tokens":50,"input_tokens_details":{"text_tokens":10,"image_tokens":40}}}
+images, two images: no usage: 2 events
+  {"created":1620000000,"data":[{"b64_json":"aW1hZ2U="},{"b64_json":"c2Vjb25k"}],"background":"transparent","output_format":"png","size":"1024x1024","quality":"high"}
+images, ended before image_generation.completed: Unexpected: the stream ended before image_generation.completed
+images, an error event: Status 200, server_error: The server had an error.
+image edits, a partial image, then the image: 2 events
+  {"created":1620000000,"data":[{"b64_json":"aW1hZ2U="}],"background":"transparent","output_format":"png","size":"1024x1024","quality":"high","usage":{"input_tokens":50,"total_tokens":100,"output_tokens":50,"input_tokens_details":{"text_tokens":10,"image_tokens":40}}}

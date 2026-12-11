@@ -254,3 +254,100 @@ data: {"type":"error","code":"rate_limit_exceeded","message":"Slow down.","param
           data: {\"type\":\"response.future\",\"sequence_number\":5}\n\n\
           event: response.output_text.done"
        example)
+
+(* Speech, transcriptions and images, from the examples of the
+   specification's events (with base64 that decodes). *)
+
+let events l =
+  String.concat ""
+    (List.map
+       (fun j ->
+         let t =
+           match Openapi_runtime.decode_json Jsont.json j with
+           | Ok (Jsont.Object (ms, _)) ->
+               List.find_map
+                 (function
+                   | ("type", _), Jsont.String (s, _) -> Some s | _ -> None)
+                 ms
+           | _ -> None
+         in
+         Printf.sprintf "event: %s\ndata: %s\n\n"
+           (Option.value t ~default:"?")
+           j)
+       l)
+
+let show name decoder print body =
+  match run decoder body with
+  | Ok (items, r) ->
+      Printf.printf "%s: %d events\n  %s\n" name (List.length items) (print r)
+  | Error e -> Printf.printf "%s: %s\n" name e
+
+let error_event =
+  {|{"type":"error","error":{"message":"The server had an error.","type":"server_error","code":null}}|}
+
+let speech_delta b =
+  Printf.sprintf {|{"type":"speech.audio.delta","audio":"%s"}|} b
+
+let speech_done =
+  {|{"type":"speech.audio.done","usage":{"input_tokens":14,"output_tokens":101,"total_tokens":115}}|}
+
+let transcript_delta = {|{"type":"transcript.text.delta","delta":" wonderful"}|}
+
+let transcript_segment =
+  {|{"type":"transcript.text.segment","id":"seg_002","start":5.2,"end":12.8,"text":"Hi, I need help with diarization.","speaker":"A"}|}
+
+let transcript_done =
+  {|{"type":"transcript.text.done","text":"I see skies of blue and clouds of white, the bright blessed days, the dark sacred nights, and I think to myself, what a wonderful world.","usage":{"type":"tokens","input_tokens":14,"input_token_details":{"text_tokens":10,"audio_tokens":4},"output_tokens":31,"total_tokens":45}}|}
+
+let image kind ?(b64 = "aW1hZ2U=") ?(index = "") ?(usage = true) () =
+  Printf.sprintf
+    {|{"type":"%s","b64_json":"%s","created_at":1620000000,"size":"1024x1024","quality":"high","background":"transparent","output_format":"png"%s%s}|}
+    kind b64 index
+    (if usage then
+       {|,"usage":{"total_tokens":100,"input_tokens":50,"output_tokens":50,"input_tokens_details":{"text_tokens":10,"image_tokens":40}}|}
+     else "")
+
+let partial kind =
+  image kind ~index:{|,"partial_image_index":0|} ~usage:false ()
+
+let () =
+  let speech name l =
+    show name Openai_stream.speech (Printf.sprintf "%S") (events l)
+  in
+  speech "speech, two pieces of audio"
+    [ speech_delta "aGVsbG8g"; speech_delta "d29ybGQ="; speech_done ];
+  speech "speech, ended before speech.audio.done" [ speech_delta "aGVsbG8g" ];
+  speech "speech, audio that is not base64"
+    [ speech_delta "base64-encoded-audio-data" ];
+  speech "speech, an error event" [ speech_delta "aGVsbG8g"; error_event ];
+  let transcription name l =
+    show name Openai_stream.transcription
+      (json A.Audio.Create_transcription_response.jsont)
+      (events l)
+  in
+  transcription "transcription, pieces, a segment, then the text"
+    [ transcript_delta; transcript_segment; transcript_done ];
+  transcription "transcription, ended before transcript.text.done"
+    [ transcript_delta ];
+  transcription "transcription, an error event"
+    [ transcript_delta; error_event ];
+  let images name decoder l =
+    show name decoder (json A.Images.Images_response.jsont) (events l)
+  in
+  images "images, a partial image, then the image" Openai_stream.images
+    [
+      partial "image_generation.partial_image";
+      image "image_generation.completed" ();
+    ];
+  images "images, two images: no usage" Openai_stream.images
+    [
+      image "image_generation.completed" ();
+      image "image_generation.completed" ~b64:"c2Vjb25k" ();
+    ];
+  images "images, ended before image_generation.completed" Openai_stream.images
+    [ partial "image_generation.partial_image" ];
+  images "images, an error event" Openai_stream.images
+    [ partial "image_generation.partial_image"; error_event ];
+  images "image edits, a partial image, then the image"
+    Openai_stream.image_edits
+    [ partial "image_edit.partial_image"; image "image_edit.completed" () ]

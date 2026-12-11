@@ -7,6 +7,28 @@ let run name f items print =
   | r -> line name !items (print r)
   | exception Openai_eio.Error e -> line name !items (error e)
 
+let section title stream op on_event result =
+  print_endline title;
+  List.iter
+    (fun name ->
+      let items = ref [] in
+      let on_event e = items := on_event e :: !items in
+      run name (fun () -> stream ~on_event (op name)) items result)
+    cases
+
+let upload client (name, filename, short) =
+  let read = reader ~short in
+  let result =
+    match
+      Openai_eio.upload_in_parts ~part_size:8 client (upload_request filename)
+        read
+    with
+    | u -> uploaded u
+    | exception Openai_eio.Error e -> error e
+    | exception Invalid_argument m -> invalid m
+  in
+  upload_line name result (Openai_eio.run client last_upload_op)
+
 let () =
   Eio_main.run @@ fun env ->
   let conn =
@@ -34,4 +56,23 @@ let () =
           Openai_eio.responses_stream ~retry:Openai_eio.no_retry ~on_event
             client (responses_op name))
         items response)
-    cases
+    cases;
+  let no_retry = Openai_eio.no_retry in
+  section "speech_stream"
+    (fun ~on_event op ->
+      Openai_eio.speech_stream ~retry:no_retry ~on_event client op)
+    speech_op speech_event audio;
+  section "transcription_stream"
+    (fun ~on_event op ->
+      Openai_eio.transcription_stream ~retry:no_retry ~on_event client op)
+    transcription_op transcription_event transcription;
+  section "image_stream"
+    (fun ~on_event op ->
+      Openai_eio.image_stream ~retry:no_retry ~on_event client op)
+    image_op image_event images;
+  section "image_edit_stream"
+    (fun ~on_event op ->
+      Openai_eio.image_edit_stream ~retry:no_retry ~on_event client op)
+    image_edit_op image_edit_event images;
+  print_endline "upload_in_parts";
+  List.iter (upload client) upload_cases

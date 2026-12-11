@@ -90,3 +90,139 @@ let line name items result =
   Printf.printf "%-12s %s -> %s\n%!" name
     (String.concat " " (List.rev items))
     result
+
+(* Speech, transcriptions and images. *)
+
+let speech_op model =
+  A.Audio.create_speech
+    ~body:
+      (A.Audio.Create_speech_request.make ~model ~input:"Hi"
+         ~voice:(String "alloy")
+         ?stream_format:(if model = "whole" then None else Some Sse)
+         ())
+    ()
+
+let transcription_op model =
+  A.Audio.create_transcription
+    ~body:
+      (A.Audio.Create_transcription_body.make
+         ~file:
+           (Openapi_runtime.Multipart.file ~filename:"hi.wav"
+              ~content_type:"audio/wav" "RIFF")
+         ~model ~stream:(model <> "whole") ())
+    ()
+
+let image_op model =
+  A.Images.create
+    ~body:
+      (A.Images.Create_image_request.make ~prompt:"A cat" ~model
+         ~stream:(model <> "whole") ())
+    ()
+
+let image_edit_op model =
+  A.Images.create_edit
+    ~body:
+      (A.Images.Edit_image_body_json_param.make
+         ~images:
+           [
+             A.Images.Image_ref_param.make
+               ~image_url:"https://example.com/cat.png" ();
+           ]
+         ~prompt:"A hat" ~model ~stream:(model <> "whole") ())
+    ()
+
+let speech_event (e : A.Audio.Create_speech_response_stream_event.t) =
+  match e.type_ with
+  | Speech_audio_delta _ -> "audio"
+  | Speech_audio_done _ -> "done"
+  | Other _ -> "other"
+
+let audio s = Printf.sprintf "%S" s
+
+let transcription_event
+    (e : A.Audio.Create_transcription_response_stream_event.t) =
+  match e.type_ with
+  | Transcript_text_delta d -> Printf.sprintf "%S" d.delta
+  | Transcript_text_done _ -> "done"
+  | Transcript_text_segment _ -> "segment"
+  | Other _ -> "other"
+
+let transcription (t : A.Audio.Create_transcription_response.t) =
+  match t with
+  | Create_transcription_response_json j ->
+      Printf.sprintf "%S, %s" j.text
+        (match j.usage with Some _ -> "usage" | None -> "no usage")
+  | _ -> "another kind of transcription"
+
+let image_event (e : A.Images.Image_gen_stream_event.t) =
+  match e.type_ with
+  | Image_generation_partial_image _ -> "partial"
+  | Image_generation_completed _ -> "completed"
+  | Other _ -> "other"
+
+let image_edit_event (e : A.Images.Image_edit_stream_event.t) =
+  match e.type_ with
+  | Image_edit_partial_image _ -> "partial"
+  | Image_edit_completed _ -> "completed"
+  | Other _ -> "other"
+
+let images (r : A.Images.Images_response.t) =
+  let data = Option.value r.data ~default:[] in
+  Printf.sprintf "%d image%s %s, %s" (List.length data)
+    (if List.length data = 1 then "" else "s")
+    (String.concat ","
+       (List.map
+          (fun (i : A.Images.Image.t) -> Option.value i.b64_json ~default:"-")
+          data))
+    (match r.usage with Some _ -> "usage" | None -> "no usage")
+
+(* Uploads in parts, of 8 bytes: the file's name, its contents, and
+   whether the reader gives fewer bytes than asked. *)
+
+let contents = "0123456789abcdefghij"
+
+let upload_cases =
+  [
+    ("upload", "notes.txt", false);
+    ("a part refused", "bad.bin", false);
+    ("completion refused", "unfinished.txt", false);
+    ("a short read", "short.txt", true);
+  ]
+
+let upload_request filename =
+  A.Uploads.Create_upload_request.make ~filename ~purpose:Assistants
+    ~bytes:(String.length contents) ~mime_type:"text/plain" ()
+
+(* [reader ~short] reads [contents] in order; with [short], the second
+   read gives one byte less than asked. *)
+let reader ~short =
+  let off = ref 0 and reads = ref 0 in
+  fun n ->
+    incr reads;
+    let n = if short && !reads = 2 then n - 1 else n in
+    let s = String.sub contents !off n in
+    off := !off + n;
+    s
+
+let uploaded (u : A.Uploads.Upload.t) =
+  match u.file with
+  | Some f ->
+      Printf.sprintf "%s, file of %s bytes: %S"
+        (A.Uploads.Upload_status.to_string u.status)
+        (match f.bytes with Some b -> string_of_int b | None -> "?")
+        (Option.value f.status_details ~default:"")
+  | None -> A.Uploads.Upload_status.to_string u.status
+
+let last_upload_op =
+  Openapi_runtime.make ~meth:`GET ~path:"/debug/last-upload"
+    ~response:Openapi_runtime.Text ()
+
+let upload_line name result status =
+  Printf.printf "%-18s %s (last upload: %s)\n%!" name result status
+
+(* An Invalid_argument's message, without the runner's name. *)
+let invalid m =
+  match String.index_opt m ':' with
+  | Some i ->
+      "Invalid_argument:" ^ String.sub m (i + 1) (String.length m - i - 1)
+  | None -> "Invalid_argument: " ^ m

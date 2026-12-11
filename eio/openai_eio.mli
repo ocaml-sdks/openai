@@ -86,3 +86,115 @@ val beta_responses_stream :
   Openai_api.Responses.Beta_response.t
 (** [beta_responses_stream client op] is {!responses_stream} for
     [Responses.beta_create]. *)
+
+val speech_stream :
+  ?timeout:float ->
+  ?retry:retry ->
+  ?idempotent:bool ->
+  ?follow_redirects:bool ->
+  ?headers:(string * string) list ->
+  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
+  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
+  ?credentials:bool ->
+  ?deadline:float ->
+  ?on_event:(Openai_api.Audio.Create_speech_response_stream_event.t -> unit) ->
+  Client.t ->
+  string Openapi_runtime.op ->
+  string
+(** [speech_stream client op] sends [op], from [Audio.create_speech] with
+    [stream_format] set to [sse] in its body, and is the audio that its
+    [speech.audio.delta] events make ({!Openai_stream.speech}). [on_event]
+    gets each event as it comes; the usage is in [speech.audio.done].
+    It is retried, times out and fails as {!chat_stream}. Without
+    [stream_format] set to [sse], the audio comes as it is:
+    [speech_stream] gives it too, without events. *)
+
+val transcription_stream :
+  ?timeout:float ->
+  ?retry:retry ->
+  ?idempotent:bool ->
+  ?follow_redirects:bool ->
+  ?headers:(string * string) list ->
+  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
+  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
+  ?credentials:bool ->
+  ?deadline:float ->
+  ?on_event:
+    (Openai_api.Audio.Create_transcription_response_stream_event.t -> unit) ->
+  Client.t ->
+  Openai_api.Audio.Create_transcription_response.t Openapi_runtime.op ->
+  Openai_api.Audio.Create_transcription_response.t
+(** [transcription_stream client op] sends [op], from
+    [Audio.create_transcription] with [stream] set to [true] in its body,
+    and is the transcription of its [transcript.text.done] event
+    ({!Openai_stream.transcription}). [on_event] gets each event as it
+    comes, such as [transcript.text.delta]. It is retried, times out and
+    fails as {!chat_stream}. Without [stream], the answer is the whole
+    transcription at once: [transcription_stream] gives it too, without
+    events. *)
+
+val image_stream :
+  ?timeout:float ->
+  ?retry:retry ->
+  ?idempotent:bool ->
+  ?follow_redirects:bool ->
+  ?headers:(string * string) list ->
+  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
+  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
+  ?credentials:bool ->
+  ?deadline:float ->
+  ?on_event:(Openai_api.Images.Image_gen_stream_event.t -> unit) ->
+  Client.t ->
+  Openai_api.Images.Images_response.t Openapi_runtime.op ->
+  Openai_api.Images.Images_response.t
+(** [image_stream client op] sends [op], from [Images.create] with
+    [stream] set to [true] in its body, and is the response that its
+    [image_generation.completed] events make ({!Openai_stream.images}).
+    [on_event] gets each event as it comes, the partial images included.
+    It is retried, times out and fails as {!chat_stream}. Without
+    [stream], the answer is the whole response at once: [image_stream]
+    gives it too, without events. *)
+
+val image_edit_stream :
+  ?timeout:float ->
+  ?retry:retry ->
+  ?idempotent:bool ->
+  ?follow_redirects:bool ->
+  ?headers:(string * string) list ->
+  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
+  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
+  ?credentials:bool ->
+  ?deadline:float ->
+  ?on_event:(Openai_api.Images.Image_edit_stream_event.t -> unit) ->
+  Client.t ->
+  Openai_api.Images.Images_response.t Openapi_runtime.op ->
+  Openai_api.Images.Images_response.t
+(** [image_edit_stream client op] is {!image_stream} for
+    [Images.create_edit] and [Images.create_edit_multipart], whose events
+    are [image_edit.partial_image] and [image_edit.completed]
+    ({!Openai_stream.image_edits}). *)
+
+(** {1 Uploads in parts} *)
+
+val upload_in_parts :
+  ?part_size:int ->
+  ?md5:string ->
+  Client.t ->
+  Openai_api.Uploads.Create_upload_request.t ->
+  (int -> string) ->
+  Openai_api.Uploads.Upload.t
+(** [upload_in_parts client request read] uploads a file of
+    [request.bytes] bytes in parts, with the Uploads API: it creates the
+    upload ([Uploads.create] with [request]), adds the parts one after the
+    other, each of [part_size] bytes (64,000,000 by default, under
+    OpenAI's limit of 64 MB) but the last, and completes the upload with
+    their ids, in order, and [md5] if given. [read n] gives the next [n]
+    bytes of the file: exactly [n], or the call fails with
+    [Invalid_argument]. The result is the completed upload, whose [file]
+    is the file to use elsewhere.
+
+    Each request is retried as {!val-run}'s. When one fails, or [read]
+    does, the upload is cancelled ([Uploads.cancel], whose own failure is
+    ignored), and the call fails with the first error. A part holds
+    [part_size] bytes in memory at a time.
+    Raises [Invalid_argument] if [part_size] is less than 1. *)

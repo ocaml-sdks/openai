@@ -10,3 +10,32 @@ error        created "Hello" " there" -> error: 200 server_error: The server had
 cut          created "Hello" " there" -> error: unexpected: the stream ended before the response did
 whole         -> "Hello there", completed
 unavailable   -> error: 503 server_error: The engine is currently overloaded.
+speech_stream
+stream       audio audio done -> "Hello there"
+error        audio audio -> error: 200 server_error: The server had an error.
+cut          audio audio -> error: unexpected: the stream ended before speech.audio.done
+whole         -> "Hello there"
+unavailable   -> error: 503 server_error: The engine is currently overloaded.
+transcription_stream
+stream       "Hello" " there" done -> "Hello there", usage
+error        "Hello" " there" -> error: 200 server_error: The server had an error.
+cut          "Hello" " there" -> error: unexpected: the stream ended before transcript.text.done
+whole         -> "Hello there", no usage
+unavailable   -> error: 503 server_error: The engine is currently overloaded.
+image_stream
+stream       partial completed -> 1 image aW1hZ2U=, usage
+error        partial -> error: 200 server_error: The server had an error.
+cut          partial -> error: unexpected: the stream ended before image_generation.completed
+whole         -> 1 image aW1hZ2U=, usage
+unavailable   -> error: 503 server_error: The engine is currently overloaded.
+image_edit_stream
+stream       partial completed -> 1 image aW1hZ2U=, usage
+error        partial -> error: 200 server_error: The server had an error.
+cut          partial -> error: unexpected: the stream ended before image_edit.completed
+whole         -> 1 image aW1hZ2U=, usage
+unavailable   -> error: 503 server_error: The engine is currently overloaded.
+upload_in_parts
+upload             completed, file of 20 bytes: "0123456789abcdefghij" (last upload: completed)
+a part refused     error: 400 invalid_request_error: This part is refused. (last upload: cancelled)
+completion refused error: 400 invalid_request_error: This upload cannot be completed. (last upload: cancelled)
+a short read       Invalid_argument: read 8 gave 7 bytes (last upload: cancelled)

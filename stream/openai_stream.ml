@@ -315,3 +315,118 @@ let responses () =
 let beta_responses () =
   responses_with A.Responses.Beta_response_stream_event.jsont
     A.Responses.Beta_response.jsont ()
+
+(* Speech, transcriptions and images: their streams end with an event
+   that has the result, or its last piece. An [error] event, should one
+   come, is an error. *)
+
+let error_event data j =
+  match str "type" j with
+  | Some "error" ->
+      raise (stream_error data (Option.value (present "error" j) ~default:j))
+  | _ -> ()
+
+let ended_before what =
+  unexpected ~reason:("the stream ended before " ^ what) ""
+
+let speech () =
+  let audio = Buffer.create 65536 and finished = ref false in
+  R.Stream.sse (fun (e : Openapi_runtime.Sse.event) ->
+      let ev = typed A.Audio.Create_speech_response_stream_event.jsont e.data in
+      (match ev.type_ with
+      | Speech_audio_delta d -> (
+          match Jsont.Json.decode Openapi_runtime.base64 (string d.audio) with
+          | Ok b -> Buffer.add_string audio b
+          | Error reason -> raise (unexpected ~reason e.data))
+      | Speech_audio_done _ -> finished := true
+      | Other j -> error_event e.data j);
+      Some ev)
+  |> R.Stream.map (fun _ ->
+      if !finished then Buffer.contents audio
+      else raise (ended_before "speech.audio.done"))
+
+(* An object's members, but [type]. *)
+let without_type = function
+  | Jsont.Object (ms, m) ->
+      Jsont.Object (List.filter (fun ((n, _), _) -> n <> "type") ms, m)
+  | j -> j
+
+let transcription () =
+  let final = ref None in
+  R.Stream.sse (fun (e : Openapi_runtime.Sse.event) ->
+      let ev =
+        typed A.Audio.Create_transcription_response_stream_event.jsont e.data
+      in
+      (match ev.type_ with
+      | Transcript_text_done _ -> final := Some (without_type (parse e.data))
+      | Other j -> error_event e.data j
+      | Transcript_text_delta _ | Transcript_text_segment _ -> ());
+      Some ev)
+  |> R.Stream.map (fun _ ->
+      match !final with
+      | Some j ->
+          A.Audio.Create_transcription_response
+          .Create_transcription_response_json
+            (typed A.Audio.Create_transcription_response_json.jsont
+               (to_string j))
+      | None -> raise (ended_before "transcript.text.done"))
+
+(* The images of the completed events, as an [Images_response]: the
+   settings and the time of the last one, and its usage when it is the
+   only one. *)
+let images_response completed =
+  match List.rev completed with
+  | [] -> None
+  | last :: _ as l ->
+      let get k =
+        match present k last with Some v -> [ (k, v) ] | None -> []
+      in
+      let image j =
+        obj
+          (match present "b64_json" j with
+          | Some v -> [ ("b64_json", v) ]
+          | None -> [])
+      in
+      Some
+        (obj
+           ((match present "created_at" last with
+              | Some v -> [ ("created", v) ]
+              | None -> [])
+           @ [ ("data", arr (List.rev_map image l)) ]
+           @ get "background" @ get "output_format" @ get "quality" @ get "size"
+           @ get "model" @ get "safety_identifier"
+           @ if List.length l = 1 then get "usage" else []))
+
+let images_with event_jsont ~kind ~completed () =
+  let images = ref [] in
+  R.Stream.sse (fun (e : Openapi_runtime.Sse.event) ->
+      let ev = typed event_jsont e.data in
+      (match kind ev with
+      | `Completed -> images := parse e.data :: !images
+      | `Other j -> error_event e.data j
+      | `Partial -> ());
+      Some ev)
+  |> R.Stream.map (fun _ ->
+      match images_response (List.rev !images) with
+      | Some j -> typed A.Images.Images_response.jsont (to_string j)
+      | None -> raise (ended_before completed))
+
+let images () =
+  images_with A.Images.Image_gen_stream_event.jsont
+    ~completed:"image_generation.completed"
+    ~kind:(fun (ev : A.Images.Image_gen_stream_event.t) ->
+      match ev.type_ with
+      | Image_generation_completed _ -> `Completed
+      | Image_generation_partial_image _ -> `Partial
+      | Other j -> `Other j)
+    ()
+
+let image_edits () =
+  images_with A.Images.Image_edit_stream_event.jsont
+    ~completed:"image_edit.completed"
+    ~kind:(fun (ev : A.Images.Image_edit_stream_event.t) ->
+      match ev.type_ with
+      | Image_edit_completed _ -> `Completed
+      | Image_edit_partial_image _ -> `Partial
+      | Other j -> `Other j)
+    ()

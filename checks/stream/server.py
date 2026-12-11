@@ -1,5 +1,7 @@
-"""A stand-in for the OpenAI API's POST /v1/chat/completions and
-POST /v1/responses, for checks/stream.
+"""A stand-in for the OpenAI API's POST /v1/chat/completions,
+/v1/responses, /v1/audio/speech, /v1/audio/transcriptions,
+/v1/images/generations and /v1/images/edits, and for its uploads in
+parts, for checks/stream.
 
 python3 server.py PORT. The request's model picks the answer:
   stream       a stream, sent 5 bytes at a time
@@ -9,8 +11,15 @@ python3 server.py PORT. The request's model picks the answer:
   whole        the whole answer as JSON (a request without stream)
   unavailable  a 503 with an error body
 Each answer is checked against the request: the key (Authorization:
-Bearer test) and, but for whole, "stream": true. A mismatch is a 400 that
-says what is wrong.
+Bearer test) and, but for whole, "stream": true ("stream_format": "sse"
+for speech). A mismatch is a 400 that says what is wrong.
+
+Uploads: their parts are put together, in the order of the ids that
+complete them, into a file whose status_details is its contents. The
+second part of a file named bad.bin is refused (400), and so is the
+completion of a file named unfinished.txt. GET
+/v1/debug/last-upload is the status of the last upload, such as
+cancelled.
 """
 
 import json
@@ -68,6 +77,57 @@ def responses_start():
     ]
 
 
+def speech_events():
+    return [
+        event({"type": "speech.audio.delta", "audio": "SGVsbG8g"}),
+        event({"type": "speech.audio.delta", "audio": "dGhlcmU="}),
+    ]
+
+
+SPEECH_DONE = {"type": "speech.audio.done", "usage": {"input_tokens": 2, "output_tokens": 5, "total_tokens": 7}}
+
+
+def transcript_events():
+    return [
+        event({"type": "transcript.text.delta", "delta": "Hello"}),
+        event({"type": "transcript.text.delta", "delta": " there"}),
+    ]
+
+
+TRANSCRIPT_DONE = {"type": "transcript.text.done", "text": "Hello there",
+                   "usage": {"type": "tokens", "input_tokens": 3, "output_tokens": 2, "total_tokens": 5}}
+
+
+def image_event(kind, **extra):
+    e = {"type": kind, "b64_json": "aW1hZ2U=", "created_at": 1700000000, "size": "1024x1024",
+         "quality": "high", "background": "opaque", "output_format": "png"}
+    e.update(extra)
+    return e
+
+
+IMAGE_USAGE = {"total_tokens": 100, "input_tokens": 50, "output_tokens": 50,
+               "input_tokens_details": {"text_tokens": 10, "image_tokens": 40}}
+
+STREAM_ERROR = {"type": "error", "error": {"message": "The server had an error.", "type": "server_error", "code": None}}
+
+
+def multipart(content_type, body):
+    """The parts of a multipart/form-data body: name -> bytes."""
+    boundary = content_type.split("boundary=", 1)[1].strip('"').encode()
+    parts = {}
+    for chunk in body.split(b"--" + boundary)[1:]:
+        if chunk.startswith(b"--"):
+            break
+        head, _, data = chunk[2:].partition(b"\r\n\r\n")
+        name = head.split(b'name="', 1)[1].split(b'"', 1)[0].decode()
+        parts[name] = data[:-2]
+    return parts
+
+
+uploads = {}
+last_upload = [None]
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -94,14 +154,76 @@ class Handler(BaseHTTPRequestHandler):
             time.sleep(0.001)
         self.close_connection = True
 
+    def do_GET(self):
+        if self.path == "/v1/debug/last-upload":
+            body = (uploads[last_upload[0]]["status"] if last_upload[0] else "none").encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
+        self.send_json(404, {"error": {"message": "unknown path " + self.path, "type": "invalid_request_error"}})
+
+    def uploads(self, raw):
+        path = self.path[len("/v1/uploads"):].strip("/").split("/")
+        if path == [""]:
+            req = json.loads(raw)
+            uid = "upload_%d" % (len(uploads) + 1)
+            uploads[uid] = dict(req, id=uid, object="upload", created_at=1700000000,
+                                expires_at=1700003600, status="pending", parts={})
+            last_upload[0] = uid
+            return self.send_json(200, self.upload_object(uploads[uid]))
+        up = uploads.get(path[0])
+        if up is None:
+            return self.send_json(404, {"error": {"message": "no such upload", "type": "invalid_request_error"}})
+        if path[1:] == ["parts"]:
+            data = multipart(self.headers["Content-Type"], raw)["data"]
+            if up["filename"] == "bad.bin" and len(up["parts"]) == 1:
+                return self.send_json(400, {"error": {"message": "This part is refused.", "type": "invalid_request_error"}})
+            pid = "part_%d" % (len(up["parts"]) + 1)
+            up["parts"][pid] = data
+            return self.send_json(200, {"id": pid, "object": "upload.part", "created_at": 1700000000, "upload_id": up["id"]})
+        if path[1:] == ["complete"]:
+            if up["filename"] == "unfinished.txt":
+                return self.send_json(400, {"error": {"message": "This upload cannot be completed.", "type": "invalid_request_error"}})
+            content = b"".join(up["parts"][i] for i in json.loads(raw)["part_ids"])
+            if len(content) != up["bytes"]:
+                return self.send_json(400, {"error": {"message": "%d bytes, not %d" % (len(content), up["bytes"]), "type": "invalid_request_error"}})
+            up["status"] = "completed"
+            up["file"] = {"id": "file-1", "object": "file", "bytes": len(content), "created_at": 1700000000,
+                          "filename": up["filename"], "purpose": up["purpose"], "status": "processed",
+                          "status_details": content.decode()}
+            return self.send_json(200, self.upload_object(up))
+        if path[1:] == ["cancel"]:
+            up["status"] = "cancelled"
+            return self.send_json(200, self.upload_object(up))
+        self.send_json(404, {"error": {"message": "unknown path " + self.path, "type": "invalid_request_error"}})
+
+    @staticmethod
+    def upload_object(up):
+        o = {k: up[k] for k in ("id", "object", "created_at", "expires_at", "filename", "bytes", "purpose", "status")}
+        if "file" in up:
+            o["file"] = up["file"]
+        return o
+
     def do_POST(self):
         n = int(self.headers.get("Content-Length", "0"))
-        req = json.loads(self.rfile.read(n) or b"{}")
+        raw = self.rfile.read(n)
+        if self.headers.get("Authorization") != "Bearer test":
+            return self.send_json(400, {"error": {"message": "not as expected: the key", "type": "invalid_request_error"}})
+        if self.path.startswith("/v1/uploads"):
+            return self.uploads(raw)
+        ctype = self.headers.get("Content-Type", "")
+        if ctype.startswith("multipart/form-data"):
+            req = {k: v.decode(errors="replace") for k, v in multipart(ctype, raw).items()}
+            req["stream"] = req.get("stream") == "true"
+        else:
+            req = json.loads(raw or b"{}")
+        if self.path == "/v1/audio/speech":
+            req["stream"] = req.get("stream_format") == "sse"
         model = req.get("model")
         problem = None
-        if self.headers.get("Authorization") != "Bearer test":
-            problem = "the key"
-        elif model != "whole" and req.get("stream") is not True:
+        if model != "whole" and req.get("stream") is not True:
             problem = "stream: true"
         if problem:
             return self.send_json(400, {"error": {"message": "not as expected: " + problem, "type": "invalid_request_error"}})
@@ -127,7 +249,34 @@ class Handler(BaseHTTPRequestHandler):
             elif model != "cut":
                 parts = parts + [event({"type": "response.completed", "response": response("completed", [MESSAGE]), "sequence_number": 3})]
             return self.send_stream(parts)
+        if self.path == "/v1/audio/speech":
+            if model == "whole":
+                body = b"Hello there"
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/mpeg")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                return self.wfile.write(body)
+            return self.send_stream(self.ending(model, speech_events(), SPEECH_DONE))
+        if self.path == "/v1/audio/transcriptions":
+            if model == "whole":
+                return self.send_json(200, {"text": "Hello there"})
+            return self.send_stream(self.ending(model, transcript_events(), TRANSCRIPT_DONE))
+        if self.path in ("/v1/images/generations", "/v1/images/edits"):
+            kind = "image_generation" if self.path.endswith("generations") else "image_edit"
+            if model == "whole":
+                return self.send_json(200, {"created": 1700000000, "data": [{"b64_json": "aW1hZ2U="}], "usage": IMAGE_USAGE})
+            partial = [event(image_event(kind + ".partial_image", partial_image_index=0))]
+            return self.send_stream(self.ending(model, partial, image_event(kind + ".completed", usage=IMAGE_USAGE)))
         self.send_json(404, {"error": {"message": "unknown path " + self.path, "type": "invalid_request_error"}})
+
+    @staticmethod
+    def ending(model, parts, last):
+        if model == "error":
+            return parts + [event(STREAM_ERROR)]
+        if model == "cut":
+            return parts
+        return parts + [event(last)]
 
 
 ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()

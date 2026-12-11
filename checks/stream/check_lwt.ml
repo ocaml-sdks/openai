@@ -9,6 +9,37 @@ let run name f items print =
       | Openai_lwt.Error e -> Lwt.return (line name !items (error e))
       | e -> Lwt.fail e)
 
+(* A section: each case's events, and the result or the error. *)
+let section title stream op on_event result =
+  print_endline title;
+  Lwt_main.run
+    (Lwt_list.iter_s
+       (fun name ->
+         let items = ref [] in
+         let on_event e =
+           items := on_event e :: !items;
+           Lwt.return_unit
+         in
+         run name (fun () -> stream ~on_event (op name)) items result)
+       cases)
+
+let upload client (name, filename, short) =
+  let read = reader ~short in
+  Lwt.bind
+    (Lwt.catch
+       (fun () ->
+         Lwt.map uploaded
+           (Openai_lwt.upload_in_parts ~part_size:8 client
+              (upload_request filename) (fun n -> Lwt.return (read n))))
+       (function
+         | Openai_lwt.Error e -> Lwt.return (error e)
+         | Invalid_argument m -> Lwt.return (invalid m)
+         | e -> Lwt.fail e))
+    (fun result ->
+      Lwt.map
+        (fun status -> upload_line name result status)
+        (Openai_lwt.run client last_upload_op))
+
 let () =
   let client = Openai_lwt.Client.from_env () in
   print_endline "chat_stream";
@@ -40,4 +71,23 @@ let () =
              Openai_lwt.responses_stream ~retry:Openai_lwt.no_retry ~on_event
                client (responses_op name))
            items response)
-       cases)
+       cases);
+  let no_retry = Openai_lwt.no_retry in
+  section "speech_stream"
+    (fun ~on_event op ->
+      Openai_lwt.speech_stream ~retry:no_retry ~on_event client op)
+    speech_op speech_event audio;
+  section "transcription_stream"
+    (fun ~on_event op ->
+      Openai_lwt.transcription_stream ~retry:no_retry ~on_event client op)
+    transcription_op transcription_event transcription;
+  section "image_stream"
+    (fun ~on_event op ->
+      Openai_lwt.image_stream ~retry:no_retry ~on_event client op)
+    image_op image_event images;
+  section "image_edit_stream"
+    (fun ~on_event op ->
+      Openai_lwt.image_edit_stream ~retry:no_retry ~on_event client op)
+    image_edit_op image_edit_event images;
+  print_endline "upload_in_parts";
+  Lwt_main.run (Lwt_list.iter_s (upload client) upload_cases)

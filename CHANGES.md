@@ -13,13 +13,18 @@ The first version.
   from their path (`Organization.list_external_keys`).
 - `openai-api.stream`, `Openai_stream`: decoders that rebuild a chat
   completion from its chunks, tool calls included, and give the response
-  that ends a Responses stream.
+  that ends a Responses stream; the audio of streamed speech, the
+  transcription of a streamed transcription, and the images of streamed
+  image generations and edits.
 - `openai-api-lwt`, `openai-api-eio` and `openai-api-async`: the runners
   with the API's base URL, the key in `OPENAI_API_KEY`, retries as
   OpenAI's own SDKs make them (408, 409, 429 and 5xx, whatever the
   method, unless `x-should-retry` says otherwise) and a timeout of 10
   minutes; and `chat_stream`, `responses_stream` and
-  `beta_responses_stream`, which give a stream's chunks or events as
-  they come and what they make, with an optional `~deadline`.
+  `beta_responses_stream`, `speech_stream`, `transcription_stream`,
+  `image_stream` and `image_edit_stream`, which give a stream's chunks or
+  events as they come and what they make, with an optional `~deadline`;
+  and `upload_in_parts`, which uploads a large file in parts, read as
+  they are sent, and cancels the upload if one fails.
 - `gen/update-spec.sh` and a weekly workflow, which follow the
   specification and open a pull request when it changes.

@@ -1,4 +1,4 @@
-; Streamed chat completions and responses through each runner, against a
+; Streamed answers and uploads in parts through each runner, against a
 ; local stand-in for the API (server.py): run.sh starts it and compares
 ; the outputs with expected.txt. No key and no network needed.
 (library
