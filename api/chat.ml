@@ -2,9 +2,6 @@
 
 [@@@warning "-30"]
 
-module Assistants_named_tool_choice_function =
-  Schemas_6dcc08ee.Assistants_named_tool_choice_function
-
 module Chat_completion_allowed_tools =
   Schemas_chat.Chat_completion_allowed_tools
 
@@ -61,6 +58,9 @@ module Chat_completion_named_tool_choice_custom =
 
 module Chat_completion_named_tool_choice_custom_custom =
   Schemas_chat.Chat_completion_named_tool_choice_custom_custom
+
+module Chat_completion_named_tool_choice_function =
+  Schemas_chat.Chat_completion_named_tool_choice_function
 
 module Chat_completion_request_assistant_message =
   Schemas_chat.Chat_completion_request_assistant_message
@@ -274,7 +274,7 @@ module Custom_tool_chat_completions_custom_format_Grammar_grammar =
 module Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax =
   Schemas_chat.Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax
 
-module Function_object = Schemas_08e07e15.Function_object
+module Function_object = Schemas_d1cc2fff.Function_object
 module Moderation_config_param = Schemas_9e5aebac.Moderation_config_param
 module Moderation_input_type = Schemas_9e5aebac.Moderation_input_type
 module Moderation_mode = Schemas_9e5aebac.Moderation_mode
@@ -292,13 +292,13 @@ module Prompt_cache_breakpoint_param_ttl =
 
 module Prompt_cache_mode_enum = Schemas_9e5aebac.Prompt_cache_mode_enum
 module Prompt_cache_options_param = Schemas_9e5aebac.Prompt_cache_options_param
-module Reasoning_effort = Schemas_04da7a11.Reasoning_effort
+module Reasoning_effort = Schemas_9c3a34cc.Reasoning_effort
 
-module Response_format_json_schema_2 =
-  Schemas_d1cc2fff.Response_format_json_schema_2
+module Response_format_json_schema =
+  Schemas_d1cc2fff.Response_format_json_schema
 
 module Response_format_json_schema_json_schema =
-  Schemas_08e07e15.Response_format_json_schema_json_schema
+  Schemas_d1cc2fff.Response_format_json_schema_json_schema
 
 module Response_modalities_item = Schemas_2e9eb20a.Response_modalities_item
 

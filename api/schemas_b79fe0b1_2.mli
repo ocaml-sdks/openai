@@ -1148,7 +1148,7 @@ end
 @canonical Openai_api.Response_configuration_update_item_param_reasoning *)
 module Response_configuration_update_item_param_reasoning : sig
   type t = {
-    effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
         (** The reasoning effort to use for subsequent responses until another configuration update replaces it.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with effort = Some None }]. *)
@@ -1157,7 +1157,7 @@ module Response_configuration_update_item_param_reasoning : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : ?effort:Schemas_04da7a11.Reasoning_effort.t -> unit -> t
+  val make : ?effort:Schemas_9c3a34cc.Reasoning_effort.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 

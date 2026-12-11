@@ -464,7 +464,7 @@ Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensure
 module Create_eval_completions_run_data_source_sampling_params_response_format : sig
   type case =
     | Text
-    | Json_schema of Schemas_d1cc2fff.Response_format_json_schema_2.t
+    | Json_schema of Schemas_d1cc2fff.Response_format_json_schema.t
     | Json_object
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
@@ -488,13 +488,13 @@ module Chat_completion_tool_2 : sig
         (** The type of the tool. Currently, only [function] is supported.
 
 Always ["function"]: [make] sets it. *)
-    function_ : Schemas_08e07e15.Function_object.t;
+    function_ : Schemas_d1cc2fff.Function_object.t;
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : function_:Schemas_08e07e15.Function_object.t -> unit -> t
+  val make : function_:Schemas_d1cc2fff.Function_object.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -503,7 +503,7 @@ end
 @canonical Openai_api.Create_eval_completions_run_data_source_sampling_params *)
 module Create_eval_completions_run_data_source_sampling_params : sig
   type t = {
-    reasoning_effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
         (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning_effort = Some None }]. *)
@@ -531,7 +531,7 @@ Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensure
   (** JSON codec. *)
 
   val make :
-    ?reasoning_effort:Schemas_04da7a11.Reasoning_effort.t ->
+    ?reasoning_effort:Schemas_9c3a34cc.Reasoning_effort.t ->
     ?temperature:float ->
     ?max_completion_tokens:int ->
     ?top_p:float ->
@@ -769,7 +769,7 @@ end
 @canonical Openai_api.Create_eval_responses_run_data_source_sampling_params *)
 module Create_eval_responses_run_data_source_sampling_params : sig
   type t = {
-    reasoning_effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
         (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning_effort = Some None }]. *)
@@ -801,7 +801,7 @@ The two categories of tools you can provide the model are:
   (** JSON codec. *)
 
   val make :
-    ?reasoning_effort:Schemas_04da7a11.Reasoning_effort.t ->
+    ?reasoning_effort:Schemas_9c3a34cc.Reasoning_effort.t ->
     ?temperature:float ->
     ?max_completion_tokens:int ->
     ?top_p:float ->
@@ -838,7 +838,7 @@ module Eval_responses_source : sig
         (** Only include items created before this timestamp (inclusive). This is a query parameter used to select responses.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with created_before = Some None }]. *)
-    reasoning_effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
         (** Optional reasoning effort parameter. This is a query parameter used to select responses.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning_effort = Some None }]. *)
@@ -869,7 +869,7 @@ module Eval_responses_source : sig
     ?instructions_search:string ->
     ?created_after:int ->
     ?created_before:int ->
-    ?reasoning_effort:Schemas_04da7a11.Reasoning_effort.t ->
+    ?reasoning_effort:Schemas_9c3a34cc.Reasoning_effort.t ->
     ?temperature:float ->
     ?top_p:float ->
     ?users:string list ->

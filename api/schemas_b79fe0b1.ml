@@ -2020,13 +2020,13 @@ module Additional_tools = struct
 end
 
 module Response_configuration_update_reasoning = struct
-  type t = { effort : Schemas_04da7a11.Reasoning_effort.t option }
+  type t = { effort : Schemas_9c3a34cc.Reasoning_effort.t option }
 
   let jsont =
     Jsont.Object.map ~kind:"Response_configuration_update_reasoning"
       (fun effort -> { effort })
     |> Jsont.Object.mem "effort"
-         (Jsont.option Schemas_04da7a11.Reasoning_effort.jsont)
+         (Jsont.option Schemas_9c3a34cc.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.effort)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

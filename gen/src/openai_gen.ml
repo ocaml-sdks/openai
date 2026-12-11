@@ -213,7 +213,6 @@ let profile =
             "CreateTranscriptionResponseStreamEvent";
           ]
       | "Images" -> [ "ImageGenStreamEvent"; "ImageEditStreamEvent" ]
-      | "Assistants" -> [ "AssistantStreamEvent" ]
       | "Agents" -> [ "SessionEvent" ]
       | _ -> []);
     (* As OpenAI's own SDKs: 408, 409, 429 and 5xx retried, whatever the
@@ -228,6 +227,49 @@ let profile =
     timeout = Some 600.;
   }
 
+(* The operations left out: those of the Assistants API (assistants,
+   threads, runs), which OpenAI shut down on 2026-08-26, for the Responses
+   and Conversations APIs; the specification still has them. *)
+let removed_tags = [ "Assistants" ]
+
+let without_removed_operations = function
+  | `Assoc kv ->
+      let tagged o =
+        match o with
+        | `Assoc ov -> (
+            match List.assoc_opt "tags" ov with
+            | Some (`List tags) ->
+                List.exists
+                  (function `String t -> List.mem t removed_tags | _ -> false)
+                  tags
+            | _ -> false)
+        | _ -> false
+      in
+      let path = function
+        | `Assoc ops -> `Assoc (List.filter (fun (_, o) -> not (tagged o)) ops)
+        | p -> p
+      in
+      let paths = function
+        | `Assoc ps ->
+            `Assoc
+              (List.filter_map
+                 (fun (k, p) ->
+                   match path p with
+                   | `Assoc ops
+                     when List.for_all
+                            (fun (m, _) -> m = "parameters" || m = "summary")
+                            ops ->
+                       None
+                   | p -> Some (k, p))
+                 ps)
+        | ps -> ps
+      in
+      `Assoc
+        (List.map
+           (fun (k, v) -> if k = "paths" then (k, paths v) else (k, v))
+           kv)
+  | spec -> spec
+
 let rec mkdir_p d =
   if not (Sys.file_exists d) then (
     mkdir_p (Filename.dirname d);
@@ -236,7 +278,10 @@ let rec mkdir_p d =
 let () =
   match Sys.argv with
   | [| _; spec; outdir |] ->
-      let spec = Library.prepare (Yojson.Safe.from_file spec) in
+      let spec =
+        Library.prepare
+          (without_removed_operations (Yojson.Safe.from_file spec))
+      in
       let r =
         Library.generate ~public_name:"openai-api" ~profile ~spec
           ~library:"openai_api" ()

@@ -1130,7 +1130,7 @@ end
 module Create_chat_completion_request_response_format = struct
   type case =
     | Text
-    | Json_schema of Schemas_d1cc2fff.Response_format_json_schema_2.t
+    | Json_schema of Schemas_d1cc2fff.Response_format_json_schema.t
     | Json_object
     | Other of Jsont.json
 
@@ -1148,7 +1148,7 @@ module Create_chat_completion_request_response_format = struct
     in
     let case_Json_schema =
       Jsont.Object.Case.map (Stdlib.Option.Some "json_schema")
-        Schemas_d1cc2fff.Response_format_json_schema_2.jsont ~dec:(fun x ->
+        Schemas_d1cc2fff.Response_format_json_schema.jsont ~dec:(fun x ->
           Json_schema x)
     in
     let case_Json_object =
@@ -1280,12 +1280,12 @@ module Prediction_content = struct
 end
 
 module Chat_completion_tool = struct
-  type t = { function_ : Schemas_08e07e15.Function_object.t }
+  type t = { function_ : Schemas_d1cc2fff.Function_object.t }
 
   let jsont =
     Jsont.Object.map ~kind:"Chat_completion_tool" (fun function_ ->
         { function_ })
-    |> Jsont.Object.mem "function" Schemas_08e07e15.Function_object.jsont
+    |> Jsont.Object.mem "function" Schemas_d1cc2fff.Function_object.jsont
          ~enc:(fun (r : t) -> r.function_)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
@@ -1528,10 +1528,23 @@ module Chat_completion_allowed_tools_choice = struct
   let make ~allowed_tools () = { type_ = "allowed_tools"; allowed_tools }
 end
 
+module Chat_completion_named_tool_choice_function = struct
+  type t = { name : string }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Chat_completion_named_tool_choice_function"
+      (fun name -> { name })
+    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~name () = { name }
+end
+
 module Chat_completion_named_tool_choice = struct
   type t = {
     type_ : string;
-    function_ : Schemas_6dcc08ee.Assistants_named_tool_choice_function.t;
+    function_ : Chat_completion_named_tool_choice_function.t;
   }
 
   let jsont =
@@ -1540,8 +1553,8 @@ module Chat_completion_named_tool_choice = struct
     |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
     |> Jsont.Object.mem "function"
-         Schemas_6dcc08ee.Assistants_named_tool_choice_function.jsont
-         ~enc:(fun (r : t) -> r.function_)
+         Chat_completion_named_tool_choice_function.jsont ~enc:(fun (r : t) ->
+           r.function_)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
   let make ~function_ () = { type_ = "function"; function_ }
@@ -1733,7 +1746,7 @@ module Create_chat_completion_request = struct
     service_tier : Service_tier.t option option;
     modalities : Schemas_2e9eb20a.Response_modalities_item.t list option option;
     verbosity : Schemas_9e5aebac.Verbosity.t option option;
-    reasoning_effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
     max_completion_tokens : int option option;
     frequency_penalty : float option option;
     presence_penalty : float option option;
@@ -1894,7 +1907,7 @@ module Create_chat_completion_request = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.verbosity)
     |> Jsont.Object.mem "reasoning_effort"
-         (Openapi_runtime.nullable Schemas_04da7a11.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning_effort)
     |> Jsont.Object.mem "max_completion_tokens"

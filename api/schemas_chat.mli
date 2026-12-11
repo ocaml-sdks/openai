@@ -873,7 +873,7 @@ Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensure
 module Create_chat_completion_request_response_format : sig
   type case =
     | Text
-    | Json_schema of Schemas_d1cc2fff.Response_format_json_schema_2.t
+    | Json_schema of Schemas_d1cc2fff.Response_format_json_schema.t
     | Json_object
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
@@ -973,12 +973,12 @@ end
 
 @canonical Openai_api.Chat_completion_tool *)
 module Chat_completion_tool : sig
-  type t = { function_ : Schemas_08e07e15.Function_object.t }
+  type t = { function_ : Schemas_d1cc2fff.Function_object.t }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : function_:Schemas_08e07e15.Function_object.t -> unit -> t
+  val make : function_:Schemas_d1cc2fff.Function_object.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1197,6 +1197,19 @@ Always ["allowed_tools"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
+(** Type of the [function] member of {!Openai_api.Chat_completion_named_tool_choice.t}.
+
+@canonical Openai_api.Chat_completion_named_tool_choice_function *)
+module Chat_completion_named_tool_choice_function : sig
+  type t = { name : string  (** The name of the function to call. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : name:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Specifies a tool the model should use. Use to force the model to call a specific function.
 
 @canonical Openai_api.Chat_completion_named_tool_choice *)
@@ -1206,16 +1219,13 @@ module Chat_completion_named_tool_choice : sig
         (** For function calling, the type is always [function].
 
 Always ["function"]: [make] sets it. *)
-    function_ : Schemas_6dcc08ee.Assistants_named_tool_choice_function.t;
+    function_ : Chat_completion_named_tool_choice_function.t;
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make :
-    function_:Schemas_6dcc08ee.Assistants_named_tool_choice_function.t ->
-    unit ->
-    t
+  val make : function_:Chat_completion_named_tool_choice_function.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1454,7 +1464,7 @@ The [gpt-4o-audio-preview] model can also be used to {{:https://developers.opena
         (** Constrains the verbosity of the model's response. Lower values will result in more concise responses, while higher values will result in more verbose responses. Currently supported values are [low], [medium], and [high]. The default is [medium].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with verbosity = Some None }]. *)
-    reasoning_effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
         (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning_effort = Some None }]. *)
@@ -1590,7 +1600,7 @@ A list of functions the model may generate JSON inputs for.
     ?service_tier:Service_tier.t ->
     ?modalities:Schemas_2e9eb20a.Response_modalities_item.t list ->
     ?verbosity:Schemas_9e5aebac.Verbosity.t ->
-    ?reasoning_effort:Schemas_04da7a11.Reasoning_effort.t ->
+    ?reasoning_effort:Schemas_9c3a34cc.Reasoning_effort.t ->
     ?max_completion_tokens:int ->
     ?frequency_penalty:float ->
     ?presence_penalty:float ->

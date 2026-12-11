@@ -658,7 +658,7 @@ module Create_eval_completions_run_data_source_sampling_params_response_format =
 struct
   type case =
     | Text
-    | Json_schema of Schemas_d1cc2fff.Response_format_json_schema_2.t
+    | Json_schema of Schemas_d1cc2fff.Response_format_json_schema.t
     | Json_object
     | Other of Jsont.json
 
@@ -676,7 +676,7 @@ struct
     in
     let case_Json_schema =
       Jsont.Object.Case.map (Stdlib.Option.Some "json_schema")
-        Schemas_d1cc2fff.Response_format_json_schema_2.jsont ~dec:(fun x ->
+        Schemas_d1cc2fff.Response_format_json_schema.jsont ~dec:(fun x ->
           Json_schema x)
     in
     let case_Json_object =
@@ -720,14 +720,14 @@ struct
 end
 
 module Chat_completion_tool_2 = struct
-  type t = { type_ : string; function_ : Schemas_08e07e15.Function_object.t }
+  type t = { type_ : string; function_ : Schemas_d1cc2fff.Function_object.t }
 
   let jsont =
     Jsont.Object.map ~kind:"Chat_completion_tool_2" (fun type_ function_ ->
         { type_; function_ })
     |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "function" Schemas_08e07e15.Function_object.jsont
+    |> Jsont.Object.mem "function" Schemas_d1cc2fff.Function_object.jsont
          ~enc:(fun (r : t) -> r.function_)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
@@ -736,7 +736,7 @@ end
 
 module Create_eval_completions_run_data_source_sampling_params = struct
   type t = {
-    reasoning_effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
     temperature : float option;
     max_completion_tokens : int option;
     top_p : float option;
@@ -769,7 +769,7 @@ module Create_eval_completions_run_data_source_sampling_params = struct
           tools;
         })
     |> Jsont.Object.mem "reasoning_effort"
-         (Openapi_runtime.nullable Schemas_04da7a11.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning_effort)
     |> Jsont.Object.mem "temperature" (Jsont.option Jsont.number)
@@ -1119,7 +1119,7 @@ end
 
 module Create_eval_responses_run_data_source_sampling_params = struct
   type t = {
-    reasoning_effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
     temperature : float option;
     max_completion_tokens : int option;
     top_p : float option;
@@ -1150,7 +1150,7 @@ module Create_eval_responses_run_data_source_sampling_params = struct
           text;
         })
     |> Jsont.Object.mem "reasoning_effort"
-         (Openapi_runtime.nullable Schemas_04da7a11.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning_effort)
     |> Jsont.Object.mem "temperature" (Jsont.option Jsont.number)
@@ -1196,7 +1196,7 @@ module Eval_responses_source = struct
     instructions_search : string option option;
     created_after : int option option;
     created_before : int option option;
-    reasoning_effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
     temperature : float option option;
     top_p : float option option;
     users : string list option option;
@@ -1246,7 +1246,7 @@ module Eval_responses_source = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.created_before)
     |> Jsont.Object.mem "reasoning_effort"
-         (Openapi_runtime.nullable Schemas_04da7a11.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning_effort)
     |> Jsont.Object.mem "temperature" (Openapi_runtime.nullable Jsont.number)

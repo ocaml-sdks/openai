@@ -154,7 +154,7 @@ module Prompt_cache_breakpoint_config =
 module Prompt_cache_breakpoint_param_ttl =
   Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl
 
-module Reasoning_effort = Schemas_04da7a11.Reasoning_effort
+module Reasoning_effort = Schemas_9c3a34cc.Reasoning_effort
 module Run_grader_request = Schemas_fine_tuning.Run_grader_request
 module Run_grader_request_grader = Schemas_fine_tuning.Run_grader_request_grader
 module Run_grader_response = Schemas_fine_tuning.Run_grader_response

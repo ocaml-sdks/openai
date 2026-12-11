@@ -289,7 +289,7 @@ module Grader_score_model_sampling_params = struct
     top_p : float option option;
     temperature : float option option;
     max_completions_tokens : int option option;
-    reasoning_effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
   }
 
   let jsont =
@@ -310,7 +310,7 @@ module Grader_score_model_sampling_params = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.max_completions_tokens)
     |> Jsont.Object.mem "reasoning_effort"
-         (Openapi_runtime.nullable Schemas_04da7a11.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning_effort)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

@@ -422,7 +422,7 @@ module Prompt_cache_breakpoint_param_ttl =
 
 module Ranker_version_type = Schemas_0b35448c.Ranker_version_type
 module Ranking_options = Schemas_0b35448c.Ranking_options
-module Reasoning_effort = Schemas_04da7a11.Reasoning_effort
+module Reasoning_effort = Schemas_9c3a34cc.Reasoning_effort
 module Reasoning_effort_enum = Schemas_3e53dd15.Reasoning_effort_enum
 module Reasoning_item = Schemas_b79fe0b1.Reasoning_item
 module Reasoning_item_2 = Schemas_b79fe0b1_2.Reasoning_item_2

@@ -690,7 +690,7 @@ module Reasoning : sig
         (** Controls the reasoning execution mode for the request.
 
 When returned on a response, this is the effective execution mode. *)
-    effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
         (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with effort = Some None }]. *)
@@ -721,7 +721,7 @@ A summary of the reasoning performed by the model. This can be useful for debugg
 
   val make :
     ?mode:string ->
-    ?effort:Schemas_04da7a11.Reasoning_effort.t ->
+    ?effort:Schemas_9c3a34cc.Reasoning_effort.t ->
     ?summary:Reasoning_summary.t ->
     ?context:Reasoning_context.t ->
     ?generate_summary:Reasoning_generate_summary.t ->
@@ -1959,7 +1959,7 @@ module Response_error : sig
         (** The request parameter associated with the error, or null if none was recorded. *)
     code : Response_error_code.t;  (** The error code for the response. *)
     message : string;  (** A human-readable description of the error. *)
-    misalignment : Schemas_ea75698b.Misalignment_error_details_resource.t option;
+    misalignment : Schemas_a8ee006d.Misalignment_error_details_resource.t option;
   }
 
   val jsont : t Jsont.t
@@ -1970,7 +1970,7 @@ module Response_error : sig
     ?param:string ->
     code:Response_error_code.t ->
     message:string ->
-    ?misalignment:Schemas_ea75698b.Misalignment_error_details_resource.t ->
+    ?misalignment:Schemas_a8ee006d.Misalignment_error_details_resource.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)

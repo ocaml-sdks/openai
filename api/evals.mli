@@ -222,7 +222,7 @@ module Eval_testing_criteria_item = Schemas_evals.Eval_testing_criteria_item
 module File_input_detail = Schemas_d380fb3b.File_input_detail
 module File_search_tool = Schemas_0b35448c.File_search_tool
 module Filters = Schemas_0b35448c.Filters
-module Function_object = Schemas_08e07e15.Function_object
+module Function_object = Schemas_d1cc2fff.Function_object
 module Function_shell_tool_param = Schemas_0b35448c.Function_shell_tool_param
 
 module Function_shell_tool_param_environment =
@@ -302,14 +302,14 @@ module Prompt_cache_breakpoint_param_ttl =
 
 module Ranker_version_type = Schemas_0b35448c.Ranker_version_type
 module Ranking_options = Schemas_0b35448c.Ranking_options
-module Reasoning_effort = Schemas_04da7a11.Reasoning_effort
+module Reasoning_effort = Schemas_9c3a34cc.Reasoning_effort
 module Reasoning_effort_enum = Schemas_3e53dd15.Reasoning_effort_enum
 
-module Response_format_json_schema_2 =
-  Schemas_d1cc2fff.Response_format_json_schema_2
+module Response_format_json_schema =
+  Schemas_d1cc2fff.Response_format_json_schema
 
 module Response_format_json_schema_json_schema =
-  Schemas_08e07e15.Response_format_json_schema_json_schema
+  Schemas_d1cc2fff.Response_format_json_schema_json_schema
 
 module Search_content_type = Schemas_0b35448c.Search_content_type
 module Search_context_size = Schemas_0b35448c.Search_context_size

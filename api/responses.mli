@@ -1480,9 +1480,9 @@ module Message_role = Schemas_b79fe0b1.Message_role
 module Message_status = Schemas_b79fe0b1.Message_status
 
 module Misalignment_error_details_resource =
-  Schemas_ea75698b.Misalignment_error_details_resource
+  Schemas_a8ee006d.Misalignment_error_details_resource
 
-module Misalignment_steer = Schemas_ea75698b.Misalignment_steer
+module Misalignment_steer = Schemas_a8ee006d.Misalignment_steer
 module Model_ids_compaction = Schemas_responses_2.Model_ids_compaction
 module Model_ids_responses = Schemas_responses.Model_ids_responses
 module Model_ids_responses_2 = Schemas_responses.Model_ids_responses_2
@@ -1560,7 +1560,7 @@ module Ranker_version_type = Schemas_0b35448c.Ranker_version_type
 module Ranking_options = Schemas_0b35448c.Ranking_options
 module Reasoning = Schemas_responses.Reasoning
 module Reasoning_context = Schemas_responses.Reasoning_context
-module Reasoning_effort = Schemas_04da7a11.Reasoning_effort
+module Reasoning_effort = Schemas_9c3a34cc.Reasoning_effort
 module Reasoning_effort_enum = Schemas_3e53dd15.Reasoning_effort_enum
 module Reasoning_generate_summary = Schemas_responses.Reasoning_generate_summary
 

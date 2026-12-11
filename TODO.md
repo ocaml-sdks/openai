@@ -1,11 +1,8 @@
 # To do
 
-- The streams of `A.Assistants` and `A.Agents` are typed, but nothing
-  rebuilds what they make, as `Openai_stream` does for responses, chat
-  completions, speech, transcriptions and images; a runner's
-  `stream_with` can be given a decoder for them. Check first whether the
-  Assistants API still runs: the specification marks some of its
-  operations deprecated.
+- The streams of `A.Agents` are typed, but nothing rebuilds what they
+  make, as `Openai_stream` does for responses, chat completions, speech,
+  transcriptions and images.
 - The Realtime API, over WebSocket, is out of reach of the runners: only
   its REST operations (client secrets, calls) are bound. Its client and
   server events, schemas of the specification, are not generated, since

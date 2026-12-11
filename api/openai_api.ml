@@ -10,7 +10,6 @@ module Api = Api
 (** The API, for the runners: its base URL, credentials and settings. *)
 
 module Agents = Agents
-module Assistants = Assistants
 module Audio = Audio
 module Audit_logs = Audit_logs
 module Batch = Batch
@@ -72,420 +71,6 @@ module Assigned_role_details_assignment_sources_item =
   Schemas_9d37a9fb.Assigned_role_details_assignment_sources_item
 
 module Assigned_role_details = Schemas_9d37a9fb.Assigned_role_details
-module File_search_ranker = Schemas_assistants.File_search_ranker
-
-module File_search_ranking_options =
-  Schemas_assistants.File_search_ranking_options
-
-module Assistant_tools_file_search_file_search =
-  Schemas_assistants.Assistant_tools_file_search_file_search
-
-module Assistant_tools_file_search =
-  Schemas_assistants.Assistant_tools_file_search
-
-module Function_object = Schemas_08e07e15.Function_object
-module Assistant_tools_function = Schemas_assistants.Assistant_tools_function
-module Run_object_tools_item = Schemas_assistants.Run_object_tools_item
-
-module Assistant_object_tool_resources_code_interpreter =
-  Schemas_assistants.Assistant_object_tool_resources_code_interpreter
-
-module Assistant_object_tool_resources_file_search =
-  Schemas_assistants.Assistant_object_tool_resources_file_search
-
-module Assistant_object_tool_resources =
-  Schemas_assistants.Assistant_object_tool_resources
-
-module Response_format_text = Schemas_assistants.Response_format_text
-
-module Response_format_json_object =
-  Schemas_assistants.Response_format_json_object
-
-module Response_format_json_schema_json_schema =
-  Schemas_08e07e15.Response_format_json_schema_json_schema
-
-module Response_format_json_schema =
-  Schemas_assistants.Response_format_json_schema
-
-module Assistants_api_response_format_option =
-  Schemas_assistants.Assistants_api_response_format_option
-
-module Assistant_object = Schemas_assistants.Assistant_object
-
-module Thread_object_tool_resources_code_interpreter =
-  Schemas_assistants.Thread_object_tool_resources_code_interpreter
-
-module Thread_object_tool_resources_file_search =
-  Schemas_assistants.Thread_object_tool_resources_file_search
-
-module Thread_object_tool_resources =
-  Schemas_assistants.Thread_object_tool_resources
-
-module Thread_object = Schemas_assistants.Thread_object
-
-module Assistant_stream_event_Thread_created =
-  Schemas_assistants.Assistant_stream_event_Thread_created
-
-module Run_object_status = Schemas_assistants.Run_object_status
-
-module Run_tool_call_object_function =
-  Schemas_assistants.Run_tool_call_object_function
-
-module Run_tool_call_object = Schemas_assistants.Run_tool_call_object
-
-module Run_object_required_action_submit_tool_outputs =
-  Schemas_assistants.Run_object_required_action_submit_tool_outputs
-
-module Run_object_required_action =
-  Schemas_assistants.Run_object_required_action
-
-module Run_object_last_error_code =
-  Schemas_assistants.Run_object_last_error_code
-
-module Run_object_last_error = Schemas_assistants.Run_object_last_error
-
-module Run_object_incomplete_details_reason =
-  Schemas_assistants.Run_object_incomplete_details_reason
-
-module Run_object_incomplete_details =
-  Schemas_assistants.Run_object_incomplete_details
-
-module Run_completion_usage = Schemas_assistants.Run_completion_usage
-module Truncation_object_type = Schemas_assistants.Truncation_object_type
-module Truncation_object = Schemas_assistants.Truncation_object
-
-module Create_run_request_tool_choice_1 =
-  Schemas_assistants.Create_run_request_tool_choice_1
-
-module Assistants_named_tool_choice_type =
-  Schemas_assistants.Assistants_named_tool_choice_type
-
-module Assistants_named_tool_choice_function =
-  Schemas_6dcc08ee.Assistants_named_tool_choice_function
-
-module Assistants_named_tool_choice =
-  Schemas_assistants.Assistants_named_tool_choice
-
-module Assistants_api_tool_choice_option =
-  Schemas_assistants.Assistants_api_tool_choice_option
-
-module Run_object = Schemas_assistants.Run_object
-
-module Assistant_stream_event_Thread_run_created =
-  Schemas_assistants.Assistant_stream_event_Thread_run_created
-
-module Assistant_stream_event_Thread_run_queued =
-  Schemas_assistants.Assistant_stream_event_Thread_run_queued
-
-module Assistant_stream_event_Thread_run_in_progress =
-  Schemas_assistants.Assistant_stream_event_Thread_run_in_progress
-
-module Assistant_stream_event_Thread_run_requires_action =
-  Schemas_assistants.Assistant_stream_event_Thread_run_requires_action
-
-module Assistant_stream_event_Thread_run_completed =
-  Schemas_assistants.Assistant_stream_event_Thread_run_completed
-
-module Assistant_stream_event_Thread_run_incomplete =
-  Schemas_assistants.Assistant_stream_event_Thread_run_incomplete
-
-module Assistant_stream_event_Thread_run_failed =
-  Schemas_assistants.Assistant_stream_event_Thread_run_failed
-
-module Assistant_stream_event_Thread_run_cancelling =
-  Schemas_assistants.Assistant_stream_event_Thread_run_cancelling
-
-module Assistant_stream_event_Thread_run_cancelled =
-  Schemas_assistants.Assistant_stream_event_Thread_run_cancelled
-
-module Assistant_stream_event_Thread_run_expired =
-  Schemas_assistants.Assistant_stream_event_Thread_run_expired
-
-module Run_step_object_type = Schemas_assistants.Run_step_object_type
-module Run_step_object_status = Schemas_assistants.Run_step_object_status
-
-module Run_step_details_message_creation_object_message_creation =
-  Schemas_assistants.Run_step_details_message_creation_object_message_creation
-
-module Run_step_details_message_creation_object =
-  Schemas_assistants.Run_step_details_message_creation_object
-
-module Run_step_details_tool_calls_code_output_logs_object =
-  Schemas_assistants.Run_step_details_tool_calls_code_output_logs_object
-
-module Run_step_details_tool_calls_code_output_image_object_image =
-  Schemas_assistants.Run_step_details_tool_calls_code_output_image_object_image
-
-module Run_step_details_tool_calls_code_output_image_object =
-  Schemas_assistants.Run_step_details_tool_calls_code_output_image_object
-
-module Run_step_details_tool_calls_code_object_code_interpreter_outputs_item =
-  Schemas_assistants
-  .Run_step_details_tool_calls_code_object_code_interpreter_outputs_item
-
-module Run_step_details_tool_calls_code_object_code_interpreter =
-  Schemas_assistants.Run_step_details_tool_calls_code_object_code_interpreter
-
-module Run_step_details_tool_calls_code_object =
-  Schemas_assistants.Run_step_details_tool_calls_code_object
-
-module Run_step_details_tool_calls_file_search_ranking_options_object =
-  Schemas_assistants
-  .Run_step_details_tool_calls_file_search_ranking_options_object
-
-module Run_step_details_tool_calls_file_search_result_object_content_item =
-  Schemas_assistants
-  .Run_step_details_tool_calls_file_search_result_object_content_item
-
-module Run_step_details_tool_calls_file_search_result_object =
-  Schemas_assistants.Run_step_details_tool_calls_file_search_result_object
-
-module Run_step_details_tool_calls_file_search_object_file_search =
-  Schemas_assistants.Run_step_details_tool_calls_file_search_object_file_search
-
-module Run_step_details_tool_calls_file_search_object =
-  Schemas_assistants.Run_step_details_tool_calls_file_search_object
-
-module Run_step_details_tool_calls_function_object_function =
-  Schemas_assistants.Run_step_details_tool_calls_function_object_function
-
-module Run_step_details_tool_calls_function_object =
-  Schemas_assistants.Run_step_details_tool_calls_function_object
-
-module Run_step_details_tool_calls_object_tool_calls_item =
-  Schemas_assistants.Run_step_details_tool_calls_object_tool_calls_item
-
-module Run_step_details_tool_calls_object =
-  Schemas_assistants.Run_step_details_tool_calls_object
-
-module Run_step_object_step_details =
-  Schemas_assistants.Run_step_object_step_details
-
-module Run_step_object_last_error_code =
-  Schemas_assistants.Run_step_object_last_error_code
-
-module Run_step_object_last_error =
-  Schemas_assistants.Run_step_object_last_error
-
-module Run_step_completion_usage = Schemas_assistants.Run_step_completion_usage
-module Run_step_object = Schemas_assistants.Run_step_object
-
-module Assistant_stream_event_Thread_run_step_created =
-  Schemas_assistants.Assistant_stream_event_Thread_run_step_created
-
-module Assistant_stream_event_Thread_run_step_in_progress =
-  Schemas_assistants.Assistant_stream_event_Thread_run_step_in_progress
-
-module Run_step_delta_step_details_message_creation_object_message_creation =
-  Schemas_assistants
-  .Run_step_delta_step_details_message_creation_object_message_creation
-
-module Run_step_delta_step_details_message_creation_object =
-  Schemas_assistants.Run_step_delta_step_details_message_creation_object
-
-module Run_step_delta_step_details_tool_calls_code_output_logs_object =
-  Schemas_assistants
-  .Run_step_delta_step_details_tool_calls_code_output_logs_object
-
-module Run_step_delta_step_details_tool_calls_code_output_image_object_image =
-  Schemas_assistants
-  .Run_step_delta_step_details_tool_calls_code_output_image_object_image
-
-module Run_step_delta_step_details_tool_calls_code_output_image_object =
-  Schemas_assistants
-  .Run_step_delta_step_details_tool_calls_code_output_image_object
-
-module
-  Run_step_delta_step_details_tool_calls_code_object_code_interpreter_outputs_item =
-  Schemas_assistants
-  .Run_step_delta_step_details_tool_calls_code_object_code_interpreter_outputs_item
-
-module Run_step_delta_step_details_tool_calls_code_object_code_interpreter =
-  Schemas_assistants
-  .Run_step_delta_step_details_tool_calls_code_object_code_interpreter
-
-module Run_step_delta_step_details_tool_calls_code_object =
-  Schemas_assistants.Run_step_delta_step_details_tool_calls_code_object
-
-module Run_step_delta_step_details_tool_calls_file_search_object =
-  Schemas_assistants.Run_step_delta_step_details_tool_calls_file_search_object
-
-module Run_step_delta_step_details_tool_calls_function_object_function =
-  Schemas_assistants
-  .Run_step_delta_step_details_tool_calls_function_object_function
-
-module Run_step_delta_step_details_tool_calls_function_object =
-  Schemas_assistants.Run_step_delta_step_details_tool_calls_function_object
-
-module Run_step_delta_step_details_tool_calls_object_tool_calls_item =
-  Schemas_assistants
-  .Run_step_delta_step_details_tool_calls_object_tool_calls_item
-
-module Run_step_delta_step_details_tool_calls_object =
-  Schemas_assistants.Run_step_delta_step_details_tool_calls_object
-
-module Run_step_delta_object_delta_step_details =
-  Schemas_assistants.Run_step_delta_object_delta_step_details
-
-module Run_step_delta_object_delta =
-  Schemas_assistants.Run_step_delta_object_delta
-
-module Run_step_delta_object = Schemas_assistants.Run_step_delta_object
-
-module Assistant_stream_event_Thread_run_step_delta =
-  Schemas_assistants.Assistant_stream_event_Thread_run_step_delta
-
-module Assistant_stream_event_Thread_run_step_completed =
-  Schemas_assistants.Assistant_stream_event_Thread_run_step_completed
-
-module Assistant_stream_event_Thread_run_step_failed =
-  Schemas_assistants.Assistant_stream_event_Thread_run_step_failed
-
-module Assistant_stream_event_Thread_run_step_cancelled =
-  Schemas_assistants.Assistant_stream_event_Thread_run_step_cancelled
-
-module Assistant_stream_event_Thread_run_step_expired =
-  Schemas_assistants.Assistant_stream_event_Thread_run_step_expired
-
-module Message_object_status = Schemas_assistants.Message_object_status
-
-module Message_object_incomplete_details_reason =
-  Schemas_assistants.Message_object_incomplete_details_reason
-
-module Message_object_incomplete_details =
-  Schemas_assistants.Message_object_incomplete_details
-
-module Message_object_role = Schemas_assistants.Message_object_role
-
-module Message_content_image_file_object_image_file_detail =
-  Schemas_assistants.Message_content_image_file_object_image_file_detail
-
-module Message_content_image_file_object_image_file =
-  Schemas_assistants.Message_content_image_file_object_image_file
-
-module Message_content_image_file_object =
-  Schemas_assistants.Message_content_image_file_object
-
-module Message_content_image_url_object_image_url_detail =
-  Schemas_assistants_2.Message_content_image_url_object_image_url_detail
-
-module Message_content_image_url_object_image_url =
-  Schemas_assistants_2.Message_content_image_url_object_image_url
-
-module Message_content_image_url_object =
-  Schemas_assistants_2.Message_content_image_url_object
-
-module Message_content_text_annotations_file_citation_object_file_citation =
-  Schemas_assistants_2
-  .Message_content_text_annotations_file_citation_object_file_citation
-
-module Message_content_text_annotations_file_citation_object =
-  Schemas_assistants_2.Message_content_text_annotations_file_citation_object
-
-module Message_content_text_annotations_file_path_object_file_path =
-  Schemas_assistants_2
-  .Message_content_text_annotations_file_path_object_file_path
-
-module Message_content_text_annotations_file_path_object =
-  Schemas_assistants_2.Message_content_text_annotations_file_path_object
-
-module Message_content_text_object_text_annotations_item =
-  Schemas_assistants_2.Message_content_text_object_text_annotations_item
-
-module Message_content_text_object_text =
-  Schemas_assistants_2.Message_content_text_object_text
-
-module Message_content_text_object =
-  Schemas_assistants_2.Message_content_text_object
-
-module Message_content_refusal_object =
-  Schemas_assistants_2.Message_content_refusal_object
-
-module Message_object_content_item =
-  Schemas_assistants_2.Message_object_content_item
-
-module Message_object_attachments_item_tools_item =
-  Schemas_assistants_2.Message_object_attachments_item_tools_item
-
-module Message_object_attachments_item =
-  Schemas_assistants_2.Message_object_attachments_item
-
-module Message_object = Schemas_assistants_2.Message_object
-
-module Assistant_stream_event_Thread_message_created =
-  Schemas_assistants_2.Assistant_stream_event_Thread_message_created
-
-module Assistant_stream_event_Thread_message_in_progress =
-  Schemas_assistants_2.Assistant_stream_event_Thread_message_in_progress
-
-module Message_delta_content_image_file_object_image_file =
-  Schemas_assistants_2.Message_delta_content_image_file_object_image_file
-
-module Message_delta_content_image_file_object =
-  Schemas_assistants_2.Message_delta_content_image_file_object
-
-module Message_delta_content_text_annotations_file_citation_object_file_citation =
-  Schemas_assistants_2
-  .Message_delta_content_text_annotations_file_citation_object_file_citation
-
-module Message_delta_content_text_annotations_file_citation_object =
-  Schemas_assistants_2
-  .Message_delta_content_text_annotations_file_citation_object
-
-module Message_delta_content_text_annotations_file_path_object_file_path =
-  Schemas_assistants_2
-  .Message_delta_content_text_annotations_file_path_object_file_path
-
-module Message_delta_content_text_annotations_file_path_object =
-  Schemas_assistants_2.Message_delta_content_text_annotations_file_path_object
-
-module Message_delta_content_text_object_text_annotations_item =
-  Schemas_assistants_2.Message_delta_content_text_object_text_annotations_item
-
-module Message_delta_content_text_object_text =
-  Schemas_assistants_2.Message_delta_content_text_object_text
-
-module Message_delta_content_text_object =
-  Schemas_assistants_2.Message_delta_content_text_object
-
-module Message_delta_content_refusal_object =
-  Schemas_assistants_2.Message_delta_content_refusal_object
-
-module Message_delta_content_image_url_object_image_url_detail =
-  Schemas_assistants_2.Message_delta_content_image_url_object_image_url_detail
-
-module Message_delta_content_image_url_object_image_url =
-  Schemas_assistants_2.Message_delta_content_image_url_object_image_url
-
-module Message_delta_content_image_url_object =
-  Schemas_assistants_2.Message_delta_content_image_url_object
-
-module Message_delta_object_delta_content_item =
-  Schemas_assistants_2.Message_delta_object_delta_content_item
-
-module Message_delta_object_delta =
-  Schemas_assistants_2.Message_delta_object_delta
-
-module Message_delta_object = Schemas_assistants_2.Message_delta_object
-
-module Assistant_stream_event_Thread_message_delta =
-  Schemas_assistants_2.Assistant_stream_event_Thread_message_delta
-
-module Assistant_stream_event_Thread_message_completed =
-  Schemas_assistants_2.Assistant_stream_event_Thread_message_completed
-
-module Assistant_stream_event_Thread_message_incomplete =
-  Schemas_assistants_2.Assistant_stream_event_Thread_message_incomplete
-
-module Misalignment_steer = Schemas_ea75698b.Misalignment_steer
-
-module Misalignment_error_details_resource =
-  Schemas_ea75698b.Misalignment_error_details_resource
-
-module Error = Schemas_assistants_2.Error
-module Error_event = Schemas_assistants_2.Error_event
-module Done_event = Schemas_assistants_2.Done_event
-module Assistant_stream_event = Schemas_assistants_2.Assistant_stream_event
 module Audio_response_format = Schemas_audio.Audio_response_format
 module Audit_log_event_type = Schemas_audit_logs.Audit_log_event_type
 module Audit_log_project = Schemas_audit_logs.Audit_log_project
@@ -995,7 +580,7 @@ module Apply_patch_tool_param = Schemas_0b35448c.Apply_patch_tool_param
 module Tool = Schemas_0b35448c.Tool
 module Tool_search_output = Schemas_b79fe0b1.Tool_search_output
 module Additional_tools = Schemas_b79fe0b1.Additional_tools
-module Reasoning_effort = Schemas_04da7a11.Reasoning_effort
+module Reasoning_effort = Schemas_9c3a34cc.Reasoning_effort
 
 module Response_configuration_update_reasoning =
   Schemas_b79fe0b1.Response_configuration_update_reasoning
@@ -1100,33 +685,6 @@ module Custom_tool_call_output_output =
 module Custom_tool_call_output = Schemas_b79fe0b1_2.Custom_tool_call_output
 module Conversation_item = Schemas_conversations.Conversation_item
 module Conversation_item_list = Schemas_conversations.Conversation_item_list
-
-module
-  Create_thread_request_tool_resources_file_search_vector_stores_item_chunking_strategy_Static_static =
-  Schemas_assistants_2
-  .Create_thread_request_tool_resources_file_search_vector_stores_item_chunking_strategy_Static_static
-
-module
-  Create_thread_request_tool_resources_file_search_vector_stores_item_chunking_strategy_Static =
-  Schemas_assistants_2
-  .Create_thread_request_tool_resources_file_search_vector_stores_item_chunking_strategy_Static
-
-module
-  Create_thread_request_tool_resources_file_search_vector_stores_item_chunking_strategy =
-  Schemas_assistants_2
-  .Create_thread_request_tool_resources_file_search_vector_stores_item_chunking_strategy
-
-module Create_thread_request_tool_resources_file_search_vector_stores_item =
-  Schemas_assistants_2
-  .Create_thread_request_tool_resources_file_search_vector_stores_item
-
-module Create_assistant_request_tool_resources_file_search =
-  Schemas_assistants_2.Create_assistant_request_tool_resources_file_search
-
-module Create_assistant_request_tool_resources =
-  Schemas_assistants_2.Create_assistant_request_tool_resources
-
-module Create_assistant_request = Schemas_assistants_2.Create_assistant_request
 
 module Create_batch_request_endpoint =
   Schemas_batch.Create_batch_request_endpoint
@@ -1263,8 +821,11 @@ module Web_search_context_size = Schemas_chat.Web_search_context_size
 module Create_chat_completion_request_web_search_options =
   Schemas_chat.Create_chat_completion_request_web_search_options
 
-module Response_format_json_schema_2 =
-  Schemas_d1cc2fff.Response_format_json_schema_2
+module Response_format_json_schema_json_schema =
+  Schemas_d1cc2fff.Response_format_json_schema_json_schema
+
+module Response_format_json_schema =
+  Schemas_d1cc2fff.Response_format_json_schema
 
 module Create_chat_completion_request_response_format =
   Schemas_chat.Create_chat_completion_request_response_format
@@ -1294,6 +855,7 @@ module Prediction_content = Schemas_chat.Prediction_content
 module Chat_completion_stream_options =
   Schemas_981af91c.Chat_completion_stream_options
 
+module Function_object = Schemas_d1cc2fff.Function_object
 module Chat_completion_tool = Schemas_chat.Chat_completion_tool
 
 module Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax =
@@ -1326,6 +888,9 @@ module Chat_completion_allowed_tools =
 
 module Chat_completion_allowed_tools_choice =
   Schemas_chat.Chat_completion_allowed_tools_choice
+
+module Chat_completion_named_tool_choice_function =
+  Schemas_chat.Chat_completion_named_tool_choice_function
 
 module Chat_completion_named_tool_choice =
   Schemas_chat.Chat_completion_named_tool_choice
@@ -1740,21 +1305,6 @@ module Create_image_request_background =
 module Create_image_request_style = Schemas_images.Create_image_request_style
 module Create_image_request = Schemas_images.Create_image_request
 
-module Create_message_request_role =
-  Schemas_assistants_2.Create_message_request_role
-
-module Message_request_content_text_object =
-  Schemas_assistants_2.Message_request_content_text_object
-
-module Create_message_request_content_array_of_content_parts_item =
-  Schemas_assistants_2
-  .Create_message_request_content_array_of_content_parts_item
-
-module Create_message_request_content =
-  Schemas_assistants_2.Create_message_request_content
-
-module Create_message_request = Schemas_assistants_2.Create_message_request
-
 module Create_moderation_request_input_3_item_Image_url_image_url =
   Schemas_moderations.Create_moderation_request_input_3_item_Image_url_image_url
 
@@ -1990,14 +1540,6 @@ module Conversation_param = Schemas_responses.Conversation_param
 module Context_management_param = Schemas_responses.Context_management_param
 module Create_response = Schemas_responses.Create_response
 
-module Create_run_request_truncation_strategy =
-  Schemas_assistants_2.Create_run_request_truncation_strategy
-
-module Create_run_request_tool_choice =
-  Schemas_assistants_2.Create_run_request_tool_choice
-
-module Create_run_request = Schemas_assistants_2.Create_run_request
-
 module Create_speech_request_voice_3 =
   Schemas_audio.Create_speech_request_voice_3
 
@@ -2024,20 +1566,6 @@ module Spend_alert_notification_channel =
   Schemas_spend_alerts.Spend_alert_notification_channel
 
 module Create_spend_alert_body = Schemas_spend_alerts.Create_spend_alert_body
-
-module Create_thread_request_tool_resources_file_search =
-  Schemas_assistants_2.Create_thread_request_tool_resources_file_search
-
-module Create_thread_request_tool_resources =
-  Schemas_assistants_2.Create_thread_request_tool_resources
-
-module Create_thread_request = Schemas_assistants_2.Create_thread_request
-
-module Create_thread_and_run_request_tool_resources =
-  Schemas_assistants_2.Create_thread_and_run_request_tool_resources
-
-module Create_thread_and_run_request =
-  Schemas_assistants_2.Create_thread_and_run_request
 
 module Transcription_diarized_segment =
   Schemas_audio.Transcription_diarized_segment
@@ -2128,9 +1656,6 @@ module Create_vector_store_request =
 
 module Create_voice_prompt_request = Schemas_audio.Create_voice_prompt_request
 
-module Delete_assistant_response =
-  Schemas_assistants_2.Delete_assistant_response
-
 module Delete_certificate_response =
   Schemas_certificates.Delete_certificate_response
 
@@ -2139,9 +1664,7 @@ module Delete_file_response = Schemas_files.Delete_file_response
 module Delete_fine_tuning_checkpoint_permission_response =
   Schemas_fine_tuning.Delete_fine_tuning_checkpoint_permission_response
 
-module Delete_message_response = Schemas_assistants_2.Delete_message_response
 module Delete_model_response = Schemas_models.Delete_model_response
-module Delete_thread_response = Schemas_assistants_2.Delete_thread_response
 
 module Delete_vector_store_file_response =
   Schemas_vector_stores.Delete_vector_store_file_response
@@ -2649,23 +2172,9 @@ module Live_session_create_response_transport =
 module Live_session_create_response =
   Schemas_live_2.Live_session_create_response
 
-module Modify_assistant_request_tool_resources_code_interpreter =
-  Schemas_assistants_2.Modify_assistant_request_tool_resources_code_interpreter
-
-module Modify_assistant_request_tool_resources_file_search =
-  Schemas_assistants_2.Modify_assistant_request_tool_resources_file_search
-
-module Modify_assistant_request_tool_resources =
-  Schemas_assistants_2.Modify_assistant_request_tool_resources
-
-module Modify_assistant_request = Schemas_assistants_2.Modify_assistant_request
-
 module Modify_certificate_request =
   Schemas_certificates.Modify_certificate_request
 
-module Modify_message_request = Schemas_assistants_2.Modify_message_request
-module Modify_run_request = Schemas_assistants_2.Modify_run_request
-module Modify_thread_request = Schemas_assistants_2.Modify_thread_request
 module Open_ai_file_purpose = Schemas_8a6eba1c.Open_ai_file_purpose
 module Open_ai_file_status = Schemas_8a6eba1c.Open_ai_file_status
 module Open_ai_file = Schemas_8a6eba1c.Open_ai_file
@@ -3067,6 +2576,11 @@ module Response_truncation = Schemas_responses.Response_truncation
 module Response_status = Schemas_responses.Response_status
 module Access_programs_body = Schemas_responses.Access_programs_body
 module Response_error_code = Schemas_responses.Response_error_code
+module Misalignment_steer = Schemas_a8ee006d.Misalignment_steer
+
+module Misalignment_error_details_resource =
+  Schemas_a8ee006d.Misalignment_error_details_resource
+
 module Response_error = Schemas_responses.Response_error
 
 module Response_incomplete_details_reason =
@@ -3305,12 +2819,6 @@ module Run_grader_response_metadata =
   Schemas_fine_tuning.Run_grader_response_metadata
 
 module Run_grader_response = Schemas_fine_tuning.Run_grader_response
-
-module Submit_tool_outputs_run_request_tool_outputs_item =
-  Schemas_assistants_2.Submit_tool_outputs_run_request_tool_outputs_item
-
-module Submit_tool_outputs_run_request =
-  Schemas_assistants_2.Submit_tool_outputs_run_request
 
 module Toggle_certificates_request =
   Schemas_certificates.Toggle_certificates_request

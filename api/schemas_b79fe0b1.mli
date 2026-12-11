@@ -1539,14 +1539,14 @@ end
 @canonical Openai_api.Response_configuration_update_reasoning *)
 module Response_configuration_update_reasoning : sig
   type t = {
-    effort : Schemas_04da7a11.Reasoning_effort.t option;
+    effort : Schemas_9c3a34cc.Reasoning_effort.t option;
         (** The reasoning effort used for subsequent responses until another configuration update replaces it. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : ?effort:Schemas_04da7a11.Reasoning_effort.t -> unit -> t
+  val make : ?effort:Schemas_9c3a34cc.Reasoning_effort.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 

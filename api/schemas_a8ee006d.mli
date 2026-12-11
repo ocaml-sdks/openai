@@ -15,7 +15,7 @@ module Misalignment_steer : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [misalignment] member of {!Openai_api.Error.t}.
+(** Type of the [misalignment] member of {!Openai_api.Response_error.t}.
 
 @canonical Openai_api.Misalignment_error_details_resource *)
 module Misalignment_error_details_resource : sig

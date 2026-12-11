@@ -1041,7 +1041,7 @@ end
 module Reasoning = struct
   type t = {
     mode : string option;
-    effort : Schemas_04da7a11.Reasoning_effort.t option option;
+    effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
     summary : Reasoning_summary.t option option;
     context : Reasoning_context.t option option;
     generate_summary : Reasoning_generate_summary.t option option;
@@ -1055,7 +1055,7 @@ module Reasoning = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.mode)
     |> Jsont.Object.mem "effort"
-         (Openapi_runtime.nullable Schemas_04da7a11.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.effort)
     |> Jsont.Object.mem "summary"
@@ -2981,7 +2981,7 @@ module Response_error = struct
     param : string option;
     code : Response_error_code.t;
     message : string;
-    misalignment : Schemas_ea75698b.Misalignment_error_details_resource.t option;
+    misalignment : Schemas_a8ee006d.Misalignment_error_details_resource.t option;
   }
 
   let jsont =
@@ -3000,7 +3000,7 @@ module Response_error = struct
          ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
     |> Jsont.Object.mem "misalignment"
          (Jsont.option
-            Schemas_ea75698b.Misalignment_error_details_resource.jsont)
+            Schemas_a8ee006d.Misalignment_error_details_resource.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.misalignment)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

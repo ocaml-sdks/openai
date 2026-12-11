@@ -10,7 +10,9 @@ The first version.
   ...), with a type and a jsont codec for each schema, and the events of
   streams. Lists come a page at a time, in the four ways the API pages
   them. Operations whose identifiers run their words together get names
-  from their path (`Organization.list_external_keys`).
+  from their path (`Organization.list_external_keys`). The Assistants
+  API (assistants, threads and runs), which OpenAI shut down on
+  2026-08-26, is left out, though the specification still has it.
 - `openai-api.stream`, `Openai_stream`: decoders that rebuild a chat
   completion from its chunks, tool calls included, and give the response
   that ends a Responses stream; the audio of streamed speech, the

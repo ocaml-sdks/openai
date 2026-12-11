@@ -14,9 +14,9 @@ module Error_2 = Schemas_videos.Error_2
 module Image_ref_param_2 = Schemas_videos.Image_ref_param_2
 
 module Misalignment_error_details_resource =
-  Schemas_ea75698b.Misalignment_error_details_resource
+  Schemas_a8ee006d.Misalignment_error_details_resource
 
-module Misalignment_steer = Schemas_ea75698b.Misalignment_steer
+module Misalignment_steer = Schemas_a8ee006d.Misalignment_steer
 module Order_enum = Schemas_cd0e6969.Order_enum
 module Video_character_resource = Schemas_videos.Video_character_resource
 module Video_content_variant = Schemas_videos.Video_content_variant

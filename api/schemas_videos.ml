@@ -51,7 +51,7 @@ module Error_2 = struct
     param : string option;
     message : string;
     headers : string Openapi_runtime.String_map.t option;
-    misalignment : Schemas_ea75698b.Misalignment_error_details_resource.t option;
+    misalignment : Schemas_a8ee006d.Misalignment_error_details_resource.t option;
   }
 
   let jsont =
@@ -74,7 +74,7 @@ module Error_2 = struct
          ~enc:(fun (r : t) -> r.headers)
     |> Jsont.Object.mem "misalignment"
          (Jsont.option
-            Schemas_ea75698b.Misalignment_error_details_resource.jsont)
+            Schemas_a8ee006d.Misalignment_error_details_resource.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.misalignment)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

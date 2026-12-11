@@ -58,7 +58,7 @@ module Error_2 : sig
         (** A human-readable description of the error that was returned. *)
     headers : string Openapi_runtime.String_map.t option;
         (** Headers returned with the original error. These can include Retry-After, Retry-After-Ms, and, on opted-in deployments, x-openai-inference-capacity-reason. *)
-    misalignment : Schemas_ea75698b.Misalignment_error_details_resource.t option;
+    misalignment : Schemas_a8ee006d.Misalignment_error_details_resource.t option;
   }
 
   val jsont : t Jsont.t
@@ -70,7 +70,7 @@ module Error_2 : sig
     ?param:string ->
     message:string ->
     ?headers:string Openapi_runtime.String_map.t ->
-    ?misalignment:Schemas_ea75698b.Misalignment_error_details_resource.t ->
+    ?misalignment:Schemas_a8ee006d.Misalignment_error_details_resource.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
