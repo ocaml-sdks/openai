@@ -1,9 +1,9 @@
 # To do
 
-- `agent_session_stream` has met only the stand-in.
-  `checks/live/agent_check` shows whether the API closes the stream
-  when the session stops (the runners stop reading there either way);
-  it has not been run yet. Still unseen: an `error` event in a session.
+- `checks/live/agent_check` passed on 2026-12-11: the API closes a
+  session's stream as soon as the session is idle, and the idle
+  session had no `usage` and 0 cents `consumed` (floored) for a
+  one-line answer. Still unseen: an `error` event in a session.
 - The Realtime API, over WebSocket, is out of reach of the runners: only
   its REST operations (client secrets, calls) are bound. Its client and
   server events, schemas of the specification, are not generated, since
