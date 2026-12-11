@@ -185,6 +185,11 @@ let ask_agent client ~agent_id question =
   Openai_lwt.agent_session_stream ~on_event:print client op
 ```
 
+A session with no environment (`~type_:None`) runs no hosted sandbox,
+and is billed for its model's tokens. `~spend_control` sets a limit, in
+US cents, at which the session pauses
+(`A.Agents.Session_budget_control_params.make ~limit:5L ()`).
+
 ### Large files
 
 A large file can go in parts, with the Uploads API: up to 64 MB a part,
@@ -318,6 +323,10 @@ The checks:
   parts, which it then deletes. It is billed for the speech, the
   transcription and the image; its first comment names the models and
   the variables that change them.
+- `checks/live/agent_check.exe` streams two short agent sessions, with
+  no environment and a limit of 5 cents each, and deletes them. It is
+  billed for their tokens; its first comment says how the model is
+  chosen.
 
 ## License
 

@@ -1,10 +1,9 @@
 # To do
 
-- `agent_session_stream` has met only the stand-in. A live check would
-  show whether the API closes the stream when the session stops (the
-  runners stop reading there either way), and what an `error` event in
-  a session looks like. A session runs on OpenAI's hosts, so it may cost
-  more than a few tokens: see the pricing first.
+- `agent_session_stream` has met only the stand-in.
+  `checks/live/agent_check` shows whether the API closes the stream
+  when the session stops (the runners stop reading there either way);
+  it has not been run yet. Still unseen: an `error` event in a session.
 - The Realtime API, over WebSocket, is out of reach of the runners: only
   its REST operations (client secrets, calls) are bound. Its client and
   server events, schemas of the specification, are not generated, since
