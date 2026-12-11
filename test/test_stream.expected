@@ -20,6 +20,8 @@ responses, an event of a new type: created, in_progress, output_item.added, cont
   status completed, text "Hi there! How can I assist you today?"
 speech, two pieces of audio: 3 events
   "hello world"
+speech, then [DONE]: 3 events
+  "hello world"
 speech, ended before speech.audio.done: Unexpected: the stream ended before speech.audio.done
 speech, audio that is not base64: Unexpected, data that does not decode
 speech, an error event: Status 200, server_error: The server had an error.

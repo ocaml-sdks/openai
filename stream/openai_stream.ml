@@ -317,7 +317,8 @@ let beta_responses () =
     A.Responses.Beta_response.jsont ()
 
 (* Speech, transcriptions and images: their streams end with an event
-   that has the result, or its last piece. An [error] event, should one
+   that has the result, or its last piece, and may then end with
+   [data: [DONE]], as chat completions do. An [error] event, should one
    come, is an error. *)
 
 let error_event data j =
@@ -331,7 +332,7 @@ let ended_before what =
 
 let speech () =
   let audio = Buffer.create 65536 and finished = ref false in
-  R.Stream.sse (fun (e : Openapi_runtime.Sse.event) ->
+  R.Stream.sse ~stop:"[DONE]" (fun (e : Openapi_runtime.Sse.event) ->
       let ev = typed A.Audio.Create_speech_response_stream_event.jsont e.data in
       (match ev.type_ with
       | Speech_audio_delta d -> (
@@ -353,7 +354,7 @@ let without_type = function
 
 let transcription () =
   let final = ref None in
-  R.Stream.sse (fun (e : Openapi_runtime.Sse.event) ->
+  R.Stream.sse ~stop:"[DONE]" (fun (e : Openapi_runtime.Sse.event) ->
       let ev =
         typed A.Audio.Create_transcription_response_stream_event.jsont e.data
       in
@@ -399,7 +400,7 @@ let images_response completed =
 
 let images_with event_jsont ~kind ~completed () =
   let images = ref [] in
-  R.Stream.sse (fun (e : Openapi_runtime.Sse.event) ->
+  R.Stream.sse ~stop:"[DONE]" (fun (e : Openapi_runtime.Sse.event) ->
       let ev = typed event_jsont e.data in
       (match kind ev with
       | `Completed -> images := parse e.data :: !images

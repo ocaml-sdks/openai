@@ -201,6 +201,10 @@ val upload_in_parts :
 
     Each request is retried as {!val-run}'s. When one fails, or [read]
     does, the upload is cancelled ([Uploads.cancel], whose own failure is
-    ignored), and the call fails with the first error. A part holds
+    ignored), and the call fails with the first error. The API counts
+    every part it receives against [request.bytes]: a part sent again
+    after a retry whose first attempt arrived is refused once the parts
+    would exceed it ([uploaded_bytes_above_specified]), so such an upload
+    fails, and is cancelled, rather than make a wrong file. A part holds
     [part_size] bytes in memory at a time.
     Raises [Invalid_argument] if [part_size] is less than 1. *)

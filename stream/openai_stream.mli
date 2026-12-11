@@ -59,7 +59,7 @@ val beta_responses :
 (** {1 Speech, transcriptions and images}
 
     These streams end with an event that holds the result, or its last
-    piece. Each decoder raises [Openapi_runner.Error] as a [Status] error
+    piece, which a [data: [DONE]] may follow. Each decoder raises [Openapi_runner.Error] as a [Status] error
     when the stream reports an error in an [error] event; as an
     [Unexpected] error when an event is not what the specification
     describes, or when the body ends before the event that ends the

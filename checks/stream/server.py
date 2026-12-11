@@ -17,7 +17,8 @@ for speech). A mismatch is a 400 that says what is wrong.
 Uploads: their parts are put together, in the order of the ids that
 complete them, into a file whose status_details is its contents. The
 second part of a file named bad.bin is refused (400), and so is the
-completion of a file named unfinished.txt. GET
+completion of a file named unfinished.txt, and, as the API does, a
+part beyond the upload's size. GET
 /v1/debug/last-upload is the status of the last upload, such as
 cancelled.
 """
@@ -180,6 +181,12 @@ class Handler(BaseHTTPRequestHandler):
             data = multipart(self.headers["Content-Type"], raw)["data"]
             if up["filename"] == "bad.bin" and len(up["parts"]) == 1:
                 return self.send_json(400, {"error": {"message": "This part is refused.", "type": "invalid_request_error"}})
+            if sum(len(d) for d in up["parts"].values()) + len(data) > up["bytes"]:
+                # As the API answers (seen on 2026-12-11).
+                return self.send_json(400, {"error": {
+                    "message": "Uploaded bytes will exceed the specified file size of %d." % up["bytes"],
+                    "type": "invalid_request_error", "param": "uploaded_bytes",
+                    "code": "uploaded_bytes_above_specified"}})
             pid = "part_%d" % (len(up["parts"]) + 1)
             up["parts"][pid] = data
             return self.send_json(200, {"id": pid, "object": "upload.part", "created_at": 1700000000, "upload_id": up["id"]})

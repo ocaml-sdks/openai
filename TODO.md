@@ -13,14 +13,14 @@
   are. The `websocket` package could
   carry them: its core is a functor over cohttp's I/O, with
   `websocket-lwt-unix` for Lwt; JavaScript has its own WebSocket.
-- The streams of speech, transcriptions and images, and
-  `upload_in_parts`, have met only `checks/stream`'s stand-in, which
-  follows the specification and our reading of it. A live check would
-  confirm the shape of an `error` event in the middle of a stream, the
-  content type of streamed speech, what the API makes of each part's
-  filename and content type, and whether a part sent twice, after a
-  retry, is left out of the file when its id is not given to `complete`.
-  `checks/live/media_check` does that, billed for a short speech, its
-  transcription and an image; it has not been run yet.
+- `checks/live/media_check`, run on 2026-12-11 before the fixes that
+  followed, failed on speech (an event that was not an object: probably
+  a final `data: [DONE]`, which the decoders now accept) and on the image
+  model, which the account did not have (it now picks one the account
+  lists). Run it again to see speech, transcriptions and images live. It
+  showed that uploads in parts work, that files of purpose `assistants`
+  cannot be downloaded, and that the API refuses a part beyond the
+  upload's size. Still unseen: an `error` event in the middle of a
+  stream.
 - `upload_in_parts` sends the parts one after the other; the API takes
   them in parallel too, at the cost of holding several in memory.

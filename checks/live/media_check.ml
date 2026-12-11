@@ -1,24 +1,45 @@
 (* media_check: streamed speech, its transcription, a streamed image and
    uploads in parts, against the live API, with the key in
    OPENAI_API_KEY. Billed: a short speech, its transcription and one
-   low-quality image. The models: OPENAI_CHECK_TTS_MODEL
-   (gpt-4o-mini-tts-2025-12-15 by default), OPENAI_CHECK_TRANSCRIBE_MODEL
-   (gpt-4o-mini-transcribe) and OPENAI_CHECK_IMAGE_MODEL
-   (gpt-image-1-mini). The files that the uploads make are deleted. *)
+   low-quality image. The models are those of OPENAI_CHECK_TTS_MODEL,
+   OPENAI_CHECK_TRANSCRIBE_MODEL and OPENAI_CHECK_IMAGE_MODEL, or else
+   the first of [tts_models], [transcribe_models] and [image_models]
+   below that the account lists. The files that the uploads make are
+   deleted. *)
 
 module A = Openai_api
 
 let ( let* ) = Lwt.bind
-let env name default = Option.value (Sys.getenv_opt name) ~default
-let tts_model = env "OPENAI_CHECK_TTS_MODEL" "gpt-4o-mini-tts-2025-12-15"
 
-let transcribe_model =
-  env "OPENAI_CHECK_TRANSCRIBE_MODEL" "gpt-4o-mini-transcribe"
+(* The models tried, in order ([tts-1] cannot stream events, nor can
+   [whisper-1]). *)
+let tts_models = [ "gpt-4o-mini-tts-2025-12-15"; "gpt-4o-mini-tts" ]
 
-let image_model = env "OPENAI_CHECK_IMAGE_MODEL" "gpt-image-1-mini"
+let transcribe_models =
+  [ "gpt-4o-mini-transcribe"; "gpt-4o-transcribe"; "gpt-transcribe" ]
+
+let image_models =
+  [ "gpt-image-1-mini"; "gpt-image-1"; "gpt-image-1.5"; "gpt-image-2" ]
+
+(* The model of [var], or the first of [preferred] that [available]
+   has, or else the first of [preferred]. *)
+let pick var preferred available =
+  match Sys.getenv_opt var with
+  | Some m -> m
+  | None -> (
+      match List.find_opt (fun m -> List.mem m available) preferred with
+      | Some m -> m
+      | None -> List.hd preferred)
 
 let report name f =
   Lwt.catch f (function
+    | Openai_lwt.Error (Unexpected { body; _ } as e) ->
+        (* The data that did not decode, to see what came. *)
+        Lwt.return
+          (Format.printf "%s: error: %a@.  data: %S@." name
+             Openapi_runner.pp_error e
+             (if String.length body > 300 then String.sub body 0 300 ^ "..."
+              else body))
     | Openai_lwt.Error e ->
         Lwt.return
           (Format.printf "%s: error: %a@." name Openapi_runner.pp_error e)
@@ -51,7 +72,7 @@ let kinds l =
        (fun (k, n) -> if n = 1 then k else Printf.sprintf "%s x%d" k n)
        (go (List.rev l)))
 
-let speech client =
+let speech client ~model =
   let events = ref [] in
   let ct, on_response = content_type () in
   let on_event (e : A.Audio.Create_speech_response_stream_event.t) =
@@ -67,16 +88,15 @@ let speech client =
     Openai_lwt.speech_stream ~on_response ~on_event client
       (A.Audio.create_speech
          ~body:
-           (A.Audio.Create_speech_request.make ~model:tts_model
-              ~input:"Hello from OCaml." ~voice:(String "alloy")
-              ~response_format:Mp3 ~stream_format:Sse ())
+           (A.Audio.Create_speech_request.make ~model ~input:"Hello from OCaml."
+              ~voice:(String "alloy") ~response_format:Mp3 ~stream_format:Sse ())
          ())
   in
-  Printf.printf "speech_stream: %s, events %s, %d bytes of audio\n%!" !ct
-    (kinds !events) (String.length audio);
+  Printf.printf "speech_stream (%s): %s, events %s, %d bytes of audio\n%!" model
+    !ct (kinds !events) (String.length audio);
   Lwt.return audio
 
-let transcription client audio =
+let transcription client ~model audio =
   let events = ref [] in
   let ct, on_response = content_type () in
   let on_event (e : A.Audio.Create_transcription_response_stream_event.t) =
@@ -97,10 +117,10 @@ let transcription client audio =
               ~file:
                 (Openapi_runtime.Multipart.file ~filename:"speech.mp3"
                    ~content_type:"audio/mpeg" audio)
-              ~model:transcribe_model ~stream:true ())
+              ~model ~stream:true ())
          ())
   in
-  Printf.printf "transcription_stream: %s, events %s, %s\n%!" !ct
+  Printf.printf "transcription_stream (%s): %s, events %s, %s\n%!" model !ct
     (kinds !events)
     (match t with
     | Create_transcription_response_json j ->
@@ -109,7 +129,7 @@ let transcription client audio =
     | _ -> "another kind of transcription");
   Lwt.return_unit
 
-let image client =
+let image client ~model =
   let events = ref [] in
   let ct, on_response = content_type () in
   let on_event (e : A.Images.Image_gen_stream_event.t) =
@@ -126,8 +146,8 @@ let image client =
       (A.Images.create
          ~body:
            (A.Images.Create_image_request.make ~prompt:"A small red circle"
-              ~model:image_model ~quality:Low ~size:"1024x1024"
-              ~partial_images:1 ~stream:true ())
+              ~model ~quality:Low ~size:"1024x1024" ~partial_images:1
+              ~stream:true ())
          ())
   in
   let png (i : A.Images.Image.t) =
@@ -144,7 +164,8 @@ let image client =
     | Some (Error e) -> "not base64: " ^ e
     | None -> "no b64_json"
   in
-  Printf.printf "image_stream: %s, events %s, %s, %s\n%!" !ct (kinds !events)
+  Printf.printf "image_stream (%s): %s, events %s, %s, %s\n%!" model !ct
+    (kinds !events)
     (String.concat "; " (List.map png (Option.value r.data ~default:[])))
     (match r.usage with Some _ -> "usage" | None -> "no usage");
   Lwt.return_unit
@@ -209,62 +230,69 @@ let upload client =
     downloaded deleted;
   Lwt.return_unit
 
-(* A part sent twice, as after a retry whose first attempt arrived: the
-   upload is completed with the second only. *)
+(* A part sent twice, as after a retry whose first attempt arrived:
+   the API refuses the parts beyond the upload's size. *)
 let part_twice client =
   let* (u : A.Uploads.Upload.t) =
     Openai_lwt.run client (A.Uploads.create ~body:(request ~bytes:4) ())
   in
-  let add data =
-    Lwt.map
-      (fun (p : A.Uploads.Upload_part.t) -> p.id)
-      (Openai_lwt.run client
-         (A.Uploads.add_part ~upload_id:u.id
-            ~body:
-              (A.Uploads.Add_part_body.make
-                 ~data:
-                   (Openapi_runtime.Multipart.file ~filename:"upload-check.txt"
-                      ~content_type:"application/octet-stream" data)
-                 ())
-            ()))
+  let add () =
+    Openai_lwt.run client
+      (A.Uploads.add_part ~upload_id:u.id
+         ~body:
+           (A.Uploads.Add_part_body.make
+              ~data:
+                (Openapi_runtime.Multipart.file ~filename:"upload-check.txt"
+                   ~content_type:"application/octet-stream" "AAAA")
+              ())
+         ())
   in
-  let* _first = add "AAAA" in
-  let* second = add "BBBB" in
-  let* (c : A.Uploads.Upload.t) =
+  let* _ = add () in
+  let* again =
     Lwt.catch
-      (fun () ->
-        Openai_lwt.run client
-          (A.Uploads.complete ~upload_id:u.id
-             ~body:
-               (A.Uploads.Complete_upload_request.make ~part_ids:[ second ] ())
-             ()))
-      (fun e ->
-        let* _ =
-          Lwt.catch
-            (fun () ->
-              Lwt.map ignore
-                (Openai_lwt.run client (A.Uploads.cancel ~upload_id:u.id ())))
-            (fun _ -> Lwt.return_unit)
-        in
-        Lwt.fail e)
+      (fun () -> Lwt.map (fun _ -> "accepted") (add ()))
+      (function
+        | Openai_lwt.Error (Status { code = Some c; _ }) ->
+            Lwt.return ("refused, " ^ c)
+        | Openai_lwt.Error e ->
+            Lwt.return
+              (Format.asprintf "refused (%a)" Openapi_runner.pp_error e)
+        | e -> Lwt.fail e)
   in
-  let* deleted = delete client c.file in
-  Printf.printf "a part sent twice: %s, file of %s bytes, %s\n%!"
-    (A.Uploads.Upload_status.to_string c.status)
-    (match c.file with
-    | Some { bytes = Some b; _ } -> string_of_int b
-    | _ -> "?")
-    deleted;
+  let* (c : A.Uploads.Upload.t) =
+    Openai_lwt.run client (A.Uploads.cancel ~upload_id:u.id ())
+  in
+  Printf.printf "a part sent twice: the second time %s; the upload %s\n%!" again
+    (A.Uploads.Upload_status.to_string c.status);
   Lwt.return_unit
 
 let () =
   let client = Openai_lwt.Client.from_env () in
   Lwt_main.run
-    (let* () =
-       report "speech and transcription" (fun () ->
-           let* audio = speech client in
-           transcription client audio)
+    (let* available =
+       Lwt.catch
+         (fun () ->
+           Lwt.map
+             (fun (r : A.Models.List_models_response.t) ->
+               List.map (fun (m : A.Models.Model.t) -> m.id) r.data)
+             (Openai_lwt.run client (A.Models.list ())))
+         (function Openai_lwt.Error _ -> Lwt.return [] | e -> Lwt.fail e)
      in
-     let* () = report "image_stream" (fun () -> image client) in
+     let* () =
+       report "speech and transcription" (fun () ->
+           let* audio =
+             speech client
+               ~model:(pick "OPENAI_CHECK_TTS_MODEL" tts_models available)
+           in
+           transcription client
+             ~model:
+               (pick "OPENAI_CHECK_TRANSCRIBE_MODEL" transcribe_models available)
+             audio)
+     in
+     let* () =
+       report "image_stream" (fun () ->
+           image client
+             ~model:(pick "OPENAI_CHECK_IMAGE_MODEL" image_models available))
+     in
      let* () = report "upload_in_parts" (fun () -> upload client) in
      report "a part sent twice" (fun () -> part_twice client))

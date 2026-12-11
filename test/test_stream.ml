@@ -316,6 +316,9 @@ let () =
   in
   speech "speech, two pieces of audio"
     [ speech_delta "aGVsbG8g"; speech_delta "d29ybGQ="; speech_done ];
+  show "speech, then [DONE]" Openai_stream.speech (Printf.sprintf "%S")
+    (events [ speech_delta "aGVsbG8g"; speech_delta "d29ybGQ="; speech_done ]
+    ^ "data: [DONE]\n\n");
   speech "speech, ended before speech.audio.done" [ speech_delta "aGVsbG8g" ];
   speech "speech, audio that is not base64"
     [ speech_delta "base64-encoded-audio-data" ];
