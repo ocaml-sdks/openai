@@ -1,7 +1,5 @@
 # To do
 
-- The live checks passed on 2026-12-11, but the account had no files, so
-  `models_check` read no page of files after the first.
 - The streamed answers of the other APIs are typed (the events of
   `A.Audio`, `A.Images`, `A.Assistants` and `A.Agents`), but nothing
   rebuilds what they make, as `Openai_stream` does for responses and chat
