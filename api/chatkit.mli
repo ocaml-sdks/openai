@@ -87,6 +87,8 @@ Cancelling prevents new requests from using the issued client secret.
 
 {b Request:} [POST /chatkit/sessions/{session_id}/cancel]
 
+{b Sends:} [OpenAI-Beta: chatkit_beta=v1].
+
 @param session_id Unique identifier for the ChatKit session to cancel. *)
 
 val create_chat_session :
@@ -97,7 +99,9 @@ val create_chat_session :
 
 Create a ChatKit session.
 
-{b Request:} [POST /chatkit/sessions] *)
+{b Request:} [POST /chatkit/sessions]
+
+{b Sends:} [OpenAI-Beta: chatkit_beta=v1]. *)
 
 val list_thread_items :
   thread_id:string ->
@@ -112,6 +116,8 @@ val list_thread_items :
 List items that belong to a ChatKit thread.
 
 {b Request:} [GET /chatkit/threads/{thread_id}/items]
+
+{b Sends:} [OpenAI-Beta: chatkit_beta=v1].
 
 @param thread_id Identifier of the ChatKit thread whose items are requested.
 
@@ -131,6 +137,8 @@ Retrieve a ChatKit thread by its identifier.
 
 {b Request:} [GET /chatkit/threads/{thread_id}]
 
+{b Sends:} [OpenAI-Beta: chatkit_beta=v1].
+
 @param thread_id Identifier of the ChatKit thread to retrieve. *)
 
 val delete_thread :
@@ -140,6 +148,8 @@ val delete_thread :
 Delete a ChatKit thread along with its items and stored attachments.
 
 {b Request:} [DELETE /chatkit/threads/{thread_id}]
+
+{b Sends:} [OpenAI-Beta: chatkit_beta=v1].
 
 @param thread_id Identifier of the ChatKit thread to delete. *)
 
@@ -156,6 +166,8 @@ val list_threads :
 List ChatKit threads with optional pagination and user filters.
 
 {b Request:} [GET /chatkit/threads]
+
+{b Sends:} [OpenAI-Beta: chatkit_beta=v1].
 
 @param limit Maximum number of thread items to return. Defaults to 20.
 

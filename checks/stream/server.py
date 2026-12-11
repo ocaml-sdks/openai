@@ -16,8 +16,9 @@ agent_id) picks the answer:
                /v1/debug/last-agent-stream says, once it is over,
                whether the client closed it first
 Each answer is checked against the request: the key (Authorization:
-Bearer test) and, but for whole, "stream": true ("stream_format": "sse"
-for speech). A mismatch is a 400 that says what is wrong.
+Bearer test), the Agents API's OpenAI-Beta header, and, but for whole,
+"stream": true ("stream_format": "sse" for speech). A mismatch is a 400
+that says what is wrong.
 
 Uploads: their parts are put together, in the order of the ids that
 complete them, into a file whose status_details is its contents. The
@@ -298,6 +299,11 @@ class Handler(BaseHTTPRequestHandler):
             problem = "stream: true"
         if problem:
             return self.send_json(400, {"error": {"message": "not as expected: " + problem, "type": "invalid_request_error"}})
+        if self.path == "/v1/agents/sessions" and self.headers.get("OpenAI-Beta") != "agents=v1":
+            # As the API answers (seen on 2026-12-11).
+            return self.send_json(400, {"error": {
+                "message": "To access the Agents API, set the 'OpenAI-Beta' header to 'agents=v1'.",
+                "type": "invalid_beta", "param": None, "code": "invalid_beta"}})
         if model == "unavailable":
             return self.send_json(503, {"error": {"message": "The engine is currently overloaded.", "type": "server_error"}})
         if self.path == "/v1/chat/completions":

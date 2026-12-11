@@ -80,11 +80,13 @@ let cancel_chat_session ~session_id () =
            Openapi_runtime.path_segment (Stdlib.Fun.id session_id);
            "/cancel";
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "chatkit_beta=v1") ] ])
     ~response:(Openapi_runtime.Json Chat_session_resource.jsont) ()
 
 let create_chat_session ~body () =
   Openapi_runtime.make ~meth:`POST
     ~path:(Stdlib.String.concat "" [ "/chatkit/sessions" ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "chatkit_beta=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Create_chat_session_body.jsont, body))
     ~response:(Openapi_runtime.Json Chat_session_resource.jsont) ()
 
@@ -105,6 +107,7 @@ let list_thread_items ~thread_id ?limit ?order ?after ?before () =
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
            Openapi_runtime.Query.opt "before" Stdlib.Fun.id before;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "chatkit_beta=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -127,6 +130,7 @@ let get_thread ~thread_id () =
            "/chatkit/threads/";
            Openapi_runtime.path_segment (Stdlib.Fun.id thread_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "chatkit_beta=v1") ] ])
     ~response:(Openapi_runtime.Json Thread_resource.jsont) ()
 
 let delete_thread ~thread_id () =
@@ -137,6 +141,7 @@ let delete_thread ~thread_id () =
            "/chatkit/threads/";
            Openapi_runtime.path_segment (Stdlib.Fun.id thread_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "chatkit_beta=v1") ] ])
     ~response:(Openapi_runtime.Json Deleted_thread_resource.jsont) ()
 
 let list_threads ?limit ?order ?after ?before ?user () =
@@ -151,6 +156,7 @@ let list_threads ?limit ?order ?after ?before ?user () =
            Openapi_runtime.Query.opt "before" Stdlib.Fun.id before;
            Openapi_runtime.Query.opt "user" Stdlib.Fun.id user;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "chatkit_beta=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with

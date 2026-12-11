@@ -785,6 +785,7 @@ let list_automations ?limit ?order ?after ?session_id () =
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
            Openapi_runtime.Query.opt "session_id" Stdlib.Fun.id session_id;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -802,6 +803,7 @@ let list_automations ?limit ?order ?after ?session_id () =
 let create_automation ~body () =
   Openapi_runtime.make ~meth:`POST
     ~path:(Stdlib.String.concat "" [ "/agents/automations" ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Create_automation_params.jsont, body))
     ~response:(Openapi_runtime.Json Automation_resource.jsont) ()
 
@@ -813,6 +815,7 @@ let get_automation ~automation_id () =
            "/agents/automations/";
            Openapi_runtime.path_segment (Stdlib.Fun.id automation_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Automation_resource.jsont) ()
 
 let update_automation ~automation_id ~body () =
@@ -823,6 +826,7 @@ let update_automation ~automation_id ~body () =
            "/agents/automations/";
            Openapi_runtime.path_segment (Stdlib.Fun.id automation_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Update_automation_params.jsont, body))
     ~response:(Openapi_runtime.Json Automation_resource.jsont) ()
 
@@ -834,6 +838,7 @@ let delete_automation ~automation_id () =
            "/agents/automations/";
            Openapi_runtime.path_segment (Stdlib.Fun.id automation_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Deleted_automation_resource.jsont) ()
 
 let pause_automation ~automation_id () =
@@ -845,6 +850,7 @@ let pause_automation ~automation_id () =
            Openapi_runtime.path_segment (Stdlib.Fun.id automation_id);
            "/pause";
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Automation_resource.jsont) ()
 
 let resume_automation ~automation_id () =
@@ -856,6 +862,7 @@ let resume_automation ~automation_id () =
            Openapi_runtime.path_segment (Stdlib.Fun.id automation_id);
            "/resume";
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Automation_resource.jsont) ()
 
 let list_automation_invocations ~automation_id ?limit ?order ?after () =
@@ -874,6 +881,7 @@ let list_automation_invocations ~automation_id ?limit ?order ?after () =
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -897,6 +905,7 @@ let create_automation_invocation ~automation_id () =
            Openapi_runtime.path_segment (Stdlib.Fun.id automation_id);
            "/invocations";
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Automation_invocation_resource.jsont) ()
 
 let get_automation_invocation ~automation_id ~invocation_id () =
@@ -909,6 +918,7 @@ let get_automation_invocation ~automation_id ~invocation_id () =
            "/invocations/";
            Openapi_runtime.path_segment (Stdlib.Fun.id invocation_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Automation_invocation_resource.jsont) ()
 
 let list_environments ?limit ?order ?after ?type_ () =
@@ -922,6 +932,7 @@ let list_environments ?limit ?order ?after ?type_ () =
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
            Openapi_runtime.Query.opt "type" Stdlib.Fun.id type_;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -942,6 +953,7 @@ let create_environment ?idempotency_key ~body () =
     ~headers:
       (Stdlib.List.concat
          [
+           [ ("OpenAI-Beta", "agents=v1") ];
            Openapi_runtime.Query.opt "Idempotency-Key" Stdlib.Fun.id
              idempotency_key;
          ])
@@ -957,6 +969,7 @@ let retrieve_environment ~environment_id () =
            "/agents/environments/";
            Openapi_runtime.path_segment (Stdlib.Fun.id environment_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Public_environment_resource.jsont) ()
 
 let list_environment_files ~environment_id ?path ?limit ?order ?page () =
@@ -976,6 +989,7 @@ let list_environment_files ~environment_id ?path ?limit ?order ?page () =
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "page" Stdlib.Fun.id page;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -999,6 +1013,7 @@ let create_environment_file ~environment_id ~body () =
            Openapi_runtime.path_segment (Stdlib.Fun.id environment_id);
            "/files";
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:
       (Openapi_runtime.Json_body (Hosted_environment_file_param.jsont, body))
     ~response:(Openapi_runtime.Json Environment_file_resource.jsont) ()
@@ -1012,6 +1027,7 @@ let list_history_stores ?limit ?page () =
            Openapi_runtime.Query.opt "limit" Stdlib.Int64.to_string limit;
            Openapi_runtime.Query.opt "page" Stdlib.Fun.id page;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1029,6 +1045,7 @@ let list_history_stores ?limit ?page () =
 let create_history_store ~body () =
   Openapi_runtime.make ~meth:`POST
     ~path:(Stdlib.String.concat "" [ "/agents/history_stores" ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Store_params.jsont, body))
     ~response:(Openapi_runtime.Json History_store_resource.jsont) ()
 
@@ -1040,6 +1057,7 @@ let retrieve_history_store ~store_id () =
            "/agents/history_stores/";
            Openapi_runtime.path_segment (Stdlib.Fun.id store_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json History_store_resource.jsont) ()
 
 let update_history_store ~store_id ~body () =
@@ -1050,6 +1068,7 @@ let update_history_store ~store_id ~body () =
            "/agents/history_stores/";
            Openapi_runtime.path_segment (Stdlib.Fun.id store_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Store_params.jsont, body))
     ~response:(Openapi_runtime.Json History_store_resource.jsont) ()
 
@@ -1061,6 +1080,7 @@ let delete_history_store ~store_id () =
            "/agents/history_stores/";
            Openapi_runtime.path_segment (Stdlib.Fun.id store_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Deleted_history_store_resource.jsont) ()
 
 let list_history_store_sessions ~store_id ?limit ?page () =
@@ -1078,6 +1098,7 @@ let list_history_store_sessions ~store_id ?limit ?page () =
            Openapi_runtime.Query.opt "limit" Stdlib.Int64.to_string limit;
            Openapi_runtime.Query.opt "page" Stdlib.Fun.id page;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1101,6 +1122,7 @@ let list_memory_stores ?limit ?page () =
            Openapi_runtime.Query.opt "limit" Stdlib.Int64.to_string limit;
            Openapi_runtime.Query.opt "page" Stdlib.Fun.id page;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1118,6 +1140,7 @@ let list_memory_stores ?limit ?page () =
 let create_memory_store ~body () =
   Openapi_runtime.make ~meth:`POST
     ~path:(Stdlib.String.concat "" [ "/agents/memory_stores" ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Store_params.jsont, body))
     ~response:(Openapi_runtime.Json Memory_store_resource.jsont) ()
 
@@ -1129,6 +1152,7 @@ let retrieve_memory_store ~store_id () =
            "/agents/memory_stores/";
            Openapi_runtime.path_segment (Stdlib.Fun.id store_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Memory_store_resource.jsont) ()
 
 let update_memory_store ~store_id ~body () =
@@ -1139,6 +1163,7 @@ let update_memory_store ~store_id ~body () =
            "/agents/memory_stores/";
            Openapi_runtime.path_segment (Stdlib.Fun.id store_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Store_params.jsont, body))
     ~response:(Openapi_runtime.Json Memory_store_resource.jsont) ()
 
@@ -1157,6 +1182,7 @@ let list_memory_notes ~store_id ?limit ?after () =
            Openapi_runtime.Query.opt "limit" Stdlib.Int64.to_string limit;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1180,6 +1206,7 @@ let create_memory_note ~store_id ~body () =
            Openapi_runtime.path_segment (Stdlib.Fun.id store_id);
            "/notes";
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Create_note_params.jsont, body))
     ~response:(Openapi_runtime.Json Memory_note_resource.jsont) ()
 
@@ -1193,6 +1220,7 @@ let retrieve_memory_note ~store_id ~note_id () =
            "/notes/";
            Openapi_runtime.path_segment (Stdlib.Fun.id note_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Memory_note_resource.jsont) ()
 
 let update_memory_note ~store_id ~note_id ~body () =
@@ -1205,6 +1233,7 @@ let update_memory_note ~store_id ~note_id ~body () =
            "/notes/";
            Openapi_runtime.path_segment (Stdlib.Fun.id note_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Update_note_params.jsont, body))
     ~response:(Openapi_runtime.Json Memory_note_resource.jsont) ()
 
@@ -1221,6 +1250,7 @@ let delete_memory_note ~store_id ~note_id ~expected_revision () =
     ~query:
       (Stdlib.List.concat
          [ [ ("expected_revision", Stdlib.Int64.to_string expected_revision) ] ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Deleted_memory_resource.jsont) ()
 
 let list_session_subagents ~session_id ?limit ?order ?after () =
@@ -1239,6 +1269,7 @@ let list_session_subagents ~session_id ?limit ?order ?after () =
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1263,6 +1294,7 @@ let retrieve_session_subagent ~session_id ~subagent_id () =
            "/subagents/";
            Openapi_runtime.path_segment (Stdlib.Fun.id subagent_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Subagent_resource.jsont) ()
 
 let list_session_subagent_items ~session_id ~subagent_id ?limit ?order ?after ()
@@ -1284,6 +1316,7 @@ let list_session_subagent_items ~session_id ~subagent_id ?limit ?order ?after ()
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1317,6 +1350,7 @@ let list_session_subagent_turns ~session_id ~subagent_id ?limit ?order ?after ()
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1343,6 +1377,7 @@ let retrieve_session_subagent_turn ~session_id ~subagent_id ~turn_id () =
            "/turns/";
            Openapi_runtime.path_segment (Stdlib.Fun.id turn_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Turn_resource.jsont) ()
 
 let list_session_subagent_turn_items ~session_id ~subagent_id ~turn_id ?limit
@@ -1366,6 +1401,7 @@ let list_session_subagent_turn_items ~session_id ~subagent_id ~turn_id ?limit
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1390,6 +1426,7 @@ let list ?limit ?order ?after () =
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1407,6 +1444,7 @@ let list ?limit ?order ?after () =
 let create ~body () =
   Openapi_runtime.make ~meth:`POST
     ~path:(Stdlib.String.concat "" [ "/agents" ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Create_agent_params.jsont, body))
     ~response:(Openapi_runtime.Json Agent_resource.jsont) ()
 
@@ -1415,6 +1453,7 @@ let retrieve ~agent_id () =
     ~path:
       (Stdlib.String.concat ""
          [ "/agents/"; Openapi_runtime.path_segment (Stdlib.Fun.id agent_id) ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Agent_resource.jsont) ()
 
 let update ~agent_id ~body () =
@@ -1422,6 +1461,7 @@ let update ~agent_id ~body () =
     ~path:
       (Stdlib.String.concat ""
          [ "/agents/"; Openapi_runtime.path_segment (Stdlib.Fun.id agent_id) ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Update_agent_params.jsont, body))
     ~response:(Openapi_runtime.Json Agent_resource.jsont) ()
 
@@ -1430,6 +1470,7 @@ let delete ~agent_id () =
     ~path:
       (Stdlib.String.concat ""
          [ "/agents/"; Openapi_runtime.path_segment (Stdlib.Fun.id agent_id) ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Deleted_agent_resource.jsont) ()
 
 let list_environment_templates ?limit ?order ?after () =
@@ -1442,6 +1483,7 @@ let list_environment_templates ?limit ?order ?after () =
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1459,6 +1501,7 @@ let list_environment_templates ?limit ?order ?after () =
 let create_environment_template ~body () =
   Openapi_runtime.make ~meth:`POST
     ~path:(Stdlib.String.concat "" [ "/agents/environments/templates" ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:
       (Openapi_runtime.Json_body (Create_environment_template_params.jsont, body))
     ~response:(Openapi_runtime.Json Environment_template_resource.jsont) ()
@@ -1471,6 +1514,7 @@ let retrieve_environment_template ~environment_template_id () =
            "/agents/environments/templates/";
            Openapi_runtime.path_segment (Stdlib.Fun.id environment_template_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Environment_template_resource.jsont) ()
 
 let update_environment_template ~environment_template_id ~body () =
@@ -1481,6 +1525,7 @@ let update_environment_template ~environment_template_id ~body () =
            "/agents/environments/templates/";
            Openapi_runtime.path_segment (Stdlib.Fun.id environment_template_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:
       (Openapi_runtime.Json_body (Update_environment_template_params.jsont, body))
     ~response:(Openapi_runtime.Json Environment_template_resource.jsont) ()
@@ -1493,6 +1538,7 @@ let delete_environment_template ~environment_template_id () =
            "/agents/environments/templates/";
            Openapi_runtime.path_segment (Stdlib.Fun.id environment_template_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Deleted_environment_template_resource.jsont)
     ()
 
@@ -1510,6 +1556,7 @@ let list_sessions ?limit ?order ?after ?agent_id ?metadata () =
              (Jsont.Object.as_string_map Jsont.string)
              metadata;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1527,6 +1574,7 @@ let list_sessions ?limit ?order ?after ?agent_id ?metadata () =
 let create_session ~body () =
   Openapi_runtime.make ~meth:`POST
     ~path:(Stdlib.String.concat "" [ "/agents/sessions" ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Create_agent_session_params.jsont, body))
     ~response:(Openapi_runtime.Json Session_resource.jsont) ()
 
@@ -1538,6 +1586,7 @@ let retrieve_session ~session_id () =
            "/agents/sessions/";
            Openapi_runtime.path_segment (Stdlib.Fun.id session_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Session_resource.jsont) ()
 
 let update_session ~session_id ~body () =
@@ -1548,6 +1597,7 @@ let update_session ~session_id ~body () =
            "/agents/sessions/";
            Openapi_runtime.path_segment (Stdlib.Fun.id session_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~body:(Openapi_runtime.Json_body (Update_agent_session_params.jsont, body))
     ~response:(Openapi_runtime.Json Session_resource.jsont) ()
 
@@ -1559,6 +1609,7 @@ let delete_session ~session_id () =
            "/agents/sessions/";
            Openapi_runtime.path_segment (Stdlib.Fun.id session_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Deleted_session_resource.jsont) ()
 
 let list_session_artifacts ~session_id ?limit ?order ?after ?environment_id () =
@@ -1579,6 +1630,7 @@ let list_session_artifacts ~session_id ?limit ?order ?after ?environment_id () =
            Openapi_runtime.Query.opt "environment_id" Stdlib.Fun.id
              environment_id;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1603,6 +1655,7 @@ let retrieve_session_artifact ~session_id ~artifact_id () =
            "/artifacts/";
            Openapi_runtime.path_segment (Stdlib.Fun.id artifact_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Session_artifact_resource.jsont) ()
 
 let delete_session_artifact ~session_id ~artifact_id () =
@@ -1615,6 +1668,7 @@ let delete_session_artifact ~session_id ~artifact_id () =
            "/artifacts/";
            Openapi_runtime.path_segment (Stdlib.Fun.id artifact_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Deleted_session_artifact_resource.jsont) ()
 
 let retrieve_session_artifact_content ~session_id ~artifact_id () =
@@ -1628,6 +1682,7 @@ let retrieve_session_artifact_content ~session_id ~artifact_id () =
            Openapi_runtime.path_segment (Stdlib.Fun.id artifact_id);
            "/content";
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:Openapi_runtime.Text ()
 
 let list_session_events ~session_id ?include_obfuscation () =
@@ -1645,6 +1700,7 @@ let list_session_events ~session_id ?include_obfuscation () =
            Openapi_runtime.Query.opt "include_obfuscation" Stdlib.string_of_bool
              include_obfuscation;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:Openapi_runtime.Text ()
 
 let create_session_events ~session_id ?idempotency_key ~body () =
@@ -1659,6 +1715,7 @@ let create_session_events ~session_id ?idempotency_key ~body () =
     ~headers:
       (Stdlib.List.concat
          [
+           [ ("OpenAI-Beta", "agents=v1") ];
            Openapi_runtime.Query.opt "Idempotency-Key" Stdlib.Fun.id
              idempotency_key;
          ])
@@ -1681,6 +1738,7 @@ let list_session_items ~session_id ?limit ?order ?after () =
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1711,6 +1769,7 @@ let list_session_traces ~session_id ?limit ?order ?after () =
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1741,6 +1800,7 @@ let list_session_turns ~session_id ?limit ?order ?after () =
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with
@@ -1765,6 +1825,7 @@ let retrieve_session_turn ~session_id ~turn_id () =
            "/turns/";
            Openapi_runtime.path_segment (Stdlib.Fun.id turn_id);
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~response:(Openapi_runtime.Json Turn_resource.jsont) ()
 
 let list_session_turn_items ~session_id ~turn_id ?limit ?order ?after () =
@@ -1785,6 +1846,7 @@ let list_session_turn_items ~session_id ~turn_id ?limit ?order ?after () =
            Openapi_runtime.Query.opt "order" List_order_param.to_string order;
            Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
          ])
+    ~headers:(Stdlib.List.concat [ [ ("OpenAI-Beta", "agents=v1") ] ])
     ~paging:
       {
         Openapi_runtime.default_paging with

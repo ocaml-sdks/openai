@@ -215,6 +215,16 @@ let profile =
       | "Images" -> [ "ImageGenStreamEvent"; "ImageEditStreamEvent" ]
       | "Agents" -> [ "SessionEvent" ]
       | _ -> []);
+    (* The betas that some groups require: the Agents API answers 400
+       without its header, which the specification shows only in
+       examples, as it does ChatKit's. *)
+    operation_headers =
+      (fun (o : Profile.operation) ->
+        if String.starts_with ~prefix:"/agents" o.path then
+          [ ("OpenAI-Beta", "agents=v1") ]
+        else if String.starts_with ~prefix:"/chatkit" o.path then
+          [ ("OpenAI-Beta", "chatkit_beta=v1") ]
+        else []);
     (* As OpenAI's own SDKs: 408, 409, 429 and 5xx retried, whatever the
        method, unless x-should-retry says otherwise. *)
     retry_rules =

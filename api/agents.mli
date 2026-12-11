@@ -793,6 +793,8 @@ Lists project-owned automations, optionally filtered by target session.
 
 {b Request:} [GET /agents/automations]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param limit The maximum number of resources to return, between 1 and 100. Defaults to 20.
 
 @param order The order in which resources are returned. Defaults to [desc].
@@ -809,7 +811,9 @@ val create_automation :
 
 Saves an active automation without invoking it immediately.
 
-{b Request:} [POST /agents/automations] *)
+{b Request:} [POST /agents/automations]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val get_automation :
   automation_id:string -> unit -> Automation_resource.t Openapi_runtime.op
@@ -817,7 +821,9 @@ val get_automation :
 
 Retrieves a project-owned automation.
 
-{b Request:} [GET /agents/automations/{automation_id}] *)
+{b Request:} [GET /agents/automations/{automation_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val update_automation :
   automation_id:string ->
@@ -828,7 +834,9 @@ val update_automation :
 
 Updates supplied fields; target and metadata replace the whole field.
 
-{b Request:} [POST /agents/automations/{automation_id}] *)
+{b Request:} [POST /agents/automations/{automation_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val delete_automation :
   automation_id:string ->
@@ -838,7 +846,9 @@ val delete_automation :
 
 Deletes the automation and prevents future invocations without deleting its target session.
 
-{b Request:} [DELETE /agents/automations/{automation_id}] *)
+{b Request:} [DELETE /agents/automations/{automation_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val pause_automation :
   automation_id:string -> unit -> Automation_resource.t Openapi_runtime.op
@@ -846,7 +856,9 @@ val pause_automation :
 
 Pauses future scheduled delivery without stopping an active session.
 
-{b Request:} [POST /agents/automations/{automation_id}/pause] *)
+{b Request:} [POST /agents/automations/{automation_id}/pause]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val resume_automation :
   automation_id:string -> unit -> Automation_resource.t Openapi_runtime.op
@@ -854,7 +866,9 @@ val resume_automation :
 
 Resumes scheduled delivery; one-time automations without a pending invocation require a future run_at.
 
-{b Request:} [POST /agents/automations/{automation_id}/resume] *)
+{b Request:} [POST /agents/automations/{automation_id}/resume]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val list_automation_invocations :
   automation_id:string ->
@@ -868,6 +882,8 @@ val list_automation_invocations :
 Lists delivery records for a project-owned automation.
 
 {b Request:} [GET /agents/automations/{automation_id}/invocations]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param limit The maximum number of resources to return, between 1 and 100. Defaults to 20.
 
@@ -883,7 +899,9 @@ val create_automation_invocation :
 
 Queues a manual delivery without changing the saved schedule.
 
-{b Request:} [POST /agents/automations/{automation_id}/invocations] *)
+{b Request:} [POST /agents/automations/{automation_id}/invocations]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val get_automation_invocation :
   automation_id:string ->
@@ -894,7 +912,9 @@ val get_automation_invocation :
 
 Retrieves a delivery record for a project-owned automation.
 
-{b Request:} [GET /agents/automations/{automation_id}/invocations/{invocation_id}] *)
+{b Request:} [GET /agents/automations/{automation_id}/invocations/{invocation_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val list_environments :
   ?limit:int64 ->
@@ -908,6 +928,8 @@ val list_environments :
 Lists OpenAI-hosted environments owned by the authenticated principal. Requires access to the prewarming beta.
 
 {b Request:} [GET /agents/environments]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param limit The maximum number of resources to return, between 1 and 100. Defaults to 20.
 
@@ -928,6 +950,8 @@ Creates an OpenAI-hosted environment before creating a session. Requires access 
 
 {b Request:} [POST /agents/environments]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param idempotency_key Deduplicates creation for 24 hours within the authenticated organization, project, and creator. Retry the same JSON parameters with the same key to retrieve the original environment in its current state. Different parameters or an incomplete hosted creation return 409. Deleted environments are not recreated. After retention expires, the key may create a new environment. Without this header, each request creates a new environment. *)
 
 val retrieve_environment :
@@ -939,6 +963,8 @@ val retrieve_environment :
 Retrieves an execution environment's connection status and safe installed metadata. See {{:https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle} environment lifecycle}.
 
 {b Request:} [GET /agents/environments/{environment_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param environment_id The ID of the environment. *)
 
@@ -955,6 +981,8 @@ val list_environment_files :
 Lists live files on a connected execution environment with optional directory filtering and opaque cursor pagination. See {{:https://developers.openai.com/api/docs/guides/agents-api/environments/files} environment files}.
 
 {b Request:} [GET /agents/environments/{environment_id}/files]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param environment_id The ID of the environment.
 
@@ -977,6 +1005,8 @@ Writes inline bytes or a Files API file, replacing an existing regular file at t
 
 {b Request:} [POST /agents/environments/{environment_id}/files]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param environment_id The ID of the environment. *)
 
 val list_history_stores :
@@ -990,6 +1020,8 @@ List history stores.
 
 {b Request:} [GET /agents/history_stores]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param page Pass the next cursor from the previous page, even if that page was empty. *)
 
 val create_history_store :
@@ -998,7 +1030,9 @@ val create_history_store :
 
 Create a history store.
 
-{b Request:} [POST /agents/history_stores] *)
+{b Request:} [POST /agents/history_stores]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val retrieve_history_store :
   store_id:string -> unit -> History_store_resource.t Openapi_runtime.op
@@ -1006,7 +1040,9 @@ val retrieve_history_store :
 
 Retrieve a history store.
 
-{b Request:} [GET /agents/history_stores/{store_id}] *)
+{b Request:} [GET /agents/history_stores/{store_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val update_history_store :
   store_id:string ->
@@ -1017,7 +1053,9 @@ val update_history_store :
 
 Update a history store name or metadata.
 
-{b Request:} [POST /agents/history_stores/{store_id}] *)
+{b Request:} [POST /agents/history_stores/{store_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val delete_history_store :
   store_id:string -> unit -> Deleted_history_store_resource.t Openapi_runtime.op
@@ -1025,7 +1063,9 @@ val delete_history_store :
 
 Delete a history store without deleting its source sessions.
 
-{b Request:} [DELETE /agents/history_stores/{store_id}] *)
+{b Request:} [DELETE /agents/history_stores/{store_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val list_history_store_sessions :
   store_id:string ->
@@ -1038,6 +1078,8 @@ val list_history_store_sessions :
 List sessions enrolled in a history store.
 
 {b Request:} [GET /agents/history_stores/{store_id}/sessions]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param page Pass the next cursor from the previous page, even if that page was empty. *)
 
@@ -1052,6 +1094,8 @@ List memory stores.
 
 {b Request:} [GET /agents/memory_stores]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param page Pass the next cursor from the previous page, even if that page was empty. *)
 
 val create_memory_store :
@@ -1060,7 +1104,9 @@ val create_memory_store :
 
 Create a memory store.
 
-{b Request:} [POST /agents/memory_stores] *)
+{b Request:} [POST /agents/memory_stores]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val retrieve_memory_store :
   store_id:string -> unit -> Memory_store_resource.t Openapi_runtime.op
@@ -1068,7 +1114,9 @@ val retrieve_memory_store :
 
 Retrieve a memory store.
 
-{b Request:} [GET /agents/memory_stores/{store_id}] *)
+{b Request:} [GET /agents/memory_stores/{store_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val update_memory_store :
   store_id:string ->
@@ -1079,7 +1127,9 @@ val update_memory_store :
 
 Update a memory store.
 
-{b Request:} [POST /agents/memory_stores/{store_id}] *)
+{b Request:} [POST /agents/memory_stores/{store_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val list_memory_notes :
   store_id:string ->
@@ -1091,7 +1141,9 @@ val list_memory_notes :
 
 List memory notes.
 
-{b Request:} [GET /agents/memory_stores/{store_id}/notes] *)
+{b Request:} [GET /agents/memory_stores/{store_id}/notes]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val create_memory_note :
   store_id:string ->
@@ -1102,7 +1154,9 @@ val create_memory_note :
 
 Create a memory note.
 
-{b Request:} [POST /agents/memory_stores/{store_id}/notes] *)
+{b Request:} [POST /agents/memory_stores/{store_id}/notes]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val retrieve_memory_note :
   store_id:string ->
@@ -1113,7 +1167,9 @@ val retrieve_memory_note :
 
 Retrieve a memory note.
 
-{b Request:} [GET /agents/memory_stores/{store_id}/notes/{note_id}] *)
+{b Request:} [GET /agents/memory_stores/{store_id}/notes/{note_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val update_memory_note :
   store_id:string ->
@@ -1125,7 +1181,9 @@ val update_memory_note :
 
 Update a memory note.
 
-{b Request:} [POST /agents/memory_stores/{store_id}/notes/{note_id}] *)
+{b Request:} [POST /agents/memory_stores/{store_id}/notes/{note_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val delete_memory_note :
   store_id:string ->
@@ -1137,7 +1195,9 @@ val delete_memory_note :
 
 Delete a memory note.
 
-{b Request:} [DELETE /agents/memory_stores/{store_id}/notes/{note_id}] *)
+{b Request:} [DELETE /agents/memory_stores/{store_id}/notes/{note_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val list_session_subagents :
   session_id:string ->
@@ -1151,6 +1211,8 @@ val list_session_subagents :
 Lists subagents in a session, including nested and closed subagents. See {{:https://developers.openai.com/api/docs/guides/agents-api/multi-agent} subagent workflows}.
 
 {b Request:} [GET /agents/sessions/{session_id}/subagents]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param session_id The ID of the session.
 
@@ -1171,6 +1233,8 @@ Retrieves a subagent belonging to this session. See {{:https://developers.openai
 
 {b Request:} [GET /agents/sessions/{session_id}/subagents/{subagent_id}]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param session_id The ID of the session.
 
 @param subagent_id The ID of the subagent in this session. *)
@@ -1188,6 +1252,8 @@ val list_session_subagent_items :
 Lists this subagent's own items across all of its turns. See {{:https://developers.openai.com/api/docs/guides/agents-api/multi-agent} subagent workflows}.
 
 {b Request:} [GET /agents/sessions/{session_id}/subagents/{subagent_id}/items]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param session_id The ID of the session.
 
@@ -1213,6 +1279,8 @@ Lists all turns of this subagent, including turns after a resume. See {{:https:/
 
 {b Request:} [GET /agents/sessions/{session_id}/subagents/{subagent_id}/turns]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param session_id The ID of the session.
 
 @param subagent_id The ID of the subagent in this session.
@@ -1235,6 +1303,8 @@ Retrieves a turn belonging to this subagent. See {{:https://developers.openai.co
 
 {b Request:} [GET /agents/sessions/{session_id}/subagents/{subagent_id}/turns/{turn_id}]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param session_id The ID of the session.
 
 @param subagent_id The ID of the subagent in this session.
@@ -1255,6 +1325,8 @@ val list_session_subagent_turn_items :
 Lists items belonging to one turn of this subagent. See {{:https://developers.openai.com/api/docs/guides/agents-api/multi-agent} subagent workflows}.
 
 {b Request:} [GET /agents/sessions/{session_id}/subagents/{subagent_id}/turns/{turn_id}/items]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param session_id The ID of the session.
 
@@ -1280,6 +1352,8 @@ Lists reusable agents in the current project. See {{:https://developers.openai.c
 
 {b Request:} [GET /agents]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param limit The maximum number of resources to return, between 1 and 100. Defaults to 20.
 
 @param order The order in which resources are returned. Defaults to [desc].
@@ -1292,7 +1366,9 @@ val create :
 
 Creates a reusable agent without storing credentials. See {{:https://developers.openai.com/api/docs/guides/agents-api/configuration} agent configuration}.
 
-{b Request:} [POST /agents] *)
+{b Request:} [POST /agents]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val retrieve : agent_id:string -> unit -> Agent_resource.t Openapi_runtime.op
 (** Retrieve an agent.
@@ -1300,6 +1376,8 @@ val retrieve : agent_id:string -> unit -> Agent_resource.t Openapi_runtime.op
 Retrieves a reusable agent by ID. See {{:https://developers.openai.com/api/docs/guides/agents-api/configuration} agent configuration}.
 
 {b Request:} [GET /agents/{agent_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param agent_id The ID of the reusable agent. *)
 
@@ -1314,6 +1392,8 @@ Updates a reusable agent. See {{:https://developers.openai.com/api/docs/guides/a
 
 {b Request:} [POST /agents/{agent_id}]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param agent_id The ID of the reusable agent. *)
 
 val delete :
@@ -1323,6 +1403,8 @@ val delete :
 Deletes a reusable agent. See {{:https://developers.openai.com/api/docs/guides/agents-api/configuration} agent configuration}.
 
 {b Request:} [DELETE /agents/{agent_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param agent_id The ID of the reusable agent. *)
 
@@ -1338,6 +1420,8 @@ Lists reusable environment templates without returning confidential values. See 
 
 {b Request:} [GET /agents/environments/templates]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param limit The maximum number of resources to return, between 1 and 100. Defaults to 20.
 
 @param order The order in which resources are returned. Defaults to [desc].
@@ -1352,7 +1436,9 @@ val create_environment_template :
 
 Creates reusable environment configuration without returning confidential setup commands or environment values. See {{:https://developers.openai.com/api/docs/guides/agents-api/tools#reuse-a-hosted-plugin-setup} reusing a hosted setup}.
 
-{b Request:} [POST /agents/environments/templates] *)
+{b Request:} [POST /agents/environments/templates]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val retrieve_environment_template :
   environment_template_id:string ->
@@ -1363,6 +1449,8 @@ val retrieve_environment_template :
 Retrieves reusable environment configuration without returning confidential values. See {{:https://developers.openai.com/api/docs/guides/agents-api/tools#reuse-a-hosted-plugin-setup} reusing a hosted setup}.
 
 {b Request:} [GET /agents/environments/templates/{environment_template_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param environment_template_id The ID of the reusable environment template. *)
 
@@ -1377,6 +1465,8 @@ Updates reusable environment configuration without returning confidential values
 
 {b Request:} [POST /agents/environments/templates/{environment_template_id}]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param environment_template_id The ID of the reusable environment template. *)
 
 val delete_environment_template :
@@ -1388,6 +1478,8 @@ val delete_environment_template :
 Deletes reusable environment configuration and all confidential template inputs. See {{:https://developers.openai.com/api/docs/guides/agents-api/tools#reuse-a-hosted-plugin-setup} reusing a hosted setup}.
 
 {b Request:} [DELETE /agents/environments/templates/{environment_template_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param environment_template_id The ID of the reusable environment template. *)
 
@@ -1404,6 +1496,8 @@ val list_sessions :
 Lists managed agent sessions using ID-based pagination and the requested sort order. See {{:https://developers.openai.com/api/docs/guides/agents-api/sessions/manage} managing sessions}.
 
 {b Request:} [GET /agents/sessions]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param limit The maximum number of resources to return, between 1 and 100. Defaults to 20.
 
@@ -1423,7 +1517,9 @@ val create_session :
 
 Creates a managed agent session, optionally submits initial input, and returns the session or streams its events when stream is true. See {{:https://developers.openai.com/api/docs/guides/agents-api/sessions} running sessions}.
 
-{b Request:} [POST /agents/sessions] *)
+{b Request:} [POST /agents/sessions]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val retrieve_session :
   session_id:string -> unit -> Session_resource.t Openapi_runtime.op
@@ -1432,6 +1528,8 @@ val retrieve_session :
 Retrieves the current state of a managed agent session. See {{:https://developers.openai.com/api/docs/guides/agents-api/sessions/manage} managing sessions}.
 
 {b Request:} [GET /agents/sessions/{session_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param session_id The ID of the session. *)
 
@@ -1446,6 +1544,8 @@ Updates session tools, vaults, metadata, model, reasoning effort, service tier, 
 
 {b Request:} [POST /agents/sessions/{session_id}]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param session_id The ID of the session. *)
 
 val delete_session :
@@ -1455,6 +1555,8 @@ val delete_session :
 Removes a managed agent session from the public API and returns a deletion confirmation. If backend execution has ended, deletion can cancel a still-open public turn and abandon unpublished outputs. Deletion may stop an active turn. If an active turn prevents deletion, cancel it or wait for it to finish, then retry. Physical cleanup may continue asynchronously. See {{:https://developers.openai.com/api/docs/guides/agents-api/sessions/manage} managing sessions}.
 
 {b Request:} [DELETE /agents/sessions/{session_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param session_id The ID of the session. *)
 
@@ -1471,6 +1573,8 @@ val list_session_artifacts :
 Lists immutable artifacts published by completed hosted session turns. See {{:https://developers.openai.com/api/docs/guides/agents-api/environments/files#openai-hosted-artifacts} session artifacts}.
 
 {b Request:} [GET /agents/sessions/{session_id}/artifacts]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param session_id The ID of the session.
 
@@ -1493,6 +1597,8 @@ Retrieves immutable metadata for one durable session artifact. See {{:https://de
 
 {b Request:} [GET /agents/sessions/{session_id}/artifacts/{artifact_id}]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param session_id The ID of the session that owns the artifact.
 
 @param artifact_id The immutable session artifact ID. *)
@@ -1508,6 +1614,8 @@ Deletes an immutable session artifact without deleting its live environment file
 
 {b Request:} [DELETE /agents/sessions/{session_id}/artifacts/{artifact_id}]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param session_id The ID of the session that owns the artifact.
 
 @param artifact_id The immutable session artifact ID. *)
@@ -1519,6 +1627,8 @@ val retrieve_session_artifact_content :
 Downloads immutable session artifact bytes after the execution environment expires. See {{:https://developers.openai.com/api/docs/guides/agents-api/environments/files#openai-hosted-artifacts} session artifacts}.
 
 {b Request:} [GET /agents/sessions/{session_id}/artifacts/{artifact_id}/content]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param session_id The ID of the session that owns the artifact.
 
@@ -1534,6 +1644,8 @@ val list_session_events :
 Streams live events for an agent session. See {{:https://developers.openai.com/api/docs/guides/agents-api/sessions/events} session events}.
 
 {b Request:} [GET /agents/sessions/{session_id}/events]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param session_id The ID of the session.
 
@@ -1551,6 +1663,8 @@ Submits message, cancellation, tool-result, or computer-use approval-response ev
 
 {b Request:} [POST /agents/sessions/{session_id}/events]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param session_id The ID of the session.
 
 @param idempotency_key An optional client-generated key for message submissions. Retry the same message with the same key and identical input within the 24-hour replay window; a retry replays the original outcome if it is available. After the window expires, a key whose outcome is unavailable may return 409. After a timeout or server error, inspect the session history and items before resubmitting. Use a new key for a new message, or only after confirming the earlier message did not execute. *)
@@ -1567,6 +1681,8 @@ val list_session_items :
 Lists items produced by the session's root agent, including its interactions with subagents. Each subagent has its own item history. See {{:https://developers.openai.com/api/docs/guides/agents-api/observability} inspecting agent output}.
 
 {b Request:} [GET /agents/sessions/{session_id}/items]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param session_id The ID of the session.
 
@@ -1589,6 +1705,8 @@ Lists published root-turn traces as OTLP JSON, ordered by turn creation time and
 
 {b Request:} [GET /agents/sessions/{session_id}/traces]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param session_id The ID of the session.
 
 @param limit The maximum number of resources to return, between 1 and 100. Defaults to 20.
@@ -1610,6 +1728,8 @@ Lists turns by creation time and turn ID. The after cursor is exclusive in the s
 
 {b Request:} [GET /agents/sessions/{session_id}/turns]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param session_id The ID of the session.
 
 @param limit The maximum number of resources to return, between 1 and 100. Defaults to 20.
@@ -1629,6 +1749,8 @@ Retrieves a turn's current status, timestamps, usage, and error. Returns 404 if 
 
 {b Request:} [GET /agents/sessions/{session_id}/turns/{turn_id}]
 
+{b Sends:} [OpenAI-Beta: agents=v1].
+
 @param session_id The ID of the session that owns the turn.
 
 @param turn_id The ID of the turn. *)
@@ -1646,6 +1768,8 @@ val list_session_turn_items :
 Lists items belonging to one root-agent turn, including its interactions with subagents. See {{:https://developers.openai.com/api/docs/guides/agents-api/observability} inspecting agent output}.
 
 {b Request:} [GET /agents/sessions/{session_id}/turns/{turn_id}/items]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
 
 @param session_id The ID of the session that owns the turn.
 
