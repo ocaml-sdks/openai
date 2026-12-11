@@ -20,6 +20,7 @@
   content type of streamed speech, what the API makes of each part's
   filename and content type, and whether a part sent twice, after a
   retry, is left out of the file when its id is not given to `complete`.
-  It costs a little: a short speech, a short transcription and an image.
+  `checks/live/media_check` does that, billed for a short speech, its
+  transcription and an image; it has not been run yet.
 - `upload_in_parts` sends the parts one after the other; the API takes
   them in parallel too, at the cost of holding several in memory.

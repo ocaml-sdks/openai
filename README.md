@@ -286,6 +286,11 @@ The checks:
 - `checks/live/stream_check.exe` streams two short answers, a chat
   completion and a response, which costs a few hundred tokens of the
   model in `OPENAI_CHECK_MODEL`.
+- `checks/live/media_check.exe` streams a short speech, its
+  transcription and a low-quality image, and uploads two small files in
+  parts, which it then deletes. It is billed for the speech, the
+  transcription and the image; its first comment names the models and
+  the variables that change them.
 
 ## License
 

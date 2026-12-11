@@ -1,6 +1,7 @@
 ; Checks against the live API, with a key in OPENAI_API_KEY: run by hand,
 ; never by dune test. models_check is not billed; stream_check costs a
-; few hundred tokens.
+; few hundred tokens; media_check a short speech, its transcription and
+; one low-quality image.
 (executables
- (names models_check stream_check)
- (libraries openai_api openai_lwt openapi-lwt-curl openapi-runtime.runner lwt lwt.unix))
+ (names models_check stream_check media_check)
+ (libraries openai_api openai_lwt openapi-lwt-curl openapi-runtime openapi-runtime.runner jsont lwt lwt.unix))
