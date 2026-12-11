@@ -29,7 +29,11 @@ val chat :
     [Unexpected] error when a chunk is not what the specification
     describes, or when the body ends before [[DONE]]. *)
 
-val responses : unit -> (Openai_api.Responses.Response_stream_event.t, Openai_api.Responses.Response.t) Openapi_runner.Stream.t
+val responses :
+  unit ->
+  ( Openai_api.Responses.Response_stream_event.t,
+    Openai_api.Responses.Response.t )
+  Openapi_runner.Stream.t
 (** A decoder for [Responses.create]: each event, and the response of the
     event that ends the stream, [response.completed] or
     [response.incomplete] (whose [status] and [incomplete_details] say
@@ -42,5 +46,8 @@ val responses : unit -> (Openai_api.Responses.Response_stream_event.t, Openai_ap
     before the response does. *)
 
 val beta_responses :
-  unit -> (Openai_api.Responses.Beta_response_stream_event.t, Openai_api.Responses.Beta_response.t) Openapi_runner.Stream.t
+  unit ->
+  ( Openai_api.Responses.Beta_response_stream_event.t,
+    Openai_api.Responses.Beta_response.t )
+  Openapi_runner.Stream.t
 (** {!responses} for [Responses.beta_create]. *)

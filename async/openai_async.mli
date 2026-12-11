@@ -11,7 +11,6 @@
     [openapi-async] uses libcurl. *)
 
 open Async_kernel
-
 include Openapi_async.S
 
 (** {1 Streamed responses} *)
@@ -26,7 +25,9 @@ val chat_stream :
   ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
   ?credentials:bool ->
   ?deadline:float ->
-  ?on_chunk:(Openai_api.Chat.Create_chat_completion_stream_response.t -> unit Deferred.t) ->
+  ?on_chunk:
+    (Openai_api.Chat.Create_chat_completion_stream_response.t ->
+    unit Deferred.t) ->
   Client.t ->
   Openai_api.Chat.Create_chat_completion_response.t Openapi_runtime.op ->
   Openai_api.Chat.Create_chat_completion_response.t Deferred.t
@@ -83,7 +84,8 @@ val beta_responses_stream :
   ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
   ?credentials:bool ->
   ?deadline:float ->
-  ?on_event:(Openai_api.Responses.Beta_response_stream_event.t -> unit Deferred.t) ->
+  ?on_event:
+    (Openai_api.Responses.Beta_response_stream_event.t -> unit Deferred.t) ->
   Client.t ->
   Openai_api.Responses.Beta_response.t Openapi_runtime.op ->
   Openai_api.Responses.Beta_response.t Deferred.t

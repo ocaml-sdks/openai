@@ -18,7 +18,11 @@ let main () =
         items := piece c :: !items;
         return ()
       in
-      run name (fun () -> Openai_async.chat_stream ~retry:Openai_async.no_retry ~on_chunk client (chat_op name)) items completion)
+      run name
+        (fun () ->
+          Openai_async.chat_stream ~retry:Openai_async.no_retry ~on_chunk client
+            (chat_op name))
+        items completion)
   >>= fun () ->
   print_endline "responses_stream";
   Deferred.List.iter ~how:`Sequential cases ~f:(fun name ->
@@ -27,6 +31,10 @@ let main () =
         items := event e :: !items;
         return ()
       in
-      run name (fun () -> Openai_async.responses_stream ~retry:Openai_async.no_retry ~on_event client (responses_op name)) items response)
+      run name
+        (fun () ->
+          Openai_async.responses_stream ~retry:Openai_async.no_retry ~on_event
+            client (responses_op name))
+        items response)
 
 let () = Thread_safe.block_on_async_exn main

@@ -3,7 +3,10 @@
 
 open Openapi_gen
 
-let str k = function `Assoc kv -> ( match List.assoc_opt k kv with Some (`String s) -> Some s | _ -> None) | _ -> None
+let str k = function
+  | `Assoc kv -> (
+      match List.assoc_opt k kv with Some (`String s) -> Some s | _ -> None)
+  | _ -> None
 
 (* Function names. Most operationIds name the operation in words
    (createChatCompletion, list-project-users), which openapi-gen's default
@@ -24,7 +27,9 @@ let words id =
     (fun i c ->
       match c with
       | '-' | '_' | ' ' -> flush ()
-      | 'A' .. 'Z' when i > 0 && not (match id.[i - 1] with 'A' .. 'Z' -> true | _ -> false) ->
+      | 'A' .. 'Z'
+        when i > 0
+             && not (match id.[i - 1] with 'A' .. 'Z' -> true | _ -> false) ->
           flush ();
           Buffer.add_char b c
       | _ -> Buffer.add_char b c)
@@ -37,13 +42,18 @@ let words id =
 let run_together id =
   let ws = words id in
   List.exists (fun w -> String.length w > 14) ws
-  || match ws with [ w ] -> String.length w > 1 && w.[0] >= 'A' && w.[0] <= 'Z' | _ -> false
+  ||
+  match ws with
+  | [ w ] -> String.length w > 1 && w.[0] >= 'A' && w.[0] <= 'Z'
+  | _ -> false
 
 let singular w =
   let n = String.length w in
   if String.ends_with ~suffix:"ies" w then String.sub w 0 (n - 3) ^ "y"
-  else if String.ends_with ~suffix:"sses" w || String.ends_with ~suffix:"xes" w then String.sub w 0 (n - 2)
-  else if n > 1 && w.[n - 1] = 's' && not (String.ends_with ~suffix:"ss" w) then String.sub w 0 (n - 1)
+  else if String.ends_with ~suffix:"sses" w || String.ends_with ~suffix:"xes" w
+  then String.sub w 0 (n - 2)
+  else if n > 1 && w.[n - 1] = 's' && not (String.ends_with ~suffix:"ss" w) then
+    String.sub w 0 (n - 1)
   else w
 
 let is_param s = String.length s > 0 && s.[0] = '{'
@@ -51,24 +61,50 @@ let is_param s = String.length s > 0 && s.[0] = '{'
 (* The verb of an operation whose words run together: the word it starts
    with, if it is a known one, else from its method (the profile is given
    the methods of its path, not the operation's own). *)
-let verbs = [ ("list", "list"); ("get", "retrieve"); ("retrieve", "retrieve"); ("create", "create"); ("add", "create"); ("update", "update"); ("validate", "validate"); ("delete", "delete") ]
+let verbs =
+  [
+    ("list", "list");
+    ("get", "retrieve");
+    ("retrieve", "retrieve");
+    ("create", "create");
+    ("add", "create");
+    ("update", "update");
+    ("validate", "validate");
+    ("delete", "delete");
+  ]
 
 let verb_of id ~methods =
   let l = String.lowercase_ascii id in
   match List.find_opt (fun (v, _) -> String.starts_with ~prefix:v l) verbs with
   | Some (_, v) -> v
-  | None -> ( match methods with [ "post" ] -> "update" | [ "delete" ] -> "delete" | _ -> "retrieve")
+  | None -> (
+      match methods with
+      | [ "post" ] -> "update"
+      | [ "delete" ] -> "delete"
+      | _ -> "retrieve")
 
 (* A name from the verb and the path: the path's resources, singular
    before a parameter, with the organization's scope and the group's name
    left out and a project's kept. *)
 let name_from_path ~group ~verb path =
-  let path = match String.index_opt path '?' with Some i -> String.sub path 0 i | None -> path in
+  let path =
+    match String.index_opt path '?' with
+    | Some i -> String.sub path 0 i
+    | None -> path
+  in
   let segs = List.filter (( <> ) "") (String.split_on_char '/' path) in
   let segs = match segs with "organization" :: rest -> rest | l -> l in
   (* An action's own segment, such as /validate, is the verb. *)
-  let segs = match List.rev segs with a :: rest when a = verb -> List.rev rest | _ -> segs in
-  let group_words = String.split_on_char '_' (String.lowercase_ascii (String.map (fun c -> if c = ' ' then '_' else c) group)) in
+  let segs =
+    match List.rev segs with
+    | a :: rest when a = verb -> List.rev rest
+    | _ -> segs
+  in
+  let group_words =
+    String.split_on_char '_'
+      (String.lowercase_ascii
+         (String.map (fun c -> if c = ' ' then '_' else c) group))
+  in
   let rec resources = function
     | [] -> []
     | s :: p :: rest when is_param p -> singular s :: resources rest
@@ -76,40 +112,77 @@ let name_from_path ~group ~verb path =
     | s :: rest -> s :: resources rest
   in
   let res = resources segs in
-  let res = match res with g :: rest when List.mem g group_words && rest <> [] -> rest | l -> l in
-  let res = if verb = "create" then List.rev (match List.rev res with r :: rs -> singular r :: rs | [] -> []) else res in
+  let res =
+    match res with
+    | g :: rest when List.mem g group_words && rest <> [] -> rest
+    | l -> l
+  in
+  let res =
+    if verb = "create" then
+      List.rev
+        (match List.rev res with r :: rs -> singular r :: rs | [] -> [])
+    else res
+  in
   String.concat "_" (verb :: res)
 
 (* Names that the rules above would not give. *)
 let renamed =
-  [ ("Getinputtokencounts", "count_input_tokens"); ("Compactconversation", "compact"); ("OrganizationDecisionsusage", "list_usage_decisions") ]
+  [
+    ("Getinputtokencounts", "count_input_tokens");
+    ("Compactconversation", "compact");
+    ("OrganizationDecisionsusage", "list_usage_decisions");
+  ]
 
 let method_name ~group ~path ~methods o =
   match str "operationId" o with
   | None -> Profile.operation_name ~group ~path ~methods o
   | Some id -> (
-      let beta, base = if String.starts_with ~prefix:"beta_" id then (true, String.sub id 5 (String.length id - 5)) else (false, id) in
+      let beta, base =
+        if String.starts_with ~prefix:"beta_" id then
+          (true, String.sub id 5 (String.length id - 5))
+        else (false, id)
+      in
       (* ChatKit's ids end in Method (CreateChatSessionMethod). *)
       let base =
-        if String.ends_with ~suffix:"Method" base && String.length base > 6 then String.sub base 0 (String.length base - 6) else base
+        if String.ends_with ~suffix:"Method" base && String.length base > 6 then
+          String.sub base 0 (String.length base - 6)
+        else base
       in
       let o =
         match o with
-        | `Assoc kv -> `Assoc (List.map (fun (k, v) -> if k = "operationId" then (k, `String base) else (k, v)) kv)
+        | `Assoc kv ->
+            `Assoc
+              (List.map
+                 (fun (k, v) ->
+                   if k = "operationId" then (k, `String base) else (k, v))
+                 kv)
         | o -> o
       in
       let with_beta n = if beta then "beta_" ^ n else n in
       match List.assoc_opt base renamed with
       | Some n -> Some (with_beta n)
       | None when run_together base ->
-          Some (with_beta (name_from_path ~group ~verb:(verb_of base ~methods) path))
-      | None -> Option.map with_beta (Profile.operation_name ~group ~path ~methods o))
+          Some
+            (with_beta
+               (name_from_path ~group ~verb:(verb_of base ~methods) path))
+      | None ->
+          Option.map with_beta (Profile.operation_name ~group ~path ~methods o))
 
 (* Lists: {data, first_id, last_id, has_more} from ?after, the last
    item's id; else {data, has_more} from ?after; or {data, has_more,
    next_page} and {data, has_more, next}, from ?page or ?after. *)
 let page ?(in_last_item = false) ~next ~param () =
-  { Profile.items = "data"; next; more = Some "has_more"; param; backward = None; in_last_item; next_url = false; any_items = false; next_in = [] }
+  {
+    Profile.items = "data";
+    next;
+    more = Some "has_more";
+    param;
+    backward = None;
+    in_last_item;
+    next_url = false;
+    any_items = false;
+    next_in = [];
+  }
 
 let profile =
   {
@@ -134,7 +207,11 @@ let profile =
       (function
       | "Chat" -> [ "CreateChatCompletionStreamResponse" ]
       | "Responses" -> [ "ResponseStreamEvent"; "BetaResponseStreamEvent" ]
-      | "Audio" -> [ "CreateSpeechResponseStreamEvent"; "CreateTranscriptionResponseStreamEvent" ]
+      | "Audio" ->
+          [
+            "CreateSpeechResponseStreamEvent";
+            "CreateTranscriptionResponseStreamEvent";
+          ]
       | "Images" -> [ "ImageGenStreamEvent"; "ImageEditStreamEvent" ]
       | "Assistants" -> [ "AssistantStreamEvent" ]
       | "Agents" -> [ "SessionEvent" ]
@@ -143,8 +220,9 @@ let profile =
        method, unless x-should-retry says otherwise. *)
     retry_rules =
       Some
-        "{ Retry.default_rules with classify = Retry.should_retry_header \"x-should-retry\" (Retry.classify ~conflict:true); \
-         retry_all_methods = true }";
+        "{ Retry.default_rules with classify = Retry.should_retry_header \
+         \"x-should-retry\" (Retry.classify ~conflict:true); retry_all_methods \
+         = true }";
     (* A response that is not streamed may take minutes: OpenAI's own SDKs
        wait 10. *)
     timeout = Some 600.;
@@ -159,14 +237,24 @@ let () =
   match Sys.argv with
   | [| _; spec; outdir |] ->
       let spec = Library.prepare (Yojson.Safe.from_file spec) in
-      let r = Library.generate ~public_name:"openai-api" ~profile ~spec ~library:"openai_api" () in
+      let r =
+        Library.generate ~public_name:"openai-api" ~profile ~spec
+          ~library:"openai_api" ()
+      in
       mkdir_p outdir;
-      List.iter (fun (f, s) -> Out_channel.with_open_bin (Filename.concat outdir f) (fun oc -> output_string oc s)) r.files;
       List.iter
-        (fun (f, (s : Normalise.skipped)) -> Printf.printf "  skipped %s.%s (%s %s): %s\n" f s.sk_fn s.sk_meth s.sk_path s.reason)
+        (fun (f, s) ->
+          Out_channel.with_open_bin (Filename.concat outdir f) (fun oc ->
+              output_string oc s))
+        r.files;
+      List.iter
+        (fun (f, (s : Normalise.skipped)) ->
+          Printf.printf "  skipped %s.%s (%s %s): %s\n" f s.sk_fn s.sk_meth
+            s.sk_path s.reason)
         r.skipped;
-      Printf.printf "%d groups, %d operations (%d skipped), %d schemas in %d units\n" r.groups r.operations (List.length r.skipped)
-        r.schemas r.units
+      Printf.printf
+        "%d groups, %d operations (%d skipped), %d schemas in %d units\n"
+        r.groups r.operations (List.length r.skipped) r.schemas r.units
   | _ ->
       prerr_endline "usage: openai-gen SPEC OUTDIR";
       exit 2

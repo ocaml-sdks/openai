@@ -10,7 +10,9 @@ let step name f =
   Lwt.catch
     (fun () -> Lwt.map (fun s -> Printf.printf "%-24s %s\n%!" name s) (f ()))
     (function
-      | Openai_lwt.Error e -> Lwt.return (Format.printf "%-24s error: %a@." name Openapi_runner.pp_error e)
+      | Openai_lwt.Error e ->
+          Lwt.return
+            (Format.printf "%-24s error: %a@." name Openapi_runner.pp_error e)
       | e -> Lwt.fail e)
 
 let () =
@@ -18,11 +20,18 @@ let () =
   Lwt_main.run
     (let* () =
        step "models" (fun () ->
-           Lwt.map (fun (r : A.Models.List_models_response.t) -> Printf.sprintf "%d" (List.length r.data)) (Openai_lwt.run client (A.Models.list ())))
+           Lwt.map
+             (fun (r : A.Models.List_models_response.t) ->
+               Printf.sprintf "%d" (List.length r.data))
+             (Openai_lwt.run client (A.Models.list ())))
      in
      let* () =
        step "files, 2 a page" (fun () ->
-           Lwt.map (fun l -> Printf.sprintf "%d in all" (List.length l)) (Openai_lwt.all client (A.Files.list ~limit:2 ())))
+           Lwt.map
+             (fun l -> Printf.sprintf "%d in all" (List.length l))
+             (Openai_lwt.all client (A.Files.list ~limit:2 ())))
      in
      step "an unknown model" (fun () ->
-         Lwt.map (fun (m : A.Models.Model.t) -> m.id) (Openai_lwt.run client (A.Models.retrieve ~model:"no-such-model" ()))))
+         Lwt.map
+           (fun (m : A.Models.Model.t) -> m.id)
+           (Openai_lwt.run client (A.Models.retrieve ~model:"no-such-model" ()))))

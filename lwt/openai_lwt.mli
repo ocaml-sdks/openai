@@ -26,7 +26,8 @@ val chat_stream :
   ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
   ?credentials:bool ->
   ?deadline:float ->
-  ?on_chunk:(Openai_api.Chat.Create_chat_completion_stream_response.t -> unit Lwt.t) ->
+  ?on_chunk:
+    (Openai_api.Chat.Create_chat_completion_stream_response.t -> unit Lwt.t) ->
   Client.t ->
   Openai_api.Chat.Create_chat_completion_response.t Openapi_runtime.op ->
   Openai_api.Chat.Create_chat_completion_response.t Lwt.t
