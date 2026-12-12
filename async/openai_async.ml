@@ -1,51 +1,36 @@
 include Openapi_async.Make (Openai_api.Api)
 
-let chat_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_chunk client op =
-  stream_with ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_item:on_chunk
-    ~whole:Fun.id client Openai_stream.chat op
+let chat_stream ?deadline ?on_chunk client op =
+  stream_with ?deadline ?on_item:on_chunk ~whole:Fun.id client
+    Openai_stream.chat op
 
-let responses_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_event client op =
-  stream_with ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_item:on_event
-    ~whole:Fun.id client Openai_stream.responses op
+let responses_stream ?deadline ?on_event client op =
+  stream_with ?deadline ?on_item:on_event ~whole:Fun.id client
+    Openai_stream.responses op
 
-let beta_responses_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_event client op =
-  stream_with ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_item:on_event
-    ~whole:Fun.id client Openai_stream.beta_responses op
+let beta_responses_stream ?deadline ?on_event client op =
+  stream_with ?deadline ?on_item:on_event ~whole:Fun.id client
+    Openai_stream.beta_responses op
 
-let speech_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_event client op =
-  stream_with ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_item:on_event
-    ~whole:Fun.id client Openai_stream.speech op
+let speech_stream ?deadline ?on_event client op =
+  stream_with ?deadline ?on_item:on_event ~whole:Fun.id client
+    Openai_stream.speech op
 
-let transcription_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_event client op =
-  stream_with ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_item:on_event
-    ~whole:Fun.id client Openai_stream.transcription op
+let transcription_stream ?deadline ?on_event client op =
+  stream_with ?deadline ?on_item:on_event ~whole:Fun.id client
+    Openai_stream.transcription op
 
-let image_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_event client op =
-  stream_with ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_item:on_event
-    ~whole:Fun.id client Openai_stream.images op
+let image_stream ?deadline ?on_event client op =
+  stream_with ?deadline ?on_item:on_event ~whole:Fun.id client
+    Openai_stream.images op
 
-let image_edit_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_event client op =
-  stream_with ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_item:on_event
-    ~whole:Fun.id client Openai_stream.image_edits op
+let image_edit_stream ?deadline ?on_event client op =
+  stream_with ?deadline ?on_item:on_event ~whole:Fun.id client
+    Openai_stream.image_edits op
 
 (* An agent session: the stream is not read past the event that says the
    session stopped, in case the server keeps it open. *)
-let agent_session_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
-    ?on_response ?on_retry ?credentials ?deadline ?on_event client op =
+let agent_session_stream ?deadline ?on_event client op =
   let open Async_kernel in
   let exception Stopped of Openai_api.Agents.Session_resource.t in
   let on_item ev =
@@ -58,9 +43,8 @@ let agent_session_stream ?timeout ?retry ?idempotent ?follow_redirects ?headers
   in
   Deferred.bind
     (Monitor.try_with ~extract_exn:true (fun () ->
-         stream_with ?timeout ?retry ?idempotent ?follow_redirects ?headers
-           ?on_response ?on_retry ?credentials ?deadline ~on_item ~whole:Fun.id
-           client Openai_stream.agent_session op))
+         stream_with ?deadline ~on_item ~whole:Fun.id client
+           Openai_stream.agent_session op))
     ~f:(function
       | Ok session -> return session
       | Error (Stopped session) -> return session

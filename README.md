@@ -236,8 +236,9 @@ let model_owner client id =
 
 Requests are retried after a network error, a 408, a 409, a 429 or a
 5xx, as OpenAI's SDKs do, unless the API's `x-should-retry` header says
-not to. Each attempt may take 10 minutes; `Client.make ~timeout` or the
-`~timeout` of one call changes that. A stream's timeout is the longest
+not to. Each attempt may take 10 minutes; `Client.make ~timeout`
+changes that, and `Client.with_ ~timeout` gives a copy of a client
+another timeout for some calls. A stream's timeout is the longest
 wait for its next piece, and `~deadline` limits the whole call.
 
 ### Lists, organizations and projects

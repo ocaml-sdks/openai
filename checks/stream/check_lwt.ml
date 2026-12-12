@@ -53,7 +53,8 @@ let () =
          in
          run name
            (fun () ->
-             Openai_lwt.chat_stream ~retry:Openai_lwt.no_retry ~on_chunk client
+             Openai_lwt.chat_stream ~on_chunk
+               (Openai_lwt.Client.with_ ~retry:Openai_lwt.no_retry client)
                (chat_op name))
            items completion)
        cases);
@@ -68,30 +69,41 @@ let () =
          in
          run name
            (fun () ->
-             Openai_lwt.responses_stream ~retry:Openai_lwt.no_retry ~on_event
-               client (responses_op name))
+             Openai_lwt.responses_stream ~on_event
+               (Openai_lwt.Client.with_ ~retry:Openai_lwt.no_retry client)
+               (responses_op name))
            items response)
        cases);
   let no_retry = Openai_lwt.no_retry in
   section "speech_stream"
     (fun ~on_event op ->
-      Openai_lwt.speech_stream ~retry:no_retry ~on_event client op)
+      Openai_lwt.speech_stream ~on_event
+        (Openai_lwt.Client.with_ ~retry:no_retry client)
+        op)
     speech_op speech_event audio;
   section "transcription_stream"
     (fun ~on_event op ->
-      Openai_lwt.transcription_stream ~retry:no_retry ~on_event client op)
+      Openai_lwt.transcription_stream ~on_event
+        (Openai_lwt.Client.with_ ~retry:no_retry client)
+        op)
     transcription_op transcription_event transcription;
   section "image_stream"
     (fun ~on_event op ->
-      Openai_lwt.image_stream ~retry:no_retry ~on_event client op)
+      Openai_lwt.image_stream ~on_event
+        (Openai_lwt.Client.with_ ~retry:no_retry client)
+        op)
     image_op image_event images;
   section "image_edit_stream"
     (fun ~on_event op ->
-      Openai_lwt.image_edit_stream ~retry:no_retry ~on_event client op)
+      Openai_lwt.image_edit_stream ~on_event
+        (Openai_lwt.Client.with_ ~retry:no_retry client)
+        op)
     image_edit_op image_edit_event images;
   section ~cases:agent_cases "agent_session_stream"
     (fun ~on_event op ->
-      Openai_lwt.agent_session_stream ~retry:no_retry ~on_event client op)
+      Openai_lwt.agent_session_stream ~on_event
+        (Openai_lwt.Client.with_ ~retry:no_retry client)
+        op)
     agent_op agent_event session;
   Printf.printf "open: %s\n%!"
     (Lwt_main.run (Openai_lwt.run client last_agent_stream_op));

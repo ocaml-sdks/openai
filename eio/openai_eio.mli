@@ -14,14 +14,6 @@ include Openapi_eio.S
 (** {1 Streamed responses} *)
 
 val chat_stream :
-  ?timeout:float ->
-  ?retry:retry ->
-  ?idempotent:bool ->
-  ?follow_redirects:bool ->
-  ?headers:(string * string) list ->
-  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
-  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
-  ?credentials:bool ->
   ?deadline:float ->
   ?on_chunk:(Openai_api.Chat.Create_chat_completion_stream_response.t -> unit) ->
   Client.t ->
@@ -35,7 +27,7 @@ val chat_stream :
     The request is retried as {!val-run}'s until the response starts,
     but not once chunks have come. It raises with {!Error} if the
     stream reports an error, or if it ends before [[DONE]]
-    ({!Openai_stream.chat}). [timeout] applies to each wait for the next
+    ({!Openai_stream.chat}). The client's [timeout] applies to each wait for the next
     piece of the body, so that a long answer can take as long as it needs
     while it keeps coming. [deadline] limits the whole call, in seconds:
     once it passes, the connection is closed and the call fails with
@@ -45,14 +37,6 @@ val chat_stream :
     at once: [chat_stream] gives it too, without chunks. *)
 
 val responses_stream :
-  ?timeout:float ->
-  ?retry:retry ->
-  ?idempotent:bool ->
-  ?follow_redirects:bool ->
-  ?headers:(string * string) list ->
-  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
-  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
-  ?credentials:bool ->
   ?deadline:float ->
   ?on_event:(Openai_api.Responses.Response_stream_event.t -> unit) ->
   Client.t ->
@@ -71,14 +55,6 @@ val responses_stream :
     too, without events. *)
 
 val beta_responses_stream :
-  ?timeout:float ->
-  ?retry:retry ->
-  ?idempotent:bool ->
-  ?follow_redirects:bool ->
-  ?headers:(string * string) list ->
-  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
-  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
-  ?credentials:bool ->
   ?deadline:float ->
   ?on_event:(Openai_api.Responses.Beta_response_stream_event.t -> unit) ->
   Client.t ->
@@ -88,14 +64,6 @@ val beta_responses_stream :
     [Responses.beta_create]. *)
 
 val speech_stream :
-  ?timeout:float ->
-  ?retry:retry ->
-  ?idempotent:bool ->
-  ?follow_redirects:bool ->
-  ?headers:(string * string) list ->
-  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
-  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
-  ?credentials:bool ->
   ?deadline:float ->
   ?on_event:(Openai_api.Audio.Create_speech_response_stream_event.t -> unit) ->
   Client.t ->
@@ -110,14 +78,6 @@ val speech_stream :
     [speech_stream] gives it too, without events. *)
 
 val transcription_stream :
-  ?timeout:float ->
-  ?retry:retry ->
-  ?idempotent:bool ->
-  ?follow_redirects:bool ->
-  ?headers:(string * string) list ->
-  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
-  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
-  ?credentials:bool ->
   ?deadline:float ->
   ?on_event:
     (Openai_api.Audio.Create_transcription_response_stream_event.t -> unit) ->
@@ -134,14 +94,6 @@ val transcription_stream :
     events. *)
 
 val image_stream :
-  ?timeout:float ->
-  ?retry:retry ->
-  ?idempotent:bool ->
-  ?follow_redirects:bool ->
-  ?headers:(string * string) list ->
-  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
-  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
-  ?credentials:bool ->
   ?deadline:float ->
   ?on_event:(Openai_api.Images.Image_gen_stream_event.t -> unit) ->
   Client.t ->
@@ -156,14 +108,6 @@ val image_stream :
     gives it too, without events. *)
 
 val image_edit_stream :
-  ?timeout:float ->
-  ?retry:retry ->
-  ?idempotent:bool ->
-  ?follow_redirects:bool ->
-  ?headers:(string * string) list ->
-  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
-  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
-  ?credentials:bool ->
   ?deadline:float ->
   ?on_event:(Openai_api.Images.Image_edit_stream_event.t -> unit) ->
   Client.t ->
@@ -177,14 +121,6 @@ val image_edit_stream :
 (** {1 Uploads in parts} *)
 
 val agent_session_stream :
-  ?timeout:float ->
-  ?retry:retry ->
-  ?idempotent:bool ->
-  ?follow_redirects:bool ->
-  ?headers:(string * string) list ->
-  ?on_response:(status:int -> headers:(string * string) list -> unit) ->
-  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
-  ?credentials:bool ->
   ?deadline:float ->
   ?on_event:(Openai_api.Agents.Session_event.t -> unit) ->
   Client.t ->

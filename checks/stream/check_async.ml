@@ -45,7 +45,8 @@ let main () =
       in
       run name
         (fun () ->
-          Openai_async.chat_stream ~retry:Openai_async.no_retry ~on_chunk client
+          Openai_async.chat_stream ~on_chunk
+            (Openai_async.Client.with_ ~retry:Openai_async.no_retry client)
             (chat_op name))
         items completion)
   >>= fun () ->
@@ -58,34 +59,45 @@ let main () =
       in
       run name
         (fun () ->
-          Openai_async.responses_stream ~retry:Openai_async.no_retry ~on_event
-            client (responses_op name))
+          Openai_async.responses_stream ~on_event
+            (Openai_async.Client.with_ ~retry:Openai_async.no_retry client)
+            (responses_op name))
         items response)
   >>= fun () ->
   let no_retry = Openai_async.no_retry in
   section "speech_stream"
     (fun ~on_event op ->
-      Openai_async.speech_stream ~retry:no_retry ~on_event client op)
+      Openai_async.speech_stream ~on_event
+        (Openai_async.Client.with_ ~retry:no_retry client)
+        op)
     speech_op speech_event audio
   >>= fun () ->
   section "transcription_stream"
     (fun ~on_event op ->
-      Openai_async.transcription_stream ~retry:no_retry ~on_event client op)
+      Openai_async.transcription_stream ~on_event
+        (Openai_async.Client.with_ ~retry:no_retry client)
+        op)
     transcription_op transcription_event transcription
   >>= fun () ->
   section "image_stream"
     (fun ~on_event op ->
-      Openai_async.image_stream ~retry:no_retry ~on_event client op)
+      Openai_async.image_stream ~on_event
+        (Openai_async.Client.with_ ~retry:no_retry client)
+        op)
     image_op image_event images
   >>= fun () ->
   section "image_edit_stream"
     (fun ~on_event op ->
-      Openai_async.image_edit_stream ~retry:no_retry ~on_event client op)
+      Openai_async.image_edit_stream ~on_event
+        (Openai_async.Client.with_ ~retry:no_retry client)
+        op)
     image_edit_op image_edit_event images
   >>= fun () ->
   section ~cases:agent_cases "agent_session_stream"
     (fun ~on_event op ->
-      Openai_async.agent_session_stream ~retry:no_retry ~on_event client op)
+      Openai_async.agent_session_stream ~on_event
+        (Openai_async.Client.with_ ~retry:no_retry client)
+        op)
     agent_op agent_event session
   >>= fun () ->
   Openai_async.run client last_agent_stream_op >>= fun s ->

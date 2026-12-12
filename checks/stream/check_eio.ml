@@ -42,7 +42,8 @@ let () =
       let on_chunk c = items := piece c :: !items in
       run name
         (fun () ->
-          Openai_eio.chat_stream ~retry:Openai_eio.no_retry ~on_chunk client
+          Openai_eio.chat_stream ~on_chunk
+            (Openai_eio.Client.with_ ~retry:Openai_eio.no_retry client)
             (chat_op name))
         items completion)
     cases;
@@ -53,30 +54,41 @@ let () =
       let on_event e = items := event e :: !items in
       run name
         (fun () ->
-          Openai_eio.responses_stream ~retry:Openai_eio.no_retry ~on_event
-            client (responses_op name))
+          Openai_eio.responses_stream ~on_event
+            (Openai_eio.Client.with_ ~retry:Openai_eio.no_retry client)
+            (responses_op name))
         items response)
     cases;
   let no_retry = Openai_eio.no_retry in
   section "speech_stream"
     (fun ~on_event op ->
-      Openai_eio.speech_stream ~retry:no_retry ~on_event client op)
+      Openai_eio.speech_stream ~on_event
+        (Openai_eio.Client.with_ ~retry:no_retry client)
+        op)
     speech_op speech_event audio;
   section "transcription_stream"
     (fun ~on_event op ->
-      Openai_eio.transcription_stream ~retry:no_retry ~on_event client op)
+      Openai_eio.transcription_stream ~on_event
+        (Openai_eio.Client.with_ ~retry:no_retry client)
+        op)
     transcription_op transcription_event transcription;
   section "image_stream"
     (fun ~on_event op ->
-      Openai_eio.image_stream ~retry:no_retry ~on_event client op)
+      Openai_eio.image_stream ~on_event
+        (Openai_eio.Client.with_ ~retry:no_retry client)
+        op)
     image_op image_event images;
   section "image_edit_stream"
     (fun ~on_event op ->
-      Openai_eio.image_edit_stream ~retry:no_retry ~on_event client op)
+      Openai_eio.image_edit_stream ~on_event
+        (Openai_eio.Client.with_ ~retry:no_retry client)
+        op)
     image_edit_op image_edit_event images;
   section ~cases:agent_cases "agent_session_stream"
     (fun ~on_event op ->
-      Openai_eio.agent_session_stream ~retry:no_retry ~on_event client op)
+      Openai_eio.agent_session_stream ~on_event
+        (Openai_eio.Client.with_ ~retry:no_retry client)
+        op)
     agent_op agent_event session;
   Printf.printf "open: %s\n%!" (Openai_eio.run client last_agent_stream_op);
   print_endline "upload_in_parts";

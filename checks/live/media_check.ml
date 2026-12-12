@@ -85,7 +85,8 @@ let speech client ~model =
     Lwt.return_unit
   in
   let* audio =
-    Openai_lwt.speech_stream ~on_response ~on_event client
+    Openai_lwt.speech_stream ~on_event
+      (Openai_lwt.Client.with_ ~on_response client)
       (A.Audio.create_speech
          ~body:
            (A.Audio.Create_speech_request.make ~model ~input:"Hello from OCaml."
@@ -110,7 +111,8 @@ let transcription client ~model audio =
     Lwt.return_unit
   in
   let* t =
-    Openai_lwt.transcription_stream ~on_response ~on_event client
+    Openai_lwt.transcription_stream ~on_event
+      (Openai_lwt.Client.with_ ~on_response client)
       (A.Audio.create_transcription
          ~body:
            (A.Audio.Create_transcription_body.make
@@ -142,7 +144,8 @@ let image client ~model =
     Lwt.return_unit
   in
   let* (r : A.Images.Images_response.t) =
-    Openai_lwt.image_stream ~on_response ~on_event client
+    Openai_lwt.image_stream ~on_event
+      (Openai_lwt.Client.with_ ~on_response client)
       (A.Images.create
          ~body:
            (A.Images.Create_image_request.make ~prompt:"A small red circle"
