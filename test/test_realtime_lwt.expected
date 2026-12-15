@@ -1,0 +1,36 @@
+== a session
+  server: GET /v1/realtime?model=gpt-realtime, host api.openai.com, upgrade websocket, version 13, authorization Bearer sk-test
+  server: text {"type":"response.create"}
+  client: text delta "Hel"
+  server: pong p1
+  client: text delta "lo"
+  client: text delta of 100000 bytes
+  client: other: {"type":"future.event","x":1}
+  client: error event: Unknown parameter
+  client: unexpected: not an event
+  server: close, code 1000
+  client: closed
+  client: and again: true
+  client: error: transport error: Realtime: the session is closed
+  client: connection released: true
+== a wrong key
+  server: GET /v1/realtime?model=x, host api.openai.com, upgrade websocket, version 13, authorization -
+  client: error: HTTP 401, invalid_request_error, code invalid_api_key: Incorrect API key provided
+  client: connection released: true
+== a wrong Sec-WebSocket-Accept
+  server: GET /v1/realtime?model=x, host api.openai.com, upgrade websocket, version 13, authorization -
+  client: error: transport error: Realtime: the server's Sec-WebSocket-Accept is wrong
+  client: connection released: true
+== the client closes
+  server: GET /v1/realtime?model=x, host api.openai.com, upgrade websocket, version 13, authorization -
+  server: close
+  client: then receive: None
+  client: connection released: true
+== a broken connection
+  server: GET /v1/realtime?model=x, host api.openai.com, upgrade websocket, version 13, authorization -
+  client: receive: transport error
+  client: send: transport error
+  client: send: transport error
+  client: close: transport error
+  client: receive: None
+  client: connection released: true

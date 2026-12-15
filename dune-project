@@ -36,6 +36,18 @@
  (tags (openai eio realtime websocket))
  (depends (ocaml (>= 5.1)) dune (openai-api (= :version)) (openai-api-eio (= :version)) (openapi-runtime (>= 0.1.0)) (openapi-eio (>= 0.1.0)) (eio (>= 1.0)) (websocket (>= 2.18)) (cohttp (>= 6.0.0)) (cohttp-eio (>= 6.0.0)) (tls (>= 2.0.1)) (tls-eio (>= 2.0.1)) (x509 (>= 1.0.0)) (domain-name (>= 0.3.0)) (ca-certs (>= 1.0.1)) (mirage-crypto-rng (>= 2.0.1)) (base64 (>= 3.3.0)) (uri (>= 4.0.0)) (eio_main :with-test)))
 (package
+ (name openai-api-realtime-lwt)
+ (synopsis "The OpenAI Realtime API over WebSocket, with Lwt on Unix")
+ (description "A Realtime session with Lwt: the events of openai-api.realtime, sent and received as WebSocket messages with the websocket library, over TLS from tls-lwt, with the credentials and base URL of an openai-api-lwt client.")
+ (tags (openai lwt realtime websocket))
+ (depends (ocaml (>= 4.14)) dune (openai-api (= :version)) (openai-api-lwt (= :version)) (openapi-runtime (>= 0.1.0)) (openapi-lwt (>= 0.1.0)) (lwt (>= 5.7.0)) (websocket (>= 2.18)) (cohttp (>= 6.0.0)) (tls (>= 2.0.1)) (tls-lwt (>= 2.0.1)) (x509 (>= 1.0.0)) (domain-name (>= 0.3.0)) (ca-certs (>= 1.0.1)) (mirage-crypto-rng (>= 2.0.1)) (base64 (>= 3.3.0)) (uri (>= 4.0.0)) (openapi-lwt-curl :with-test)))
+(package
+ (name openai-api-realtime-js)
+ (synopsis "The OpenAI Realtime API over the WebSocket of JavaScript")
+ (description "A Realtime session for js_of_ocaml and wasm_of_ocaml, in browsers and node: the events of openai-api.realtime, sent and received with the environment's WebSocket, with the key of an openai-api-lwt client sent as a subprotocol. In a browser, the key is an ephemeral one.")
+ (tags (openai js_of_ocaml wasm_of_ocaml realtime websocket))
+ (depends (ocaml (>= 4.14)) dune (openai-api (= :version)) (openai-api-lwt (= :version)) (openapi-runtime (>= 0.1.0)) (openapi-lwt (>= 0.1.0)) (lwt (>= 5.7.0)) (js_of_ocaml (>= 6.0.0)) (js_of_ocaml-ppx (>= 6.0.0)) (openapi-lwt-js :with-test)))
+(package
  (name openai-api-async)
  (synopsis "Run the OpenAI API's operations with Async")
  (description "openapi-async (libcurl) with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses.")

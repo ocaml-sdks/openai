@@ -11,7 +11,7 @@ on:
 # code that needs it, so that its pushes do not break this build.
 env:
   OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#4e6a3d3066574eacb1d70ce56273b2f5d0ae33c1
-  PACKAGES: ./openai-api.opam ./openai-api-lwt.opam ./openai-api-eio.opam ./openai-api-realtime-eio.opam ./openai-api-async.opam
+  PACKAGES: ./openai-api.opam ./openai-api-lwt.opam ./openai-api-eio.opam ./openai-api-realtime-eio.opam ./openai-api-realtime-lwt.opam ./openai-api-realtime-js.opam ./openai-api-async.opam
 
 jobs:
   native:
@@ -31,7 +31,7 @@ jobs:
       # The opam files (generated from dune-project) as opam-repository
       # checks them.
       - run: opam lint *.opam
-      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-eio,openai-api-realtime-eio,openai-api-async @install
+      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-eio,openai-api-realtime-eio,openai-api-realtime-lwt,openai-api-realtime-js,openai-api-async @install
       - run: opam exec -- dune test test
       # The README's code must compile.
       - run: opam exec -- dune build ./examples
@@ -75,10 +75,10 @@ jobs:
           ocaml-compiler: "4.14"
       - run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
       - run: opam pin add -n "$OPENAPI_GEN"
-      - run: opam install --deps-only --with-test ./openai-api.opam ./openai-api-lwt.opam
-      - run: opam exec -- dune build -p openai-api,openai-api-lwt @install
+      - run: opam install --deps-only --with-test ./openai-api.opam ./openai-api-lwt.opam ./openai-api-realtime-lwt.opam ./openai-api-realtime-js.opam
+      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-realtime-lwt,openai-api-realtime-js @install
       # Only their tests: the others need OCaml 5.
-      - run: opam exec -- dune test test --only-packages openai-api,openai-api-lwt
+      - run: opam exec -- dune test test --only-packages openai-api,openai-api-lwt,openai-api-realtime-lwt,openai-api-realtime-js
 
   opam-install:
     # Each package installed by opam from this checkout, as opam-repository
@@ -110,7 +110,7 @@ jobs:
       - run: opam pin add -n "$OPENAPI_GEN"
       - run: opam install --deps-only $PACKAGES
       - run: opam list --installed --columns=name,version
-      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-eio,openai-api-realtime-eio,openai-api-async @install
+      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-eio,openai-api-realtime-eio,openai-api-realtime-lwt,openai-api-realtime-js,openai-api-async @install
 
   # The API documentation (built by the native job) on GitHub Pages, once
   # every job has passed on main.

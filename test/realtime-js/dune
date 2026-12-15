@@ -1,0 +1,30 @@
+; The JavaScript transport under node, against a fake WebSocket that the
+; test installs: in JavaScript and in WebAssembly, with the same output.
+; Run when node and js_of_ocaml (or wasm_of_ocaml) are installed.
+(executable
+ (name test_realtime_js)
+ (modes js wasm)
+ (optional)
+ (libraries openai_api openai_realtime openai_realtime_js openai_lwt
+  openapi-lwt-js openapi-runtime.runner lwt js_of_ocaml jsont jsont.bytesrw))
+
+(rule
+ (alias runtest)
+ (package openai-api-realtime-js)
+ (enabled_if (and %{bin-available:node} %{bin-available:js_of_ocaml}))
+ (action
+  (progn
+   (with-stdout-to test_realtime_js.js.output
+    (run node %{dep:test_realtime_js.bc.js}))
+   (diff test_realtime_js.expected test_realtime_js.js.output))))
+
+(rule
+ (alias runtest)
+ (package openai-api-realtime-js)
+ (enabled_if (and %{bin-available:node} %{bin-available:wasm_of_ocaml}))
+ (deps test_realtime_js.bc.wasm.assets)
+ (action
+  (progn
+   (with-stdout-to test_realtime_js.wasm.output
+    (run node %{dep:test_realtime_js.bc.wasm.js}))
+   (diff test_realtime_js.expected test_realtime_js.wasm.output))))

@@ -22,6 +22,13 @@ The first version.
   TLS connection, and the key and base URL of an `Openai_eio` client.
   It answers pings, puts together messages sent in several frames, and
   reports a refused session as the API's error.
+- `openai-api-realtime-lwt`, `Openai_realtime_lwt`: the same session with
+  Lwt on Unix, over a TLS connection of `tls-lwt`, with the key and base
+  URL of an `Openai_lwt` client.
+- `openai-api-realtime-js`, `Openai_realtime_js`: the same session for
+  js_of_ocaml and wasm_of_ocaml, with the `WebSocket` of a browser or of
+  node, the key sent as a subprotocol, as OpenAI asks of browsers, which
+  should be given an ephemeral key.
 - `openai-api.stream`, `Openai_stream`: decoders that rebuild a chat
   completion from its chunks, tool calls included, and give the response
   that ends a Responses stream; the audio of streamed speech, the

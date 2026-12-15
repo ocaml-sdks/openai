@@ -42,8 +42,10 @@ val connect :
     The client's other settings, such as its retries and its credentials
     provider, do not apply: the connection is opened once. Raises
     [Openapi_runner.Error]: as an API error, such as a [Status] error,
-    when the server refuses the session, for instance for a wrong key or
-    model; as a [Transport] error when the connection fails. *)
+    when the server answers with an HTTP error rather than open the
+    session; as a [Transport] error when the connection fails. OpenAI
+    opens a session even for a wrong key: its first event is then an
+    [error] event, after which it closes the session. *)
 
 val of_flow :
   sw:Eio.Switch.t ->

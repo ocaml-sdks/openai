@@ -1,0 +1,25 @@
+== a session
+  server: wss://api.openai.com/v1/realtime?model=gpt-realtime, subprotocols realtime, openai-insecure-api-key.sk-test
+  server: text {"type":"response.create"}
+  client: text delta "Hel"
+  client: text delta "lo"
+  client: other: {"type":"future.event","x":1}
+  client: error event: Unknown parameter
+  client: unexpected: not an event
+  client: closed
+  client: receive: None
+  client: send: transport error: Realtime: the session is closed
+== the client closes
+  server: wss://api.openai.com/v1/realtime?model=gpt-realtime, subprotocols realtime, openai-insecure-api-key.ek_ephemeral
+  client: receive: None
+  client: send: transport error: Realtime: the session is closed
+== a broken connection
+  server: wss://api.openai.com/v1/realtime?model=x, subprotocols realtime
+  client: send: transport error: Realtime: the connection is closed
+  client: receive: transport error: Realtime: the connection ended
+  client: close: ok
+  client: receive: None
+== a connection that fails
+  client: connect: transport error: Realtime: the connection failed (code 1006)
+== no WebSocket
+  client: connect: transport error: Realtime: no WebSocket in this JavaScript environment

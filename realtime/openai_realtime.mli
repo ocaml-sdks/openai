@@ -5,8 +5,9 @@
     others, such as [session.created] or [response.output_text.delta],
     each as a text message holding a JSON object. This module gives the
     URL to connect to, the headers of the request that opens the
-    connection, and each event to and from its text. A transport, such as
-    [Openai_realtime_eio], sends them. *)
+    connection, and each event to and from its text. A transport sends
+    them: [Openai_realtime_eio], [Openai_realtime_lwt] or
+    [Openai_realtime_js]. *)
 
 type client_event = Openai_api.Realtime.Realtime_client_event.case
 (** An event that the client sends. *)

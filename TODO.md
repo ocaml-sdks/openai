@@ -4,19 +4,21 @@
   session's stream as soon as the session is idle, and the idle
   session had no `usage` and 0 cents `consumed` (floored) for a
   one-line answer. Still unseen: an `error` event in a session.
-- The Realtime API over WebSocket has an Eio transport only
-  (`openai-api-realtime-eio`). `checks/live/realtime_check` passed on
-  2026-12-15 with gpt-realtime-mini: every event decoded, the text
-  answer came in deltas, and the server closed the session after ours.
-  Its usage said 0 input tokens for a response made from instructions
-  alone. Next: Lwt, with
-  `websocket-lwt-unix` (TLS through conduit, which needs `tls-lwt` or
-  `lwt_ssl`), and JavaScript, with the platform's `WebSocket` and an
-  ephemeral key sent as a subprotocol, since a browser cannot send
-  headers. The Eio transport opens its own TLS connection: it could move
-  to openapi-eio if another API needs WebSocket. GPT-Live
-  (`/v1/live/sessions`, `LiveClientEvent` and `LiveServerEvent`) is a
-  WebSocket API too, not bound.
+- The Realtime API over WebSocket: `checks/live/realtime_check` (Eio)
+  passed on 2026-12-15 with gpt-realtime-mini: every event decoded, the
+  text answer came in deltas, and the server closed the session after
+  ours. Its usage said 0 input tokens for a response made from
+  instructions alone. `realtime_check_lwt` and `realtime_check_js`
+  (node) have not run with a real key; with an invalid one, all three
+  reached the API and got the same `error` event, which shows that a
+  wrong key opens a session rather than failing the handshake, and that
+  the JavaScript transport's key in a subprotocol is read. Without a
+  `close` of the client's, the server closed that session at once. The
+  JavaScript transport has not run in a browser, nor with an ephemeral
+  key. The Eio and Lwt transports open their own TLS connections: they
+  could move to openapi-gen's runners if another API needs WebSocket.
+  GPT-Live (`/v1/live/sessions`, `LiveClientEvent` and
+  `LiveServerEvent`) is a WebSocket API too, not bound.
 - An `error` event in the middle of a media stream has not been seen
   live: the decoders take one as the Responses API's, with its error in
   `error` or in its own members. `checks/live/media_check` passed on

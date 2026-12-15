@@ -2,15 +2,38 @@
 ; never by dune test. models_check is not billed; stream_check costs a
 ; few hundred tokens; media_check a short speech, its transcription and
 ; one low-quality image; agent_check the tokens of two short agent
-; sessions, at most 5 cents each; realtime_check (Eio) a text answer of
-; at most 50 tokens from a Realtime model.
+; sessions, at most 5 cents each; realtime_check (Eio),
+; realtime_check_lwt and realtime_check_js (node) a text answer of at
+; most 50 tokens from a Realtime model.
 (executables
  (names models_check stream_check media_check agent_check)
  (modules models_check stream_check media_check agent_check)
  (libraries openai_api openai_lwt openapi-lwt-curl openapi-runtime openapi-runtime.runner jsont lwt lwt.unix))
 
+(library
+ (name realtime_common)
+ (modules realtime_common)
+ (libraries openai_api openai_realtime jsont jsont.bytesrw))
+
 (executable
  (name realtime_check)
  (modules realtime_check)
- (libraries openai_api openai_eio openai_realtime openai_realtime_eio openapi-eio
-  openapi-runtime.runner eio eio_main jsont jsont.bytesrw))
+ (libraries realtime_common openai_api openai_eio openai_realtime
+  openai_realtime_eio openapi-eio openapi-runtime.runner eio eio_main))
+
+(executable
+ (name realtime_check_lwt)
+ (modules realtime_check_lwt)
+ (libraries realtime_common openai_api openai_lwt openapi-lwt-curl
+  openai_realtime openai_realtime_lwt openapi-runtime.runner lwt lwt.unix))
+
+; Under node: dune exec ./checks/live/realtime_check_js.bc.js, or
+; node _build/default/checks/live/realtime_check_js.bc.js.
+(executable
+ (name realtime_check_js)
+ (modules realtime_check_js)
+ (modes js)
+ (optional)
+ (libraries realtime_common openai_api openai_lwt openapi-lwt-js
+  openai_realtime openai_realtime_js openapi-runtime.runner lwt js_of_ocaml
+  js_of_ocaml-lwt))

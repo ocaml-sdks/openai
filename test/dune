@@ -18,6 +18,16 @@
   eio eio.unix eio_main websocket cohttp cohttp-eio jsont jsont.bytesrw
   mirage-crypto-rng.unix))
 
+; The same session with Lwt, with the same output: the transport's own
+; IO on the server's side.
+(test
+ (name test_realtime_lwt)
+ (modules test_realtime_lwt)
+ (package openai-api-realtime-lwt)
+ (libraries openai_api openai_realtime openai_realtime_lwt openapi-runtime.runner
+  openapi-lwt-curl lwt lwt.unix websocket cohttp jsont jsont.bytesrw
+  mirage-crypto-rng.unix))
+
 ; The Realtime events: the specification's examples of each, decoded
 ; (openai-api.realtime).
 (test

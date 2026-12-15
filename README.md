@@ -314,6 +314,43 @@ An `error` event reports a problem, the client's or the server's; most
 leave the session open. Events that these bindings do not know yet
 come as `Other`, with their JSON.
 
+`openai-api-realtime-lwt` has the same functions for Lwt on Unix, with
+the key and base URL of an `Openai_lwt` client:
+
+```ocaml
+let realtime_lwt_hello () =
+  let open Lwt.Syntax in
+  Lwt_main.run
+    (let* session = Openai_realtime_lwt.connect (Openai_lwt.Client.from_env ()) ~model:"gpt-realtime-mini" in
+     let* () =
+       Openai_realtime_lwt.send session
+         (Response_create
+            (A.Realtime.Realtime_client_event_response_create.make
+               ~response:
+                 (A.Realtime.Realtime_response_create_params.make ~output_modalities:[ Text ]
+                    ~instructions:"Say hello in five words." ())
+               ()))
+     in
+     let rec read () =
+       let* e = Openai_realtime_lwt.receive session in
+       match e with
+       | Some (Response_output_text_delta d) -> print_string d.delta; read ()
+       | Some (Response_done _) -> print_newline (); Openai_realtime_lwt.close session
+       | Some (Error e) -> prerr_endline e.error.message; Openai_realtime_lwt.close session
+       | Some _ -> read ()
+       | None -> Lwt.return ()
+     in
+     read ())
+```
+
+`openai-api-realtime-js` has them too, for programs compiled with
+js_of_ocaml or wasm_of_ocaml, in browsers and in node 22 and later. It
+uses the environment's `WebSocket`, which cannot send headers, so the
+key goes in a subprotocol instead. A web page shows its key to whoever
+uses it: give it an ephemeral key, which your server asks for with
+`A.Realtime.create_client_secret` and which expires after 10 minutes by
+default.
+
 ## The packages
 
 | Package | What it has |
@@ -323,6 +360,8 @@ come as `Other`, with their JSON.
 | `openai-api-eio` | The runner for Eio (OCaml 5.1 or later) |
 | `openai-api-async` | The runner for Async (OCaml 5.1 or later) |
 | `openai-api-realtime-eio` | A Realtime session over WebSocket, with Eio (OCaml 5.1 or later) |
+| `openai-api-realtime-lwt` | A Realtime session over WebSocket, with Lwt on Unix |
+| `openai-api-realtime-js` | A Realtime session over the WebSocket of a browser or of node, with js_of_ocaml or wasm_of_ocaml |
 
 ## Working on the bindings
 
@@ -370,6 +409,11 @@ The checks:
   no environment and a limit of 5 cents each, and deletes them. It is
   billed for their tokens; its first comment says how the model is
   chosen.
+- `checks/live/realtime_check.exe` (Eio), `realtime_check_lwt.exe` and
+  `realtime_check_js.bc.js` (under node) open a Realtime session and ask
+  for a text answer of at most 50 tokens, from the model given as their
+  argument, `gpt-realtime-mini` by default. Each is billed a few hundred
+  tokens.
 
 ## License
 
