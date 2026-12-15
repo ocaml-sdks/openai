@@ -414,6 +414,9 @@ The checks:
   for a text answer of at most 50 tokens, from the model given as their
   argument, `gpt-realtime-mini` by default. Each is billed a few hundred
   tokens.
+  `checks/live/realtime_check_js.html` runs the last one in a browser,
+  with an ephemeral key that `checks/live/realtime_secret.exe` makes;
+  its first comment says how.
 
 ## License
 

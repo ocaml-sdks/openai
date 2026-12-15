@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- realtime_check_js in a browser. Build it and make an ephemeral key:
+       dune build ./checks/live/realtime_check_js.bc.js
+       OPENAI_API_KEY=... dune exec ./checks/live/realtime_secret.exe
+     serve the repository's root on this machine only:
+       python3 -m http.server -b 127.0.0.1 8000
+     then open http://127.0.0.1:8000/checks/live/realtime_check_js.html,
+     and paste the key. The output is that of the check under node. -->
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>realtime_check_js</title>
+  </head>
+  <body>
+    <pre id="output"></pre>
+    <script src="../../_build/default/checks/live/realtime_check_js.bc.js"></script>
+  </body>
+</html>

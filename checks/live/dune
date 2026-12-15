@@ -21,14 +21,21 @@
  (libraries realtime_common openai_api openai_eio openai_realtime
   openai_realtime_eio openapi-eio openapi-runtime.runner eio eio_main))
 
+; An ephemeral key, for realtime_check_js in a browser.
+(executable
+ (name realtime_secret)
+ (modules realtime_secret)
+ (libraries realtime_common openai_api openai_lwt openapi-lwt-curl
+  openapi-runtime.runner lwt lwt.unix))
+
 (executable
  (name realtime_check_lwt)
  (modules realtime_check_lwt)
  (libraries realtime_common openai_api openai_lwt openapi-lwt-curl
   openai_realtime openai_realtime_lwt openapi-runtime.runner lwt lwt.unix))
 
-; Under node: dune exec ./checks/live/realtime_check_js.bc.js, or
-; node _build/default/checks/live/realtime_check_js.bc.js.
+; Under node: node _build/default/checks/live/realtime_check_js.bc.js;
+; in a browser: realtime_check_js.html says how.
 (executable
  (name realtime_check_js)
  (modules realtime_check_js)

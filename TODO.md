@@ -15,7 +15,7 @@
   the JavaScript transport's key in a subprotocol is read. Without a
   `close` of the client's, the server closed that session at once. The
   JavaScript transport has not run in a browser, nor with an ephemeral
-  key. The Eio and Lwt transports open their own TLS connections: they
+  key: `checks/live/realtime_check_js.html` does both. The Eio and Lwt transports open their own TLS connections: they
   could move to openapi-gen's runners if another API needs WebSocket.
   GPT-Live (`/v1/live/sessions`, `LiveClientEvent` and
   `LiveServerEvent`) is a WebSocket API too, not bound.
