@@ -393,16 +393,58 @@ and steer it (`Live.attach`), and a stored session can be forked
 key in a header only, and OpenAI points browsers to WebRTC
 (`A.Live.create`).
 
+### Responses over WebSocket
+
+The Responses API also takes one WebSocket for many responses, which
+saves a connection per turn: `Responses.connect` opens it, each
+`response.create` event starts a response, with the body of
+`Responses.create`, and its events come as over HTTP with
+`stream: true`, each with the lane (`stream_id`) that its
+`response.create` named. A turn that follows sends its
+`previous_response_id` and its new input only:
+
+```ocaml
+let responses_over_websocket () =
+  let open Lwt.Syntax in
+  Lwt_main.run
+    (let* ws = Openai_realtime_lwt.Responses.connect (Openai_lwt.Client.from_env ()) in
+     let ask ?previous_response_id text =
+       let* () =
+         Openai_realtime_lwt.send ws
+           (Response_create
+              (A.Responses.Responses_client_event_response_create.make ?previous_response_id
+                 ~model:(String "gpt-4.1-mini") ~input:(Text_input text) ()))
+       in
+       let rec read () =
+         let* e = Openai_realtime_lwt.receive ws in
+         match e with
+         | Some { event = Stream (Response_output_text_delta d); _ } -> print_string d.delta; read ()
+         | Some { event = Stream (Response_completed c); _ } -> print_newline (); Lwt.return c.response.id
+         | Some { event = Error e; _ } -> Lwt.fail_with e.error.message
+         | Some _ -> read ()
+         | None -> Lwt.fail_with "closed"
+       in
+       read ()
+     in
+     let* id = ask "Name three colours." in
+     let* _ = ask ~previous_response_id:id "The same, in French." in
+     Openai_realtime_lwt.close ws)
+```
+
+An `error` event reports a request's error, such as a
+`previous_response_id` that the connection does not know, and the
+connection goes on. OpenAI ends a connection after 60 minutes.
+
 ## The packages
 
 | Package | What it has |
 |---|---|
-| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream; `openai-api.realtime` and `openai-api.live`, the events of Realtime and Live sessions |
+| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream; `openai-api.realtime`, `openai-api.live` and `openai-api.responses-ws`, the events of Realtime and Live sessions and of responses over WebSocket |
 | `openai-api-lwt` | The runner for Lwt: link `openapi-lwt-curl` or `openapi-lwt-cohttp` natively, or `openapi-lwt-js` in JavaScript |
 | `openai-api-eio` | The runner for Eio (OCaml 5.1 or later) |
 | `openai-api-async` | The runner for Async (OCaml 5.1 or later) |
-| `openai-api-realtime-eio` | A Realtime or Live session over WebSocket, with Eio (OCaml 5.1 or later) |
-| `openai-api-realtime-lwt` | A Realtime or Live session over WebSocket, with Lwt on Unix |
+| `openai-api-realtime-eio` | A Realtime or Live session, or responses, over WebSocket, with Eio (OCaml 5.1 or later) |
+| `openai-api-realtime-lwt` | A Realtime or Live session, or responses, over WebSocket, with Lwt on Unix |
 | `openai-api-realtime-js` | A Realtime session over the WebSocket of a browser or of node, with js_of_ocaml or wasm_of_ocaml |
 
 ## Working on the bindings
@@ -460,8 +502,12 @@ The checks:
   with an ephemeral key that `checks/live/realtime_secret.exe` makes;
   its first comment says how.
 - `checks/live/live_check.exe` starts a Live session and closes it at
-  once, with the model given as its argument, `gpt-live-1.1` by default.
-  It is billed for the session's few seconds.
+  once, with the model given as its argument, `gpt-live-1.1` by default;
+  `--sideband` attaches a sideband to it, and `--fork` stores it and
+  forks it. It is billed for the sessions' few seconds.
+- `checks/live/responses_ws_check.exe` asks for two short answers over
+  one WebSocket, the second following the first, with the model in
+  `OPENAI_CHECK_MODEL`. It is billed a few hundred tokens.
 
 ## License
 

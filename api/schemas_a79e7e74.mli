@@ -1614,8 +1614,8 @@ end
 
 (** A piece of message content, such as text, an image, or a file.
 
-@canonical Openai_api.Function_call_output_item_param_output_2_item *)
-module Function_call_output_item_param_output_2_item : sig
+@canonical Openai_api.User_message_item_param_content_1_item *)
+module User_message_item_param_content_1_item : sig
   type case =
     | Input_text of Input_text_content_param.t
     | Input_image of Input_image_content_param_auto_param.t
@@ -1651,7 +1651,7 @@ module Function_call_output_item_param_output : sig
   type t =
     | String of string
         (** A JSON string of the output of the function tool call. *)
-    | List of Function_call_output_item_param_output_2_item.t list
+    | List of User_message_item_param_content_1_item.t list
         (** An array of content outputs (text, image, file) for the function tool call. *)
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 

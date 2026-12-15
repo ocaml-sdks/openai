@@ -3,6 +3,6 @@
 (library
  (name openai_realtime_lwt)
  (public_name openai-api-realtime-lwt)
- (libraries openai_realtime openai_live openai_lwt openapi-runtime openapi-runtime.runner
+ (libraries openai_realtime openai_live openai_responses_ws openai_lwt openapi-runtime openapi-runtime.runner
   lwt lwt.unix websocket cohttp tls tls-lwt x509 ca-certs domain-name
   mirage-crypto-rng mirage-crypto-rng.unix base64 uri))

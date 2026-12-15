@@ -123,6 +123,7 @@ type ('c, 's) session = {
   mutable closing : bool;  (** Our close frame is sent. *)
   mutable closed : bool;  (** The server's close frame is read. *)
   mutable ended : bool;  (** The server's last event is read. *)
+  mutable close_code : int option;  (** Of the server's close frame. *)
   mutable shut : bool;  (** The channels are closed. *)
   mutable reading : bool;  (** A [receive] waits for a frame. *)
 }
@@ -272,6 +273,7 @@ let open_channels codec ?(max_message = default_max_message) ?(headers = [])
       closing = false;
       closed = false;
       ended = false;
+      close_code = None;
       shut = false;
       reading = false;
     }
@@ -298,6 +300,9 @@ let send t e =
    closed it first, then close the connection. *)
 let closed t (frame : Frame.t) =
   t.closed <- true;
+  if String.length frame.content >= 2 then
+    t.close_code <-
+      Some ((Char.code frame.content.[0] lsl 8) lor Char.code frame.content.[1]);
   let* () =
     if t.closing then Lwt.return ()
     else (
@@ -311,6 +316,8 @@ let closed t (frame : Frame.t) =
         (function R.Error _ -> Lwt.return () | e -> Lwt.fail e))
   in
   shutdown t
+
+let close_code t = t.close_code
 
 let receive t =
   (* A message may come in several frames, between which come pings. *)
@@ -564,6 +571,27 @@ module Live = struct
 
   let of_channels ?max_message ?headers ~host ~target channels =
     open_channels primary ?max_message ?headers ~host ~target channels
+end
+
+module Responses = struct
+  module W = Openai_responses_ws
+
+  type t = (W.client_event, W.server_event) session
+
+  let codec =
+    {
+      name = "Responses";
+      encode = W.encode;
+      decode = W.decode;
+      last = (fun _ -> false);
+    }
+
+  let connect ?authenticator ?max_message client =
+    open_url codec ?authenticator ?max_message client (fun base_url ->
+        W.url ?base_url ())
+
+  let of_channels ?max_message ?headers ~host ~target channels =
+    open_channels codec ?max_message ?headers ~host ~target channels
 end
 
 module Private = struct

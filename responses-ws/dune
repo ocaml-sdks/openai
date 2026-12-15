@@ -1,0 +1,7 @@
+; The Responses API over WebSocket: the URL, and each event to and from
+; its text. No I/O: the transports of openai-api-realtime-eio and
+; openai-api-realtime-lwt use it.
+(library
+ (name openai_responses_ws)
+ (public_name openai-api.responses-ws)
+ (libraries openai_api openai_realtime openapi-runtime openapi-runtime.runner jsont jsont.bytesrw))

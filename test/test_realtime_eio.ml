@@ -265,7 +265,11 @@ let live ~sw =
             | Session_output_transcript_delta _ -> S.send s session_close
             | _ -> ());
             loop ()
-        | None -> print_endline "  client: closed"
+        | None ->
+            Printf.printf "  client: closed, close code %s\n"
+              (match S.close_code s with
+              | Some c -> string_of_int c
+              | None -> "none")
       in
       show_error loop;
       show_error (fun () ->
@@ -295,6 +299,81 @@ let live_refused ~sw =
             (S.Live.of_flow ~sw ~host:"api.openai.com"
                ~target:"/v1/live/sessions" flow)))
 
+(* The Responses API over WebSocket: the spec's examples, on a lane. *)
+module Rw = Openai_responses_ws
+
+let response_json =
+  {|{"id":"resp_1","object":"response","created_at":1740855869,"status":"completed","completed_at":1740855870,"error":null,"incomplete_details":null,"input":[],"instructions":null,"max_output_tokens":null,"model":"gpt-6.2-astra","output":[{"id":"msg_1","type":"message","role":"assistant","content":[{"type":"output_text","text":"Hello","annotations":[],"logprobs":[]}],"status":"completed"}],"previous_response_id":null,"store":false,"temperature":1,"text":{"format":{"type":"text"}},"tool_choice":"auto","tools":[],"top_p":1,"truncation":"disabled","usage":{"input_tokens":5,"output_tokens":1,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":6,"input_tokens_details":{"cached_tokens":0}},"user":null,"metadata":{},"parallel_tool_calls":true}|}
+
+let responses_script =
+  [
+    Printf.sprintf
+      {|{"type":"response.created","response":%s,"sequence_number":0,"stream_id":"lane_1"}|}
+      response_json;
+    {|{"type":"response.output_text.delta","item_id":"msg_1","output_index":0,"content_index":0,"delta":"Hello","sequence_number":1,"logprobs":[],"stream_id":"lane_1"}|};
+    Printf.sprintf
+      {|{"type":"response.completed","response":%s,"sequence_number":2,"stream_id":"lane_1"}|}
+      response_json;
+    {|{"type":"error","status":400,"error":{"type":"invalid_request_error","code":"previous_response_not_found","message":"Previous response with id 'resp_0' not found.","param":"previous_response_id"}}|};
+  ]
+
+let response_create =
+  match
+    Jsont_bytesrw.decode_string
+      Openai_api.Responses.Responses_client_event.jsont
+      {|{"type":"response.create","stream_id":"lane_1","model":"gpt-6.2-astra","input":"Say hello."}|}
+  with
+  | Ok e -> e.type_
+  | Error e -> failwith e
+
+let show_responses (e : Rw.server_event) =
+  Printf.sprintf "%s%s"
+    (match e.stream_id with Some l -> l ^ ": " | None -> "")
+    (match e.event with
+    | Stream (Response_created _) -> "response.created"
+    | Stream (Response_output_text_delta d) ->
+        Printf.sprintf "text delta %S" d.delta
+    | Stream (Response_completed c) ->
+        Printf.sprintf "response.completed: %s, %d output tokens" c.response.id
+          (match c.response.usage with Some u -> u.output_tokens | None -> 0)
+    | Error e ->
+        Printf.sprintf "error %d: %s"
+          (Option.value e.status ~default:0)
+          e.error.message
+    | _ -> "another event")
+
+(* Two turns' events on one connection, then the client closes it. *)
+let responses ~sw =
+  print_endline "== responses over WebSocket";
+  with_pair ~sw
+    (fun ic oc ->
+      accept ic oc switching;
+      let f = server_read ic oc in
+      Printf.printf "  server: text %s\n" f.content;
+      List.iter (fun e -> server_write oc (text e)) responses_script;
+      let f = server_read ic oc in
+      Printf.printf "  server: %s\n" (Frame.Opcode.to_string f.opcode);
+      server_write oc (Frame.close 1000))
+    (fun flow ->
+      let s =
+        S.Responses.of_flow ~sw ~host:"api.openai.com" ~target:"/v1/responses"
+          flow
+      in
+      S.send s response_create;
+      let rec loop () =
+        match S.receive s with
+        | Some e ->
+            Printf.printf "  client: %s\n" (show_responses e);
+            (match e.event with Error _ -> S.close s | _ -> ());
+            loop ()
+        | None ->
+            Printf.printf "  client: closed, close code %s\n"
+              (match S.close_code s with
+              | Some c -> string_of_int c
+              | None -> "none")
+      in
+      show_error loop)
+
 let () =
   Eio_main.run @@ fun _ ->
   Eio.Switch.run @@ fun sw ->
@@ -313,4 +392,5 @@ let () =
   refused ~sw "a wrong Sec-WebSocket-Accept" (fun _ -> switching "another key");
   broken ~sw;
   live ~sw;
-  live_refused ~sw
+  live_refused ~sw;
+  responses ~sw

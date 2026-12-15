@@ -207,7 +207,18 @@ let profile =
     extra_schemas =
       (function
       | "Chat" -> [ "CreateChatCompletionStreamResponse" ]
-      | "Responses" -> [ "ResponseStreamEvent"; "BetaResponseStreamEvent" ]
+      | "Responses" ->
+          [
+            "ResponseStreamEvent";
+            "BetaResponseStreamEvent";
+            (* Over WebSocket: the client's events, and the server's
+               besides the stream's. *)
+            "ResponsesClientEvent";
+            "ResponseWsError";
+            "ResponseSteerAcceptedEvent";
+            "ResponseSteerPendingEvent";
+            "ResponseSteerFailedEvent";
+          ]
       | "Audio" ->
           [
             "CreateSpeechResponseStreamEvent";

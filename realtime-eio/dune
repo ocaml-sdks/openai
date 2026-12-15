@@ -3,6 +3,6 @@
 (library
  (name openai_realtime_eio)
  (public_name openai-api-realtime-eio)
- (libraries openai_realtime openai_live openai_eio openapi-runtime openapi-runtime.runner
+ (libraries openai_realtime openai_live openai_responses_ws openai_eio openapi-runtime openapi-runtime.runner
   eio websocket cohttp cohttp-eio http tls tls-eio x509 ca-certs domain-name
   mirage-crypto-rng mirage-crypto-rng.unix base64 uri))

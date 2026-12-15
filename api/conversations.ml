@@ -217,9 +217,6 @@ module Function_call_output_item_param =
 module Function_call_output_item_param_output =
   Schemas_a79e7e74.Function_call_output_item_param_output
 
-module Function_call_output_item_param_output_2_item =
-  Schemas_a79e7e74.Function_call_output_item_param_output_2_item
-
 module Function_call_output_status_enum =
   Schemas_b79fe0b1.Function_call_output_status_enum
 
@@ -490,6 +487,9 @@ module Top_log_prob = Schemas_a79e7e74.Top_log_prob
 module Type_param = Schemas_a79e7e74.Type_param
 module Update_conversation_body = Schemas_conversations.Update_conversation_body
 module Url_citation_body = Schemas_a79e7e74.Url_citation_body
+
+module User_message_item_param_content_1_item =
+  Schemas_a79e7e74.User_message_item_param_content_1_item
 
 module Vector_store_file_attributes_value =
   Schemas_d641cdf6.Vector_store_file_attributes_value

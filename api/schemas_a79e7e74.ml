@@ -2095,7 +2095,7 @@ module Input_file_content_param = struct
     }
 end
 
-module Function_call_output_item_param_output_2_item = struct
+module User_message_item_param_content_1_item = struct
   type case =
     | Input_text of Input_text_content_param.t
     | Input_image of Input_image_content_param_auto_param.t
@@ -2131,7 +2131,7 @@ module Function_call_output_item_param_output_2_item = struct
         |> Jsont.Object.finish)
         ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
     in
-    Jsont.Object.map ~kind:"Function_call_output_item_param_output_2_item"
+    Jsont.Object.map ~kind:"User_message_item_param_content_1_item"
       (fun prompt_cache_breakpoint type_ -> { prompt_cache_breakpoint; type_ })
     |> Jsont.Object.mem "prompt_cache_breakpoint"
          (Openapi_runtime.nullable
@@ -2169,7 +2169,7 @@ end
 module Function_call_output_item_param_output = struct
   type t =
     | String of string
-    | List of Function_call_output_item_param_output_2_item.t list
+    | List of User_message_item_param_content_1_item.t list
     | Other of Jsont.json
 
   let jsont =
@@ -2180,15 +2180,15 @@ module Function_call_output_item_param_output = struct
           Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
             Jsont.string (fun x -> String x);
           Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Function_call_output_item_param_output_2_item.jsont)
-            (fun x -> List x);
+            (Jsont.list User_message_item_param_content_1_item.jsont) (fun x ->
+              List x);
         ]
     in
     let enc = function
       | String x -> Openapi_runtime.Untagged.encode Jsont.string x
       | List x ->
           Openapi_runtime.Untagged.encode
-            (Jsont.list Function_call_output_item_param_output_2_item.jsont)
+            (Jsont.list User_message_item_param_content_1_item.jsont)
             x
       | Other j -> j
     in

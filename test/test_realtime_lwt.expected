@@ -41,10 +41,20 @@
   client: transcript delta "Hello"
   server: text {"type":"session.close","event_id":"evt_close_001"}
   client: session.closed: close_requested, 45 seconds
-  client: closed
+  client: closed, close code none
   client: close: ok
   client: connection released: true
 == a Live session with a wrong key
   server: GET /v1/live/sessions, host api.openai.com, upgrade websocket, version 13, authorization -
   client: error: HTTP 401, invalid_request_error, code invalid_api_key: Incorrect API key provided
+  client: connection released: true
+== responses over WebSocket
+  server: GET /v1/responses, host api.openai.com, upgrade websocket, version 13, authorization -
+  server: text {"type":"response.create","stream_id":"lane_1","model":"gpt-6.2-astra","input":"Say hello."}
+  client: lane_1: response.created
+  client: lane_1: text delta "Hello"
+  client: lane_1: response.completed: resp_1, 1 output tokens
+  client: error 400: Previous response with id 'resp_0' not found.
+  server: close
+  client: closed, close code 1000
   client: connection released: true

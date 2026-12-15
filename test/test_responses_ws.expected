@@ -1,0 +1,4 @@
+server: 56 events, 6 without an example
+client: 2 events
+0 failures
+wss://api.openai.com/v1/responses

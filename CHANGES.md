@@ -35,6 +35,14 @@ The first version.
   `Live.fork`), with the same `send`, `receive` and `close`; after
   `session.closed`, a connection that ends without a WebSocket close
   ends the session as a close does.
+- `openai-api.responses-ws`, `Openai_responses_ws`: the Responses API
+  over WebSocket: the client's `response.create` and `response.steer`
+  events, and the server's, which are the events of a response's
+  stream, as over HTTP, with their lane (`stream_id`), the WebSocket's
+  `error` event and the steering events. The transports of
+  `openai-api-realtime-eio` and `openai-api-realtime-lwt` open it
+  (`Responses.connect`), and give the code of the server's close frame
+  (`close_code`).
 - `openai-api-realtime-js`, `Openai_realtime_js`: the same session for
   js_of_ocaml and wasm_of_ocaml, with the `WebSocket` of a browser or of
   node, the key sent as a subprotocol, as OpenAI asks of browsers, which

@@ -33,7 +33,11 @@ let main () =
    send.}
 {- {!Openai_live}, in the library [openai-api.live]: the events of a
    Live session (GPT-Live) and of its sideband and forks, which
-   openai-api-realtime-eio and openai-api-realtime-lwt send.}}
+   openai-api-realtime-eio and openai-api-realtime-lwt send.}
+{- {!Openai_responses_ws}, in the library [openai-api.responses-ws]: the
+   events of the Responses API over WebSocket, many responses on one
+   connection, which openai-api-realtime-eio and openai-api-realtime-lwt
+   send.}}
 
 {1 The packages}
 
@@ -51,4 +55,4 @@ let main () =
    a Realtime session over WebSocket, with Eio, with Lwt on Unix, or
    with the WebSocket of a browser or of node.}}
 
-{!modules: Openai_api Openai_stream Openai_realtime Openai_live}
+{!modules: Openai_api Openai_stream Openai_realtime Openai_live Openai_responses_ws}

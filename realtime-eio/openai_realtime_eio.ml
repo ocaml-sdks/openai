@@ -25,6 +25,7 @@ type ('c, 's) session = {
   mutable closing : bool;  (** Our close frame is sent. *)
   mutable closed : bool;  (** The server's close frame is read. *)
   mutable ended : bool;  (** The server's last event is read. *)
+  mutable close_code : int option;  (** Of the server's close frame. *)
 }
 
 type t = (Openai_realtime.client_event, Openai_realtime.server_event) session
@@ -157,6 +158,7 @@ let open_flow codec ~sw ?(max_message = default_max_message) ?(headers = [])
     closing = false;
     closed = false;
     ended = false;
+    close_code = None;
   }
 
 let of_flow ~sw ?max_message ?headers ~host ~target flow =
@@ -179,6 +181,9 @@ let close t =
    closed it first, and stop writing. *)
 let closed t (frame : Frame.t) =
   t.closed <- true;
+  if String.length frame.content >= 2 then
+    t.close_code <-
+      Some ((Char.code frame.content.[0] lsl 8) lor Char.code frame.content.[1]);
   if not t.closing then (
     t.closing <- true;
     let code =
@@ -188,6 +193,8 @@ let closed t (frame : Frame.t) =
     try write_frame t (Frame.create ~opcode:Close ~content:code ())
     with R.Error _ -> ());
   Eio.Promise.try_resolve t.stop () |> ignore
+
+let close_code t = t.close_code
 
 let receive t =
   (* A message may come in several frames, between which come pings. *)
@@ -358,4 +365,25 @@ module Live = struct
 
   let of_flow ~sw ?max_message ?headers ~host ~target flow =
     open_flow primary ~sw ?max_message ?headers ~host ~target flow
+end
+
+module Responses = struct
+  module W = Openai_responses_ws
+
+  type t = (W.client_event, W.server_event) session
+
+  let codec =
+    {
+      name = "Responses";
+      encode = W.encode;
+      decode = W.decode;
+      last = (fun _ -> false);
+    }
+
+  let connect ~sw ~net ?authenticator ?max_message client =
+    open_url codec ~sw ~net ?authenticator ?max_message client (fun base_url ->
+        W.url ?base_url ())
+
+  let of_flow ~sw ?max_message ?headers ~host ~target flow =
+    open_flow codec ~sw ?max_message ?headers ~host ~target flow
 end

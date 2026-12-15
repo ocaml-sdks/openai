@@ -320,7 +320,10 @@ let live () =
             in
             loop ()
         | None ->
-            print_endline "  client: closed";
+            Printf.printf "  client: closed, close code %s\n"
+              (match S.close_code s with
+              | Some c -> string_of_int c
+              | None -> "none");
             Lwt.return ()
       in
       let* () = show_error loop in
@@ -354,6 +357,87 @@ let live_refused () =
           in
           Lwt.return ()))
 
+(* The Responses API over WebSocket: the spec's examples, on a lane. *)
+module Rw = Openai_responses_ws
+
+let response_json =
+  {|{"id":"resp_1","object":"response","created_at":1740855869,"status":"completed","completed_at":1740855870,"error":null,"incomplete_details":null,"input":[],"instructions":null,"max_output_tokens":null,"model":"gpt-6.2-astra","output":[{"id":"msg_1","type":"message","role":"assistant","content":[{"type":"output_text","text":"Hello","annotations":[],"logprobs":[]}],"status":"completed"}],"previous_response_id":null,"store":false,"temperature":1,"text":{"format":{"type":"text"}},"tool_choice":"auto","tools":[],"top_p":1,"truncation":"disabled","usage":{"input_tokens":5,"output_tokens":1,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":6,"input_tokens_details":{"cached_tokens":0}},"user":null,"metadata":{},"parallel_tool_calls":true}|}
+
+let responses_script =
+  [
+    Printf.sprintf
+      {|{"type":"response.created","response":%s,"sequence_number":0,"stream_id":"lane_1"}|}
+      response_json;
+    {|{"type":"response.output_text.delta","item_id":"msg_1","output_index":0,"content_index":0,"delta":"Hello","sequence_number":1,"logprobs":[],"stream_id":"lane_1"}|};
+    Printf.sprintf
+      {|{"type":"response.completed","response":%s,"sequence_number":2,"stream_id":"lane_1"}|}
+      response_json;
+    {|{"type":"error","status":400,"error":{"type":"invalid_request_error","code":"previous_response_not_found","message":"Previous response with id 'resp_0' not found.","param":"previous_response_id"}}|};
+  ]
+
+let response_create =
+  match
+    Jsont_bytesrw.decode_string
+      Openai_api.Responses.Responses_client_event.jsont
+      {|{"type":"response.create","stream_id":"lane_1","model":"gpt-6.2-astra","input":"Say hello."}|}
+  with
+  | Ok e -> e.type_
+  | Error e -> failwith e
+
+let show_responses (e : Rw.server_event) =
+  Printf.sprintf "%s%s"
+    (match e.stream_id with Some l -> l ^ ": " | None -> "")
+    (match e.event with
+    | Stream (Response_created _) -> "response.created"
+    | Stream (Response_output_text_delta d) ->
+        Printf.sprintf "text delta %S" d.delta
+    | Stream (Response_completed c) ->
+        Printf.sprintf "response.completed: %s, %d output tokens" c.response.id
+          (match c.response.usage with Some u -> u.output_tokens | None -> 0)
+    | Error e ->
+        Printf.sprintf "error %d: %s"
+          (Option.value e.status ~default:0)
+          e.error.message
+    | _ -> "another event")
+
+(* Two turns' events on one connection, then the client closes it. *)
+let responses () =
+  print_endline "== responses over WebSocket";
+  with_pair
+    (fun ic oc ->
+      let* () = accept ic oc switching in
+      let* f = server_read ic oc in
+      Printf.printf "  server: text %s\n" f.content;
+      let* () =
+        Lwt_list.iter_s (fun e -> server_write oc (text e)) responses_script
+      in
+      let* f = server_read ic oc in
+      Printf.printf "  server: %s\n" (Frame.Opcode.to_string f.opcode);
+      server_write oc (Frame.close 1000))
+    (fun channels ->
+      let* s =
+        S.Responses.of_channels ~host:"api.openai.com" ~target:"/v1/responses"
+          channels
+      in
+      let* () = S.send s response_create in
+      let rec loop () =
+        let* e = S.receive s in
+        match e with
+        | Some e ->
+            Printf.printf "  client: %s\n" (show_responses e);
+            let* () =
+              match e.event with Error _ -> S.close s | _ -> Lwt.return ()
+            in
+            loop ()
+        | None ->
+            Printf.printf "  client: closed, close code %s\n"
+              (match S.close_code s with
+              | Some c -> string_of_int c
+              | None -> "none");
+            Lwt.return ()
+      in
+      show_error loop)
+
 let () =
   Mirage_crypto_rng_unix.use_default ();
   Lwt_main.run
@@ -377,4 +461,5 @@ let () =
      let* () = closing () in
      let* () = broken () in
      let* () = live () in
-     live_refused ())
+     let* () = live_refused () in
+     responses ())

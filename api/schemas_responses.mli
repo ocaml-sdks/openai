@@ -2816,227 +2816,140 @@ Default: [true]. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Emitted when there is a partial audio response.
+(** The accepted steering submission.
 
-@canonical Openai_api.Response_audio_delta_event *)
-module Response_audio_delta_event : sig
+@canonical Openai_api.Response_steer_accepted_event_steer *)
+module Response_steer_accepted_event_steer : sig
   type t = {
-    sequence_number : int;
-        (** A sequence number for this chunk of the stream response. *)
-    delta : string;  (** A chunk of Base64 encoded response audio bytes. *)
+    id : string;  (** The ID assigned to the steering submission. *)
+    previous_response_id : string;  (** The ID of the response being steered. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : sequence_number:int -> delta:string -> unit -> t
+  val make : id:string -> previous_response_id:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Emitted when the audio response is complete.
+(** Emitted when steering input has been validated and queued. Acceptance means the server owns the input, not that it has been applied. The successor's [response.created] event is the commit point. If accepted input cannot be committed, [response.steer.failed] returns it with the same steering ID.
 
-@canonical Openai_api.Response_audio_done_event *)
-module Response_audio_done_event : sig
-  type t = { sequence_number : int  (** The sequence number of the delta. *) }
+When the response stops for client-owned tool output or approval, the input remains queued and [response.steer.pending] is emitted after [response.completed]. Fill the pending event's [required_input] stubs with saved results and send one matching explicit [response.create] per parent. Do not resend accepted input while it is still queued.
 
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when there is a partial transcript of audio.
-
-@canonical Openai_api.Response_audio_transcript_delta_event *)
-module Response_audio_transcript_delta_event : sig
+@canonical Openai_api.Response_steer_accepted_event *)
+module Response_steer_accepted_event : sig
   type t = {
-    delta : string;  (** The partial transcript of the audio response. *)
-    sequence_number : int;  (** The sequence number of this event. *)
-  }
+    type_ : string;
+        (** The event discriminator. Always [response.steer.accepted].
 
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : delta:string -> sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the full audio transcript is completed.
-
-@canonical Openai_api.Response_audio_transcript_done_event *)
-module Response_audio_transcript_done_event : sig
-  type t = { sequence_number : int  (** The sequence number of this event. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a partial code snippet is streamed by the code interpreter.
-
-@canonical Openai_api.Response_code_interpreter_call_code_delta_event *)
-module Response_code_interpreter_call_code_delta_event : sig
-  type t = {
-    output_index : int;
-        (** The index of the output item in the response for which the code is being streamed. *)
-    item_id : string;
-        (** The unique identifier of the code interpreter tool call item. *)
-    delta : string;
-        (** The partial code snippet being streamed by the code interpreter. *)
-    sequence_number : int;
-        (** The sequence number of this event, used to order streaming events. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    output_index:int ->
-    item_id:string ->
-    delta:string ->
-    sequence_number:int ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the code snippet is finalized by the code interpreter.
-
-@canonical Openai_api.Response_code_interpreter_call_code_done_event *)
-module Response_code_interpreter_call_code_done_event : sig
-  type t = {
-    output_index : int;
-        (** The index of the output item in the response for which the code is finalized. *)
-    item_id : string;
-        (** The unique identifier of the code interpreter tool call item. *)
-    code : string;
-        (** The final code snippet output by the code interpreter. *)
-    sequence_number : int;
-        (** The sequence number of this event, used to order streaming events. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    output_index:int ->
-    item_id:string ->
-    code:string ->
-    sequence_number:int ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the code interpreter call is completed.
-
-@canonical Openai_api.Response_code_interpreter_call_completed_event *)
-module Response_code_interpreter_call_completed_event : sig
-  type t = {
-    output_index : int;
-        (** The index of the output item in the response for which the code interpreter call is completed. *)
-    item_id : string;
-        (** The unique identifier of the code interpreter tool call item. *)
-    sequence_number : int;
-        (** The sequence number of this event, used to order streaming events. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    output_index:int -> item_id:string -> sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a code interpreter call is in progress.
-
-@canonical Openai_api.Response_code_interpreter_call_in_progress_event *)
-module Response_code_interpreter_call_in_progress_event : sig
-  type t = {
-    output_index : int;
-        (** The index of the output item in the response for which the code interpreter call is in progress. *)
-    item_id : string;
-        (** The unique identifier of the code interpreter tool call item. *)
-    sequence_number : int;
-        (** The sequence number of this event, used to order streaming events. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    output_index:int -> item_id:string -> sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the code interpreter is actively interpreting the code snippet.
-
-@canonical Openai_api.Response_code_interpreter_call_interpreting_event *)
-module Response_code_interpreter_call_interpreting_event : sig
-  type t = {
-    output_index : int;
-        (** The index of the output item in the response for which the code interpreter is interpreting code. *)
-    item_id : string;
-        (** The unique identifier of the code interpreter tool call item. *)
-    sequence_number : int;
-        (** The sequence number of this event, used to order streaming events. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    output_index:int -> item_id:string -> sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when new summary content is sampled for a compaction trigger. Contains no summary content.
-
-@canonical Openai_api.Response_compaction_compacting_streaming_event *)
-module Response_compaction_compacting_streaming_event : sig
-  type t = {
-    sequence_number : int;
-        (** The sequence number of the event that was emitted. *)
-    output_index : int;  (** The index of the compaction output item. *)
-    item_id : string;  (** The ID of the compaction output item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    sequence_number:int -> output_index:int -> item_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the model response is complete.
-
-@canonical Openai_api.Response_completed_event *)
-module Response_completed_event : sig
-  type t = {
-    response : Response.t;  (** Properties of the completed response. *)
+Always ["response.steer.accepted"]: [make] sets it. *)
     sequence_number : int;  (** The sequence number for this event. *)
+    steer : Response_steer_accepted_event_steer.t;
+        (** The accepted steering submission. *)
+    stream_id : string option;
+        (** The WebSocket lane that emitted this event. This field is present when the target response's [response.create] event supplied a [stream_id]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : response:Response.t -> sequence_number:int -> unit -> t
+  val make :
+    sequence_number:int ->
+    steer:Response_steer_accepted_event_steer.t ->
+    ?stream_id:string ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [part] member of {!Openai_api.Response_content_part_added_event.t}.
+(** The message content, as an array of content parts.
 
-@canonical Openai_api.Output_content *)
-module Output_content : sig
+@canonical Openai_api.User_message_item_param_content *)
+module User_message_item_param_content : sig
+  type t =
+    | List of Schemas_a79e7e74.User_message_item_param_content_1_item.t list
+    | String of string  (** The message content, as a single string. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Members specific to [type = "message"] in {!Openai_api.Response_steer_input_item.t}.
+
+@canonical Openai_api.User_message_item_param *)
+module User_message_item_param : sig
+  type t = {
+    id : string option;
+        (** The unique ID of this message item.
+
+Example: [msg_123]. *)
+    role : string;
+        (** The message role. Always [user].
+
+Always ["user"]: [make] sets it. *)
+    content : User_message_item_param_content.t;
+        (** The message content, as an array of content parts. *)
+    status : string option;  (** The status of the message item. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    content:User_message_item_param_content.t ->
+    ?status:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The output of a function tool call.
+
+@canonical Openai_api.Function_call_output_item_param_2 *)
+module Function_call_output_item_param_2 : sig
+  type t = {
+    id : string option;
+        (** The unique ID of the function tool call output. Populated when this item is returned via API.
+
+Example: [fc_123]. *)
+    call_id : string option;
+        (** The unique ID of the function tool call generated by the model. *)
+    output : Schemas_a79e7e74.Function_call_output_item_param_output.t;
+        (** Text, image, or file output of the function tool call. *)
+    name : string option;  (** The name of the tool that produced the output. *)
+    namespace : string option;
+        (** The namespace of the tool that produced the output. *)
+    caller : Schemas_a79e7e74.Tool_call_caller_param.t option;
+        (** The execution context that produced this tool call. *)
+    status : Schemas_a79e7e74.Function_call_item_status.t option;
+        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    ?call_id:string ->
+    output:Schemas_a79e7e74.Function_call_output_item_param_output.t ->
+    ?name:string ->
+    ?namespace:string ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller_param.t ->
+    ?status:Schemas_a79e7e74.Function_call_item_status.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Response_steer_input.t}.
+
+@canonical Openai_api.Response_steer_input_item *)
+module Response_steer_input_item : sig
   type case =
-    | Output_text of Schemas_a79e7e74.Output_text_content.t
-    | Refusal of Schemas_a79e7e74.Refusal_content.t
-    | Reasoning_text of Schemas_b79fe0b1.Reasoning_text_content.t
+    | Message of User_message_item_param.t
+    | Function_call_output of Function_call_output_item_param_2.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
             object's members other than the common ones, [type] included. *)
@@ -3050,30 +2963,151 @@ module Output_content : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Emitted when a new content part is added.
+(** Input to queue for a continuation of the response. Uses the same string or input-item shape as [response.create.input], with a non-empty array when supplying input items.
 
-@canonical Openai_api.Response_content_part_added_event *)
-module Response_content_part_added_event : sig
+Steering accepts only messages with the [user] role. Each message may contain only [type], [role], and [content], with [content] as a string or an array of [input_text], [input_image], and [input_file] parts. The optional [type] must be [message]. Other roles, tool outputs, and item types are not supported for steering.
+
+@canonical Openai_api.Response_steer_input *)
+module Response_steer_input : sig
+  type t =
+    | Text_input of string
+        (** A text input, equivalent to a message with the [user] role. *)
+    | List of Response_steer_input_item.t list
+        (** A non-empty list of message inputs to queue for the response. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** The steering submission that could not be committed.
+
+@canonical Openai_api.Response_steer_failed_event_steer *)
+module Response_steer_failed_event_steer : sig
   type t = {
-    item_id : string;
-        (** The ID of the output item that the content part was added to. *)
-    output_index : int;
-        (** The index of the output item that the content part was added to. *)
-    content_index : int;  (** The index of the content part that was added. *)
-    part : Output_content.t;  (** The content part that was added. *)
-    sequence_number : int;  (** The sequence number of this event. *)
+    id : string option;
+        (** The ID assigned to the steering submission, if one was allocated. *)
+    previous_response_id : string;
+        (** The ID of the response that was targeted for steering. *)
+    input : Response_steer_input.t;
+        (** Input to queue for a continuation of the response. Uses the same string or input-item shape as [response.create.input], with a non-empty array when supplying input items.
+
+Steering accepts only messages with the [user] role. Each message may contain only [type], [role], and [content], with [content] as a string or an array of [input_text], [input_image], and [input_file] parts. The optional [type] must be [message]. Other roles, tool outputs, and item types are not supported for steering. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    item_id:string ->
-    output_index:int ->
-    content_index:int ->
-    part:Output_content.t ->
-    sequence_number:int ->
+    ?id:string ->
+    previous_response_id:string ->
+    input:Response_steer_input.t ->
     unit ->
     t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Information about why the input could not be committed.
+
+@canonical Openai_api.Response_steer_failed_event_error *)
+module Response_steer_failed_event_error : sig
+  type t = {
+    type_ : string;
+        (** The error type. Always [invalid_request_error].
+
+Always ["invalid_request_error"]: [make] sets it. *)
+    code : string;
+        (** A machine-readable steering error code. Clients should handle unknown values because additional codes may be introduced. Known values include:
+
+{ul
+{- [response_not_found]: The target response is not available on this connection.}
+{- [invalid_input]: The event or input failed validation.}
+{- [steering_not_supported]: The model or response execution mode does not support steering.}
+{- [too_many_pending_steers]: Too much steering input is pending for the response.}
+{- [response_already_completed]: The response completed and is no longer accepting steering input.}
+{- [response_not_active]: The response is no longer accepting steering input.}
+{- [successor_creation_failed]: The successor response could not be created.}} *)
+    message : string;  (** A human-readable description of the error. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : code:string -> message:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Emitted when steering input is rejected or cannot be committed to a successor response. Returns the original, uncommitted input so the client can carry it into [response.create] when appropriate. Invalid input must be corrected before retrying.
+
+Failures after acceptance include the same steering ID. Failures before an ID is allocated omit [steer.id]. A lost connection or missing acknowledgement leaves the outcome unknown; it is not proof that the input was rejected.
+
+@canonical Openai_api.Response_steer_failed_event *)
+module Response_steer_failed_event : sig
+  type t = {
+    type_ : string;
+        (** The event discriminator. Always [response.steer.failed].
+
+Always ["response.steer.failed"]: [make] sets it. *)
+    sequence_number : int;  (** The sequence number for this event. *)
+    steer : Response_steer_failed_event_steer.t;
+        (** The steering submission that could not be committed. *)
+    error : Response_steer_failed_event_error.t;
+        (** Information about why the input could not be committed. *)
+    stream_id : string option;
+        (** The WebSocket lane that emitted this event, when the target response is available and its [response.create] event supplied a [stream_id]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    sequence_number:int ->
+    steer:Response_steer_failed_event_steer.t ->
+    error:Response_steer_failed_event_error.t ->
+    ?stream_id:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The steering submission that remains queued.
+
+@canonical Openai_api.Response_steer_pending_event_steer *)
+module Response_steer_pending_event_steer : sig
+  type t = {
+    id : string;  (** The ID assigned to the steering submission. *)
+    previous_response_id : string;  (** The ID of the response being steered. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> previous_response_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Supply [output] using the function tool call output input schema.
+
+@canonical Openai_api.Response_steer_required_input_Function_call_output *)
+module Response_steer_required_input_Function_call_output : sig
+  type t = { call_id : string; name : string }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : call_id:string -> name:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Supply [output] using the custom tool call output input schema. The original custom tool call supplies the tool's name.
+
+@canonical Openai_api.Response_steer_required_input_Custom_tool_call_output *)
+module Response_steer_required_input_Custom_tool_call_output : sig
+  type t = { call_id : string }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : call_id:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end

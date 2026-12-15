@@ -1,4 +1,4 @@
-(** A Realtime or Live session over WebSocket, with Lwt on Unix.
+(** A Realtime or Live session, or responses, over WebSocket, with Lwt on Unix.
 
     {!connect} opens a session with a model, with the credentials and the
     base URL of an [Openai_lwt] client; {!send} sends the client's events,
@@ -31,7 +31,8 @@
     its default action, as Eio does.
 
     {!Live} opens the sessions of the Live API (GPT-Live) the same way,
-    and {!send}, {!receive} and {!close} work for them too. *)
+    and {!Responses} a WebSocket for the Responses API; {!send},
+    {!receive} and {!close} work for them too. *)
 
 type ('c, 's) session
 (** A session whose client sends events of type ['c] and whose server
@@ -98,6 +99,11 @@ val close : ('c, 's) session -> unit Lwt.t
     session that ends otherwise, by the server or by a broken connection,
     closes its connection too. *)
 
+val close_code : ('c, 's) session -> int option
+(** [close_code s] is the code of the server's close frame, once
+    {!receive} has read it, such as 1000 for a normal close; [None] before,
+    or when the connection ended without one. *)
+
 (** The Live API's sessions ({!Openai_live}): a voice conversation, the
     sideband that watches and steers it, and the fork of a stored one.
 
@@ -158,6 +164,36 @@ module Live : sig
     primary Lwt.t
   (** [of_channels] is {!Openai_realtime_lwt.of_channels} for a Live
       session. *)
+end
+
+(** The Responses API over WebSocket ({!Openai_responses_ws}): one
+    connection for many responses, each started by a [response.create]
+    event, whose events come as over HTTP with [stream: true]. A turn that
+    follows another sends its [previous_response_id] and new input only.
+    The server does not end the connection after a response: {!close}
+    does, and OpenAI ends it after 60 minutes. A wrong key is refused
+    when the connection opens, as a [Status] error. *)
+module Responses : sig
+  type t =
+    (Openai_responses_ws.client_event, Openai_responses_ws.server_event) session
+
+  val connect :
+    ?authenticator:X509.Authenticator.t ->
+    ?max_message:int ->
+    Openai_lwt.Client.t ->
+    t Lwt.t
+  (** [connect client] opens the WebSocket ({!Openai_responses_ws.url}),
+      as {!Openai_realtime_lwt.connect} does. *)
+
+  val of_channels :
+    ?max_message:int ->
+    ?headers:(string * string) list ->
+    host:string ->
+    target:string ->
+    Lwt_io.input_channel * Lwt_io.output_channel ->
+    t Lwt.t
+  (** [of_channels] is {!Openai_realtime_lwt.of_channels} for the
+      Responses API. *)
 end
 
 (**/**)
