@@ -441,6 +441,47 @@ module Web_search_tool_search_context_size : sig
   (** JSON codec. *)
 end
 
+(** Type of the [search_content_types] member of {!Openai_api.Web_search_tool.t}.
+
+@canonical Openai_api.Search_content_type *)
+module Search_content_type : sig
+  type t =
+    | Text
+    | Image
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Image settings applied to web search.
+
+@canonical Openai_api.Web_search_image_settings_param *)
+module Web_search_image_settings_param : sig
+  type t = {
+    max_results : int option option;
+        (** The maximum number of image results to return.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_results = Some None }]. *)
+    caption : bool option option;
+        (** Whether to include captions for image results.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caption = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?max_results:int -> ?caption:bool -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}.
 
 @canonical Openai_api.Web_search_tool *)
@@ -462,6 +503,10 @@ Default: ["web_search"]. *)
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with user_location = Some None }]. *)
     search_context_size : Web_search_tool_search_context_size.t option;
         (** High level guidance for the amount of context window space to use for the search. One of [low], [medium], or [high]. [medium] is the default. *)
+    search_content_types : Search_content_type.t list option;
+        (** The content types to include in web search results. *)
+    image_settings : Web_search_image_settings_param.t option;
+        (** Image settings applied to web search. *)
   }
 
   val jsont : t Jsont.t
@@ -473,6 +518,8 @@ Default: ["web_search"]. *)
     ?filters:Web_search_tool_filters.t ->
     ?user_location:Web_search_approximate_location.t ->
     ?search_context_size:Web_search_tool_search_context_size.t ->
+    ?search_content_types:Search_content_type.t list ->
+    ?image_settings:Web_search_image_settings_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -671,7 +718,7 @@ Always ["code_interpreter"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** An alternative of {!Openai_api.Tool.t}.
+(** An alternative of {!Openai_api.Replay_tool.t}.
 
 @canonical Openai_api.Programmatic_tool_calling_param *)
 module Programmatic_tool_calling_param : sig
@@ -1353,25 +1400,6 @@ module Search_context_size : sig
   (** JSON codec. *)
 end
 
-(** Type of the [search_content_types] member of {!Openai_api.Web_search_preview_tool.t}.
-
-@canonical Openai_api.Search_content_type *)
-module Search_content_type : sig
-  type t =
-    | Text
-    | Image
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
 (** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}.
 
 @canonical Openai_api.Web_search_preview_tool *)
@@ -1388,6 +1416,7 @@ Default: ["web_search_preview"]. *)
     search_context_size : Search_context_size.t option;
         (** High level guidance for the amount of context window space to use for the search. One of [low], [medium], or [high]. [medium] is the default. *)
     search_content_types : Search_content_type.t list option;
+        (** Response only. Omit this field when using [web_search_preview] or [web_search_preview_2025_03_11]. To choose which content types to search, use [web_search]. *)
   }
 
   val jsont : t Jsont.t
@@ -1427,46 +1456,6 @@ Always ["apply_patch"]: [make] sets it. *)
     unit ->
     t
   (** A {!type-t}, from its fields. *)
-end
-
-(** A tool that can be used to generate a response.
-
-@canonical Openai_api.Tool *)
-module Tool : sig
-  type t =
-    | Function_tool of Function_tool.t
-        (** Defines a function in your own code the model can choose to call. Learn more about {{:https://developers.openai.com/api/docs/guides/function-calling} function calling}. *)
-    | File_search_tool of File_search_tool.t
-        (** A tool that searches for relevant content from uploaded files. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search tool}. *)
-    | Computer_tool of Computer_tool.t
-        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
-    | Computer_use_preview_tool of Computer_use_preview_tool.t
-        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
-    | Web_search_tool of Web_search_tool.t
-        (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
-    | Mcp_tool of Mcp_tool.t
-        (** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}. *)
-    | Code_interpreter_tool of Code_interpreter_tool.t
-        (** A tool that runs Python code to help generate a response to a prompt. *)
-    | Programmatic_tool_calling_param of Programmatic_tool_calling_param.t
-    | Image_gen_tool of Image_gen_tool.t
-        (** A tool that generates images using the GPT image models. *)
-    | Function_shell_tool_param of Function_shell_tool_param.t
-        (** A tool that allows the model to execute shell commands. *)
-    | Custom_tool_param of Custom_tool_param.t
-        (** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools} *)
-    | Namespace_tool_param of Namespace_tool_param.t
-        (** Groups function/custom tools under a shared namespace. *)
-    | Tool_search_tool_param of Tool_search_tool_param.t
-        (** Hosted or BYOT tool search configuration for deferred tools. *)
-    | Web_search_preview_tool of Web_search_preview_tool.t
-        (** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
-    | Apply_patch_tool_param of Apply_patch_tool_param.t
-        (** Allows the assistant to create, delete, or update files using unified diffs. *)
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
 end
 
 (** JSON Schema response format. Used to generate structured JSON responses. Learn more about {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs}.
@@ -1529,7 +1518,7 @@ module Input_content : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Text, image, or audio input to the model, used to generate a response. Can also contain previous assistant responses.
+(** Text, image, or file input to the model, used to generate a response. Can also contain previous assistant responses.
 
 @canonical Openai_api.Easy_input_message_content *)
 module Easy_input_message_content : sig
@@ -1570,7 +1559,7 @@ module Easy_input_message : sig
     role : Schemas_de8a7aeb.Eval_item_role.t;
         (** The role of the message input. One of [user], [assistant], [system], or [developer]. *)
     content : Easy_input_message_content.t;
-        (** Text, image, or audio input to the model, used to generate a response. Can also contain previous assistant responses. *)
+        (** Text, image, or file input to the model, used to generate a response. Can also contain previous assistant responses. *)
     phase : Message_phase.t option option;
         (** Labels an [assistant] message as intermediate commentary ([commentary]) or the final answer ([final_answer]). For models like [gpt-5.3-codex] and beyond, when sending follow-up requests, preserve and resend phase on all assistant messages — dropping it can degrade performance. Not used for user messages.
 

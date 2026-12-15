@@ -2,17 +2,955 @@
 
 [@@@warning "-30"]
 
-module Computer_use_approval_response_param_browser_origin_access_param = struct
+module Session_event_agent_session_turn_reasoning_summary_part_done = struct
   type t = {
-    decision : Schemas_agents_3.Browser_origin_access_decision_param.t;
+    session_id : string;
+    turn_id : string option;
+    item_id : string;
+    output_index : int64;
+    summary_index : int64;
+    part : Schemas_agents_2.Summary_text_resource.t;
+    status : string option;
   }
+
+  let jsont =
+    Jsont.Object.map
+      ~kind:"Session_event_agent_session_turn_reasoning_summary_part_done"
+      (fun session_id turn_id item_id output_index summary_index part status ->
+        {
+          session_id;
+          turn_id;
+          item_id;
+          output_index;
+          summary_index;
+          part;
+          status;
+        })
+    |> Jsont.Object.mem "session_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.session_id)
+    |> Jsont.Object.mem "turn_id" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.turn_id)
+    |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+    |> Jsont.Object.mem "output_index"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.output_index)
+    |> Jsont.Object.mem "summary_index"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.summary_index)
+    |> Jsont.Object.mem "part" Schemas_agents_2.Summary_text_resource.jsont
+         ~enc:(fun (r : t) -> r.part)
+    |> Jsont.Object.mem "status" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.status)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~session_id ?turn_id ~item_id ~output_index ~summary_index ~part
+      ?status () =
+    { session_id; turn_id; item_id; output_index; summary_index; part; status }
+end
+
+module Session_event_agent_session_turn_reasoning_summary_text_delta = struct
+  type t = {
+    session_id : string;
+    turn_id : string option;
+    item_id : string;
+    output_index : int64;
+    summary_index : int64;
+    delta : string;
+  }
+
+  let jsont =
+    Jsont.Object.map
+      ~kind:"Session_event_agent_session_turn_reasoning_summary_text_delta"
+      (fun session_id turn_id item_id output_index summary_index delta ->
+        { session_id; turn_id; item_id; output_index; summary_index; delta })
+    |> Jsont.Object.mem "session_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.session_id)
+    |> Jsont.Object.mem "turn_id" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.turn_id)
+    |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+    |> Jsont.Object.mem "output_index"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.output_index)
+    |> Jsont.Object.mem "summary_index"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.summary_index)
+    |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~session_id ?turn_id ~item_id ~output_index ~summary_index ~delta ()
+      =
+    { session_id; turn_id; item_id; output_index; summary_index; delta }
+end
+
+module Session_event_agent_session_turn_reasoning_summary_text_done = struct
+  type t = {
+    session_id : string;
+    turn_id : string option;
+    item_id : string;
+    output_index : int64;
+    summary_index : int64;
+    text : string;
+  }
+
+  let jsont =
+    Jsont.Object.map
+      ~kind:"Session_event_agent_session_turn_reasoning_summary_text_done"
+      (fun session_id turn_id item_id output_index summary_index text ->
+        { session_id; turn_id; item_id; output_index; summary_index; text })
+    |> Jsont.Object.mem "session_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.session_id)
+    |> Jsont.Object.mem "turn_id" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.turn_id)
+    |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+    |> Jsont.Object.mem "output_index"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.output_index)
+    |> Jsont.Object.mem "summary_index"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.summary_index)
+    |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~session_id ?turn_id ~item_id ~output_index ~summary_index ~text () =
+    { session_id; turn_id; item_id; output_index; summary_index; text }
+end
+
+module Session_event = struct
+  type case =
+    | Error of Schemas_agents_3.Session_event_error.t
+    | Agent_session_environment_ready of
+        Schemas_agents_3.Session_event_agent_session_environment_ready.t
+    | Agent_session_environment_suspended of
+        Schemas_agents_3.Session_event_agent_session_environment_suspended.t
+    | Agent_session_environment_expired of
+        Schemas_agents_3.Session_event_agent_session_environment_expired.t
+    | Agent_session_environment_reset of
+        Schemas_agents_3.Session_event_agent_session_environment_reset.t
+    | Agent_output_command_execution_output_delta of
+        Schemas_agents_3
+        .Session_event_agent_output_command_execution_output_delta
+        .t
+    | Agent_session_created of
+        Schemas_agents_3.Session_event_agent_session_created.t
+    | Agent_session_turn_created of
+        Schemas_agents_3.Session_event_agent_session_turn_created.t
+    | Agent_session_turn_in_progress of
+        Schemas_agents_3.Session_event_agent_session_turn_in_progress.t
+    | Agent_session_turn_completed of
+        Schemas_agents_3.Session_event_agent_session_turn_completed.t
+    | Agent_session_turn_failed of
+        Schemas_agents_3.Session_event_agent_session_turn_failed.t
+    | Agent_session_turn_cancelled of
+        Schemas_agents_3.Session_event_agent_session_turn_cancelled.t
+    | Agent_session_turn_item_added of
+        Schemas_agents_3.Session_event_agent_session_turn_item_added.t
+    | Agent_session_expired of
+        Schemas_agents_3.Session_event_agent_session_expired.t
+    | Agent_session_idle of Schemas_agents_3.Session_event_agent_session_idle.t
+    | Agent_session_budget_reached of
+        Schemas_agents_3.Session_event_agent_session_budget_reached.t
+    | Agent_session_in_progress of
+        Schemas_agents_3.Session_event_agent_session_in_progress.t
+    | Agent_session_requires_action of
+        Schemas_agents_3.Session_event_agent_session_requires_action.t
+    | Agent_session_failed of
+        Schemas_agents_3.Session_event_agent_session_failed.t
+    | Agent_session_environment_pending of
+        Schemas_agents_3.Session_event_agent_session_environment_pending.t
+    | Agent_session_environment_connected of
+        Schemas_agents_3.Session_event_agent_session_environment_connected.t
+    | Agent_session_environment_disconnected of
+        Schemas_agents_3.Session_event_agent_session_environment_disconnected.t
+    | Agent_session_environment_failed of
+        Schemas_agents_3.Session_event_agent_session_environment_failed.t
+    | Agent_session_subagent_created of
+        Schemas_agents_3.Session_event_agent_session_subagent_created.t
+    | Agent_session_subagent_active of
+        Schemas_agents_3.Session_event_agent_session_subagent_active.t
+    | Agent_session_subagent_closed of
+        Schemas_agents_3.Session_event_agent_session_subagent_closed.t
+    | Agent_session_turn_item_done of
+        Schemas_agents_3.Session_event_agent_session_turn_item_done.t
+    | Agent_session_turn_content_part_added of
+        Schemas_agents_3.Session_event_agent_session_turn_content_part_added.t
+    | Agent_session_turn_content_part_done of
+        Schemas_agents_3.Session_event_agent_session_turn_content_part_done.t
+    | Agent_session_turn_output_text_delta of
+        Schemas_agents_3.Session_event_agent_session_turn_output_text_delta.t
+    | Agent_session_turn_output_text_done of
+        Schemas_agents_3.Session_event_agent_session_turn_output_text_done.t
+    | Agent_session_turn_reasoning_summary_part_added of
+        Schemas_agents_3
+        .Session_event_agent_session_turn_reasoning_summary_part_added
+        .t
+    | Agent_session_turn_reasoning_summary_part_done of
+        Session_event_agent_session_turn_reasoning_summary_part_done.t
+    | Agent_session_turn_reasoning_summary_text_delta of
+        Session_event_agent_session_turn_reasoning_summary_text_delta.t
+    | Agent_session_turn_reasoning_summary_text_done of
+        Session_event_agent_session_turn_reasoning_summary_text_done.t
+    | Other of Jsont.json
+
+  type t = { event_id : string; obfuscation : string option; type_ : case }
+
+  let jsont =
+    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+    let known =
+      [
+        "error";
+        "agent.session.environment.ready";
+        "agent.session.environment.suspended";
+        "agent.session.environment.expired";
+        "agent.session.environment.reset";
+        "agent.output.command_execution_output.delta";
+        "agent.session.created";
+        "agent.session.turn.created";
+        "agent.session.turn.in_progress";
+        "agent.session.turn.completed";
+        "agent.session.turn.failed";
+        "agent.session.turn.cancelled";
+        "agent.session.turn.item.added";
+        "agent.session.expired";
+        "agent.session.idle";
+        "agent.session.budget_reached";
+        "agent.session.in_progress";
+        "agent.session.requires_action";
+        "agent.session.failed";
+        "agent.session.environment.pending";
+        "agent.session.environment.connected";
+        "agent.session.environment.disconnected";
+        "agent.session.environment.failed";
+        "agent.session.subagent.created";
+        "agent.session.subagent.active";
+        "agent.session.subagent.closed";
+        "agent.session.turn.item.done";
+        "agent.session.turn.content_part.added";
+        "agent.session.turn.content_part.done";
+        "agent.session.turn.output_text.delta";
+        "agent.session.turn.output_text.done";
+        "agent.session.turn.reasoning_summary_part.added";
+        "agent.session.turn.reasoning_summary_part.done";
+        "agent.session.turn.reasoning_summary_text.delta";
+        "agent.session.turn.reasoning_summary_text.done";
+      ]
+    in
+    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+    let case_Error =
+      Jsont.Object.Case.map (Stdlib.Option.Some "error")
+        Schemas_agents_3.Session_event_error.jsont ~dec:(fun x -> Error x)
+    in
+    let case_Agent_session_environment_ready =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.environment.ready")
+        Schemas_agents_3.Session_event_agent_session_environment_ready.jsont
+        ~dec:(fun x -> Agent_session_environment_ready x)
+    in
+    let case_Agent_session_environment_suspended =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.environment.suspended")
+        Schemas_agents_3.Session_event_agent_session_environment_suspended.jsont
+        ~dec:(fun x -> Agent_session_environment_suspended x)
+    in
+    let case_Agent_session_environment_expired =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.environment.expired")
+        Schemas_agents_3.Session_event_agent_session_environment_expired.jsont
+        ~dec:(fun x -> Agent_session_environment_expired x)
+    in
+    let case_Agent_session_environment_reset =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.environment.reset")
+        Schemas_agents_3.Session_event_agent_session_environment_reset.jsont
+        ~dec:(fun x -> Agent_session_environment_reset x)
+    in
+    let case_Agent_output_command_execution_output_delta =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.output.command_execution_output.delta")
+        Schemas_agents_3
+        .Session_event_agent_output_command_execution_output_delta
+        .jsont ~dec:(fun x -> Agent_output_command_execution_output_delta x)
+    in
+    let case_Agent_session_created =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.created")
+        Schemas_agents_3.Session_event_agent_session_created.jsont
+        ~dec:(fun x -> Agent_session_created x)
+    in
+    let case_Agent_session_turn_created =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.turn.created")
+        Schemas_agents_3.Session_event_agent_session_turn_created.jsont
+        ~dec:(fun x -> Agent_session_turn_created x)
+    in
+    let case_Agent_session_turn_in_progress =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.turn.in_progress")
+        Schemas_agents_3.Session_event_agent_session_turn_in_progress.jsont
+        ~dec:(fun x -> Agent_session_turn_in_progress x)
+    in
+    let case_Agent_session_turn_completed =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.turn.completed")
+        Schemas_agents_3.Session_event_agent_session_turn_completed.jsont
+        ~dec:(fun x -> Agent_session_turn_completed x)
+    in
+    let case_Agent_session_turn_failed =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.turn.failed")
+        Schemas_agents_3.Session_event_agent_session_turn_failed.jsont
+        ~dec:(fun x -> Agent_session_turn_failed x)
+    in
+    let case_Agent_session_turn_cancelled =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.turn.cancelled")
+        Schemas_agents_3.Session_event_agent_session_turn_cancelled.jsont
+        ~dec:(fun x -> Agent_session_turn_cancelled x)
+    in
+    let case_Agent_session_turn_item_added =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.turn.item.added")
+        Schemas_agents_3.Session_event_agent_session_turn_item_added.jsont
+        ~dec:(fun x -> Agent_session_turn_item_added x)
+    in
+    let case_Agent_session_expired =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.expired")
+        Schemas_agents_3.Session_event_agent_session_expired.jsont
+        ~dec:(fun x -> Agent_session_expired x)
+    in
+    let case_Agent_session_idle =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.idle")
+        Schemas_agents_3.Session_event_agent_session_idle.jsont ~dec:(fun x ->
+          Agent_session_idle x)
+    in
+    let case_Agent_session_budget_reached =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.budget_reached")
+        Schemas_agents_3.Session_event_agent_session_budget_reached.jsont
+        ~dec:(fun x -> Agent_session_budget_reached x)
+    in
+    let case_Agent_session_in_progress =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.in_progress")
+        Schemas_agents_3.Session_event_agent_session_in_progress.jsont
+        ~dec:(fun x -> Agent_session_in_progress x)
+    in
+    let case_Agent_session_requires_action =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.requires_action")
+        Schemas_agents_3.Session_event_agent_session_requires_action.jsont
+        ~dec:(fun x -> Agent_session_requires_action x)
+    in
+    let case_Agent_session_failed =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.failed")
+        Schemas_agents_3.Session_event_agent_session_failed.jsont ~dec:(fun x ->
+          Agent_session_failed x)
+    in
+    let case_Agent_session_environment_pending =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.environment.pending")
+        Schemas_agents_3.Session_event_agent_session_environment_pending.jsont
+        ~dec:(fun x -> Agent_session_environment_pending x)
+    in
+    let case_Agent_session_environment_connected =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.environment.connected")
+        Schemas_agents_3.Session_event_agent_session_environment_connected.jsont
+        ~dec:(fun x -> Agent_session_environment_connected x)
+    in
+    let case_Agent_session_environment_disconnected =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.environment.disconnected")
+        Schemas_agents_3.Session_event_agent_session_environment_disconnected
+        .jsont ~dec:(fun x -> Agent_session_environment_disconnected x)
+    in
+    let case_Agent_session_environment_failed =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.environment.failed")
+        Schemas_agents_3.Session_event_agent_session_environment_failed.jsont
+        ~dec:(fun x -> Agent_session_environment_failed x)
+    in
+    let case_Agent_session_subagent_created =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.subagent.created")
+        Schemas_agents_3.Session_event_agent_session_subagent_created.jsont
+        ~dec:(fun x -> Agent_session_subagent_created x)
+    in
+    let case_Agent_session_subagent_active =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.subagent.active")
+        Schemas_agents_3.Session_event_agent_session_subagent_active.jsont
+        ~dec:(fun x -> Agent_session_subagent_active x)
+    in
+    let case_Agent_session_subagent_closed =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.subagent.closed")
+        Schemas_agents_3.Session_event_agent_session_subagent_closed.jsont
+        ~dec:(fun x -> Agent_session_subagent_closed x)
+    in
+    let case_Agent_session_turn_item_done =
+      Jsont.Object.Case.map (Stdlib.Option.Some "agent.session.turn.item.done")
+        Schemas_agents_3.Session_event_agent_session_turn_item_done.jsont
+        ~dec:(fun x -> Agent_session_turn_item_done x)
+    in
+    let case_Agent_session_turn_content_part_added =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.turn.content_part.added")
+        Schemas_agents_3.Session_event_agent_session_turn_content_part_added
+        .jsont ~dec:(fun x -> Agent_session_turn_content_part_added x)
+    in
+    let case_Agent_session_turn_content_part_done =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.turn.content_part.done")
+        Schemas_agents_3.Session_event_agent_session_turn_content_part_done
+        .jsont ~dec:(fun x -> Agent_session_turn_content_part_done x)
+    in
+    let case_Agent_session_turn_output_text_delta =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.turn.output_text.delta")
+        Schemas_agents_3.Session_event_agent_session_turn_output_text_delta
+        .jsont ~dec:(fun x -> Agent_session_turn_output_text_delta x)
+    in
+    let case_Agent_session_turn_output_text_done =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.turn.output_text.done")
+        Schemas_agents_3.Session_event_agent_session_turn_output_text_done.jsont
+        ~dec:(fun x -> Agent_session_turn_output_text_done x)
+    in
+    let case_Agent_session_turn_reasoning_summary_part_added =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.turn.reasoning_summary_part.added")
+        Schemas_agents_3
+        .Session_event_agent_session_turn_reasoning_summary_part_added
+        .jsont ~dec:(fun x -> Agent_session_turn_reasoning_summary_part_added x)
+    in
+    let case_Agent_session_turn_reasoning_summary_part_done =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.turn.reasoning_summary_part.done")
+        Session_event_agent_session_turn_reasoning_summary_part_done.jsont
+        ~dec:(fun x -> Agent_session_turn_reasoning_summary_part_done x)
+    in
+    let case_Agent_session_turn_reasoning_summary_text_delta =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.turn.reasoning_summary_text.delta")
+        Session_event_agent_session_turn_reasoning_summary_text_delta.jsont
+        ~dec:(fun x -> Agent_session_turn_reasoning_summary_text_delta x)
+    in
+    let case_Agent_session_turn_reasoning_summary_text_done =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "agent.session.turn.reasoning_summary_text.done")
+        Session_event_agent_session_turn_reasoning_summary_text_done.jsont
+        ~dec:(fun x -> Agent_session_turn_reasoning_summary_text_done x)
+    in
+    let case_other =
+      Jsont.Object.Case.map Stdlib.Option.None
+        (Jsont.Object.map Stdlib.Fun.id
+        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+        |> Jsont.Object.finish)
+        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+    in
+    Jsont.Object.map ~kind:"Session_event" (fun event_id obfuscation type_ ->
+        { event_id; obfuscation; type_ })
+    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+    |> Jsont.Object.mem "obfuscation" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.obfuscation)
+    |> Jsont.Object.case_mem "type"
+         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+         ~tag_compare
+         ~enc:(fun (r : t) -> r.type_)
+         ~enc_case:(function
+           | Error x -> Jsont.Object.Case.value case_Error x
+           | Agent_session_environment_ready x ->
+               Jsont.Object.Case.value case_Agent_session_environment_ready x
+           | Agent_session_environment_suspended x ->
+               Jsont.Object.Case.value case_Agent_session_environment_suspended
+                 x
+           | Agent_session_environment_expired x ->
+               Jsont.Object.Case.value case_Agent_session_environment_expired x
+           | Agent_session_environment_reset x ->
+               Jsont.Object.Case.value case_Agent_session_environment_reset x
+           | Agent_output_command_execution_output_delta x ->
+               Jsont.Object.Case.value
+                 case_Agent_output_command_execution_output_delta x
+           | Agent_session_created x ->
+               Jsont.Object.Case.value case_Agent_session_created x
+           | Agent_session_turn_created x ->
+               Jsont.Object.Case.value case_Agent_session_turn_created x
+           | Agent_session_turn_in_progress x ->
+               Jsont.Object.Case.value case_Agent_session_turn_in_progress x
+           | Agent_session_turn_completed x ->
+               Jsont.Object.Case.value case_Agent_session_turn_completed x
+           | Agent_session_turn_failed x ->
+               Jsont.Object.Case.value case_Agent_session_turn_failed x
+           | Agent_session_turn_cancelled x ->
+               Jsont.Object.Case.value case_Agent_session_turn_cancelled x
+           | Agent_session_turn_item_added x ->
+               Jsont.Object.Case.value case_Agent_session_turn_item_added x
+           | Agent_session_expired x ->
+               Jsont.Object.Case.value case_Agent_session_expired x
+           | Agent_session_idle x ->
+               Jsont.Object.Case.value case_Agent_session_idle x
+           | Agent_session_budget_reached x ->
+               Jsont.Object.Case.value case_Agent_session_budget_reached x
+           | Agent_session_in_progress x ->
+               Jsont.Object.Case.value case_Agent_session_in_progress x
+           | Agent_session_requires_action x ->
+               Jsont.Object.Case.value case_Agent_session_requires_action x
+           | Agent_session_failed x ->
+               Jsont.Object.Case.value case_Agent_session_failed x
+           | Agent_session_environment_pending x ->
+               Jsont.Object.Case.value case_Agent_session_environment_pending x
+           | Agent_session_environment_connected x ->
+               Jsont.Object.Case.value case_Agent_session_environment_connected
+                 x
+           | Agent_session_environment_disconnected x ->
+               Jsont.Object.Case.value
+                 case_Agent_session_environment_disconnected x
+           | Agent_session_environment_failed x ->
+               Jsont.Object.Case.value case_Agent_session_environment_failed x
+           | Agent_session_subagent_created x ->
+               Jsont.Object.Case.value case_Agent_session_subagent_created x
+           | Agent_session_subagent_active x ->
+               Jsont.Object.Case.value case_Agent_session_subagent_active x
+           | Agent_session_subagent_closed x ->
+               Jsont.Object.Case.value case_Agent_session_subagent_closed x
+           | Agent_session_turn_item_done x ->
+               Jsont.Object.Case.value case_Agent_session_turn_item_done x
+           | Agent_session_turn_content_part_added x ->
+               Jsont.Object.Case.value
+                 case_Agent_session_turn_content_part_added x
+           | Agent_session_turn_content_part_done x ->
+               Jsont.Object.Case.value case_Agent_session_turn_content_part_done
+                 x
+           | Agent_session_turn_output_text_delta x ->
+               Jsont.Object.Case.value case_Agent_session_turn_output_text_delta
+                 x
+           | Agent_session_turn_output_text_done x ->
+               Jsont.Object.Case.value case_Agent_session_turn_output_text_done
+                 x
+           | Agent_session_turn_reasoning_summary_part_added x ->
+               Jsont.Object.Case.value
+                 case_Agent_session_turn_reasoning_summary_part_added x
+           | Agent_session_turn_reasoning_summary_part_done x ->
+               Jsont.Object.Case.value
+                 case_Agent_session_turn_reasoning_summary_part_done x
+           | Agent_session_turn_reasoning_summary_text_delta x ->
+               Jsont.Object.Case.value
+                 case_Agent_session_turn_reasoning_summary_text_delta x
+           | Agent_session_turn_reasoning_summary_text_done x ->
+               Jsont.Object.Case.value
+                 case_Agent_session_turn_reasoning_summary_text_done x
+           | Other j ->
+               Jsont.Object.Case.value case_other
+                 (Openapi_runtime.Tagged.encode_other tagged j))
+         Jsont.Object.Case.
+           [
+             make case_Error;
+             make case_Agent_session_environment_ready;
+             make case_Agent_session_environment_suspended;
+             make case_Agent_session_environment_expired;
+             make case_Agent_session_environment_reset;
+             make case_Agent_output_command_execution_output_delta;
+             make case_Agent_session_created;
+             make case_Agent_session_turn_created;
+             make case_Agent_session_turn_in_progress;
+             make case_Agent_session_turn_completed;
+             make case_Agent_session_turn_failed;
+             make case_Agent_session_turn_cancelled;
+             make case_Agent_session_turn_item_added;
+             make case_Agent_session_expired;
+             make case_Agent_session_idle;
+             make case_Agent_session_budget_reached;
+             make case_Agent_session_in_progress;
+             make case_Agent_session_requires_action;
+             make case_Agent_session_failed;
+             make case_Agent_session_environment_pending;
+             make case_Agent_session_environment_connected;
+             make case_Agent_session_environment_disconnected;
+             make case_Agent_session_environment_failed;
+             make case_Agent_session_subagent_created;
+             make case_Agent_session_subagent_active;
+             make case_Agent_session_subagent_closed;
+             make case_Agent_session_turn_item_done;
+             make case_Agent_session_turn_content_part_added;
+             make case_Agent_session_turn_content_part_done;
+             make case_Agent_session_turn_output_text_delta;
+             make case_Agent_session_turn_output_text_done;
+             make case_Agent_session_turn_reasoning_summary_part_added;
+             make case_Agent_session_turn_reasoning_summary_part_done;
+             make case_Agent_session_turn_reasoning_summary_text_delta;
+             make case_Agent_session_turn_reasoning_summary_text_done;
+             make case_other;
+           ]
+    |> Jsont.Object.finish
+
+  let make ~event_id ?obfuscation ~type_ () = { event_id; obfuscation; type_ }
+end
+
+module Access_programs_update_param = struct
+  type t = {
+    cyber : Schemas_agents_3.Cyber_access_program_param.t option option;
+  }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Access_programs_update_param" (fun cyber ->
+        { cyber })
+    |> Jsont.Object.mem "cyber"
+         (Openapi_runtime.nullable
+            Schemas_agents_3.Cyber_access_program_param.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.cyber)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ?cyber () = { cyber = Stdlib.Option.map Stdlib.Option.some cyber }
+end
+
+module Update_session_reasoning_param = struct
+  type t = { effort : Schemas_agents.Reasoning_effort_param.t option option }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Update_session_reasoning_param" (fun effort ->
+        { effort })
+    |> Jsont.Object.mem "effort"
+         (Openapi_runtime.nullable Schemas_agents.Reasoning_effort_param.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.effort)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ?effort () = { effort = Stdlib.Option.map Stdlib.Option.some effort }
+end
+
+module Update_session_agent_param = struct
+  type t = {
+    tools : Schemas_agents.Agent_tool_config_param.t list option option;
+    model : string option;
+    reasoning : Update_session_reasoning_param.t option;
+    service_tier : Schemas_agents.Service_tier_param.t option option;
+  }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Update_session_agent_param"
+      (fun tools model reasoning service_tier ->
+        { tools; model; reasoning; service_tier })
+    |> Jsont.Object.mem "tools"
+         (Openapi_runtime.nullable
+            (Jsont.list Schemas_agents.Agent_tool_config_param.jsont))
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.tools)
+    |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.model)
+    |> Jsont.Object.mem "reasoning"
+         (Jsont.option Update_session_reasoning_param.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.reasoning)
+    |> Jsont.Object.mem "service_tier"
+         (Openapi_runtime.nullable Schemas_agents.Service_tier_param.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.service_tier)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ?tools ?model ?reasoning ?service_tier () =
+    {
+      tools = Stdlib.Option.map Stdlib.Option.some tools;
+      model;
+      reasoning;
+      service_tier = Stdlib.Option.map Stdlib.Option.some service_tier;
+    }
+end
+
+module Update_agent_session_params = struct
+  type t = {
+    expires_after : Schemas_agents_3.Session_expiration_param.t option option;
+    access_programs : Access_programs_update_param.t option option;
+    prompt_cache_options :
+      Schemas_agents_3.Prompt_cache_options_param_2.t option option;
+    vault_ids : string list option option;
+    review : Schemas_agents_3.Session_review_param.t option;
+    spend_control :
+      Schemas_agents_3.Session_budget_control_params.t option option;
+    agent : Update_session_agent_param.t option;
+    metadata : string Openapi_runtime.String_map.t option option;
+  }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Update_agent_session_params"
+      (fun
+        expires_after
+        access_programs
+        prompt_cache_options
+        vault_ids
+        review
+        spend_control
+        agent
+        metadata
+      ->
+        {
+          expires_after;
+          access_programs;
+          prompt_cache_options;
+          vault_ids;
+          review;
+          spend_control;
+          agent;
+          metadata;
+        })
+    |> Jsont.Object.mem "expires_after"
+         (Openapi_runtime.nullable
+            Schemas_agents_3.Session_expiration_param.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.expires_after)
+    |> Jsont.Object.mem "access_programs"
+         (Openapi_runtime.nullable Access_programs_update_param.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.access_programs)
+    |> Jsont.Object.mem "prompt_cache_options"
+         (Openapi_runtime.nullable
+            Schemas_agents_3.Prompt_cache_options_param_2.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.prompt_cache_options)
+    |> Jsont.Object.mem "vault_ids"
+         (Openapi_runtime.nullable (Jsont.list Jsont.string))
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.vault_ids)
+    |> Jsont.Object.mem "review"
+         (Jsont.option Schemas_agents_3.Session_review_param.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.review)
+    |> Jsont.Object.mem "spend_control"
+         (Openapi_runtime.nullable
+            Schemas_agents_3.Session_budget_control_params.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.spend_control)
+    |> Jsont.Object.mem "agent" (Jsont.option Update_session_agent_param.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.agent)
+    |> Jsont.Object.mem "metadata"
+         (Openapi_runtime.nullable (Jsont.Object.as_string_map Jsont.string))
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.metadata)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ?expires_after ?access_programs ?prompt_cache_options ?vault_ids
+      ?review ?spend_control ?agent ?metadata () =
+    {
+      expires_after = Stdlib.Option.map Stdlib.Option.some expires_after;
+      access_programs = Stdlib.Option.map Stdlib.Option.some access_programs;
+      prompt_cache_options =
+        Stdlib.Option.map Stdlib.Option.some prompt_cache_options;
+      vault_ids = Stdlib.Option.map Stdlib.Option.some vault_ids;
+      review;
+      spend_control = Stdlib.Option.map Stdlib.Option.some spend_control;
+      agent;
+      metadata = Stdlib.Option.map Stdlib.Option.some metadata;
+    }
+end
+
+module Deleted_session_resource = struct
+  type t = { id : string; object_ : string; deleted : bool }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Deleted_session_resource" (fun id object_ deleted ->
+        { id; object_; deleted })
+    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~id ~deleted () = { id; object_ = "agent.session.deleted"; deleted }
+end
+
+module Session_artifact_resource = struct
+  type t = {
+    id : string;
+    object_ : string;
+    session_id : string;
+    environment_id : string;
+    turn_id : string;
+    path : string;
+    size_bytes : int64;
+    created_at : int64;
+  }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Session_artifact_resource"
+      (fun
+        id
+        object_
+        session_id
+        environment_id
+        turn_id
+        path
+        size_bytes
+        created_at
+      ->
+        {
+          id;
+          object_;
+          session_id;
+          environment_id;
+          turn_id;
+          path;
+          size_bytes;
+          created_at;
+        })
+    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+    |> Jsont.Object.mem "session_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.session_id)
+    |> Jsont.Object.mem "environment_id"
+         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+         ~enc:(fun (r : t) -> r.environment_id)
+    |> Jsont.Object.mem "turn_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.turn_id)
+    |> Jsont.Object.mem "path" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.path)
+    |> Jsont.Object.mem "size_bytes"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.size_bytes)
+    |> Jsont.Object.mem "created_at"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.created_at)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~id ~session_id ~environment_id ~turn_id ~path ~size_bytes
+      ~created_at () =
+    {
+      id;
+      object_ = "agent.session.artifact";
+      session_id;
+      environment_id;
+      turn_id;
+      path;
+      size_bytes;
+      created_at;
+    }
+end
+
+module Deleted_session_artifact_resource = struct
+  type t = { id : string; object_ : string; deleted : bool }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Deleted_session_artifact_resource"
+      (fun id object_ deleted -> { id; object_; deleted })
+    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~id ~deleted () =
+    { id; object_ = "agent.session.artifact.deleted"; deleted }
+end
+
+module Mcp_approval_decision_param = struct
+  type t = Approve | Deny | Cancel | Other of string
+
+  let of_string = function
+    | "approve" -> Approve
+    | "deny" -> Deny
+    | "cancel" -> Cancel
+    | s -> Other s
+
+  let to_string = function
+    | Approve -> "approve"
+    | Deny -> "deny"
+    | Cancel -> "cancel"
+    | Other s -> s
+
+  let jsont =
+    Jsont.map ~kind:"Mcp_approval_decision_param" ~dec:of_string ~enc:to_string
+      Jsont.string
+end
+
+module Mcp_approval_response_param = struct
+  type case = Mcp_tool_call | Other of Jsont.json
+  type t = { decision : Mcp_approval_decision_param.t; type_ : case }
+
+  let jsont =
+    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+    let known = [ "mcp_tool_call" ] in
+    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+    let case_Mcp_tool_call =
+      Jsont.Object.Case.map (Stdlib.Option.Some "mcp_tool_call")
+        (Jsont.Object.map ~kind:"mcp_tool_call" ()
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+        ~dec:(fun () -> Mcp_tool_call)
+    in
+    let case_other =
+      Jsont.Object.Case.map Stdlib.Option.None
+        (Jsont.Object.map Stdlib.Fun.id
+        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+        |> Jsont.Object.finish)
+        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+    in
+    Jsont.Object.map ~kind:"Mcp_approval_response_param" (fun decision type_ ->
+        { decision; type_ })
+    |> Jsont.Object.mem "decision" Mcp_approval_decision_param.jsont
+         ~enc:(fun (r : t) -> r.decision)
+    |> Jsont.Object.case_mem "type"
+         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+         ~tag_compare
+         ~enc:(fun (r : t) -> r.type_)
+         ~enc_case:(function
+           | Mcp_tool_call -> Jsont.Object.Case.value case_Mcp_tool_call ()
+           | Other j ->
+               Jsont.Object.Case.value case_other
+                 (Openapi_runtime.Tagged.encode_other tagged j))
+         Jsont.Object.Case.[ make case_Mcp_tool_call; make case_other ]
+    |> Jsont.Object.finish
+
+  let make ~decision ~type_ () = { decision; type_ }
+end
+
+module Session_input_param_agent_session_input_mcp_approval_request_result =
+struct
+  type t = { request_id : string; response : Mcp_approval_response_param.t }
+
+  let jsont =
+    Jsont.Object.map
+      ~kind:
+        "Session_input_param_agent_session_input_mcp_approval_request_result"
+      (fun request_id response -> { request_id; response })
+    |> Jsont.Object.mem "request_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.request_id)
+    |> Jsont.Object.mem "response" Mcp_approval_response_param.jsont
+         ~enc:(fun (r : t) -> r.response)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~request_id ~response () = { request_id; response }
+end
+
+module Browser_origin_access_decision_param = struct
+  type t = Approve | Deny | Cancel | Other of string
+
+  let of_string = function
+    | "approve" -> Approve
+    | "deny" -> Deny
+    | "cancel" -> Cancel
+    | s -> Other s
+
+  let to_string = function
+    | Approve -> "approve"
+    | Deny -> "deny"
+    | Cancel -> "cancel"
+    | Other s -> s
+
+  let jsont =
+    Jsont.map ~kind:"Browser_origin_access_decision_param" ~dec:of_string
+      ~enc:to_string Jsont.string
+end
+
+module Computer_use_approval_response_param_browser_origin_access_param = struct
+  type t = { decision : Browser_origin_access_decision_param.t }
 
   let jsont =
     Jsont.Object.map
       ~kind:"Computer_use_approval_response_param_browser_origin_access_param"
       (fun decision -> { decision })
-    |> Jsont.Object.mem "decision"
-         Schemas_agents_3.Browser_origin_access_decision_param.jsont
+    |> Jsont.Object.mem "decision" Browser_origin_access_decision_param.jsont
          ~enc:(fun (r : t) -> r.decision)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
@@ -183,9 +1121,7 @@ end
 module Session_input_param = struct
   type case =
     | Agent_session_input_mcp_approval_request_result of
-        Schemas_agents_3
-        .Session_input_param_agent_session_input_mcp_approval_request_result
-        .t
+        Session_input_param_agent_session_input_mcp_approval_request_result.t
     | Agent_session_input_computer_use_approval_request_result of
         Session_input_param_agent_session_input_computer_use_approval_request_result
         .t
@@ -213,8 +1149,7 @@ module Session_input_param = struct
     let case_Agent_session_input_mcp_approval_request_result =
       Jsont.Object.Case.map
         (Stdlib.Option.Some "agent.session.input.mcp_approval_request_result")
-        Schemas_agents_3
-        .Session_input_param_agent_session_input_mcp_approval_request_result
+        Session_input_param_agent_session_input_mcp_approval_request_result
         .jsont ~dec:(fun x -> Agent_session_input_mcp_approval_request_result x)
     in
     let case_Agent_session_input_computer_use_approval_request_result =

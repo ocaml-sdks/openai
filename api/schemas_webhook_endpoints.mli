@@ -11,14 +11,14 @@ module Webhook_endpoint_body : sig
 
 Always ["webhook_endpoint"]: [make] sets it. *)
     created_at : int;  (** The Unix timestamp when the endpoint was created. *)
-    updated_at : int option;
-        (** The Unix timestamp of the last endpoint configuration or signing-secret change. Initialized at creation; tests and unchanged updates do not advance it. *)
     name : string;  (** The human-readable name of the endpoint. *)
     url : string;  (** The HTTPS URL that receives webhook deliveries. *)
     event_types : string list;
         (** The event types that trigger deliveries to this endpoint. *)
     signing_secret_hint : string option;
         (** A masked hint for the endpoint's signing secret. *)
+    updated_at : int option;
+        (** The Unix timestamp of the last endpoint configuration or signing-secret change. Initialized at creation; tests and unchanged updates do not advance it. *)
   }
 
   val jsont : t Jsont.t
@@ -27,11 +27,11 @@ Always ["webhook_endpoint"]: [make] sets it. *)
   val make :
     id:string ->
     created_at:int ->
-    ?updated_at:int ->
     name:string ->
     url:string ->
     event_types:string list ->
     ?signing_secret_hint:string ->
+    ?updated_at:int ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -113,14 +113,14 @@ module Webhook_endpoint_with_secret_resource : sig
 
 Always ["webhook_endpoint"]: [make] sets it. *)
     created_at : int;  (** The Unix timestamp when the endpoint was created. *)
-    updated_at : int option;
-        (** The Unix timestamp of the last endpoint configuration or signing-secret change. Initialized at creation; tests and unchanged updates do not advance it. *)
     name : string;  (** The human-readable name of the endpoint. *)
     url : string;  (** The HTTPS URL that receives webhook deliveries. *)
     event_types : string list;
         (** The event types that trigger deliveries to this endpoint. *)
     signing_secret_hint : string option;
         (** A masked hint for the endpoint's signing secret. *)
+    updated_at : int option;
+        (** The Unix timestamp of the last endpoint configuration or signing-secret change. Initialized at creation; tests and unchanged updates do not advance it. *)
     signing_secret : string;
         (** The endpoint's signing secret. This is returned only when the endpoint is created or the secret is rotated. *)
   }
@@ -131,11 +131,11 @@ Always ["webhook_endpoint"]: [make] sets it. *)
   val make :
     id:string ->
     created_at:int ->
-    ?updated_at:int ->
     name:string ->
     url:string ->
     event_types:string list ->
     ?signing_secret_hint:string ->
+    ?updated_at:int ->
     signing_secret:string ->
     unit ->
     t

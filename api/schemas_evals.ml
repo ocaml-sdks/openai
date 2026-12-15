@@ -1124,7 +1124,7 @@ module Create_eval_responses_run_data_source_sampling_params = struct
     max_completion_tokens : int option;
     top_p : float option;
     seed : int option;
-    tools : Schemas_0b35448c.Tool.t list option;
+    tools : Schemas_b8f7ed2e.Tool.t list option;
     text : Create_eval_responses_run_data_source_sampling_params_text.t option;
   }
 
@@ -1166,7 +1166,7 @@ module Create_eval_responses_run_data_source_sampling_params = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.seed)
     |> Jsont.Object.mem "tools"
-         (Jsont.option (Jsont.list Schemas_0b35448c.Tool.jsont))
+         (Jsont.option (Jsont.list Schemas_b8f7ed2e.Tool.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.tools)
     |> Jsont.Object.mem "text"

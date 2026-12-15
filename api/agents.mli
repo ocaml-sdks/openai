@@ -8,7 +8,7 @@ module Access_programs_param_2 = Schemas_agents_3.Access_programs_param_2
 module Access_programs_resource = Schemas_agents_2.Access_programs_resource
 
 module Access_programs_update_param =
-  Schemas_agents_3.Access_programs_update_param
+  Schemas_agents_4.Access_programs_update_param
 
 module Agent_content_resource = Schemas_agents_2.Agent_content_resource
 
@@ -59,6 +59,8 @@ module Agent_tool_resource_web_search =
 
 module Assistant_message_item_resource =
   Schemas_agents_3.Assistant_message_item_resource
+
+module Assistant_text_param = Schemas_agents_3.Assistant_text_param
 
 module Automation_agent_config_resource =
   Schemas_agents.Automation_agent_config_resource
@@ -128,7 +130,7 @@ module Browser_authentication_request_item_resource =
   Schemas_agents_2.Browser_authentication_request_item_resource
 
 module Browser_origin_access_decision_param =
-  Schemas_agents_3.Browser_origin_access_decision_param
+  Schemas_agents_4.Browser_origin_access_decision_param
 
 module Close_subagent_call_item_resource =
   Schemas_agents_3.Close_subagent_call_item_resource
@@ -204,6 +206,7 @@ module Create_session_events_params =
   Schemas_agents_4.Create_session_events_params
 
 module Create_session_input_param = Schemas_agents_3.Create_session_input_param
+module Create_session_item_param = Schemas_agents_3.Create_session_item_param
 
 module Create_subagent_call_item_resource =
   Schemas_agents_2.Create_subagent_call_item_resource
@@ -227,9 +230,9 @@ module Deleted_history_store_resource =
 module Deleted_memory_resource = Schemas_agents_2.Deleted_memory_resource
 
 module Deleted_session_artifact_resource =
-  Schemas_agents_3.Deleted_session_artifact_resource
+  Schemas_agents_4.Deleted_session_artifact_resource
 
-module Deleted_session_resource = Schemas_agents_3.Deleted_session_resource
+module Deleted_session_resource = Schemas_agents_4.Deleted_session_resource
 module Desktop_param = Schemas_agents.Desktop_param
 module Desktop_resource = Schemas_agents.Desktop_resource
 module Encrypted_content_resource = Schemas_agents_2.Encrypted_content_resource
@@ -364,13 +367,13 @@ module Interrupt_subagent_call_item_resource =
 module List_order_param = Schemas_ca201fe1.List_order_param
 
 module Mcp_approval_decision_param =
-  Schemas_agents_3.Mcp_approval_decision_param
+  Schemas_agents_4.Mcp_approval_decision_param
 
 module Mcp_approval_request_resource =
   Schemas_agents_2.Mcp_approval_request_resource
 
 module Mcp_approval_response_param =
-  Schemas_agents_3.Mcp_approval_response_param
+  Schemas_agents_4.Mcp_approval_response_param
 
 module Mcp_call_item_resource = Schemas_agents_2.Mcp_call_item_resource
 module Mcp_connection_origin_param = Schemas_agents.Mcp_connection_origin_param
@@ -409,6 +412,7 @@ module Message_content_resource_output_text =
   Schemas_agents_2.Message_content_resource_output_text
 
 module Message_item_resource = Schemas_agents_2.Message_item_resource
+module Message_phase_param_2 = Schemas_agents_3.Message_phase_param_2
 module Message_phase_resource = Schemas_agents_2.Message_phase_resource
 
 module Multi_agent_config_current_param =
@@ -531,7 +535,7 @@ module Service_tier_param = Schemas_agents.Service_tier_param
 module Service_tier_resource = Schemas_agents.Service_tier_resource
 module Session_agent_config_param = Schemas_agents.Session_agent_config_param
 module Session_agent_resource = Schemas_agents_2.Session_agent_resource
-module Session_artifact_resource = Schemas_agents_3.Session_artifact_resource
+module Session_artifact_resource = Schemas_agents_4.Session_artifact_resource
 
 module Session_budget_control_params =
   Schemas_agents_3.Session_budget_control_params
@@ -549,7 +553,7 @@ module Session_environment_status_resource =
   Schemas_agents_3.Session_environment_status_resource
 
 module Session_error_resource = Schemas_agents_3.Session_error_resource
-module Session_event = Schemas_agents_3.Session_event
+module Session_event = Schemas_agents_4.Session_event
 
 module Session_event_agent_output_command_execution_output_delta =
   Schemas_agents_3.Session_event_agent_output_command_execution_output_delta
@@ -583,6 +587,9 @@ module Session_event_agent_session_environment_reset =
 
 module Session_event_agent_session_environment_suspended =
   Schemas_agents_3.Session_event_agent_session_environment_suspended
+
+module Session_event_agent_session_expired =
+  Schemas_agents_3.Session_event_agent_session_expired
 
 module Session_event_agent_session_failed =
   Schemas_agents_3.Session_event_agent_session_failed
@@ -642,15 +649,26 @@ module Session_event_agent_session_turn_reasoning_summary_part_added =
   Schemas_agents_3.Session_event_agent_session_turn_reasoning_summary_part_added
 
 module Session_event_agent_session_turn_reasoning_summary_part_done =
-  Schemas_agents_3.Session_event_agent_session_turn_reasoning_summary_part_done
+  Schemas_agents_4.Session_event_agent_session_turn_reasoning_summary_part_done
 
 module Session_event_agent_session_turn_reasoning_summary_text_delta =
-  Schemas_agents_3.Session_event_agent_session_turn_reasoning_summary_text_delta
+  Schemas_agents_4.Session_event_agent_session_turn_reasoning_summary_text_delta
 
 module Session_event_agent_session_turn_reasoning_summary_text_done =
-  Schemas_agents_3.Session_event_agent_session_turn_reasoning_summary_text_done
+  Schemas_agents_4.Session_event_agent_session_turn_reasoning_summary_text_done
 
 module Session_event_error = Schemas_agents_3.Session_event_error
+module Session_expiration_param = Schemas_agents_3.Session_expiration_param
+
+module Session_expiration_resource =
+  Schemas_agents_2.Session_expiration_resource
+
+module Session_function_param_function_call =
+  Schemas_agents_3.Session_function_param_function_call
+
+module Session_function_param_function_call_output =
+  Schemas_agents_3.Session_function_param_function_call_output
+
 module Session_input_param = Schemas_agents_4.Session_input_param
 
 module
@@ -659,7 +677,7 @@ module
   .Session_input_param_agent_session_input_computer_use_approval_request_result
 
 module Session_input_param_agent_session_input_mcp_approval_request_result =
-  Schemas_agents_3
+  Schemas_agents_4
   .Session_input_param_agent_session_input_mcp_approval_request_result
 
 module Session_input_param_agent_session_input_message =
@@ -668,8 +686,23 @@ module Session_input_param_agent_session_input_message =
 module Session_input_param_agent_session_input_tool_result =
   Schemas_agents_4.Session_input_param_agent_session_input_tool_result
 
+module Session_input_text_param = Schemas_agents_3.Session_input_text_param
+
+module Session_message_param_assistant =
+  Schemas_agents_3.Session_message_param_assistant
+
+module Session_message_param_developer =
+  Schemas_agents_3.Session_message_param_developer
+
+module Session_message_param_user = Schemas_agents_3.Session_message_param_user
+
+module Session_message_param_user_content =
+  Schemas_agents_3.Session_message_param_user_content
+
 module Session_message_role_resource =
   Schemas_agents_2.Session_message_role_resource
+
+module Session_output_text_param = Schemas_agents_3.Session_output_text_param
 
 module Session_required_action_resource =
   Schemas_agents_2.Session_required_action_resource
@@ -694,6 +727,8 @@ module Session_status_resource = Schemas_agents_2.Session_status_resource
 
 module Session_stream_options_param =
   Schemas_agents_3.Session_stream_options_param
+
+module Session_text_param = Schemas_agents_3.Session_text_param
 
 module Session_turn_error_code_resource =
   Schemas_agents_3.Session_turn_error_code_resource
@@ -729,7 +764,7 @@ module Turn_status_resource = Schemas_agents_3.Turn_status_resource
 module Update_agent_params = Schemas_agents_3.Update_agent_params
 
 module Update_agent_session_params =
-  Schemas_agents_3.Update_agent_session_params
+  Schemas_agents_4.Update_agent_session_params
 
 module Update_automation_params = Schemas_agents_2.Update_automation_params
 
@@ -737,16 +772,16 @@ module Update_environment_template_params =
   Schemas_agents_3.Update_environment_template_params
 
 module Update_note_params = Schemas_agents_2.Update_note_params
-module Update_session_agent_param = Schemas_agents_3.Update_session_agent_param
+module Update_session_agent_param = Schemas_agents_4.Update_session_agent_param
 
 module Update_session_reasoning_param =
-  Schemas_agents_3.Update_session_reasoning_param
+  Schemas_agents_4.Update_session_reasoning_param
 
 module Verbosity_param = Schemas_agents.Verbosity_param
 module Verbosity_resource = Schemas_agents.Verbosity_resource
 
 module Wait_for_subagents_call_item_resource =
-  Schemas_agents_2.Wait_for_subagents_call_item_resource
+  Schemas_agents_3.Wait_for_subagents_call_item_resource
 
 module Web_search_action_resource = Schemas_agents_2.Web_search_action_resource
 

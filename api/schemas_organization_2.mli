@@ -2,6 +2,98 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
+(** Members specific to [type = "error_rate"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
+
+@canonical Openai_api.Error_rate_condition *)
+module Error_rate_condition : sig
+  type t = {
+    window_seconds : int;
+    status_class : Schemas_organization.Error_status_class.t;
+    status_codes : int list option;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    window_seconds:int ->
+    status_class:Schemas_organization.Error_status_class.t ->
+    ?status_codes:int list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [metric] member of {!Openai_api.Rate_limit_utilization_condition.t}.
+
+@canonical Openai_api.Rate_limit_metric1 *)
+module Rate_limit_metric1 : sig
+  type t =
+    | Rpm
+    | Tpm
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Members specific to [type = "rate_limit_utilization"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
+
+@canonical Openai_api.Rate_limit_utilization_condition *)
+module Rate_limit_utilization_condition : sig
+  type t = { metric : Rate_limit_metric1.t; consecutive_minutes : int }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : metric:Rate_limit_metric1.t -> consecutive_minutes:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "service_tier_fallback_rate"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
+
+@canonical Openai_api.Service_tier_fallback_condition *)
+module Service_tier_fallback_condition : sig
+  type t = { source_tier : string  (** Always ["fast"]: [make] sets it. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [condition] member of {!Openai_api.Health_alert_rule_resource.t}.
+
+@canonical Openai_api.Health_alert_rule_resource_condition *)
+module Health_alert_rule_resource_condition : sig
+  type case =
+    | Error_rate of Error_rate_condition.t
+    | Prompt_cache_hit_rate
+    | Rate_limit_utilization of Rate_limit_utilization_condition.t
+    | Service_tier_fallback_rate of Service_tier_fallback_condition.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = {
+    threshold : float;
+    type_ : case;  (** The member [type] selects the case. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : threshold:float -> type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Type of the [service_tiers] member of {!Openai_api.Alert_rule_filters.t}.
 
 @canonical Openai_api.Service_tier_2 *)
@@ -105,7 +197,7 @@ module Health_alert_rule_resource : sig
     organization_id : string;
     name : string;
     enabled : bool;
-    condition : Schemas_organization.Health_alert_rule_resource_condition.t;
+    condition : Health_alert_rule_resource_condition.t;
     filters : Alert_rule_filters.t;
     notifications : Alert_rule_notifications.t;
     version : int;
@@ -121,7 +213,7 @@ module Health_alert_rule_resource : sig
     organization_id:string ->
     name:string ->
     enabled:bool ->
-    condition:Schemas_organization.Health_alert_rule_resource_condition.t ->
+    condition:Health_alert_rule_resource_condition.t ->
     filters:Alert_rule_filters.t ->
     notifications:Alert_rule_notifications.t ->
     version:int ->
@@ -176,7 +268,7 @@ end
 @canonical Openai_api.Rate_limit_utilization_condition_params *)
 module Rate_limit_utilization_condition_params : sig
   type t = {
-    metric : Schemas_organization.Rate_limit_metric1.t;
+    metric : Rate_limit_metric1.t;
     threshold : float option option;
         (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with threshold = Some None }]. *)
     consecutive_minutes : int option option;
@@ -187,7 +279,7 @@ module Rate_limit_utilization_condition_params : sig
   (** JSON codec. *)
 
   val make :
-    metric:Schemas_organization.Rate_limit_metric1.t ->
+    metric:Rate_limit_metric1.t ->
     ?threshold:float ->
     ?consecutive_minutes:int ->
     unit ->

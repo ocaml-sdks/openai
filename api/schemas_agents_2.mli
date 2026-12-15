@@ -811,6 +811,25 @@ module Session_budget_control_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** Type of the [expires_after] member of {!Openai_api.Session_resource.t}.
+
+@canonical Openai_api.Session_expiration_resource *)
+module Session_expiration_resource : sig
+  type t = {
+    anchor : string;
+        (** Session timestamp from which to measure inactivity.
+
+Always ["last_active_at"]: [make] sets it. *)
+    minutes : int64;  (** Minutes of inactivity before the session expires. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : minutes:int64 -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** The current status of a session.
 
 @canonical Openai_api.Session_status_resource *)
@@ -1307,6 +1326,8 @@ Always ["agent.session"]: [make] sets it. *)
         (** The Unix timestamp, in seconds, when the session was created. *)
     last_active_at : int64;
         (** The Unix timestamp, in seconds, when the session was last active. *)
+    expires_after : Session_expiration_resource.t option;
+        (** Inactivity timeout, or null if the session does not expire. *)
     status : Session_status_resource.t;
         (** The current status of the session. *)
     required_actions : Session_required_action_resource.t list;
@@ -1334,6 +1355,7 @@ Always ["agent.session"]: [make] sets it. *)
     id:string ->
     created_at:int64 ->
     last_active_at:int64 ->
+    ?expires_after:Session_expiration_resource.t ->
     status:Session_status_resource.t ->
     required_actions:Session_required_action_resource.t list ->
     ?error:string ->
@@ -2306,33 +2328,6 @@ module Resume_subagent_call_item_resource : sig
     status:Function_call_status_resource.t ->
     sender_agent_id:string ->
     recipient_agent_id:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A request to wait for one or more subagents.
-
-@canonical Openai_api.Wait_for_subagents_call_item_resource *)
-module Wait_for_subagents_call_item_resource : sig
-  type t = {
-    id : string;  (** The ID of the tool call item. *)
-    turn_id : string;  (** The ID of the turn that contains this item. *)
-    status : Function_call_status_resource.t;
-        (** The status of the tool call. *)
-    sender_agent_id : string;  (** The ID of the agent waiting for results. *)
-    recipient_agent_ids : string list;  (** The IDs of the agents to wait for. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    turn_id:string ->
-    status:Function_call_status_resource.t ->
-    sender_agent_id:string ->
-    recipient_agent_ids:string list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)

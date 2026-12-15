@@ -656,6 +656,104 @@ module Validate_external_key_resource = struct
   let make ~status () = { status }
 end
 
+module Organization_text_watermarking_resource = struct
+  type t = { object_ : string; enabled_model_ids : string list }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Organization_text_watermarking_resource"
+      (fun object_ enabled_model_ids -> { object_; enabled_model_ids })
+    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+    |> Jsont.Object.mem "enabled_model_ids"
+         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+         ~dec_absent:[]
+         ~enc:(fun (r : t) -> r.enabled_model_ids)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~enabled_model_ids () =
+    { object_ = "organization.text_watermarking"; enabled_model_ids }
+end
+
+module Update_organization_text_watermarking_body = struct
+  type t = { enabled_model_ids : string list option }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Update_organization_text_watermarking_body"
+      (fun enabled_model_ids -> { enabled_model_ids })
+    |> Jsont.Object.mem "enabled_model_ids"
+         (Jsont.option (Jsont.list Jsont.string))
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.enabled_model_ids)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ?enabled_model_ids () = { enabled_model_ids }
+end
+
+module Project_text_watermarking_source = struct
+  type t = Organization_default | Project_override | Other of string
+
+  let of_string = function
+    | "organization_default" -> Organization_default
+    | "project_override" -> Project_override
+    | s -> Other s
+
+  let to_string = function
+    | Organization_default -> "organization_default"
+    | Project_override -> "project_override"
+    | Other s -> s
+
+  let jsont =
+    Jsont.map ~kind:"Project_text_watermarking_source" ~dec:of_string
+      ~enc:to_string Jsont.string
+end
+
+module Project_text_watermarking_resource = struct
+  type t = {
+    object_ : string;
+    source : Project_text_watermarking_source.t;
+    enabled_model_ids : string list;
+  }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Project_text_watermarking_resource"
+      (fun object_ source enabled_model_ids ->
+        { object_; source; enabled_model_ids })
+    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+    |> Jsont.Object.mem "source" Project_text_watermarking_source.jsont
+         ~enc:(fun (r : t) -> r.source)
+    |> Jsont.Object.mem "enabled_model_ids"
+         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+         ~dec_absent:[]
+         ~enc:(fun (r : t) -> r.enabled_model_ids)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~source ~enabled_model_ids () =
+    { object_ = "project.text_watermarking"; source; enabled_model_ids }
+end
+
+module Update_project_text_watermarking_body = struct
+  type t = {
+    enabled_model_ids : string list option;
+    source : Project_text_watermarking_source.t option;
+  }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Update_project_text_watermarking_body"
+      (fun enabled_model_ids source -> { enabled_model_ids; source })
+    |> Jsont.Object.mem "enabled_model_ids"
+         (Jsont.option (Jsont.list Jsont.string))
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.enabled_model_ids)
+    |> Jsont.Object.mem "source"
+         (Jsont.option Project_text_watermarking_source.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.source)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ?enabled_model_ids ?source () = { enabled_model_ids; source }
+end
+
 module Typed_organization_resource = struct
   type t = {
     object_ : string;
@@ -3507,149 +3605,4 @@ module Error_status_class = struct
   let jsont =
     Jsont.map ~kind:"Error_status_class" ~dec:of_string ~enc:to_string
       Jsont.string
-end
-
-module Error_rate_condition = struct
-  type t = {
-    window_seconds : int;
-    status_class : Error_status_class.t;
-    status_codes : int list option;
-  }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Error_rate_condition"
-      (fun window_seconds status_class status_codes ->
-        { window_seconds; status_class; status_codes })
-    |> Jsont.Object.mem "window_seconds" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.window_seconds)
-    |> Jsont.Object.mem "status_class" Error_status_class.jsont
-         ~enc:(fun (r : t) -> r.status_class)
-    |> Jsont.Object.mem "status_codes"
-         (Jsont.option (Jsont.list Jsont.int))
-         ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.status_codes)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make ~window_seconds ~status_class ?status_codes () =
-    { window_seconds; status_class; status_codes }
-end
-
-module Rate_limit_metric1 = struct
-  type t = Rpm | Tpm | Other of string
-
-  let of_string = function "rpm" -> Rpm | "tpm" -> Tpm | s -> Other s
-  let to_string = function Rpm -> "rpm" | Tpm -> "tpm" | Other s -> s
-
-  let jsont =
-    Jsont.map ~kind:"Rate_limit_metric1" ~dec:of_string ~enc:to_string
-      Jsont.string
-end
-
-module Rate_limit_utilization_condition = struct
-  type t = { metric : Rate_limit_metric1.t; consecutive_minutes : int }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Rate_limit_utilization_condition"
-      (fun metric consecutive_minutes -> { metric; consecutive_minutes })
-    |> Jsont.Object.mem "metric" Rate_limit_metric1.jsont ~enc:(fun (r : t) ->
-        r.metric)
-    |> Jsont.Object.mem "consecutive_minutes"
-         (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-         ~enc:(fun (r : t) -> r.consecutive_minutes)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make ~metric ~consecutive_minutes () = { metric; consecutive_minutes }
-end
-
-module Service_tier_fallback_condition = struct
-  type t = { source_tier : string }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Service_tier_fallback_condition" (fun source_tier ->
-        { source_tier })
-    |> Jsont.Object.mem "source_tier" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.source_tier)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make () = { source_tier = "fast" }
-end
-
-module Health_alert_rule_resource_condition = struct
-  type case =
-    | Error_rate of Error_rate_condition.t
-    | Prompt_cache_hit_rate
-    | Rate_limit_utilization of Rate_limit_utilization_condition.t
-    | Service_tier_fallback_rate of Service_tier_fallback_condition.t
-    | Other of Jsont.json
-
-  type t = { threshold : float; type_ : case }
-
-  let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "error_rate";
-        "prompt_cache_hit_rate";
-        "rate_limit_utilization";
-        "service_tier_fallback_rate";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Error_rate =
-      Jsont.Object.Case.map (Stdlib.Option.Some "error_rate")
-        Error_rate_condition.jsont ~dec:(fun x -> Error_rate x)
-    in
-    let case_Prompt_cache_hit_rate =
-      Jsont.Object.Case.map (Stdlib.Option.Some "prompt_cache_hit_rate")
-        (Jsont.Object.map ~kind:"prompt_cache_hit_rate" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Prompt_cache_hit_rate)
-    in
-    let case_Rate_limit_utilization =
-      Jsont.Object.Case.map (Stdlib.Option.Some "rate_limit_utilization")
-        Rate_limit_utilization_condition.jsont ~dec:(fun x ->
-          Rate_limit_utilization x)
-    in
-    let case_Service_tier_fallback_rate =
-      Jsont.Object.Case.map (Stdlib.Option.Some "service_tier_fallback_rate")
-        Service_tier_fallback_condition.jsont ~dec:(fun x ->
-          Service_tier_fallback_rate x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Health_alert_rule_resource_condition"
-      (fun threshold type_ -> { threshold; type_ })
-    |> Jsont.Object.mem "threshold" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.threshold)
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Error_rate x -> Jsont.Object.Case.value case_Error_rate x
-           | Prompt_cache_hit_rate ->
-               Jsont.Object.Case.value case_Prompt_cache_hit_rate ()
-           | Rate_limit_utilization x ->
-               Jsont.Object.Case.value case_Rate_limit_utilization x
-           | Service_tier_fallback_rate x ->
-               Jsont.Object.Case.value case_Service_tier_fallback_rate x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [
-             make case_Error_rate;
-             make case_Prompt_cache_hit_rate;
-             make case_Rate_limit_utilization;
-             make case_Service_tier_fallback_rate;
-             make case_other;
-           ]
-    |> Jsont.Object.finish
-
-  let make ~threshold ~type_ () = { threshold; type_ }
 end

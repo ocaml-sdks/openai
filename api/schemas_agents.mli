@@ -2,7 +2,7 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** The amount of reasoning effort used by an agent.
+(** The amount of reasoning effort used by an agent. [persistent] indicates persistent reasoning in a V2 session.
 
 @canonical Openai_api.Reasoning_effort_resource *)
 module Reasoning_effort_resource : sig
@@ -14,6 +14,7 @@ module Reasoning_effort_resource : sig
     | High
     | Xhigh
     | Max
+    | Persistent
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -1278,7 +1279,7 @@ module Experimental_config_overrides_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** The amount of reasoning effort the model should use.
+(** The amount of reasoning effort the model should use. Use [persistent] on supported models in V2 sessions to keep working without a fixed reasoning budget. This mode does not set a deadline.
 
 @canonical Openai_api.Reasoning_effort_param *)
 module Reasoning_effort_param : sig
@@ -1290,6 +1291,7 @@ module Reasoning_effort_param : sig
     | High
     | Xhigh
     | Max
+    | Persistent
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 

@@ -198,6 +198,8 @@ val run_grader :
   body:Run_grader_request.t -> unit -> Run_grader_response.t Openapi_runtime.op
 (** Run grader.
 
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
+
 Run a grader.
 
 {b Request:} [POST /fine_tuning/alpha/graders/run] *)
@@ -207,6 +209,8 @@ val validate_grader :
   unit ->
   Validate_grader_response.t Openapi_runtime.op
 (** Validate grader.
+
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
 
 Validate a grader.
 
@@ -221,6 +225,8 @@ val list_checkpoint_permissions :
   unit ->
   Fine_tuning_checkpoint_permission.t Openapi_runtime.page Openapi_runtime.op
 (** List checkpoint permissions.
+
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
 
 {b NOTE:} This endpoint requires an {{:https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys} admin API key}.
 
@@ -245,6 +251,8 @@ val create_checkpoint_permission :
   List_fine_tuning_checkpoint_permission_response.t Openapi_runtime.op
 (** Create checkpoint permissions.
 
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
+
 {b NOTE:} Calling this endpoint requires an {{:https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys} admin API key}.
 
 This enables organization owners to share fine-tuned models with other projects in their organization.
@@ -259,6 +267,8 @@ val delete_checkpoint_permission :
   unit ->
   Delete_fine_tuning_checkpoint_permission_response.t Openapi_runtime.op
 (** Delete checkpoint permission.
+
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
 
 {b NOTE:} This endpoint requires an {{:https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys} admin API key}.
 
@@ -278,6 +288,8 @@ val list_paginated_jobs :
   Fine_tuning_job.t Openapi_runtime.page Openapi_runtime.op
 (** List fine-tuning jobs.
 
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
+
 List your organization's fine-tuning jobs
 
 {b Request:} [GET /fine_tuning/jobs]
@@ -294,6 +306,8 @@ val create_job :
   Fine_tuning_job.t Openapi_runtime.op
 (** Create fine-tuning job.
 
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
+
 Creates a fine-tuning job which begins the process of creating a new model from a given dataset.
 
 Response includes details of the enqueued job including job status and the name of the fine-tuned models once complete.
@@ -306,6 +320,8 @@ val retrieve_job :
   fine_tuning_job_id:string -> unit -> Fine_tuning_job.t Openapi_runtime.op
 (** Retrieve fine-tuning job.
 
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
+
 Get info about a fine-tuning job.
 
 {{:https://developers.openai.com/api/docs/guides/model-optimization} Learn more about fine-tuning}
@@ -317,6 +333,8 @@ Get info about a fine-tuning job.
 val cancel_job :
   fine_tuning_job_id:string -> unit -> Fine_tuning_job.t Openapi_runtime.op
 (** Cancel fine-tuning.
+
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
 
 Immediately cancel a fine-tune job.
 
@@ -331,6 +349,8 @@ val list_job_checkpoints :
   unit ->
   Fine_tuning_job_checkpoint.t Openapi_runtime.page Openapi_runtime.op
 (** List fine-tuning checkpoints.
+
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
 
 List checkpoints for a fine-tuning job.
 
@@ -350,6 +370,8 @@ val list_events :
   Fine_tuning_job_event.t Openapi_runtime.page Openapi_runtime.op
 (** List fine-tuning events.
 
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
+
 Get status updates for a fine-tuning job.
 
 {b Request:} [GET /fine_tuning/jobs/{fine_tuning_job_id}/events]
@@ -364,6 +386,8 @@ val pause_job :
   fine_tuning_job_id:string -> unit -> Fine_tuning_job.t Openapi_runtime.op
 (** Pause fine-tuning.
 
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
+
 Pause a fine-tune job.
 
 {b Request:} [POST /fine_tuning/jobs/{fine_tuning_job_id}/pause]
@@ -373,6 +397,8 @@ Pause a fine-tune job.
 val resume_job :
   fine_tuning_job_id:string -> unit -> Fine_tuning_job.t Openapi_runtime.op
 (** Resume fine-tuning.
+
+This endpoint shuts down on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning shutdown timeline}.
 
 Resume a fine-tune job.
 
