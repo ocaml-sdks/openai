@@ -77,6 +77,9 @@ tools, each a case of `A.Responses.Output_item.t`.
 
 `Client.from_env` reads your key in `OPENAI_API_KEY`. Set
 `OPENAI_LOG=debug` to see each request on stderr, without the key.
+`OPENAI_LOG=trace` also prints the bodies of requests and responses, the
+first 4 KB of each. They hold whatever the API exchanges, secrets
+included, so use `trace` to debug, not in logs that others read.
 
 ### Streaming the answer
 
