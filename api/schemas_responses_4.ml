@@ -15,7 +15,7 @@ end
 
 module Beta_web_search_preview_tool = struct
   type t = {
-    type_ : Schemas_0b35448c.Web_search_preview_tool_type.t;
+    type_ : Schemas_c650895d.Web_search_preview_tool_type.t;
     user_location :
       Schemas_responses_3.Beta_approximate_location.t option option;
     search_context_size : Schemas_responses_3.Beta_search_context_size.t option;
@@ -27,9 +27,9 @@ module Beta_web_search_preview_tool = struct
       (fun type_ user_location search_context_size search_content_types ->
         { type_; user_location; search_context_size; search_content_types })
     |> Jsont.Object.mem "type"
-         Schemas_0b35448c.Web_search_preview_tool_type.jsont
+         Schemas_c650895d.Web_search_preview_tool_type.jsont
          ~dec_absent:
-           Schemas_0b35448c.Web_search_preview_tool_type.Web_search_preview
+           Schemas_c650895d.Web_search_preview_tool_type.Web_search_preview
          ~enc:(fun (r : t) -> r.type_)
     |> Jsont.Object.mem "user_location"
          (Openapi_runtime.nullable
@@ -48,7 +48,7 @@ module Beta_web_search_preview_tool = struct
 
   let make
       ?(type_ =
-        Schemas_0b35448c.Web_search_preview_tool_type.Web_search_preview)
+        Schemas_c650895d.Web_search_preview_tool_type.Web_search_preview)
       ?user_location ?search_context_size ?search_content_types () =
     {
       type_;
@@ -1011,7 +1011,7 @@ module Beta_reasoning_item = struct
     encrypted_content : string option option;
     summary : Beta_summary_text_content.t list;
     content : Beta_reasoning_text_content.t list option;
-    status : Schemas_b79fe0b1.Reasoning_item_status.t option;
+    status : Schemas_a79e7e74.Reasoning_item_status.t option;
   }
 
   let jsont =
@@ -1040,7 +1040,7 @@ module Beta_reasoning_item = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.content)
     |> Jsont.Object.mem "status"
-         (Jsont.option Schemas_b79fe0b1.Reasoning_item_status.jsont)
+         (Jsont.option Schemas_a79e7e74.Reasoning_item_status.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -1096,7 +1096,7 @@ end
 module Beta_image_gen_tool_call_moderation_details = struct
   type t = {
     moderation_stage :
-      Schemas_b79fe0b1.Image_gen_tool_call_moderation_details_moderation_stage.t;
+      Schemas_a79e7e74.Image_gen_tool_call_moderation_details_moderation_stage.t;
     categories : string list;
   }
 
@@ -1104,7 +1104,7 @@ module Beta_image_gen_tool_call_moderation_details = struct
     Jsont.Object.map ~kind:"Beta_image_gen_tool_call_moderation_details"
       (fun moderation_stage categories -> { moderation_stage; categories })
     |> Jsont.Object.mem "moderation_stage"
-         Schemas_b79fe0b1
+         Schemas_a79e7e74
          .Image_gen_tool_call_moderation_details_moderation_stage
          .jsont ~enc:(fun (r : t) -> r.moderation_stage)
     |> Jsont.Object.mem "categories"
@@ -1226,11 +1226,11 @@ module Beta_image_gen_tool_call = struct
     agent : Schemas_responses_2.Beta_agent_tag.t option option;
     type_ : string;
     id : string;
-    status : Schemas_b79fe0b1.Image_gen_tool_call_status.t;
+    status : Schemas_a79e7e74.Image_gen_tool_call_status.t;
     result : string option;
     error : Beta_image_gen_tool_call_error.t option;
     size : string option option;
-    quality : Schemas_b79fe0b1.Image_gen_tool_call_quality.t option option;
+    quality : Schemas_a79e7e74.Image_gen_tool_call_quality.t option option;
     action : Schemas_responses_3.Beta_image_gen_action_enum.t option option;
     background : Beta_image_background.t option option;
     output_format : Beta_image_output_format.t option option;
@@ -1279,7 +1279,7 @@ module Beta_image_gen_tool_call = struct
     |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
     |> Jsont.Object.mem "status"
-         Schemas_b79fe0b1.Image_gen_tool_call_status.jsont ~enc:(fun (r : t) ->
+         Schemas_a79e7e74.Image_gen_tool_call_status.jsont ~enc:(fun (r : t) ->
            r.status)
     |> Jsont.Object.mem "result" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.result)
@@ -1292,7 +1292,7 @@ module Beta_image_gen_tool_call = struct
          ~enc:(fun (r : t) -> r.size)
     |> Jsont.Object.mem "quality"
          (Openapi_runtime.nullable
-            Schemas_b79fe0b1.Image_gen_tool_call_quality.jsont)
+            Schemas_a79e7e74.Image_gen_tool_call_quality.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.quality)
     |> Jsont.Object.mem "action"
@@ -1411,7 +1411,7 @@ module Beta_code_interpreter_tool_call = struct
     agent : Schemas_responses_2.Beta_agent_tag.t option option;
     type_ : string;
     id : string;
-    status : Schemas_b79fe0b1.Code_interpreter_tool_call_status.t;
+    status : Schemas_a79e7e74.Code_interpreter_tool_call_status.t;
     container_id : string;
     code : string option;
     outputs : Beta_code_interpreter_tool_call_outputs_item.t list option;
@@ -1430,7 +1430,7 @@ module Beta_code_interpreter_tool_call = struct
     |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
     |> Jsont.Object.mem "status"
-         Schemas_b79fe0b1.Code_interpreter_tool_call_status.jsont
+         Schemas_a79e7e74.Code_interpreter_tool_call_status.jsont
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.mem "container_id" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.container_id)
@@ -4220,8 +4220,8 @@ module Beta_input_message_resource = struct
   type t = {
     agent : Schemas_responses_2.Beta_agent_tag.t option;
     type_ : string;
-    role : Schemas_b79fe0b1_2.Input_message_role.t;
-    status : Schemas_b79fe0b1_2.Input_message_status.t option;
+    role : Schemas_a79e7e74.Input_message_role.t;
+    status : Schemas_a79e7e74.Input_message_status.t option;
     content : Schemas_responses_2.Beta_input_content.t list;
     id : string;
   }
@@ -4236,10 +4236,10 @@ module Beta_input_message_resource = struct
          ~enc:(fun (r : t) -> r.agent)
     |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "role" Schemas_b79fe0b1_2.Input_message_role.jsont
+    |> Jsont.Object.mem "role" Schemas_a79e7e74.Input_message_role.jsont
          ~enc:(fun (r : t) -> r.role)
     |> Jsont.Object.mem "status"
-         (Jsont.option Schemas_b79fe0b1_2.Input_message_status.jsont)
+         (Jsont.option Schemas_a79e7e74.Input_message_status.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.mem "content"

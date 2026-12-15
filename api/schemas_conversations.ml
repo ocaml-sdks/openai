@@ -6,7 +6,7 @@ module Function_tool_call_resource = struct
   type t = {
     id : string;
     call_id : string;
-    caller : Schemas_b79fe0b1.Tool_call_caller.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller.t option;
     namespace : string option;
     name : string;
     arguments : string;
@@ -34,7 +34,7 @@ module Function_tool_call_resource = struct
     |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
     |> Jsont.Object.mem "caller"
-         (Jsont.option Schemas_b79fe0b1.Tool_call_caller.jsont)
+         (Jsont.option Schemas_a79e7e74.Tool_call_caller.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.caller)
     |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
@@ -74,7 +74,7 @@ module Response_configuration_update = struct
     id : string;
     reasoning :
       Schemas_b79fe0b1.Response_configuration_update_reasoning.t option;
-    text : Schemas_b79fe0b1.Response_configuration_update_text.t option;
+    text : Schemas_a79e7e74.Response_configuration_update_text.t option;
   }
 
   let jsont =
@@ -88,7 +88,7 @@ module Response_configuration_update = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning)
     |> Jsont.Object.mem "text"
-         (Jsont.option Schemas_b79fe0b1.Response_configuration_update_text.jsont)
+         (Jsont.option Schemas_a79e7e74.Response_configuration_update_text.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.text)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -121,13 +121,12 @@ module Conversation_item = struct
     | Shell_call_output of Schemas_b79fe0b1.Function_shell_call_output.t
     | Apply_patch_call of Schemas_b79fe0b1.Apply_patch_tool_call.t
     | Apply_patch_call_output of Schemas_b79fe0b1.Apply_patch_tool_call_output.t
-    | Mcp_list_tools of Schemas_b79fe0b1_2.Mcp_list_tools.t
-    | Mcp_approval_request of Schemas_b79fe0b1_2.Mcp_approval_request.t
-    | Mcp_approval_response of
-        Schemas_b79fe0b1_2.Mcp_approval_response_resource.t
-    | Mcp_call of Schemas_b79fe0b1_2.Mcp_tool_call.t
-    | Custom_tool_call of Schemas_b79fe0b1_2.Custom_tool_call.t
-    | Custom_tool_call_output of Schemas_b79fe0b1_2.Custom_tool_call_output.t
+    | Mcp_list_tools of Schemas_b79fe0b1.Mcp_list_tools.t
+    | Mcp_approval_request of Schemas_b79fe0b1.Mcp_approval_request.t
+    | Mcp_approval_response of Schemas_b79fe0b1.Mcp_approval_response_resource.t
+    | Mcp_call of Schemas_b79fe0b1.Mcp_tool_call.t
+    | Custom_tool_call of Schemas_b79fe0b1.Custom_tool_call.t
+    | Custom_tool_call_output of Schemas_b79fe0b1.Custom_tool_call_output.t
     | Other of Jsont.json
 
   type t = { type_ : case }
@@ -266,30 +265,30 @@ module Conversation_item = struct
     in
     let case_Mcp_list_tools =
       Jsont.Object.Case.map (Stdlib.Option.Some "mcp_list_tools")
-        Schemas_b79fe0b1_2.Mcp_list_tools.jsont ~dec:(fun x -> Mcp_list_tools x)
+        Schemas_b79fe0b1.Mcp_list_tools.jsont ~dec:(fun x -> Mcp_list_tools x)
     in
     let case_Mcp_approval_request =
       Jsont.Object.Case.map (Stdlib.Option.Some "mcp_approval_request")
-        Schemas_b79fe0b1_2.Mcp_approval_request.jsont ~dec:(fun x ->
+        Schemas_b79fe0b1.Mcp_approval_request.jsont ~dec:(fun x ->
           Mcp_approval_request x)
     in
     let case_Mcp_approval_response =
       Jsont.Object.Case.map (Stdlib.Option.Some "mcp_approval_response")
-        Schemas_b79fe0b1_2.Mcp_approval_response_resource.jsont ~dec:(fun x ->
+        Schemas_b79fe0b1.Mcp_approval_response_resource.jsont ~dec:(fun x ->
           Mcp_approval_response x)
     in
     let case_Mcp_call =
       Jsont.Object.Case.map (Stdlib.Option.Some "mcp_call")
-        Schemas_b79fe0b1_2.Mcp_tool_call.jsont ~dec:(fun x -> Mcp_call x)
+        Schemas_b79fe0b1.Mcp_tool_call.jsont ~dec:(fun x -> Mcp_call x)
     in
     let case_Custom_tool_call =
       Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call")
-        Schemas_b79fe0b1_2.Custom_tool_call.jsont ~dec:(fun x ->
+        Schemas_b79fe0b1.Custom_tool_call.jsont ~dec:(fun x ->
           Custom_tool_call x)
     in
     let case_Custom_tool_call_output =
       Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call_output")
-        Schemas_b79fe0b1_2.Custom_tool_call_output.jsont ~dec:(fun x ->
+        Schemas_b79fe0b1.Custom_tool_call_output.jsont ~dec:(fun x ->
           Custom_tool_call_output x)
     in
     let case_other =
@@ -451,7 +450,7 @@ module Create_conversation_body = struct
   type t = {
     metadata : string Openapi_runtime.String_map.t option option;
     safety_identifier : string option option;
-    items : Schemas_b79fe0b1_2.Input_item.t list option option;
+    items : Schemas_a79e7e74_2.Input_item.t list option option;
   }
 
   let jsont =
@@ -468,7 +467,7 @@ module Create_conversation_body = struct
          ~enc:(fun (r : t) -> r.safety_identifier)
     |> Jsont.Object.mem "items"
          (Openapi_runtime.nullable
-            (Jsont.list Schemas_b79fe0b1_2.Input_item.jsont))
+            (Jsont.list Schemas_a79e7e74_2.Input_item.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.items)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

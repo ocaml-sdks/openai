@@ -25,7 +25,7 @@ module Chat_completion_request_message_content_part_text = struct
     type_ : string;
     text : string;
     prompt_cache_breakpoint :
-      Schemas_74afb11f.Prompt_cache_breakpoint_param.t option;
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
   }
 
   let jsont =
@@ -37,7 +37,7 @@ module Chat_completion_request_message_content_part_text = struct
     |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
     |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_74afb11f.Prompt_cache_breakpoint_param.jsont)
+         (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -103,7 +103,7 @@ module Chat_completion_request_system_message_content_part = struct
   type t = {
     text : string;
     prompt_cache_breakpoint :
-      Schemas_74afb11f.Prompt_cache_breakpoint_param.t option;
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
     type_ : case;
   }
 
@@ -130,7 +130,7 @@ module Chat_completion_request_system_message_content_part = struct
     |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
     |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_74afb11f.Prompt_cache_breakpoint_param.jsont)
+         (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
     |> Jsont.Object.case_mem "type"
@@ -382,7 +382,7 @@ module Chat_completion_request_user_message_content_part = struct
 
   type t = {
     prompt_cache_breakpoint :
-      Schemas_74afb11f.Prompt_cache_breakpoint_param.t option;
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
     type_ : case;
   }
 
@@ -420,7 +420,7 @@ module Chat_completion_request_user_message_content_part = struct
     Jsont.Object.map ~kind:"Chat_completion_request_user_message_content_part"
       (fun prompt_cache_breakpoint type_ -> { prompt_cache_breakpoint; type_ })
     |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_74afb11f.Prompt_cache_breakpoint_param.jsont)
+         (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
     |> Jsont.Object.case_mem "type"
@@ -504,7 +504,7 @@ module Chat_completion_request_message_content_part_text_3 = struct
   type t = {
     text : string;
     prompt_cache_breakpoint :
-      Schemas_74afb11f.Prompt_cache_breakpoint_param.t option;
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
   }
 
   let jsont =
@@ -513,7 +513,7 @@ module Chat_completion_request_message_content_part_text_3 = struct
     |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
     |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_74afb11f.Prompt_cache_breakpoint_param.jsont)
+         (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -812,7 +812,7 @@ module Chat_completion_request_tool_message_content_part = struct
   type t = {
     text : string;
     prompt_cache_breakpoint :
-      Schemas_74afb11f.Prompt_cache_breakpoint_param.t option;
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
     type_ : case;
   }
 
@@ -839,7 +839,7 @@ module Chat_completion_request_tool_message_content_part = struct
     |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
     |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_74afb11f.Prompt_cache_breakpoint_param.jsont)
+         (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
     |> Jsont.Object.case_mem "type"
@@ -1746,7 +1746,7 @@ module Create_chat_completion_request = struct
     service_tier : Service_tier.t option option;
     modalities : Schemas_2e9eb20a.Response_modalities_item.t list option option;
     verbosity : Schemas_9e5aebac.Verbosity.t option option;
-    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
     max_completion_tokens : int option option;
     frequency_penalty : float option option;
     presence_penalty : float option option;
@@ -1907,7 +1907,7 @@ module Create_chat_completion_request = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.verbosity)
     |> Jsont.Object.mem "reasoning_effort"
-         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_4e8922b2.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning_effort)
     |> Jsont.Object.mem "max_completion_tokens"

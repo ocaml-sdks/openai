@@ -142,7 +142,7 @@ end
 @canonical Openai_api.Eval_item *)
 module Eval_item : sig
   type t = {
-    role : Schemas_de8a7aeb.Eval_item_role.t;
+    role : Schemas_7db32bfe.Eval_item_role.t;
         (** The role of the message input. One of [user], [assistant], [system], or [developer]. *)
     content : Eval_item_content.t;
         (** Inputs to the model - can contain template strings. Supports text, output text, input images, and input audio, either as a single item or an array of items. *)
@@ -154,7 +154,7 @@ module Eval_item : sig
   (** JSON codec. *)
 
   val make :
-    role:Schemas_de8a7aeb.Eval_item_role.t ->
+    role:Schemas_7db32bfe.Eval_item_role.t ->
     content:Eval_item_content.t ->
     ?type_:string ->
     unit ->
@@ -234,7 +234,7 @@ Example: [1].
         (** The maximum number of tokens the grader model may generate in its response.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_completions_tokens = Some None }]. *)
-    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
         (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning_effort = Some None }]. *)
@@ -248,7 +248,7 @@ Example: [1].
     ?top_p:float ->
     ?temperature:float ->
     ?max_completions_tokens:int ->
-    ?reasoning_effort:Schemas_9c3a34cc.Reasoning_effort.t ->
+    ?reasoning_effort:Schemas_4e8922b2.Reasoning_effort.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)

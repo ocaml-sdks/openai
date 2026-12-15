@@ -2,54 +2,54 @@
 
 [@@@warning "-30"]
 
-module Apply_patch_tool_param = Schemas_0b35448c.Apply_patch_tool_param
-module Approximate_location = Schemas_0b35448c.Approximate_location
+module Apply_patch_tool_param = Schemas_c650895d.Apply_patch_tool_param
+module Approximate_location = Schemas_c650895d.Approximate_location
 
 module Auto_code_interpreter_tool_param =
-  Schemas_0b35448c.Auto_code_interpreter_tool_param
+  Schemas_c650895d.Auto_code_interpreter_tool_param
 
 module Callable_tool_allowed_caller =
-  Schemas_d380fb3b.Callable_tool_allowed_caller
+  Schemas_967c5751.Callable_tool_allowed_caller
 
 module Chat_completion_tool_2 = Schemas_evals.Chat_completion_tool_2
-module Code_interpreter_tool = Schemas_0b35448c.Code_interpreter_tool
+module Code_interpreter_tool = Schemas_c650895d.Code_interpreter_tool
 
 module Code_interpreter_tool_container =
-  Schemas_0b35448c.Code_interpreter_tool_container
+  Schemas_c650895d.Code_interpreter_tool_container
 
-module Comparison_filter = Schemas_5c0614ab.Comparison_filter
-module Comparison_filter_type = Schemas_5c0614ab.Comparison_filter_type
-module Comparison_filter_value = Schemas_5c0614ab.Comparison_filter_value
+module Comparison_filter = Schemas_fa8a5370.Comparison_filter
+module Comparison_filter_type = Schemas_fa8a5370.Comparison_filter_type
+module Comparison_filter_value = Schemas_fa8a5370.Comparison_filter_value
 
 module Comparison_filter_value_4_item =
-  Schemas_5c0614ab.Comparison_filter_value_4_item
+  Schemas_fa8a5370.Comparison_filter_value_4_item
 
-module Compound_filter = Schemas_5c0614ab.Compound_filter
+module Compound_filter = Schemas_fa8a5370.Compound_filter
 
 module Compound_filter_filters_item =
-  Schemas_5c0614ab.Compound_filter_filters_item
+  Schemas_fa8a5370.Compound_filter_filters_item
 
-module Compound_filter_type = Schemas_5c0614ab.Compound_filter_type
-module Computer_environment = Schemas_0b35448c.Computer_environment
-module Computer_tool = Schemas_0b35448c.Computer_tool
-module Computer_use_preview_tool = Schemas_0b35448c.Computer_use_preview_tool
-module Container_auto_param = Schemas_0b35448c.Container_auto_param
+module Compound_filter_type = Schemas_fa8a5370.Compound_filter_type
+module Computer_environment = Schemas_c650895d.Computer_environment
+module Computer_tool = Schemas_c650895d.Computer_tool
+module Computer_use_preview_tool = Schemas_c650895d.Computer_use_preview_tool
+module Container_auto_param = Schemas_c650895d.Container_auto_param
 
 module Container_auto_param_network_policy =
-  Schemas_0b35448c.Container_auto_param_network_policy
+  Schemas_c650895d.Container_auto_param_network_policy
 
 module Container_auto_param_skills_item =
-  Schemas_b1dfc20b.Container_auto_param_skills_item
+  Schemas_40eb34e3.Container_auto_param_skills_item
 
-module Container_memory_limit = Schemas_0b35448c.Container_memory_limit
+module Container_memory_limit = Schemas_c650895d.Container_memory_limit
 
 module Container_network_policy_allowlist_param =
-  Schemas_b1dfc20b.Container_network_policy_allowlist_param
+  Schemas_40eb34e3.Container_network_policy_allowlist_param
 
 module Container_network_policy_domain_secret_param =
-  Schemas_b1dfc20b.Container_network_policy_domain_secret_param
+  Schemas_40eb34e3.Container_network_policy_domain_secret_param
 
-module Container_reference_param = Schemas_0b35448c.Container_reference_param
+module Container_reference_param = Schemas_c650895d.Container_reference_param
 
 module Create_eval_completions_run_data_source =
   Schemas_evals.Create_eval_completions_run_data_source
@@ -148,14 +148,14 @@ module Create_eval_stored_completions_data_source_config =
   Schemas_evals.Create_eval_stored_completions_data_source_config
 
 module Custom_grammar_format_param =
-  Schemas_0b35448c.Custom_grammar_format_param
+  Schemas_c650895d.Custom_grammar_format_param
 
-module Custom_tool_param = Schemas_0b35448c.Custom_tool_param
-module Custom_tool_param_2 = Schemas_0b35448c.Custom_tool_param_2
-module Custom_tool_param_format = Schemas_0b35448c.Custom_tool_param_format
-module Easy_input_message = Schemas_0b35448c.Easy_input_message
-module Easy_input_message_content = Schemas_0b35448c.Easy_input_message_content
-module Empty_model_param = Schemas_0b35448c.Empty_model_param
+module Custom_tool_param = Schemas_c650895d.Custom_tool_param
+module Custom_tool_param_2 = Schemas_c650895d.Custom_tool_param_2
+module Custom_tool_param_format = Schemas_c650895d.Custom_tool_param_format
+module Easy_input_message = Schemas_c650895d.Easy_input_message
+module Easy_input_message_content = Schemas_c650895d.Easy_input_message_content
+module Empty_model_param = Schemas_c650895d.Empty_model_param
 module Eval = Schemas_evals.Eval
 module Eval_api_error = Schemas_evals.Eval_api_error
 
@@ -176,7 +176,7 @@ module Eval_item_content_output_text =
   Schemas_c58f4be4.Eval_item_content_output_text
 
 module Eval_item_input_image = Schemas_c58f4be4.Eval_item_input_image
-module Eval_item_role = Schemas_de8a7aeb.Eval_item_role
+module Eval_item_role = Schemas_7db32bfe.Eval_item_role
 
 module Eval_jsonl_file_content_source =
   Schemas_evals.Eval_jsonl_file_content_source
@@ -217,17 +217,17 @@ module Eval_stored_completions_source =
   Schemas_evals.Eval_stored_completions_source
 
 module Eval_testing_criteria_item = Schemas_evals.Eval_testing_criteria_item
-module File_input_detail = Schemas_d380fb3b.File_input_detail
-module File_search_tool = Schemas_0b35448c.File_search_tool
-module Filters = Schemas_0b35448c.Filters
+module File_input_detail = Schemas_967c5751.File_input_detail
+module File_search_tool = Schemas_c650895d.File_search_tool
+module Filters = Schemas_c650895d.Filters
 module Function_object = Schemas_d1cc2fff.Function_object
-module Function_shell_tool_param = Schemas_0b35448c.Function_shell_tool_param
+module Function_shell_tool_param = Schemas_c650895d.Function_shell_tool_param
 
 module Function_shell_tool_param_environment =
-  Schemas_0b35448c.Function_shell_tool_param_environment
+  Schemas_c650895d.Function_shell_tool_param_environment
 
-module Function_tool = Schemas_0b35448c.Function_tool
-module Function_tool_param = Schemas_0b35448c.Function_tool_param
+module Function_tool = Schemas_c650895d.Function_tool
+module Function_tool_param = Schemas_c650895d.Function_tool_param
 
 module Grader_score_model_sampling_params =
   Schemas_c58f4be4.Grader_score_model_sampling_params
@@ -238,70 +238,70 @@ module Grader_string_check_operation =
 module Grader_text_similarity_evaluation_metric =
   Schemas_c58f4be4.Grader_text_similarity_evaluation_metric
 
-module Grammar_syntax1 = Schemas_0b35448c.Grammar_syntax1
-module Hybrid_search_options = Schemas_0b35448c.Hybrid_search_options
-module Image_detail = Schemas_d380fb3b.Image_detail
-module Image_gen_action_enum = Schemas_0b35448c.Image_gen_action_enum
-module Image_gen_tool = Schemas_0b35448c.Image_gen_tool
-module Image_gen_tool_background = Schemas_0b35448c.Image_gen_tool_background
-module Image_gen_tool_complexity = Schemas_0b35448c.Image_gen_tool_complexity
+module Grammar_syntax1 = Schemas_c650895d.Grammar_syntax1
+module Hybrid_search_options = Schemas_c650895d.Hybrid_search_options
+module Image_detail = Schemas_967c5751.Image_detail
+module Image_gen_action_enum = Schemas_c650895d.Image_gen_action_enum
+module Image_gen_tool = Schemas_c650895d.Image_gen_tool
+module Image_gen_tool_background = Schemas_c650895d.Image_gen_tool_background
+module Image_gen_tool_complexity = Schemas_c650895d.Image_gen_tool_complexity
 
 module Image_gen_tool_input_image_mask =
-  Schemas_0b35448c.Image_gen_tool_input_image_mask
+  Schemas_c650895d.Image_gen_tool_input_image_mask
 
-module Image_gen_tool_moderation = Schemas_0b35448c.Image_gen_tool_moderation
+module Image_gen_tool_moderation = Schemas_c650895d.Image_gen_tool_moderation
 
 module Image_gen_tool_output_format =
-  Schemas_0b35448c.Image_gen_tool_output_format
+  Schemas_c650895d.Image_gen_tool_output_format
 
-module Image_gen_tool_quality = Schemas_0b35448c.Image_gen_tool_quality
-module Inline_skill_param = Schemas_b1dfc20b.Inline_skill_param
-module Inline_skill_source_param = Schemas_b1dfc20b.Inline_skill_source_param
+module Image_gen_tool_quality = Schemas_c650895d.Image_gen_tool_quality
+module Inline_skill_param = Schemas_40eb34e3.Inline_skill_param
+module Inline_skill_source_param = Schemas_40eb34e3.Inline_skill_source_param
 module Input_audio = Schemas_c58f4be4.Input_audio
 module Input_audio_input_audio = Schemas_c58f4be4.Input_audio_input_audio
 
 module Input_audio_input_audio_format =
   Schemas_c58f4be4.Input_audio_input_audio_format
 
-module Input_content = Schemas_0b35448c.Input_content
-module Input_fidelity = Schemas_3e53dd15.Input_fidelity
-module Input_file_content_2 = Schemas_0b35448c.Input_file_content_2
-module Input_image_content_2 = Schemas_0b35448c.Input_image_content_2
-module Input_text_content_2 = Schemas_0b35448c.Input_text_content_2
+module Input_content = Schemas_c650895d.Input_content
+module Input_fidelity = Schemas_c489fd2c.Input_fidelity
+module Input_file_content_2 = Schemas_c650895d.Input_file_content_2
+module Input_image_content_2 = Schemas_c650895d.Input_image_content_2
+module Input_text_content_2 = Schemas_c650895d.Input_text_content_2
 module Input_text_content_3 = Schemas_9d7f5e59.Input_text_content_3
-module Local_environment_param = Schemas_0b35448c.Local_environment_param
-module Local_skill_param = Schemas_0b35448c.Local_skill_param
-module Mcp_tool = Schemas_0b35448c.Mcp_tool
-module Mcp_tool_allowed_tools = Schemas_d380fb3b.Mcp_tool_allowed_tools
-module Mcp_tool_connector_id = Schemas_d380fb3b.Mcp_tool_connector_id
-module Mcp_tool_filter = Schemas_d380fb3b.Mcp_tool_filter
-module Mcp_tool_require_approval = Schemas_d380fb3b.Mcp_tool_require_approval
+module Local_environment_param = Schemas_c650895d.Local_environment_param
+module Local_skill_param = Schemas_c650895d.Local_skill_param
+module Mcp_tool = Schemas_c650895d.Mcp_tool
+module Mcp_tool_allowed_tools = Schemas_967c5751.Mcp_tool_allowed_tools
+module Mcp_tool_connector_id = Schemas_967c5751.Mcp_tool_connector_id
+module Mcp_tool_filter = Schemas_967c5751.Mcp_tool_filter
+module Mcp_tool_require_approval = Schemas_967c5751.Mcp_tool_require_approval
 
 module Mcp_tool_require_approval_mcp_tool_approval_filter =
-  Schemas_d380fb3b.Mcp_tool_require_approval_mcp_tool_approval_filter
+  Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_filter
 
 module Mcp_tool_require_approval_mcp_tool_approval_setting =
-  Schemas_d380fb3b.Mcp_tool_require_approval_mcp_tool_approval_setting
+  Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_setting
 
-module Message_phase = Schemas_0b35448c.Message_phase
-module Namespace_tool_param = Schemas_0b35448c.Namespace_tool_param
+module Message_phase = Schemas_c650895d.Message_phase
+module Namespace_tool_param = Schemas_c650895d.Namespace_tool_param
 
 module Namespace_tool_param_tools_item =
-  Schemas_0b35448c.Namespace_tool_param_tools_item
+  Schemas_c650895d.Namespace_tool_param_tools_item
 
 module Programmatic_tool_calling_param =
-  Schemas_0b35448c.Programmatic_tool_calling_param
+  Schemas_c650895d.Programmatic_tool_calling_param
 
 module Prompt_cache_breakpoint_config =
-  Schemas_e77df4ef.Prompt_cache_breakpoint_config
+  Schemas_afa3a584.Prompt_cache_breakpoint_config
 
 module Prompt_cache_breakpoint_param_ttl =
-  Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl
+  Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl
 
-module Ranker_version_type = Schemas_0b35448c.Ranker_version_type
-module Ranking_options = Schemas_0b35448c.Ranking_options
-module Reasoning_effort = Schemas_9c3a34cc.Reasoning_effort
-module Reasoning_effort_enum = Schemas_3e53dd15.Reasoning_effort_enum
+module Ranker_version_type = Schemas_c650895d.Ranker_version_type
+module Ranking_options = Schemas_c650895d.Ranking_options
+module Reasoning_effort = Schemas_4e8922b2.Reasoning_effort
+module Reasoning_effort_enum = Schemas_c489fd2c.Reasoning_effort_enum
 
 module Response_format_json_schema =
   Schemas_d1cc2fff.Response_format_json_schema
@@ -309,37 +309,37 @@ module Response_format_json_schema =
 module Response_format_json_schema_json_schema =
   Schemas_d1cc2fff.Response_format_json_schema_json_schema
 
-module Search_content_type = Schemas_0b35448c.Search_content_type
-module Search_context_size = Schemas_0b35448c.Search_context_size
-module Skill_reference_param = Schemas_b1dfc20b.Skill_reference_param
-module Svg_param = Schemas_3e53dd15.Svg_param
-module Svg_reasoning_param = Schemas_3e53dd15.Svg_reasoning_param
+module Search_content_type = Schemas_c650895d.Search_content_type
+module Search_context_size = Schemas_c650895d.Search_context_size
+module Skill_reference_param = Schemas_40eb34e3.Skill_reference_param
+module Svg_param = Schemas_c489fd2c.Svg_param
+module Svg_reasoning_param = Schemas_c489fd2c.Svg_reasoning_param
 
 module Text_response_format_configuration =
   Schemas_b8f7ed2e.Text_response_format_configuration
 
 module Text_response_format_json_schema =
-  Schemas_0b35448c.Text_response_format_json_schema
+  Schemas_c650895d.Text_response_format_json_schema
 
-module Tool = Schemas_0b35448c.Tool
-module Tool_search_execution_type = Schemas_0b35448c.Tool_search_execution_type
-module Tool_search_tool_param = Schemas_0b35448c.Tool_search_tool_param
+module Tool = Schemas_c650895d.Tool
+module Tool_search_execution_type = Schemas_c650895d.Tool_search_execution_type
+module Tool_search_tool_param = Schemas_c650895d.Tool_search_tool_param
 
 module Web_search_approximate_location =
-  Schemas_0b35448c.Web_search_approximate_location
+  Schemas_c650895d.Web_search_approximate_location
 
-module Web_search_preview_tool = Schemas_0b35448c.Web_search_preview_tool
+module Web_search_preview_tool = Schemas_c650895d.Web_search_preview_tool
 
 module Web_search_preview_tool_type =
-  Schemas_0b35448c.Web_search_preview_tool_type
+  Schemas_c650895d.Web_search_preview_tool_type
 
-module Web_search_tool = Schemas_0b35448c.Web_search_tool
-module Web_search_tool_filters = Schemas_0b35448c.Web_search_tool_filters
+module Web_search_tool = Schemas_c650895d.Web_search_tool
+module Web_search_tool_filters = Schemas_c650895d.Web_search_tool_filters
 
 module Web_search_tool_search_context_size =
-  Schemas_0b35448c.Web_search_tool_search_context_size
+  Schemas_c650895d.Web_search_tool_search_context_size
 
-module Web_search_tool_type = Schemas_0b35448c.Web_search_tool_type
+module Web_search_tool_type = Schemas_c650895d.Web_search_tool_type
 
 module Order = struct
   type t = Asc | Desc | Other of string

@@ -27,7 +27,7 @@ end
 @canonical Openai_api.Svg_reasoning *)
 module Svg_reasoning : sig
   type t = {
-    effort : Schemas_3e53dd15.Reasoning_effort_enum.t option option;
+    effort : Schemas_c489fd2c.Reasoning_effort_enum.t option option;
         (** Controls how much effort the SVG author spends on reasoning. Uses the author model's default when omitted or null.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with effort = Some None }]. *)
@@ -36,7 +36,7 @@ module Svg_reasoning : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : ?effort:Schemas_3e53dd15.Reasoning_effort_enum.t -> unit -> t
+  val make : ?effort:Schemas_c489fd2c.Reasoning_effort_enum.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -517,7 +517,7 @@ Example: [user-1234].
 Example: [png].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with output_format = Some None }]. *)
-    svg : Schemas_3e53dd15.Svg_param.t option option;
+    svg : Schemas_c489fd2c.Svg_param.t option option;
         (** Selects the author model and reasoning effort for [output_format=svg]. Supply [svg.model] when SVG model selection is enabled. Otherwise, omit this object. SVG output requires [n=1] and cannot use streaming, partial images, or output compression.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with svg = Some None }]. *)
@@ -574,7 +574,7 @@ Example: [1].
     ?safety_identifier:string ->
     ?user:string ->
     ?output_format:Images_api_output_format.t ->
-    ?svg:Schemas_3e53dd15.Svg_param.t ->
+    ?svg:Schemas_c489fd2c.Svg_param.t ->
     ?output_compression:int ->
     ?moderation:Edit_image_body_json_param_moderation.t ->
     ?background:Edit_image_body_json_param_background.t ->
@@ -1178,7 +1178,7 @@ module Images_response : sig
         (** The quality of the image generated. One of [low], [medium], [high], [xhigh], or [max]. *)
     usage : Image_gen_usage.t option;
         (** Token usage information for image generation with GPT Image models. *)
-    svg_usage : Schemas_fa5883f2.Svg_usage.t option;
+    svg_usage : Schemas_f8064b1a.Svg_usage.t option;
         (** Token usage for SVG authoring, separate from image rendering usage. *)
   }
 
@@ -1195,7 +1195,7 @@ module Images_response : sig
     ?size:string ->
     ?quality:Images_response_quality.t ->
     ?usage:Image_gen_usage.t ->
-    ?svg_usage:Schemas_fa5883f2.Svg_usage.t ->
+    ?svg_usage:Schemas_f8064b1a.Svg_usage.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)

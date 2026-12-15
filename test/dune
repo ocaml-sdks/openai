@@ -14,7 +14,7 @@
  (name test_realtime_eio)
  (modules test_realtime_eio)
  (package openai-api-realtime-eio)
- (libraries openai_api openai_realtime openai_realtime_eio openapi-runtime.runner
+ (libraries openai_api openai_realtime openai_live openai_realtime_eio openapi-runtime.runner
   eio eio.unix eio_main websocket cohttp cohttp-eio jsont jsont.bytesrw
   mirage-crypto-rng.unix))
 
@@ -24,7 +24,7 @@
  (name test_realtime_lwt)
  (modules test_realtime_lwt)
  (package openai-api-realtime-lwt)
- (libraries openai_api openai_realtime openai_realtime_lwt openapi-runtime.runner
+ (libraries openai_api openai_realtime openai_live openai_realtime_lwt openapi-runtime.runner
   openapi-lwt-curl lwt lwt.unix websocket cohttp jsont jsont.bytesrw
   mirage-crypto-rng.unix))
 
@@ -37,3 +37,13 @@
  (deps ../gen/spec/openai.json)
  (action (run %{test} %{dep:../gen/spec/openai.json}))
  (libraries openai_api openai_realtime openapi-runtime.runner jsont jsont.bytesrw))
+
+; The Live events: the specification's examples of each, decoded
+; (openai-api.live).
+(test
+ (name test_live)
+ (modules test_live)
+ (package openai-api)
+ (deps ../gen/spec/openai.json)
+ (action (run %{test} %{dep:../gen/spec/openai.json}))
+ (libraries openai_api openai_live openapi-runtime.runner jsont jsont.bytesrw))

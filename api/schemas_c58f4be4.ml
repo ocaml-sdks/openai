@@ -193,7 +193,7 @@ end
 
 module Eval_item = struct
   type t = {
-    role : Schemas_de8a7aeb.Eval_item_role.t;
+    role : Schemas_7db32bfe.Eval_item_role.t;
     content : Eval_item_content.t;
     type_ : string option;
   }
@@ -201,7 +201,7 @@ module Eval_item = struct
   let jsont =
     Jsont.Object.map ~kind:"Eval_item" (fun role content type_ ->
         { role; content; type_ })
-    |> Jsont.Object.mem "role" Schemas_de8a7aeb.Eval_item_role.jsont
+    |> Jsont.Object.mem "role" Schemas_7db32bfe.Eval_item_role.jsont
          ~enc:(fun (r : t) -> r.role)
     |> Jsont.Object.mem "content" Eval_item_content.jsont ~enc:(fun (r : t) ->
         r.content)
@@ -289,7 +289,7 @@ module Grader_score_model_sampling_params = struct
     top_p : float option option;
     temperature : float option option;
     max_completions_tokens : int option option;
-    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
   }
 
   let jsont =
@@ -310,7 +310,7 @@ module Grader_score_model_sampling_params = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.max_completions_tokens)
     |> Jsont.Object.mem "reasoning_effort"
-         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_4e8922b2.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning_effort)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

@@ -6,17 +6,39 @@ end
 module Ws = Websocket.Make (Cohttp_eio.Private.IO)
 module Frame = Websocket.Frame
 
-type t = {
+(* What a WebSocket API's events are: their text, and the event after
+   which the server ends the session. *)
+type ('c, 's) codec = {
+  name : string;  (** Of the API, in errors. *)
+  encode : 'c -> string;
+  decode : string -> 's;
+  last : 's -> bool;
+}
+
+type ('c, 's) session = {
   ic : Eio.Buf_read.t;
   oc : Eio.Buf_write.t;
   write : Eio.Mutex.t;  (** A frame and its flush, whole. *)
   max_message : int;
   stop : unit Eio.Promise.u;  (** Ends the writer's fiber. *)
+  codec : ('c, 's) codec;
   mutable closing : bool;  (** Our close frame is sent. *)
   mutable closed : bool;  (** The server's close frame is read. *)
+  mutable ended : bool;  (** The server's last event is read. *)
 }
 
-let transport msg = R.Error (R.Transport ("Realtime: " ^ msg))
+type t = (Openai_realtime.client_event, Openai_realtime.server_event) session
+
+let realtime =
+  {
+    name = "Realtime";
+    encode = Openai_realtime.encode;
+    decode = Openai_realtime.decode;
+    last = (fun _ -> false);
+  }
+
+let error name msg = R.Error (R.Transport (name ^ ": " ^ msg))
+let transport t msg = error t.codec.name msg
 
 (* Mirage_crypto_rng.generate raises when no generator is set: the
    handshake's key and the masks of the frames come from it. *)
@@ -29,12 +51,12 @@ let random n = Mirage_crypto_rng.generate n
 let mode = Ws.Client random
 
 (* The connection's failures, as the runners report them. *)
-let io f =
+let io name f =
   try f () with
   | (Eio.Io _ | End_of_file | Tls_eio.Tls_alert _ | Tls_eio.Tls_failure _) as e
     ->
-      raise (transport (Printexc.to_string e))
-  | Websocket.Protocol_error msg -> raise (transport msg)
+      raise (error name (Printexc.to_string e))
+  | Websocket.Protocol_error msg -> raise (error name msg)
 
 (* A write after the connection broke: the writer's fiber has ended, so
    the writer is closed, or its flushes aborted. *)
@@ -43,25 +65,24 @@ let write_frame t frame =
   Ws.write_frame_to_buf ~mode b frame;
   Eio.Mutex.use_ro t.write (fun () ->
       if Eio.Buf_write.is_closed t.oc then
-        raise (transport "the connection is closed");
-      io (fun () ->
+        raise (transport t "the connection is closed");
+      io t.codec.name (fun () ->
           try
             Eio.Buf_write.string t.oc (Buffer.contents b);
             Eio.Buf_write.flush t.oc
           with Eio.Buf_write.Flush_aborted | Failure _ ->
-            raise (transport "the connection is closed")))
+            raise (transport t "the connection is closed")))
 
 (* A refused session: the API's error, as for any other request, from the
    response's status, headers and body. *)
-let refused ~status ~headers body =
-  let op =
-    R.make ~meth:`GET ~path:"/realtime" ~response:(R.Json Jsont.ignore) ()
-  in
+let refused name ~status ~headers body =
+  let op = R.make ~meth:`GET ~path:"/" ~response:(R.Json Jsont.ignore) () in
   match R.Retry.decode ~headers op ~status body with
   | `Error (e, _) -> R.Error e
-  | `Ok () -> transport (Printf.sprintf "the server answered %d" status)
+  | `Ok () -> error name (Printf.sprintf "the server answered %d" status)
 
-let handshake ic oc ~host ~target ~headers =
+let handshake name ic oc ~host ~target ~headers =
+  let transport = error name in
   let key = Base64.encode_string (random 16) in
   let request =
     Printf.sprintf "GET %s HTTP/1.1\r\n" target
@@ -98,13 +119,15 @@ let handshake ic oc ~host ~target ~headers =
                 with End_of_file -> "")
             | _ -> ""
           in
-          raise (refused ~status ~headers:(Cohttp.Header.to_list rheaders) body)
-      )
+          raise
+            (refused name ~status
+               ~headers:(Cohttp.Header.to_list rheaders)
+               body))
 
 let default_max_message = 16 * 1024 * 1024
 
-let of_flow ~sw ?(max_message = default_max_message) ?(headers = []) ~host
-    ~target flow =
+let open_flow codec ~sw ?(max_message = default_max_message) ?(headers = [])
+    ~host ~target flow =
   seed_rng ();
   let flow = (flow :> [ `Flow | `R | `W ] Eio.Resource.t) in
   let ic = Eio.Buf_read.of_flow ~max_size:(max_message + 16) flow in
@@ -123,26 +146,34 @@ let of_flow ~sw ?(max_message = default_max_message) ?(headers = []) ~host
       | _ -> ());
       `Stop_daemon);
   let oc = Eio.Promise.await writer in
-  io (fun () -> handshake ic oc ~host ~target ~headers);
+  io codec.name (fun () -> handshake codec.name ic oc ~host ~target ~headers);
   {
     ic;
     oc;
     write = Eio.Mutex.create ();
     max_message;
     stop;
+    codec;
     closing = false;
     closed = false;
+    ended = false;
   }
 
+let of_flow ~sw ?max_message ?headers ~host ~target flow =
+  open_flow realtime ~sw ?max_message ?headers ~host ~target flow
+
 let send t e =
-  if t.closing then raise (transport "the session is closed");
-  write_frame t
-    (Frame.create ~opcode:Text ~content:(Openai_realtime.encode e) ())
+  if t.closing then raise (transport t "the session is closed");
+  write_frame t (Frame.create ~opcode:Text ~content:(t.codec.encode e) ())
 
 let close t =
   if not t.closing then (
     t.closing <- true;
-    if not t.closed then write_frame t (Frame.close 1000))
+    if not t.closed then
+      try write_frame t (Frame.close 1000)
+      with R.Error _ when t.ended ->
+        (* The server may end the connection after its last event. *)
+        Eio.Promise.try_resolve t.stop () |> ignore)
 
 (* The server closed the session: answer with the same code, unless we
    closed it first, and stop writing. *)
@@ -162,15 +193,18 @@ let receive t =
   (* A message may come in several frames, between which come pings. *)
   let rec next message =
     match
-      io (fun () ->
+      io t.codec.name (fun () ->
           (* The reader writes a close frame when the server breaks the
              protocol: the writer may be closed by then. *)
           try Ws.make_read_frame ~max_len:t.max_message ~mode t.ic t.oc ()
           with Failure _ when Eio.Buf_write.is_closed t.oc ->
-            raise (transport "the connection is closed"))
+            raise (transport t "the connection is closed"))
     with
-    (* The connection ends after we closed the session. *)
-    | exception R.Error _ when t.closing -> None
+    (* The connection ends after we closed the session, or after the
+       server's last event. *)
+    | exception R.Error _ when t.closing || t.ended ->
+        Eio.Promise.try_resolve t.stop () |> ignore;
+        None
     | frame -> (
         match (frame.opcode, message) with
         | Ping, _ ->
@@ -183,19 +217,24 @@ let receive t =
         | (Text | Binary), None -> piece (Buffer.create 256) frame
         | Continuation, Some b -> piece b frame
         | (Text | Binary), Some _ ->
-            raise (transport "a new message before the end of the last one")
-        | Continuation, None -> raise (transport "a continuation of nothing")
-        | (Ctrl _ | Nonctrl _), _ -> raise (transport "a reserved opcode"))
+            raise (transport t "a new message before the end of the last one")
+        | Continuation, None -> raise (transport t "a continuation of nothing")
+        | (Ctrl _ | Nonctrl _), _ -> raise (transport t "a reserved opcode"))
   and piece b (frame : Frame.t) =
     if Buffer.length b + String.length frame.content > t.max_message then
-      raise (transport "a message longer than max_message");
+      raise (transport t "a message longer than max_message");
     Buffer.add_string b frame.content;
-    if frame.final then Some (Openai_realtime.decode (Buffer.contents b))
+    if frame.final then (
+      let e = t.codec.decode (Buffer.contents b) in
+      if t.codec.last e then t.ended <- true;
+      Some e)
     else next (Some b)
   in
   if t.closed then None else next None
 
-let connect ~sw ~net ?authenticator ?max_message client ~model =
+(* A session at the URL that [url] gives from the client's base URL. *)
+let open_url codec ~sw ~net ?authenticator ?max_message client url =
+  let transport = error codec.name in
   seed_rng ();
   let config = Openai_eio.Client.config client in
   let base_url =
@@ -203,13 +242,13 @@ let connect ~sw ~net ?authenticator ?max_message client ~model =
     | Some b -> Some b
     | None -> Openai_api.Api.base_url
   in
-  let url = Openai_realtime.url ?base_url ~model () in
+  let url = url base_url in
   let uri = Uri.of_string url in
   let secure = Uri.scheme uri = Some "wss" in
   let host =
     match Uri.host uri with
     | Some h -> h
-    | None -> invalid_arg "Openai_realtime_eio.connect: no host"
+    | None -> invalid_arg ("Openai_realtime_eio: no host in " ^ url)
   in
   let port =
     match Uri.port uri with Some p -> p | None -> if secure then 443 else 80
@@ -235,7 +274,7 @@ let connect ~sw ~net ?authenticator ?max_message client ~model =
     | None -> []
   in
   let raw =
-    io (fun () ->
+    io codec.name (fun () ->
         match
           Eio.Net.getaddrinfo_stream ~service:(string_of_int port) net host
         with
@@ -270,7 +309,53 @@ let connect ~sw ~net ?authenticator ?max_message client ~model =
         | Ok h -> h
         | Error (`Msg m) -> raise (transport ("TLS: " ^ m))
       in
-      (io (fun () -> Tls_eio.client_of_flow tls ~host:name raw)
+      (io codec.name (fun () -> Tls_eio.client_of_flow tls ~host:name raw)
         :> [ `Flow | `R | `W ] Eio.Resource.t)
   in
-  of_flow ~sw ?max_message ~headers ~host:host_header ~target flow
+  open_flow codec ~sw ?max_message ~headers ~host:host_header ~target flow
+
+let connect ~sw ~net ?authenticator ?max_message client ~model =
+  open_url realtime ~sw ~net ?authenticator ?max_message client (fun base_url ->
+      Openai_realtime.url ?base_url ~model ())
+
+module Live = struct
+  module L = Openai_live
+
+  type primary = (L.Primary.client_event, L.Primary.server_event) session
+  type sideband = (L.Sideband.client_event, L.Sideband.server_event) session
+  type fork = (L.Fork.client_event, L.Fork.server_event) session
+
+  let primary =
+    {
+      name = "Live";
+      encode = L.Primary.encode;
+      decode = L.Primary.decode;
+      last = (function Session_closed _ -> true | _ -> false);
+    }
+
+  let sideband =
+    {
+      name = "Live";
+      encode = L.Sideband.encode;
+      decode = L.Sideband.decode;
+      last = (function Session_closed _ -> true | _ -> false);
+    }
+
+  let fork_codec = { primary with encode = L.Fork.encode }
+
+  let connect ~sw ~net ?authenticator ?max_message client =
+    open_url primary ~sw ~net ?authenticator ?max_message client
+      (fun base_url -> L.Primary.url ?base_url ())
+
+  let attach ~sw ~net ?authenticator ?max_message ?graceful_close client
+      ~session_id =
+    open_url sideband ~sw ~net ?authenticator ?max_message client
+      (fun base_url -> L.Sideband.url ?base_url ?graceful_close ~session_id ())
+
+  let fork ~sw ~net ?authenticator ?max_message client ~session_id =
+    open_url fork_codec ~sw ~net ?authenticator ?max_message client
+      (fun base_url -> L.Fork.url ?base_url ~session_id ())
+
+  let of_flow ~sw ?max_message ?headers ~host ~target flow =
+    open_flow primary ~sw ?max_message ?headers ~host ~target flow
+end

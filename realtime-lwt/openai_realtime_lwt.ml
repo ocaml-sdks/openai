@@ -4,7 +4,7 @@ module R = struct
 end
 
 let ( let* ) = Lwt.bind
-let transport msg = R.Error (R.Transport ("Realtime: " ^ msg))
+let error name msg = R.Error (R.Transport (name ^ ": " ^ msg))
 
 (* The longest line of the handshake's response that the reader keeps. *)
 let max_line = 64 * 1024
@@ -19,6 +19,7 @@ module Io = struct
   let return = Lwt.return
 
   type ic = {
+    name : string;  (** Of the API, in errors. *)
     ch : Lwt_io.input_channel;
     mutable buf : Bytes.t;
     mutable pos : int;  (** The first byte not read yet. *)
@@ -28,7 +29,8 @@ module Io = struct
   type oc = Lwt_io.output_channel
   type conn = unit
 
-  let input ch = { ch; buf = Bytes.create 4096; pos = 0; len = 0 }
+  let input ?(name = "Realtime") ch =
+    { name; ch; buf = Bytes.create 4096; pos = 0; len = 0 }
 
   let refill ic =
     if ic.pos > 0 then (
@@ -37,7 +39,7 @@ module Io = struct
       ic.pos <- 0);
     let* () =
       if ic.len < Bytes.length ic.buf then Lwt.return ()
-      else if ic.len >= max_line then Lwt.fail (transport "a line too long")
+      else if ic.len >= max_line then Lwt.fail (error ic.name "a line too long")
       else
         let b = Bytes.create (2 * ic.len) in
         Bytes.blit ic.buf 0 b 0 ic.len;
@@ -103,16 +105,39 @@ end
 module Ws = Websocket.Make (Io)
 module Frame = Websocket.Frame
 
-type t = {
+(* What a WebSocket API's events are: their text, and the event after
+   which the server ends the session. *)
+type ('c, 's) codec = {
+  name : string;  (** Of the API, in errors. *)
+  encode : 'c -> string;
+  decode : string -> 's;
+  last : 's -> bool;
+}
+
+type ('c, 's) session = {
   ic : Io.ic;
   oc : Lwt_io.output_channel;
   write : Lwt_mutex.t;  (** A frame and its flush, whole. *)
   max_message : int;
+  codec : ('c, 's) codec;
   mutable closing : bool;  (** Our close frame is sent. *)
   mutable closed : bool;  (** The server's close frame is read. *)
+  mutable ended : bool;  (** The server's last event is read. *)
   mutable shut : bool;  (** The channels are closed. *)
   mutable reading : bool;  (** A [receive] waits for a frame. *)
 }
+
+type t = (Openai_realtime.client_event, Openai_realtime.server_event) session
+
+let realtime =
+  {
+    name = "Realtime";
+    encode = Openai_realtime.encode;
+    decode = Openai_realtime.decode;
+    last = (fun _ -> false);
+  }
+
+let transport t msg = error t.codec.name msg
 
 (* Mirage_crypto_rng.generate raises when no generator is set: the
    handshake's key and the masks of the frames come from it. *)
@@ -134,14 +159,15 @@ let random n = Mirage_crypto_rng.generate n
 let mode = Ws.Client random
 
 (* The connection's failures, as the runners report them. *)
-let io f =
+let io name f =
   Lwt.catch f (function
     | Unix.Unix_error (e, fn, _) ->
-        Lwt.fail (transport (Printf.sprintf "%s: %s" fn (Unix.error_message e)))
+        Lwt.fail
+          (error name (Printf.sprintf "%s: %s" fn (Unix.error_message e)))
     | ( End_of_file | Lwt_io.Channel_closed _ | Tls_lwt.Tls_alert _
       | Tls_lwt.Tls_failure _ ) as e ->
-        Lwt.fail (transport (Printexc.to_string e))
-    | Websocket.Protocol_error msg -> Lwt.fail (transport msg)
+        Lwt.fail (error name (Printexc.to_string e))
+    | Websocket.Protocol_error msg -> Lwt.fail (error name msg)
     | e -> Lwt.fail e)
 
 let quietly f = Lwt.catch f (fun _ -> Lwt.return ())
@@ -157,11 +183,11 @@ let write_frame t frame =
   let b = Buffer.create (String.length frame.Frame.content + 14) in
   Ws.write_frame_to_buf ~mode b frame;
   Lwt_mutex.with_lock t.write (fun () ->
-      if t.shut then Lwt.fail (transport "the connection is closed")
+      if t.shut then Lwt.fail (transport t "the connection is closed")
       else
         Lwt.catch
           (fun () ->
-            io (fun () ->
+            io t.codec.name (fun () ->
                 let* () = Lwt_io.write t.oc (Buffer.contents b) in
                 Lwt_io.flush t.oc))
           (fun e ->
@@ -171,13 +197,11 @@ let write_frame t frame =
 
 (* A refused session: the API's error, as for any other request, from the
    response's status, headers and body. *)
-let refused ~status ~headers body =
-  let op =
-    R.make ~meth:`GET ~path:"/realtime" ~response:(R.Json Jsont.ignore) ()
-  in
+let refused name ~status ~headers body =
+  let op = R.make ~meth:`GET ~path:"/" ~response:(R.Json Jsont.ignore) () in
   match R.Retry.decode ~headers op ~status body with
   | `Error (e, _) -> R.Error e
-  | `Ok () -> transport (Printf.sprintf "the server answered %d" status)
+  | `Ok () -> error name (Printf.sprintf "the server answered %d" status)
 
 let rec read_body ic n acc =
   if n <= 0 then Lwt.return (String.concat "" (List.rev acc))
@@ -186,7 +210,8 @@ let rec read_body ic n acc =
     if s = "" then Lwt.return (String.concat "" (List.rev acc))
     else read_body ic (n - String.length s) (s :: acc)
 
-let handshake ic oc ~host ~target ~headers =
+let handshake name ic oc ~host ~target ~headers =
+  let transport = error name in
   let key = Base64.encode_string (random 16) in
   let request =
     Printf.sprintf "GET %s HTTP/1.1\r\n" target
@@ -227,39 +252,47 @@ let handshake ic oc ~host ~target ~headers =
             | _ -> Lwt.return ""
           in
           Lwt.fail
-            (refused ~status ~headers:(Cohttp.Header.to_list rheaders) body))
+            (refused name ~status
+               ~headers:(Cohttp.Header.to_list rheaders)
+               body))
 
 let default_max_message = 16 * 1024 * 1024
 
-let of_channels ?(max_message = default_max_message) ?(headers = []) ~host
-    ~target (ic, oc) =
+let open_channels codec ?(max_message = default_max_message) ?(headers = [])
+    ~host ~target (ic, oc) =
   seed_rng ();
   ignore_sigpipe ();
   let t =
     {
-      ic = Io.input ic;
+      ic = Io.input ~name:codec.name ic;
       oc;
       write = Lwt_mutex.create ();
       max_message;
+      codec;
       closing = false;
       closed = false;
+      ended = false;
       shut = false;
       reading = false;
     }
   in
   Lwt.catch
     (fun () ->
-      let* () = io (fun () -> handshake t.ic oc ~host ~target ~headers) in
+      let* () =
+        io codec.name (fun () ->
+            handshake codec.name t.ic oc ~host ~target ~headers)
+      in
       Lwt.return t)
     (fun e ->
       let* () = shutdown t in
       Lwt.fail e)
 
+let of_channels ?max_message ?headers ~host ~target channels =
+  open_channels realtime ?max_message ?headers ~host ~target channels
+
 let send t e =
-  if t.closing then Lwt.fail (transport "the session is closed")
-  else
-    write_frame t
-      (Frame.create ~opcode:Text ~content:(Openai_realtime.encode e) ())
+  if t.closing then Lwt.fail (transport t "the session is closed")
+  else write_frame t (Frame.create ~opcode:Text ~content:(t.codec.encode e) ())
 
 (* The server closed the session: answer with the same code, unless we
    closed it first, then close the connection. *)
@@ -287,7 +320,7 @@ let receive t =
         (fun () ->
           t.reading <- true;
           let* f =
-            io (fun () ->
+            io t.codec.name (fun () ->
                 Ws.make_read_frame ~max_len:t.max_message ~mode t.ic t.oc ())
           in
           t.reading <- false;
@@ -297,8 +330,9 @@ let receive t =
           (* The connection is over: release it. *)
           let* () = shutdown t in
           match e with
-          (* It ends after we closed the session. *)
-          | R.Error _ when t.closing -> Lwt.return None
+          (* It ends after we closed the session, or after the server's
+             last event. *)
+          | R.Error _ when t.closing || t.ended -> Lwt.return None
           | e -> Lwt.fail e)
     in
     match frame with
@@ -318,16 +352,20 @@ let receive t =
         | (Text | Binary), None -> piece (Buffer.create 256) frame
         | Continuation, Some b -> piece b frame
         | (Text | Binary), Some _ ->
-            Lwt.fail (transport "a new message before the end of the last one")
-        | Continuation, None -> Lwt.fail (transport "a continuation of nothing")
-        | (Ctrl _ | Nonctrl _), _ -> Lwt.fail (transport "a reserved opcode"))
+            Lwt.fail
+              (transport t "a new message before the end of the last one")
+        | Continuation, None ->
+            Lwt.fail (transport t "a continuation of nothing")
+        | (Ctrl _ | Nonctrl _), _ -> Lwt.fail (transport t "a reserved opcode"))
   and piece b (frame : Frame.t) =
     if Buffer.length b + String.length frame.content > t.max_message then
-      Lwt.fail (transport "a message longer than max_message")
+      Lwt.fail (transport t "a message longer than max_message")
     else (
       Buffer.add_string b frame.content;
-      if frame.final then
-        Lwt.return (Some (Openai_realtime.decode (Buffer.contents b)))
+      if frame.final then (
+        let e = t.codec.decode (Buffer.contents b) in
+        if t.codec.last e then t.ended <- true;
+        Lwt.return (Some e))
       else next (Some b))
   in
   if t.closed || t.shut then Lwt.return None else next None
@@ -340,7 +378,14 @@ let close t =
   else (
     t.closing <- true;
     let* () =
-      if t.closed then Lwt.return () else write_frame t (Frame.close 1000)
+      if t.closed then Lwt.return ()
+      else
+        Lwt.catch
+          (fun () -> write_frame t (Frame.close 1000))
+          (function
+            (* The server may end the connection after its last event. *)
+            | R.Error _ when t.ended -> Lwt.return ()
+            | e -> Lwt.fail e)
     in
     if t.reading then
       (* The [receive] that waits reads the server's answer, and releases
@@ -361,7 +406,7 @@ let close t =
       shutdown t)
 
 (* A connection to the first address that answers. *)
-let connect_tcp host port =
+let connect_tcp name host port =
   let* addrs =
     Lwt_unix.getaddrinfo host (string_of_int port)
       [ Unix.AI_SOCKTYPE Unix.SOCK_STREAM ]
@@ -370,7 +415,7 @@ let connect_tcp host port =
     | [] -> (
         match last with
         | Some e -> Lwt.fail e
-        | None -> Lwt.fail (transport ("no address for " ^ host)))
+        | None -> Lwt.fail (error name ("no address for " ^ host)))
     | (a : Unix.addr_info) :: rest ->
         let fd =
           Lwt_unix.socket ~cloexec:true a.ai_family a.ai_socktype a.ai_protocol
@@ -407,7 +452,8 @@ let tls_config ?authenticator host =
   in
   Ok (tls, name)
 
-let connect ?authenticator ?max_message client ~model =
+(* A session at the URL that [url] gives from the client's base URL. *)
+let open_url codec ?authenticator ?max_message client url =
   seed_rng ();
   ignore_sigpipe ();
   let config = Openai_lwt.Client.config client in
@@ -416,13 +462,13 @@ let connect ?authenticator ?max_message client ~model =
     | Some b -> Some b
     | None -> Openai_api.Api.base_url
   in
-  let url = Openai_realtime.url ?base_url ~model () in
+  let url = url base_url in
   let uri = Uri.of_string url in
   let secure = Uri.scheme uri = Some "wss" in
   let host =
     match Uri.host uri with
     | Some h -> h
-    | None -> invalid_arg "Openai_realtime_lwt.connect: no host"
+    | None -> invalid_arg ("Openai_realtime_lwt: no host in " ^ url)
   in
   let port =
     match Uri.port uri with Some p -> p | None -> if secure then 443 else 80
@@ -448,15 +494,15 @@ let connect ?authenticator ?max_message client ~model =
     | None -> []
   in
   let* channels =
-    io (fun () ->
+    io codec.name (fun () ->
         let* tls =
           if not secure then Lwt.return None
           else
             match tls_config ?authenticator host with
             | Ok c -> Lwt.return (Some c)
-            | Error m -> Lwt.fail (transport m)
+            | Error m -> Lwt.fail (error codec.name m)
         in
-        let* fd = connect_tcp host port in
+        let* fd = connect_tcp codec.name host port in
         match tls with
         | None ->
             Lwt.return
@@ -473,7 +519,52 @@ let connect ?authenticator ?max_message client ~model =
             in
             Lwt.return (Tls_lwt.of_t session))
   in
-  of_channels ?max_message ~headers ~host:host_header ~target channels
+  open_channels codec ?max_message ~headers ~host:host_header ~target channels
+
+let connect ?authenticator ?max_message client ~model =
+  open_url realtime ?authenticator ?max_message client (fun base_url ->
+      Openai_realtime.url ?base_url ~model ())
+
+module Live = struct
+  module L = Openai_live
+
+  type primary = (L.Primary.client_event, L.Primary.server_event) session
+  type sideband = (L.Sideband.client_event, L.Sideband.server_event) session
+  type fork = (L.Fork.client_event, L.Fork.server_event) session
+
+  let primary =
+    {
+      name = "Live";
+      encode = L.Primary.encode;
+      decode = L.Primary.decode;
+      last = (function Session_closed _ -> true | _ -> false);
+    }
+
+  let sideband =
+    {
+      name = "Live";
+      encode = L.Sideband.encode;
+      decode = L.Sideband.decode;
+      last = (function Session_closed _ -> true | _ -> false);
+    }
+
+  let fork_codec = { primary with encode = L.Fork.encode }
+
+  let connect ?authenticator ?max_message client =
+    open_url primary ?authenticator ?max_message client (fun base_url ->
+        L.Primary.url ?base_url ())
+
+  let attach ?authenticator ?max_message ?graceful_close client ~session_id =
+    open_url sideband ?authenticator ?max_message client (fun base_url ->
+        L.Sideband.url ?base_url ?graceful_close ~session_id ())
+
+  let fork ?authenticator ?max_message client ~session_id =
+    open_url fork_codec ?authenticator ?max_message client (fun base_url ->
+        L.Fork.url ?base_url ~session_id ())
+
+  let of_channels ?max_message ?headers ~host ~target channels =
+    open_channels primary ?max_message ?headers ~host ~target channels
+end
 
 module Private = struct
   module Io = Io

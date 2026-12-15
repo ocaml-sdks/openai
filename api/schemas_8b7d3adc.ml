@@ -2,19 +2,19 @@
 
 [@@@warning "-30"]
 
-module Prompt_cache_breakpoint_config = struct
+module Prompt_cache_breakpoint_param = struct
   type t = {
     mode : string;
-    ttl : Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl.t option;
+    ttl : Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl.t option;
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Prompt_cache_breakpoint_config" (fun mode ttl ->
+    Jsont.Object.map ~kind:"Prompt_cache_breakpoint_param" (fun mode ttl ->
         { mode; ttl })
     |> Jsont.Object.mem "mode" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.mode)
     |> Jsont.Object.mem "ttl"
-         (Jsont.option Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl.jsont)
+         (Jsont.option Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.ttl)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

@@ -285,14 +285,14 @@ module Prediction_content = Schemas_chat.Prediction_content
 module Prediction_content_content = Schemas_chat.Prediction_content_content
 
 module Prompt_cache_breakpoint_param =
-  Schemas_74afb11f.Prompt_cache_breakpoint_param
+  Schemas_8b7d3adc.Prompt_cache_breakpoint_param
 
 module Prompt_cache_breakpoint_param_ttl =
-  Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl
+  Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl
 
 module Prompt_cache_mode_enum = Schemas_9e5aebac.Prompt_cache_mode_enum
 module Prompt_cache_options_param = Schemas_9e5aebac.Prompt_cache_options_param
-module Reasoning_effort = Schemas_9c3a34cc.Reasoning_effort
+module Reasoning_effort = Schemas_4e8922b2.Reasoning_effort
 
 module Response_format_json_schema =
   Schemas_d1cc2fff.Response_format_json_schema

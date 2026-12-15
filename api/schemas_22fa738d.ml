@@ -69,9 +69,9 @@ module Input_image_content_3 = struct
     type_ : string;
     image_url : string option option;
     file_id : string option option;
-    detail : Schemas_d380fb3b.Image_detail.t;
+    detail : Schemas_967c5751.Image_detail.t;
     prompt_cache_breakpoint :
-      Schemas_e77df4ef.Prompt_cache_breakpoint_config.t option;
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
   }
 
   let jsont =
@@ -86,10 +86,10 @@ module Input_image_content_3 = struct
     |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.file_id)
-    |> Jsont.Object.mem "detail" Schemas_d380fb3b.Image_detail.jsont
+    |> Jsont.Object.mem "detail" Schemas_967c5751.Image_detail.jsont
          ~enc:(fun (r : t) -> r.detail)
     |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_e77df4ef.Prompt_cache_breakpoint_config.jsont)
+         (Jsont.option Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -111,9 +111,9 @@ module Input_file_content_3 = struct
     filename : string option;
     file_data : string option;
     prompt_cache_breakpoint :
-      Schemas_e77df4ef.Prompt_cache_breakpoint_config.t option;
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
     file_url : string option;
-    detail : Schemas_d380fb3b.File_input_detail.t option;
+    detail : Schemas_967c5751.File_input_detail.t option;
   }
 
   let jsont =
@@ -148,14 +148,14 @@ module Input_file_content_3 = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.file_data)
     |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_e77df4ef.Prompt_cache_breakpoint_config.jsont)
+         (Jsont.option Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
     |> Jsont.Object.mem "file_url" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.file_url)
     |> Jsont.Object.mem "detail"
-         (Jsont.option Schemas_d380fb3b.File_input_detail.jsont)
+         (Jsont.option Schemas_967c5751.File_input_detail.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.detail)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

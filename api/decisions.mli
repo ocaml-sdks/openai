@@ -4,17 +4,17 @@
 
 (** {1 Types} *)
 
-module Answer_resource = Schemas_decisions.Answer_resource
-module Answer_resource_choice = Schemas_decisions.Answer_resource_choice
-module Answer_resource_predicate = Schemas_decisions.Answer_resource_predicate
-module Answer_resource_score = Schemas_decisions.Answer_resource_score
+module Answer_resource = Schemas_ef95e4cf.Answer_resource
+module Answer_resource_choice = Schemas_ef95e4cf.Answer_resource_choice
+module Answer_resource_predicate = Schemas_ef95e4cf.Answer_resource_predicate
+module Answer_resource_score = Schemas_ef95e4cf.Answer_resource_score
 module Choice_option_param = Schemas_decisions.Choice_option_param
 
 module Choice_probability_resource =
-  Schemas_decisions.Choice_probability_resource
+  Schemas_ef95e4cf.Choice_probability_resource
 
 module Choice_value_param = Schemas_decisions.Choice_value_param
-module Choice_value_resource = Schemas_decisions.Choice_value_resource
+module Choice_value_resource = Schemas_ef95e4cf.Choice_value_resource
 module Decision_input = Schemas_decisions.Decision_input
 module Decision_input_2_item = Schemas_decisions.Decision_input_2_item
 
@@ -93,17 +93,17 @@ module Decision_request_prompt_cache_options =
 module Decision_request_prompt_cache_options_mode =
   Schemas_decisions.Decision_request_prompt_cache_options_mode
 
-module Decision_response = Schemas_decisions.Decision_response
+module Decision_response = Schemas_ef95e4cf.Decision_response
 module Function_call_status_param = Schemas_decisions.Function_call_status_param
 module Image_detail_param = Schemas_decisions.Image_detail_param
 
 module Input_tokens_details_resource =
-  Schemas_decisions.Input_tokens_details_resource
+  Schemas_ef95e4cf.Input_tokens_details_resource
 
 module Message_phase_param = Schemas_decisions.Message_phase_param
 
 module Output_tokens_details_resource =
-  Schemas_decisions.Output_tokens_details_resource
+  Schemas_ef95e4cf.Output_tokens_details_resource
 
 module Question_param = Schemas_decisions.Question_param
 module Question_param_choice = Schemas_decisions.Question_param_choice
@@ -112,9 +112,9 @@ module Question_param_instructions =
   Schemas_decisions.Question_param_instructions
 
 module Question_param_score = Schemas_decisions.Question_param_score
-module Response_usage_resource = Schemas_decisions.Response_usage_resource
+module Response_usage_resource = Schemas_ef95e4cf.Response_usage_resource
 module Score_level_param = Schemas_decisions.Score_level_param
-module Score_probability_resource = Schemas_decisions.Score_probability_resource
+module Score_probability_resource = Schemas_ef95e4cf.Score_probability_resource
 
 (** {1 Operations}
 

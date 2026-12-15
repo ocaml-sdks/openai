@@ -86,7 +86,7 @@ module Create_vector_store_file_request = struct
     file_id : string;
     chunking_strategy : Chunking_strategy_request_param.t option;
     attributes :
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t
       option
       option;
@@ -105,7 +105,7 @@ module Create_vector_store_file_request = struct
     |> Jsont.Object.mem "attributes"
          (Openapi_runtime.nullable
             (Jsont.Object.as_string_map
-               Schemas_25ed414a.Vector_store_file_attributes_value.jsont))
+               Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.attributes)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -124,7 +124,7 @@ module Create_vector_store_file_batch_request = struct
     files : Create_vector_store_file_request.t list option;
     chunking_strategy : Chunking_strategy_request_param.t option;
     attributes :
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t
       option
       option;
@@ -149,7 +149,7 @@ module Create_vector_store_file_batch_request = struct
     |> Jsont.Object.mem "attributes"
          (Openapi_runtime.nullable
             (Jsont.Object.as_string_map
-               Schemas_25ed414a.Vector_store_file_attributes_value.jsont))
+               Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.attributes)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -320,7 +320,7 @@ end
 module Update_vector_store_file_attributes_request = struct
   type t = {
     attributes :
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t
       option;
   }
@@ -331,7 +331,7 @@ module Update_vector_store_file_attributes_request = struct
     |> Jsont.Object.mem "attributes"
          (Jsont.option
             (Jsont.Object.as_string_map
-               Schemas_25ed414a.Vector_store_file_attributes_value.jsont))
+               Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
          ~dec_absent:Stdlib.Option.None
          ~enc:(fun (r : t) -> r.attributes)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -655,7 +655,7 @@ module Vector_store_file_object = struct
     last_error : Vector_store_file_object_last_error.t option;
     chunking_strategy : Vector_store_file_object_chunking_strategy.t option;
     attributes :
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t
       option;
   }
@@ -707,7 +707,7 @@ module Vector_store_file_object = struct
     |> Jsont.Object.mem "attributes"
          (Jsont.option
             (Jsont.Object.as_string_map
-               Schemas_25ed414a.Vector_store_file_attributes_value.jsont))
+               Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.attributes)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -889,8 +889,8 @@ end
 
 module Vector_store_search_request_filters = struct
   type t =
-    | Comparison_filter of Schemas_5c0614ab.Comparison_filter.t
-    | Compound_filter of Schemas_5c0614ab.Compound_filter.t
+    | Comparison_filter of Schemas_fa8a5370.Comparison_filter.t
+    | Compound_filter of Schemas_fa8a5370.Compound_filter.t
     | Other of Jsont.json
 
   let jsont =
@@ -901,21 +901,21 @@ module Vector_store_search_request_filters = struct
           Openapi_runtime.Untagged.case
             (Openapi_runtime.Untagged.Object
                ([ "type"; "key"; "value" ], [ "type"; "key"; "value" ]))
-            Schemas_5c0614ab.Comparison_filter.jsont
+            Schemas_fa8a5370.Comparison_filter.jsont
             (fun x -> Comparison_filter x);
           Openapi_runtime.Untagged.case
             (Openapi_runtime.Untagged.Object
                ([ "type"; "filters" ], [ "type"; "filters" ]))
-            Schemas_5c0614ab.Compound_filter.jsont
+            Schemas_fa8a5370.Compound_filter.jsont
             (fun x -> Compound_filter x);
         ]
     in
     let enc = function
       | Comparison_filter x ->
           Openapi_runtime.Untagged.encode
-            Schemas_5c0614ab.Comparison_filter.jsont x
+            Schemas_fa8a5370.Comparison_filter.jsont x
       | Compound_filter x ->
-          Openapi_runtime.Untagged.encode Schemas_5c0614ab.Compound_filter.jsont
+          Openapi_runtime.Untagged.encode Schemas_fa8a5370.Compound_filter.jsont
             x
       | Other j -> j
     in
@@ -1019,7 +1019,7 @@ module Vector_store_search_result_item = struct
     filename : string;
     score : float;
     attributes :
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t
       option;
     content : Vector_store_search_result_content_object.t list;
@@ -1038,7 +1038,7 @@ module Vector_store_search_result_item = struct
     |> Jsont.Object.mem "attributes"
          (Jsont.option
             (Jsont.Object.as_string_map
-               Schemas_25ed414a.Vector_store_file_attributes_value.jsont))
+               Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
          ~dec_absent:Stdlib.Option.None
          ~enc:(fun (r : t) -> r.attributes)
     |> Jsont.Object.mem "content"

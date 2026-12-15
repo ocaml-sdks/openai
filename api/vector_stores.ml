@@ -5,19 +5,19 @@
 module Chunking_strategy_request_param =
   Schemas_vector_stores.Chunking_strategy_request_param
 
-module Comparison_filter = Schemas_5c0614ab.Comparison_filter
-module Comparison_filter_type = Schemas_5c0614ab.Comparison_filter_type
-module Comparison_filter_value = Schemas_5c0614ab.Comparison_filter_value
+module Comparison_filter = Schemas_fa8a5370.Comparison_filter
+module Comparison_filter_type = Schemas_fa8a5370.Comparison_filter_type
+module Comparison_filter_value = Schemas_fa8a5370.Comparison_filter_value
 
 module Comparison_filter_value_4_item =
-  Schemas_5c0614ab.Comparison_filter_value_4_item
+  Schemas_fa8a5370.Comparison_filter_value_4_item
 
-module Compound_filter = Schemas_5c0614ab.Compound_filter
+module Compound_filter = Schemas_fa8a5370.Compound_filter
 
 module Compound_filter_filters_item =
-  Schemas_5c0614ab.Compound_filter_filters_item
+  Schemas_fa8a5370.Compound_filter_filters_item
 
-module Compound_filter_type = Schemas_5c0614ab.Compound_filter_type
+module Compound_filter_type = Schemas_fa8a5370.Compound_filter_type
 
 module Create_vector_store_file_batch_request =
   Schemas_vector_stores.Create_vector_store_file_batch_request
@@ -58,7 +58,7 @@ module Vector_store_expiration_after =
   Schemas_vector_stores.Vector_store_expiration_after
 
 module Vector_store_file_attributes_value =
-  Schemas_25ed414a.Vector_store_file_attributes_value
+  Schemas_d641cdf6.Vector_store_file_attributes_value
 
 module Vector_store_file_batch_object =
   Schemas_vector_stores.Vector_store_file_batch_object

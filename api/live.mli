@@ -4,7 +4,268 @@
 
 (** {1 Types} *)
 
+module Additional_tools_item_param =
+  Schemas_a79e7e74.Additional_tools_item_param
+
+module Annotation = Schemas_a79e7e74.Annotation
+module Answer_resource = Schemas_ef95e4cf.Answer_resource
+module Answer_resource_choice = Schemas_ef95e4cf.Answer_resource_choice
+module Answer_resource_predicate = Schemas_ef95e4cf.Answer_resource_predicate
+module Answer_resource_score = Schemas_ef95e4cf.Answer_resource_score
+
+module Apply_patch_call_output_status_param =
+  Schemas_a79e7e74_2.Apply_patch_call_output_status_param
+
+module Apply_patch_call_status_param =
+  Schemas_a79e7e74.Apply_patch_call_status_param
+
+module Apply_patch_create_file_operation_param =
+  Schemas_a79e7e74.Apply_patch_create_file_operation_param
+
+module Apply_patch_delete_file_operation_param =
+  Schemas_a79e7e74.Apply_patch_delete_file_operation_param
+
+module Apply_patch_operation_param =
+  Schemas_a79e7e74_2.Apply_patch_operation_param
+
+module Apply_patch_tool_call_item_param =
+  Schemas_a79e7e74_2.Apply_patch_tool_call_item_param
+
+module Apply_patch_tool_call_output_item_param =
+  Schemas_a79e7e74_2.Apply_patch_tool_call_output_item_param
+
+module Apply_patch_tool_param = Schemas_c650895d.Apply_patch_tool_param
+
+module Apply_patch_update_file_operation_param =
+  Schemas_a79e7e74_2.Apply_patch_update_file_operation_param
+
+module Approximate_location = Schemas_c650895d.Approximate_location
+
+module Auto_code_interpreter_tool_param =
+  Schemas_c650895d.Auto_code_interpreter_tool_param
+
+module Callable_tool_allowed_caller =
+  Schemas_967c5751.Callable_tool_allowed_caller
+
+module Choice_probability_resource =
+  Schemas_ef95e4cf.Choice_probability_resource
+
+module Choice_value_resource = Schemas_ef95e4cf.Choice_value_resource
+module Click_button_type = Schemas_a79e7e74.Click_button_type
+module Click_param = Schemas_a79e7e74.Click_param
+
+module Code_interpreter_output_image =
+  Schemas_a79e7e74.Code_interpreter_output_image
+
+module Code_interpreter_output_logs =
+  Schemas_a79e7e74.Code_interpreter_output_logs
+
+module Code_interpreter_tool = Schemas_c650895d.Code_interpreter_tool
+
+module Code_interpreter_tool_call_2 =
+  Schemas_a79e7e74.Code_interpreter_tool_call_2
+
+module Code_interpreter_tool_call_outputs_item =
+  Schemas_a79e7e74.Code_interpreter_tool_call_outputs_item
+
+module Code_interpreter_tool_call_status =
+  Schemas_a79e7e74.Code_interpreter_tool_call_status
+
+module Code_interpreter_tool_container =
+  Schemas_c650895d.Code_interpreter_tool_container
+
+module Compaction_summary_item_param =
+  Schemas_a79e7e74.Compaction_summary_item_param
+
+module Compaction_trigger_item_param =
+  Schemas_a79e7e74_2.Compaction_trigger_item_param
+
+module Comparison_filter = Schemas_fa8a5370.Comparison_filter
+module Comparison_filter_type = Schemas_fa8a5370.Comparison_filter_type
+module Comparison_filter_value = Schemas_fa8a5370.Comparison_filter_value
+
+module Comparison_filter_value_4_item =
+  Schemas_fa8a5370.Comparison_filter_value_4_item
+
+module Compound_filter = Schemas_fa8a5370.Compound_filter
+
+module Compound_filter_filters_item =
+  Schemas_fa8a5370.Compound_filter_filters_item
+
+module Compound_filter_type = Schemas_fa8a5370.Compound_filter_type
+module Computer_action = Schemas_a79e7e74.Computer_action
+
+module Computer_call_output_item_param =
+  Schemas_a79e7e74.Computer_call_output_item_param
+
+module Computer_call_safety_check_param =
+  Schemas_a79e7e74.Computer_call_safety_check_param
+
+module Computer_environment = Schemas_c650895d.Computer_environment
+module Computer_screenshot_image = Schemas_a79e7e74.Computer_screenshot_image
+module Computer_tool = Schemas_c650895d.Computer_tool
+module Computer_tool_call_2 = Schemas_a79e7e74.Computer_tool_call_2
+module Computer_use_preview_tool = Schemas_c650895d.Computer_use_preview_tool
+module Container_auto_param = Schemas_c650895d.Container_auto_param
+
+module Container_auto_param_network_policy =
+  Schemas_c650895d.Container_auto_param_network_policy
+
+module Container_auto_param_skills_item =
+  Schemas_40eb34e3.Container_auto_param_skills_item
+
+module Container_file_citation_body =
+  Schemas_a79e7e74.Container_file_citation_body
+
+module Container_memory_limit = Schemas_c650895d.Container_memory_limit
+
+module Container_network_policy_allowlist_param =
+  Schemas_40eb34e3.Container_network_policy_allowlist_param
+
+module Container_network_policy_domain_secret_param =
+  Schemas_40eb34e3.Container_network_policy_domain_secret_param
+
+module Container_reference_param = Schemas_c650895d.Container_reference_param
+module Coord_param = Schemas_a79e7e74.Coord_param
+
+module Custom_grammar_format_param =
+  Schemas_c650895d.Custom_grammar_format_param
+
+module Custom_tool_call_2 = Schemas_a79e7e74_2.Custom_tool_call_2
+module Custom_tool_call_output_2 = Schemas_a79e7e74_2.Custom_tool_call_output_2
+
+module Custom_tool_call_output_output =
+  Schemas_a79e7e74.Custom_tool_call_output_output
+
+module Custom_tool_param = Schemas_c650895d.Custom_tool_param
+module Custom_tool_param_2 = Schemas_c650895d.Custom_tool_param_2
+module Custom_tool_param_format = Schemas_c650895d.Custom_tool_param_format
+module Decision_response = Schemas_ef95e4cf.Decision_response
 module Delegation = Schemas_live.Delegation
+module Detail_enum = Schemas_a79e7e74.Detail_enum
+module Double_click_action = Schemas_a79e7e74.Double_click_action
+module Drag_param = Schemas_a79e7e74.Drag_param
+module Easy_input_message = Schemas_c650895d.Easy_input_message
+module Easy_input_message_content = Schemas_c650895d.Easy_input_message_content
+module Empty_model_param = Schemas_c650895d.Empty_model_param
+module Eval_item_role = Schemas_7db32bfe.Eval_item_role
+module File_citation_body = Schemas_a79e7e74.File_citation_body
+module File_detail_enum = Schemas_a79e7e74.File_detail_enum
+module File_input_detail = Schemas_967c5751.File_input_detail
+module File_path = Schemas_a79e7e74.File_path
+module File_search_tool = Schemas_c650895d.File_search_tool
+module File_search_tool_call_2 = Schemas_a79e7e74.File_search_tool_call_2
+
+module File_search_tool_call_results_item =
+  Schemas_a79e7e74.File_search_tool_call_results_item
+
+module File_search_tool_call_status =
+  Schemas_a79e7e74.File_search_tool_call_status
+
+module Filters = Schemas_c650895d.Filters
+
+module Function_and_custom_tool_call_output =
+  Schemas_a79e7e74.Function_and_custom_tool_call_output
+
+module Function_call_item_status = Schemas_a79e7e74.Function_call_item_status
+
+module Function_call_output_item_param =
+  Schemas_a79e7e74.Function_call_output_item_param
+
+module Function_call_output_item_param_output =
+  Schemas_a79e7e74.Function_call_output_item_param_output
+
+module Function_call_output_item_param_output_2_item =
+  Schemas_a79e7e74.Function_call_output_item_param_output_2_item
+
+module Function_shell_action_param =
+  Schemas_a79e7e74.Function_shell_action_param
+
+module Function_shell_call_item_param =
+  Schemas_a79e7e74.Function_shell_call_item_param
+
+module Function_shell_call_item_param_environment =
+  Schemas_a79e7e74.Function_shell_call_item_param_environment
+
+module Function_shell_call_item_status =
+  Schemas_a79e7e74.Function_shell_call_item_status
+
+module Function_shell_call_output_content_param =
+  Schemas_a79e7e74.Function_shell_call_output_content_param
+
+module Function_shell_call_output_exit_outcome_param =
+  Schemas_a79e7e74.Function_shell_call_output_exit_outcome_param
+
+module Function_shell_call_output_item_param =
+  Schemas_a79e7e74.Function_shell_call_output_item_param
+
+module Function_shell_call_output_outcome_param =
+  Schemas_a79e7e74.Function_shell_call_output_outcome_param
+
+module Function_shell_tool_param = Schemas_c650895d.Function_shell_tool_param
+
+module Function_shell_tool_param_environment =
+  Schemas_c650895d.Function_shell_tool_param_environment
+
+module Function_tool = Schemas_c650895d.Function_tool
+module Function_tool_call = Schemas_a79e7e74.Function_tool_call
+module Function_tool_param = Schemas_c650895d.Function_tool_param
+module Grammar_syntax1 = Schemas_c650895d.Grammar_syntax1
+module Http_error = Schemas_a79e7e74.Http_error
+module Hybrid_search_options = Schemas_c650895d.Hybrid_search_options
+module Image_background = Schemas_a79e7e74.Image_background
+module Image_detail = Schemas_967c5751.Image_detail
+module Image_gen_action_enum = Schemas_c650895d.Image_gen_action_enum
+module Image_gen_tool = Schemas_c650895d.Image_gen_tool
+module Image_gen_tool_background = Schemas_c650895d.Image_gen_tool_background
+module Image_gen_tool_call_2 = Schemas_a79e7e74.Image_gen_tool_call_2
+module Image_gen_tool_call_error = Schemas_a79e7e74.Image_gen_tool_call_error
+
+module Image_gen_tool_call_moderation_details =
+  Schemas_a79e7e74.Image_gen_tool_call_moderation_details
+
+module Image_gen_tool_call_moderation_details_moderation_stage =
+  Schemas_a79e7e74.Image_gen_tool_call_moderation_details_moderation_stage
+
+module Image_gen_tool_call_quality =
+  Schemas_a79e7e74.Image_gen_tool_call_quality
+
+module Image_gen_tool_call_status = Schemas_a79e7e74.Image_gen_tool_call_status
+module Image_gen_tool_complexity = Schemas_c650895d.Image_gen_tool_complexity
+
+module Image_gen_tool_input_image_mask =
+  Schemas_c650895d.Image_gen_tool_input_image_mask
+
+module Image_gen_tool_moderation = Schemas_c650895d.Image_gen_tool_moderation
+
+module Image_gen_tool_output_format =
+  Schemas_c650895d.Image_gen_tool_output_format
+
+module Image_gen_tool_quality = Schemas_c650895d.Image_gen_tool_quality
+module Image_output_format = Schemas_a79e7e74.Image_output_format
+module Inline_skill_param = Schemas_40eb34e3.Inline_skill_param
+module Inline_skill_source_param = Schemas_40eb34e3.Inline_skill_source_param
+module Input_content = Schemas_c650895d.Input_content
+module Input_fidelity = Schemas_c489fd2c.Input_fidelity
+module Input_file_content_2 = Schemas_c650895d.Input_file_content_2
+module Input_file_content_param = Schemas_a79e7e74.Input_file_content_param
+module Input_image_content_2 = Schemas_c650895d.Input_image_content_2
+
+module Input_image_content_param_auto_param =
+  Schemas_a79e7e74.Input_image_content_param_auto_param
+
+module Input_item = Schemas_a79e7e74_2.Input_item
+module Input_message = Schemas_a79e7e74.Input_message
+module Input_message_role = Schemas_a79e7e74.Input_message_role
+module Input_message_status = Schemas_a79e7e74.Input_message_status
+module Input_text_content_2 = Schemas_c650895d.Input_text_content_2
+module Input_text_content_param = Schemas_a79e7e74.Input_text_content_param
+
+module Input_tokens_details_resource =
+  Schemas_ef95e4cf.Input_tokens_details_resource
+
+module Item_reference_param = Schemas_a79e7e74_2.Item_reference_param
+module Key_press_action = Schemas_a79e7e74.Key_press_action
 
 module Live_allowed_server_event_param =
   Schemas_live.Live_allowed_server_event_param
@@ -15,6 +276,7 @@ module Live_allowed_tools_choice_param =
 module Live_allowed_tools_choice_param_tools_item =
   Schemas_live.Live_allowed_tools_choice_param_tools_item
 
+module Live_audio_format = Schemas_live.Live_audio_format
 module Live_call_accept_request = Schemas_live.Live_call_accept_request
 module Live_call_accept_session = Schemas_live.Live_call_accept_session
 module Live_call_refer_request = Schemas_live.Live_call_refer_request
@@ -25,13 +287,23 @@ module Live_callable_tool_allowed_caller =
 
 module Live_client_config_param = Schemas_live.Live_client_config_param
 module Live_client_delegation_param = Schemas_live.Live_client_delegation_param
+module Live_client_event = Schemas_live_2.Live_client_event
+
+module Live_commentary_append_param =
+  Schemas_live_2.Live_commentary_append_param
+
+module Live_commentary_appended = Schemas_live_2.Live_commentary_appended
 module Live_container_memory_limit = Schemas_live.Live_container_memory_limit
 
 module Live_container_reference_param =
   Schemas_live.Live_container_reference_param
 
-module Live_create_response = Schemas_live.Live_create_response
-module Live_create_response_session = Schemas_live.Live_create_response_session
+module Live_context_window_usage = Schemas_live_2.Live_context_window_usage
+module Live_create_response = Schemas_live_2.Live_create_response
+
+module Live_create_response_session =
+  Schemas_live_2.Live_create_response_session
+
 module Live_custom_voice_param = Schemas_live.Live_custom_voice_param
 
 module Live_data_channel_config_param =
@@ -51,8 +323,34 @@ module Live_decision_choice_param_value =
 module Live_decision_choice_question_param =
   Schemas_live.Live_decision_choice_question_param
 
+module Live_decision_completed = Schemas_live_2.Live_decision_completed
+module Live_decision_create_param = Schemas_live_2.Live_decision_create_param
+
+module Live_decision_custom_tool_call_output_param =
+  Schemas_live_2.Live_decision_custom_tool_call_output_param
+
+module Live_decision_custom_tool_call_param =
+  Schemas_live_2.Live_decision_custom_tool_call_param
+
+module Live_decision_event = Schemas_live_2.Live_decision_event
+
+module Live_decision_function_call_output_param =
+  Schemas_live_2.Live_decision_function_call_output_param
+
+module Live_decision_function_call_output_param_output =
+  Schemas_live_2.Live_decision_function_call_output_param_output
+
+module Live_decision_function_call_output_param_output_2_item =
+  Schemas_live_2.Live_decision_function_call_output_param_output_2_item
+
+module Live_decision_function_call_param =
+  Schemas_live_2.Live_decision_function_call_param
+
 module Live_decision_input_image_param =
   Schemas_live.Live_decision_input_image_param
+
+module Live_decision_input_item_param =
+  Schemas_live_2.Live_decision_input_item_param
 
 module Live_decision_input_json_param =
   Schemas_live.Live_decision_input_json_param
@@ -63,6 +361,15 @@ module Live_decision_input_json_param_data =
 module Live_decision_input_text_param =
   Schemas_live.Live_decision_input_text_param
 
+module Live_decision_item_create_param =
+  Schemas_live_2.Live_decision_item_create_param
+
+module Live_decision_item_created = Schemas_live_2.Live_decision_item_created
+
+module Live_decision_item_delete_param =
+  Schemas_live_2.Live_decision_item_delete_param
+
+module Live_decision_item_deleted = Schemas_live_2.Live_decision_item_deleted
 module Live_decision_question = Schemas_live.Live_decision_question
 
 module Live_decision_question_instructions =
@@ -80,6 +387,21 @@ module Live_decision_score_level_param =
 module Live_decision_score_question_param =
   Schemas_live.Live_decision_score_question_param
 
+module Live_decision_stored_custom_tool_call_output_param =
+  Schemas_live_2.Live_decision_stored_custom_tool_call_output_param
+
+module Live_decision_stored_custom_tool_call_param =
+  Schemas_live_2.Live_decision_stored_custom_tool_call_param
+
+module Live_decision_stored_function_call_output_param =
+  Schemas_live_2.Live_decision_stored_function_call_output_param
+
+module Live_decision_stored_function_call_param =
+  Schemas_live_2.Live_decision_stored_function_call_param
+
+module Live_decision_stored_input_item_param =
+  Schemas_live_2.Live_decision_stored_input_item_param
+
 module Live_decision_trigger_input_param =
   Schemas_live.Live_decision_trigger_input_param
 
@@ -89,8 +411,17 @@ module Live_decision_trigger_input_param_event_type =
 module Live_decisions_delegation_param =
   Schemas_live.Live_decisions_delegation_param
 
+module Live_decisions_delegation_update_param =
+  Schemas_live_2.Live_decisions_delegation_update_param
+
 module Live_decisions_settings_input_param =
   Schemas_live.Live_decisions_settings_input_param
+
+module Live_decisions_settings_update_param =
+  Schemas_live_2.Live_decisions_settings_update_param
+
+module Live_delegation_created = Schemas_live_2.Live_delegation_created
+module Live_delegation_item = Schemas_live_2.Live_delegation_item
 
 module Live_delegation_reasoning_input_param =
   Schemas_live.Live_delegation_reasoning_input_param
@@ -99,7 +430,19 @@ module Live_delegation_text_input_param =
   Schemas_live.Live_delegation_text_input_param
 
 module Live_detail_enum = Schemas_live.Live_detail_enum
-module Live_fork_request = Schemas_live.Live_fork_request
+module Live_error_event = Schemas_live_2.Live_error_event
+module Live_fork_audio_param = Schemas_live_2.Live_fork_audio_param
+module Live_fork_client_event = Schemas_live_2.Live_fork_client_event
+module Live_fork_request = Schemas_live_2.Live_fork_request
+
+module Live_fork_session_config_param =
+  Schemas_live_2.Live_fork_session_config_param
+
+module Live_fork_session_start_event =
+  Schemas_live_2.Live_fork_session_start_event
+
+module Live_function_call_item_status =
+  Schemas_live_2.Live_function_call_item_status
 
 module Live_function_tool_choice_param =
   Schemas_live.Live_function_tool_choice_param
@@ -128,6 +471,8 @@ module Live_hosted_shell_tool_input_param =
 module Live_hosted_shell_tool_input_param_environment =
   Schemas_live.Live_hosted_shell_tool_input_param_environment
 
+module Live_info_event = Schemas_live_2.Live_info_event
+
 module Live_initial_assistant_message_item_param =
   Schemas_live.Live_initial_assistant_message_item_param
 
@@ -152,6 +497,9 @@ module Live_initial_session_audio_output_param_voice =
 module Live_initial_session_audio_output_param_voice_2 =
   Schemas_live.Live_initial_session_audio_output_param_voice_2
 
+module Live_initial_session_audio_param =
+  Schemas_live.Live_initial_session_audio_param
+
 module Live_initial_user_message_item_param =
   Schemas_live.Live_initial_user_message_item_param
 
@@ -160,6 +508,25 @@ module Live_inline_skill_param = Schemas_live.Live_inline_skill_param
 module Live_inline_skill_source_param =
   Schemas_live.Live_inline_skill_source_param
 
+module Live_input_audio_append = Schemas_live_2.Live_input_audio_append
+
+module Live_input_audio_append_event =
+  Schemas_live_2.Live_input_audio_append_event
+
+module Live_input_audio_mute_param = Schemas_live_2.Live_input_audio_mute_param
+module Live_input_audio_muted = Schemas_live_2.Live_input_audio_muted
+
+module Live_input_audio_unmute_param =
+  Schemas_live_2.Live_input_audio_unmute_param
+
+module Live_input_audio_unmuted = Schemas_live_2.Live_input_audio_unmuted
+module Live_input_transcript_delta = Schemas_live_2.Live_input_transcript_delta
+
+module Live_instructions_append_param =
+  Schemas_live_2.Live_instructions_append_param
+
+module Live_instructions_appended = Schemas_live_2.Live_instructions_appended
+module Live_live_error = Schemas_live_2.Live_live_error
 module Live_local_environment_param = Schemas_live.Live_local_environment_param
 module Live_local_skill_param = Schemas_live.Live_local_skill_param
 
@@ -184,13 +551,32 @@ module Live_media_session_audio_param =
   Schemas_live.Live_media_session_audio_param
 
 module Live_media_session_create_params =
-  Schemas_live.Live_media_session_create_params
+  Schemas_live_2.Live_media_session_create_params
 
 module Live_media_session_fork_params =
-  Schemas_live.Live_media_session_fork_params
+  Schemas_live_2.Live_media_session_fork_params
+
+module Live_output_audio_delta = Schemas_live_2.Live_output_audio_delta
+
+module Live_output_audio_fixture_play_param =
+  Schemas_live_2.Live_output_audio_fixture_play_param
+
+module Live_output_audio_fixture_played =
+  Schemas_live_2.Live_output_audio_fixture_played
+
+module Live_output_audio_fixture_playing =
+  Schemas_live_2.Live_output_audio_fixture_playing
+
+module Live_output_transcript_delta =
+  Schemas_live_2.Live_output_transcript_delta
 
 module Live_reasoning_effort = Schemas_live.Live_reasoning_effort
 module Live_reasoning_summary = Schemas_live.Live_reasoning_summary
+module Live_response_create_param = Schemas_live_2.Live_response_create_param
+module Live_response_event = Schemas_live_2.Live_response_event
+
+module Live_response_item_create_param =
+  Schemas_live_2.Live_response_item_create_param
 
 module Live_responses_delegation_param =
   Schemas_live.Live_responses_delegation_param
@@ -208,9 +594,30 @@ module Live_responses_delegation_settings_update_input_param =
   Schemas_live.Live_responses_delegation_settings_update_input_param
 
 module Live_responses_delegation_update_param =
-  Schemas_live.Live_responses_delegation_update_param
+  Schemas_live_2.Live_responses_delegation_update_param
+
+module Live_responses_delegation_update_param_2 =
+  Schemas_live_2.Live_responses_delegation_update_param_2
 
 module Live_responses_service_tier = Schemas_live.Live_responses_service_tier
+module Live_server_event = Schemas_live_2.Live_server_event
+
+module Live_session_audio_format_pcm_param =
+  Schemas_live.Live_session_audio_format_pcm_param
+
+module Live_session_audio_format_pcma_param =
+  Schemas_live.Live_session_audio_format_pcma_param
+
+module Live_session_audio_format_pcmu_param =
+  Schemas_live.Live_session_audio_format_pcmu_param
+
+module Live_session_close_param = Schemas_live_2.Live_session_close_param
+module Live_session_closed = Schemas_live_2.Live_session_closed
+module Live_session_create_params = Schemas_live.Live_session_create_params
+
+module Live_session_create_params_delegation =
+  Schemas_live.Live_session_create_params_delegation
+
 module Live_session_create_request = Schemas_live_2.Live_session_create_request
 
 module Live_session_create_request_transport =
@@ -222,6 +629,22 @@ module Live_session_create_response =
 module Live_session_create_response_transport =
   Schemas_live_2.Live_session_create_response_transport
 
+module Live_session_paused = Schemas_live_2.Live_session_paused
+module Live_session_resource_param = Schemas_live_2.Live_session_resource_param
+module Live_session_resumed = Schemas_live_2.Live_session_resumed
+module Live_session_start_event = Schemas_live.Live_session_start_event
+module Live_session_started = Schemas_live_2.Live_session_started
+module Live_session_update_param = Schemas_live_2.Live_session_update_param
+module Live_session_update_params = Schemas_live_2.Live_session_update_params
+
+module Live_session_update_params_delegation =
+  Schemas_live_2.Live_session_update_params_delegation
+
+module Live_session_updated = Schemas_live_2.Live_session_updated
+module Live_session_usage = Schemas_live_2.Live_session_usage
+module Live_session_usage_updated = Schemas_live_2.Live_session_usage_updated
+module Live_sideband_client_event = Schemas_live_2.Live_sideband_client_event
+module Live_sideband_server_event = Schemas_live_2.Live_sideband_server_event
 module Live_sip_transport = Schemas_live_2.Live_sip_transport
 module Live_sip_trunk = Schemas_live_2.Live_sip_trunk
 module Live_sip_trunk_auth = Schemas_live_2.Live_sip_trunk_auth
@@ -260,14 +683,186 @@ module Live_specific_web_search_preview_param =
   Schemas_live.Live_specific_web_search_preview_param
 
 module Live_speech_wake_policy_param =
-  Schemas_live.Live_speech_wake_policy_param
+  Schemas_live_2.Live_speech_wake_policy_param
 
 module Live_text_verbosity = Schemas_live.Live_text_verbosity
+module Live_thinking_append_param = Schemas_live_2.Live_thinking_append_param
+module Live_thinking_appended = Schemas_live_2.Live_thinking_appended
 module Live_tool_choice_enum = Schemas_live.Live_tool_choice_enum
 module Live_tool_choice_value_enum = Schemas_live.Live_tool_choice_value_enum
-module Live_web_rtc_transport = Schemas_live.Live_web_rtc_transport
+module Live_transport_answered = Schemas_live_2.Live_transport_answered
+module Live_transport_call_error = Schemas_live_2.Live_transport_call_error
+
+module Live_transport_dtmf_received =
+  Schemas_live_2.Live_transport_dtmf_received
+
+module Live_transport_dtmf_send_param =
+  Schemas_live_2.Live_transport_dtmf_send_param
+
+module Live_transport_dtmf_sent = Schemas_live_2.Live_transport_dtmf_sent
+module Live_transport_failed = Schemas_live_2.Live_transport_failed
+module Live_transport_ringing = Schemas_live_2.Live_transport_ringing
+module Live_web_rtc_transport = Schemas_live_2.Live_web_rtc_transport
 module Live_web_rtc_transport_2 = Schemas_live_2.Live_web_rtc_transport_2
+module Local_environment_param = Schemas_c650895d.Local_environment_param
+module Local_skill_param = Schemas_c650895d.Local_skill_param
+module Log_prob = Schemas_a79e7e74.Log_prob
+module Mcp_approval_request_2 = Schemas_a79e7e74_2.Mcp_approval_request_2
+module Mcp_approval_response = Schemas_a79e7e74_2.Mcp_approval_response
+module Mcp_list_tools_2 = Schemas_a79e7e74_2.Mcp_list_tools_2
+module Mcp_list_tools_tool = Schemas_6e311004.Mcp_list_tools_tool
+module Mcp_protocol_error = Schemas_a79e7e74.Mcp_protocol_error
+module Mcp_tool = Schemas_c650895d.Mcp_tool
+module Mcp_tool_allowed_tools = Schemas_967c5751.Mcp_tool_allowed_tools
+module Mcp_tool_call_2 = Schemas_a79e7e74_2.Mcp_tool_call_2
+module Mcp_tool_call_error = Schemas_a79e7e74.Mcp_tool_call_error
+module Mcp_tool_call_status = Schemas_a79e7e74.Mcp_tool_call_status
+module Mcp_tool_connector_id = Schemas_967c5751.Mcp_tool_connector_id
+module Mcp_tool_execution_error = Schemas_a79e7e74.Mcp_tool_execution_error
+module Mcp_tool_filter = Schemas_967c5751.Mcp_tool_filter
+module Mcp_tool_require_approval = Schemas_967c5751.Mcp_tool_require_approval
+
+module Mcp_tool_require_approval_mcp_tool_approval_filter =
+  Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_filter
+
+module Mcp_tool_require_approval_mcp_tool_approval_setting =
+  Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_setting
+
+module Message_phase = Schemas_c650895d.Message_phase
+module Move_param = Schemas_a79e7e74.Move_param
+module Namespace_tool_param = Schemas_c650895d.Namespace_tool_param
+
+module Namespace_tool_param_tools_item =
+  Schemas_c650895d.Namespace_tool_param_tools_item
+
+module Output_message = Schemas_a79e7e74.Output_message
+module Output_message_content = Schemas_a79e7e74.Output_message_content
+module Output_message_status = Schemas_a79e7e74.Output_message_status
+module Output_text_content = Schemas_a79e7e74.Output_text_content
+
+module Output_tokens_details_resource =
+  Schemas_ef95e4cf.Output_tokens_details_resource
+
+module Program_item_param = Schemas_a79e7e74_2.Program_item_param
+module Program_output_item_param = Schemas_a79e7e74_2.Program_output_item_param
+
+module Program_output_item_status =
+  Schemas_a79e7e74_2.Program_output_item_status
+
+module Program_tool_call_caller = Schemas_a79e7e74.Program_tool_call_caller
+
+module Program_tool_call_caller_param =
+  Schemas_a79e7e74.Program_tool_call_caller_param
+
+module Programmatic_tool_calling_param =
+  Schemas_c650895d.Programmatic_tool_calling_param
+
+module Prompt_cache_breakpoint_config =
+  Schemas_afa3a584.Prompt_cache_breakpoint_config
+
+module Prompt_cache_breakpoint_param =
+  Schemas_8b7d3adc.Prompt_cache_breakpoint_param
+
+module Prompt_cache_breakpoint_param_ttl =
+  Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl
+
+module Ranker_version_type = Schemas_c650895d.Ranker_version_type
+module Ranking_options = Schemas_c650895d.Ranking_options
+module Reasoning_effort = Schemas_4e8922b2.Reasoning_effort
+module Reasoning_effort_enum = Schemas_c489fd2c.Reasoning_effort_enum
+module Reasoning_item_2 = Schemas_a79e7e74.Reasoning_item_2
+module Reasoning_item_status = Schemas_a79e7e74.Reasoning_item_status
+module Reasoning_text_content_2 = Schemas_a79e7e74.Reasoning_text_content_2
+module Refusal_content = Schemas_a79e7e74.Refusal_content
+
+module Response_configuration_update_item_param =
+  Schemas_a79e7e74.Response_configuration_update_item_param
+
+module Response_configuration_update_item_param_reasoning =
+  Schemas_a79e7e74.Response_configuration_update_item_param_reasoning
+
+module Response_configuration_update_text =
+  Schemas_a79e7e74.Response_configuration_update_text
+
+module Response_configuration_update_text_format =
+  Schemas_a79e7e74.Response_configuration_update_text_format
+
+module Response_usage_resource = Schemas_ef95e4cf.Response_usage_resource
+module Score_probability_resource = Schemas_ef95e4cf.Score_probability_resource
+module Scroll_param = Schemas_a79e7e74.Scroll_param
+module Search_content_type = Schemas_c650895d.Search_content_type
+module Search_context_size = Schemas_c650895d.Search_context_size
 module Session = Schemas_live_2.Session
+module Skill_reference_param = Schemas_40eb34e3.Skill_reference_param
+module Summary_text_content_2 = Schemas_a79e7e74.Summary_text_content_2
+module Svg_param = Schemas_c489fd2c.Svg_param
+module Svg_reasoning_param = Schemas_c489fd2c.Svg_reasoning_param
+module Svg_usage = Schemas_f8064b1a.Svg_usage
+
+module Text_response_format_json_schema =
+  Schemas_c650895d.Text_response_format_json_schema
+
+module Tool = Schemas_c650895d.Tool
+module Tool_call_caller = Schemas_a79e7e74.Tool_call_caller
+module Tool_call_caller_param = Schemas_a79e7e74.Tool_call_caller_param
+
+module Tool_search_call_item_param =
+  Schemas_a79e7e74.Tool_search_call_item_param
+
+module Tool_search_execution_type = Schemas_c650895d.Tool_search_execution_type
+
+module Tool_search_output_function_tool_param =
+  Schemas_a79e7e74.Tool_search_output_function_tool_param
+
+module Tool_search_output_item_param =
+  Schemas_a79e7e74.Tool_search_output_item_param
+
+module Tool_search_output_namespace_tool_param =
+  Schemas_a79e7e74.Tool_search_output_namespace_tool_param
+
+module Tool_search_output_namespace_tool_param_tools_item =
+  Schemas_a79e7e74.Tool_search_output_namespace_tool_param_tools_item
+
+module Tool_search_output_tool = Schemas_a79e7e74.Tool_search_output_tool
+module Tool_search_tool_param = Schemas_c650895d.Tool_search_tool_param
+module Top_log_prob = Schemas_a79e7e74.Top_log_prob
+module Type_param = Schemas_a79e7e74.Type_param
+module Url_citation_body = Schemas_a79e7e74.Url_citation_body
+
+module Vector_store_file_attributes_value =
+  Schemas_d641cdf6.Vector_store_file_attributes_value
+
+module Web_search_action_find = Schemas_a79e7e74.Web_search_action_find
+
+module Web_search_action_open_page =
+  Schemas_a79e7e74.Web_search_action_open_page
+
+module Web_search_action_search = Schemas_a79e7e74.Web_search_action_search
+
+module Web_search_action_search_sources_item =
+  Schemas_a79e7e74.Web_search_action_search_sources_item
+
+module Web_search_approximate_location =
+  Schemas_c650895d.Web_search_approximate_location
+
+module Web_search_call_status = Schemas_a79e7e74.Web_search_call_status
+module Web_search_preview_tool = Schemas_c650895d.Web_search_preview_tool
+
+module Web_search_preview_tool_type =
+  Schemas_c650895d.Web_search_preview_tool_type
+
+module Web_search_tool = Schemas_c650895d.Web_search_tool
+module Web_search_tool_call_2 = Schemas_a79e7e74.Web_search_tool_call_2
+
+module Web_search_tool_call_action =
+  Schemas_a79e7e74.Web_search_tool_call_action
+
+module Web_search_tool_filters = Schemas_c650895d.Web_search_tool_filters
+
+module Web_search_tool_search_context_size =
+  Schemas_c650895d.Web_search_tool_search_context_size
+
+module Web_search_tool_type = Schemas_c650895d.Web_search_tool_type
 
 (** {1 Operations}
 

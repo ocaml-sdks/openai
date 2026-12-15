@@ -115,7 +115,7 @@ Always ["computer_call"]: [make] sets it. *)
         (** Flattened batched actions for [computer_use]. Each action includes an [type] discriminator and action-specific fields. *)
     pending_safety_checks : Beta_computer_call_safety_check_param.t list;
         (** The pending safety checks for the computer call. *)
-    status : Schemas_b79fe0b1.Reasoning_item_status.t;
+    status : Schemas_a79e7e74.Reasoning_item_status.t;
         (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
   }
 
@@ -129,7 +129,7 @@ Always ["computer_call"]: [make] sets it. *)
     ?action:Beta_computer_action.t ->
     ?actions:Beta_computer_action.t list ->
     pending_safety_checks:Beta_computer_call_safety_check_param.t list ->
-    status:Schemas_b79fe0b1.Reasoning_item_status.t ->
+    status:Schemas_a79e7e74.Reasoning_item_status.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -273,7 +273,7 @@ module Beta_web_search_action_search : sig
 {b Deprecated.} *)
     queries : string list option;  (** The search queries. *)
     sources :
-      Schemas_b79fe0b1.Web_search_action_search_sources_item.t list option;
+      Schemas_a79e7e74.Web_search_action_search_sources_item.t list option;
         (** The sources used in the search. *)
   }
 
@@ -283,7 +283,7 @@ module Beta_web_search_action_search : sig
   val make :
     ?query:string ->
     ?queries:string list ->
-    ?sources:Schemas_b79fe0b1.Web_search_action_search_sources_item.t list ->
+    ?sources:Schemas_a79e7e74.Web_search_action_search_sources_item.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -440,7 +440,7 @@ Always ["function_call"]: [make] sets it. *)
     name : string;  (** The name of the function to run. *)
     arguments : string;
         (** A JSON string of the arguments to pass to the function. *)
-    status : Schemas_b79fe0b1.Reasoning_item_status.t option;
+    status : Schemas_a79e7e74.Reasoning_item_status.t option;
         (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
     async : bool option;
         (** Whether the function tool call runs asynchronously. *)
@@ -457,7 +457,7 @@ Always ["function_call"]: [make] sets it. *)
     ?namespace:string ->
     name:string ->
     arguments:string ->
-    ?status:Schemas_b79fe0b1.Reasoning_item_status.t ->
+    ?status:Schemas_a79e7e74.Reasoning_item_status.t ->
     ?async:bool ->
     unit ->
     t
@@ -473,7 +473,7 @@ module Beta_prompt_cache_breakpoint_param : sig
         (** The breakpoint mode. Always [explicit].
 
 Always ["explicit"]: [make] sets it. *)
-    ttl : Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl.t option;
+    ttl : Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl.t option;
         (** The minimum lifetime of this cache breakpoint. Defaults to the request TTL. *)
   }
 
@@ -481,7 +481,7 @@ Always ["explicit"]: [make] sets it. *)
   (** JSON codec. *)
 
   val make :
-    ?ttl:Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl.t -> unit -> t
+    ?ttl:Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1324,7 +1324,7 @@ end
 @canonical Openai_api.Beta_comparison_filter *)
 module Beta_comparison_filter : sig
   type t = {
-    type_ : Schemas_5c0614ab.Comparison_filter_type.t;
+    type_ : Schemas_fa8a5370.Comparison_filter_type.t;
         (** Specifies the comparison operator: [eq], [ne], [gt], [gte], [lt], [lte], [in], [nin].
 
 {ul
@@ -1339,7 +1339,7 @@ module Beta_comparison_filter : sig
 
 Default: ["eq"]. *)
     key : string;  (** The key to compare against the value. *)
-    value : Schemas_5c0614ab.Comparison_filter_value.t;
+    value : Schemas_fa8a5370.Comparison_filter_value.t;
         (** The value to compare against the attribute key; supports string, number, or boolean types. *)
   }
 
@@ -1347,9 +1347,9 @@ Default: ["eq"]. *)
   (** JSON codec. *)
 
   val make :
-    ?type_:Schemas_5c0614ab.Comparison_filter_type.t ->
+    ?type_:Schemas_fa8a5370.Comparison_filter_type.t ->
     key:string ->
-    value:Schemas_5c0614ab.Comparison_filter_value.t ->
+    value:Schemas_fa8a5370.Comparison_filter_value.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1375,7 +1375,7 @@ end
 @canonical Openai_api.Beta_compound_filter *)
 and Beta_compound_filter : sig
   type t = {
-    type_ : Schemas_5c0614ab.Compound_filter_type.t;
+    type_ : Schemas_fa8a5370.Compound_filter_type.t;
         (** Type of operation: [and] or [or]. *)
     filters : Beta_compound_filter_filters_item.t list;
         (** Array of filters to combine. Items can be [ComparisonFilter] or [CompoundFilter]. *)
@@ -1385,7 +1385,7 @@ and Beta_compound_filter : sig
   (** JSON codec. *)
 
   val make :
-    type_:Schemas_5c0614ab.Compound_filter_type.t ->
+    type_:Schemas_fa8a5370.Compound_filter_type.t ->
     filters:Beta_compound_filter_filters_item.t list ->
     unit ->
     t
@@ -1552,13 +1552,13 @@ end
 @canonical Openai_api.Beta_web_search_tool *)
 module Beta_web_search_tool : sig
   type t = {
-    type_ : Schemas_0b35448c.Web_search_tool_type.t;
+    type_ : Schemas_c650895d.Web_search_tool_type.t;
         (** The type of the web search tool. One of [web_search] or [web_search_2025_08_26].
 
 Default: ["web_search"]. *)
     external_web_access : bool option;
         (** Allow live internet access for web search. Defaults to true when omitted. When false, the web search tool runs in offline/cache-only mode and will not fetch new external content. *)
-    filters : Schemas_0b35448c.Web_search_tool_filters.t option option;
+    filters : Schemas_c650895d.Web_search_tool_filters.t option option;
         (** Filters for the search.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with filters = Some None }]. *)
@@ -1567,7 +1567,7 @@ Default: ["web_search"]. *)
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with user_location = Some None }]. *)
     search_context_size :
-      Schemas_0b35448c.Web_search_tool_search_context_size.t option;
+      Schemas_c650895d.Web_search_tool_search_context_size.t option;
         (** High level guidance for the amount of context window space to use for the search. One of [low], [medium], or [high]. [medium] is the default. *)
   }
 
@@ -1575,11 +1575,11 @@ Default: ["web_search"]. *)
   (** JSON codec. *)
 
   val make :
-    ?type_:Schemas_0b35448c.Web_search_tool_type.t ->
+    ?type_:Schemas_c650895d.Web_search_tool_type.t ->
     ?external_web_access:bool ->
-    ?filters:Schemas_0b35448c.Web_search_tool_filters.t ->
+    ?filters:Schemas_c650895d.Web_search_tool_filters.t ->
     ?user_location:Beta_web_search_approximate_location.t ->
-    ?search_context_size:Schemas_0b35448c.Web_search_tool_search_context_size.t ->
+    ?search_context_size:Schemas_c650895d.Web_search_tool_search_context_size.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1645,7 +1645,7 @@ module Beta_mcp_tool_require_approval : sig
         Beta_mcp_tool_require_approval_mcp_tool_approval_filter.t
         (** Specify which of the MCP server's tools require approval. Can be [always], [never], or a filter object associated with tools that require approval. *)
     | Mcp_tool_approval_setting of
-        Schemas_d380fb3b.Mcp_tool_require_approval_mcp_tool_approval_setting.t
+        Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_setting.t
         (** Specify a single approval policy for all tools. One of [always] or [never]. When set to [always], all tools will require approval. When set to [never], all tools will not require approval. *)
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
@@ -1666,7 +1666,7 @@ Always ["mcp"]: [make] sets it. *)
         (** A label for this MCP server, used to identify it in tool calls. *)
     server_url : string option;
         (** The URL for the MCP server. One of [server_url], [connector_id], or [tunnel_id] must be provided. *)
-    connector_id : Schemas_d380fb3b.Mcp_tool_connector_id.t option;
+    connector_id : Schemas_967c5751.Mcp_tool_connector_id.t option;
         (** Identifier for service connectors, like those available in ChatGPT. One of [server_url], [connector_id], or [tunnel_id] must be provided. Learn more about service connectors {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp#connectors} here}.
 
 This field is deprecated for models released after September 1, 2026. Use [server_url] to connect to a remote MCP server, or [tunnel_id] to connect through a Secure MCP Tunnel.
@@ -1716,7 +1716,7 @@ Currently supported [connector_id] values are:
   val make :
     server_label:string ->
     ?server_url:string ->
-    ?connector_id:Schemas_d380fb3b.Mcp_tool_connector_id.t ->
+    ?connector_id:Schemas_967c5751.Mcp_tool_connector_id.t ->
     ?tunnel_id:string ->
     ?authorization:string ->
     ?server_description:string ->
@@ -2007,13 +2007,13 @@ module Beta_image_gen_tool : sig
 
 Always ["image_generation"]: [make] sets it. *)
     model : string option;
-    complexity : Schemas_0b35448c.Image_gen_tool_complexity.t option;
+    complexity : Schemas_c650895d.Image_gen_tool_complexity.t option;
         (** Computation spent planning the image, independently of rendering quality. Overrides the outer response's [reasoning.effort] for image generation. When omitted, inherits a supported outer reasoning effort or uses the image model's configured default. For SVG output, controls the reference image, not the SVG author's reasoning. *)
-    quality : Schemas_0b35448c.Image_gen_tool_quality.t option;
+    quality : Schemas_c650895d.Image_gen_tool_quality.t option;
         (** The quality of the generated image. The GPT image models support [low], [medium], and [high]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, also support [xhigh] and [max]. Default: [auto]. *)
     size : string option;
         (** The size of the generated images. For [gpt-image-2], [gpt-image-2-2026-04-21], [gpt-image-2.5-sunburst], [gpt-image-2.5-sunburst-2026-09-08], [gpt-image-2.5-flare], and [gpt-image-2.5-flare-2026-09-08], arbitrary resolutions are supported as [WIDTHxHEIGHT] strings, for example [1536x864]. Width and height must both be divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1. Resolutions above [2560x1440] are experimental, and the maximum supported resolution is [3840x2160]. The requested size must also satisfy the model's current pixel and edge limits. The standard sizes [1024x1024], [1536x1024], and [1024x1536] are supported by the GPT image models; [auto] is supported for models that allow automatic sizing. *)
-    output_format : Schemas_0b35448c.Image_gen_tool_output_format.t option;
+    output_format : Schemas_c650895d.Image_gen_tool_output_format.t option;
         (** The output format of the generated image. One of [png], [webp], [jpeg], [gif], or [svg]. Default: [png]. GIF and SVG output require a model that supports the selected format. GIF output does not support partial image streaming ([partial_images] greater than [0]), [input_image_mask], or custom [output_compression]. Responses lifecycle events can still be streamed for GIF output. *)
     frame_count : int option;
         (** Number of GIF frames. Requires [output_format] to be [gif]. Default: 9. *)
@@ -2023,16 +2023,16 @@ Always ["image_generation"]: [make] sets it. *)
         (** SVG author model settings. Requires [output_format] to be [svg]. When SVG model selection is enabled, omitting this object uses the outer response model. Otherwise, the default SVG author is used and explicit model overrides are unavailable. *)
     output_compression : int option;
         (** Compression level for the output image. Default: 100. *)
-    moderation : Schemas_0b35448c.Image_gen_tool_moderation.t option;
+    moderation : Schemas_c650895d.Image_gen_tool_moderation.t option;
         (** Moderation level for the generated image. Default: [auto]. *)
-    background : Schemas_0b35448c.Image_gen_tool_background.t option;
+    background : Schemas_c650895d.Image_gen_tool_background.t option;
         (** Set the background of the generated image. One of [transparent], [opaque], or [auto]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, support [opaque] and [transparent] backgrounds. Transparent backgrounds are available for supported GPT Image models. For [gpt-image-2] and [gpt-image-2-2026-04-21], this support is in preview. When using [transparent], set the output format to [png] or [webp]. Default: [auto]. *)
     input_fidelity : Beta_input_fidelity.t option option;
         (** Control how much effort the model will exert to match the style and features, especially facial features, of input images. Supports [high] and [low] on [gpt-image-1.5]; [gpt-image-1-mini] supports only [low]. For [gpt-image-2], omit this parameter. Defaults to [low] on supported models.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with input_fidelity = Some None }]. *)
     input_image_mask :
-      Schemas_0b35448c.Image_gen_tool_input_image_mask.t option;
+      Schemas_c650895d.Image_gen_tool_input_image_mask.t option;
         (** Optional mask for inpainting. Contains [image_url] (string, optional) and [file_id] (string, optional). *)
     partial_images : int option;
         (** Number of partial images to generate in streaming mode, from 0 (default value) to 3. *)
@@ -2045,18 +2045,18 @@ Always ["image_generation"]: [make] sets it. *)
 
   val make :
     ?model:string ->
-    ?complexity:Schemas_0b35448c.Image_gen_tool_complexity.t ->
-    ?quality:Schemas_0b35448c.Image_gen_tool_quality.t ->
+    ?complexity:Schemas_c650895d.Image_gen_tool_complexity.t ->
+    ?quality:Schemas_c650895d.Image_gen_tool_quality.t ->
     ?size:string ->
-    ?output_format:Schemas_0b35448c.Image_gen_tool_output_format.t ->
+    ?output_format:Schemas_c650895d.Image_gen_tool_output_format.t ->
     ?frame_count:int ->
     ?frame_duration_ms:int ->
     ?svg:Beta_svg_param.t ->
     ?output_compression:int ->
-    ?moderation:Schemas_0b35448c.Image_gen_tool_moderation.t ->
-    ?background:Schemas_0b35448c.Image_gen_tool_background.t ->
+    ?moderation:Schemas_c650895d.Image_gen_tool_moderation.t ->
+    ?background:Schemas_c650895d.Image_gen_tool_background.t ->
     ?input_fidelity:Beta_input_fidelity.t ->
-    ?input_image_mask:Schemas_0b35448c.Image_gen_tool_input_image_mask.t ->
+    ?input_image_mask:Schemas_c650895d.Image_gen_tool_input_image_mask.t ->
     ?partial_images:int ->
     ?action:Beta_image_gen_action_enum.t ->
     unit ->

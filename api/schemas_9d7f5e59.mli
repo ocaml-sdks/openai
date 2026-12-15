@@ -13,7 +13,7 @@ module Input_text_content_3 : sig
 Always ["input_text"]: [make] sets it. *)
     text : string;  (** The text input to the model. *)
     prompt_cache_breakpoint :
-      Schemas_e77df4ef.Prompt_cache_breakpoint_config.t option;
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
         (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
   }
 
@@ -22,7 +22,7 @@ Always ["input_text"]: [make] sets it. *)
 
   val make :
     text:string ->
-    ?prompt_cache_breakpoint:Schemas_e77df4ef.Prompt_cache_breakpoint_config.t ->
+    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)

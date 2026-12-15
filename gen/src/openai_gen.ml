@@ -202,8 +202,8 @@ let profile =
         page ~in_last_item:true ~next:"id" ~param:"after" ();
       ];
     (* The events of streamed responses (stream: true), which the
-       specification gives as text/event-stream, and those of a Realtime
-       session, which no operation refers to. *)
+       specification gives as text/event-stream, and those of Realtime and
+       Live sessions, which no operation refers to. *)
     extra_schemas =
       (function
       | "Chat" -> [ "CreateChatCompletionStreamResponse" ]
@@ -217,6 +217,17 @@ let profile =
       | "Agents" -> [ "SessionEvent" ]
       (* The events of a Realtime session, over WebSocket. *)
       | "Realtime" -> [ "RealtimeClientEvent"; "RealtimeServerEvent" ]
+      (* Those of a Live session's three WebSockets: the primary one, a
+         sideband attached to it, and a fork of a stored session, whose
+         server events are the primary one's. *)
+      | "Live" ->
+          [
+            "LiveClientEvent";
+            "LiveServerEvent";
+            "LiveSidebandClientEvent";
+            "LiveSidebandServerEvent";
+            "LiveForkClientEvent";
+          ]
       | _ -> []);
     (* The betas that some groups require: the Agents API answers 400
        without its header, which the specification shows only in

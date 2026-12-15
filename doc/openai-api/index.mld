@@ -30,7 +30,10 @@ let main () =
    {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-eio/index.html}openai-api-realtime-eio},
    {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-lwt/index.html}openai-api-realtime-lwt}
    and {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-js/index.html}openai-api-realtime-js}
-   send.}}
+   send.}
+{- {!Openai_live}, in the library [openai-api.live]: the events of a
+   Live session (GPT-Live) and of its sideband and forks, which
+   openai-api-realtime-eio and openai-api-realtime-lwt send.}}
 
 {1 The packages}
 
@@ -48,4 +51,4 @@ let main () =
    a Realtime session over WebSocket, with Eio, with Lwt on Unix, or
    with the WebSocket of a browser or of node.}}
 
-{!modules: Openai_api Openai_stream Openai_realtime}
+{!modules: Openai_api Openai_stream Openai_realtime Openai_live}

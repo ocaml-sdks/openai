@@ -2391,7 +2391,7 @@ module Beta_function_tool_call_2 = struct
     namespace : string option;
     name : string;
     arguments : string;
-    status : Schemas_b79fe0b1.Reasoning_item_status.t option;
+    status : Schemas_a79e7e74.Reasoning_item_status.t option;
     async : bool option;
   }
 
@@ -2430,7 +2430,7 @@ module Beta_function_tool_call_2 = struct
     |> Jsont.Object.mem "arguments" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.arguments)
     |> Jsont.Object.mem "status"
-         (Jsont.option Schemas_b79fe0b1.Reasoning_item_status.jsont)
+         (Jsont.option Schemas_a79e7e74.Reasoning_item_status.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.mem "async" (Jsont.option Jsont.bool)
@@ -2662,7 +2662,7 @@ module Beta_function_tool_call_output = struct
     namespace : string option;
     caller : Schemas_responses_3.Beta_tool_call_caller_param.t option;
     output : Schemas_responses_4.Beta_function_tool_call_output_output.t;
-    status : Schemas_b79fe0b1.Reasoning_item_status.t option;
+    status : Schemas_a79e7e74.Reasoning_item_status.t option;
   }
 
   let jsont =
@@ -2693,7 +2693,7 @@ module Beta_function_tool_call_output = struct
          Schemas_responses_4.Beta_function_tool_call_output_output.jsont
          ~enc:(fun (r : t) -> r.output)
     |> Jsont.Object.mem "status"
-         (Jsont.option Schemas_b79fe0b1.Reasoning_item_status.jsont)
+         (Jsont.option Schemas_a79e7e74.Reasoning_item_status.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -2706,7 +2706,7 @@ module Beta_file_search_tool_call_2 = struct
   type t = {
     agent : Schemas_responses_2.Beta_agent_tag.t option;
     id : string;
-    status : Schemas_b79fe0b1.File_search_tool_call_status.t;
+    status : Schemas_a79e7e74.File_search_tool_call_status.t;
     queries : string list;
     results :
       Schemas_responses_2.Beta_file_search_tool_call_results_item.t list option;
@@ -2723,7 +2723,7 @@ module Beta_file_search_tool_call_2 = struct
     |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
     |> Jsont.Object.mem "status"
-         Schemas_b79fe0b1.File_search_tool_call_status.jsont
+         Schemas_a79e7e74.File_search_tool_call_status.jsont
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.mem "queries"
          (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
@@ -2775,11 +2775,11 @@ module Beta_image_gen_tool_call_2 = struct
   type t = {
     agent : Schemas_responses_2.Beta_agent_tag.t option;
     id : string;
-    status : Schemas_b79fe0b1.Image_gen_tool_call_status.t;
+    status : Schemas_a79e7e74.Image_gen_tool_call_status.t;
     result : string option;
     error : Schemas_responses_4.Beta_image_gen_tool_call_error.t option;
     size : string option;
-    quality : Schemas_b79fe0b1.Image_gen_tool_call_quality.t option;
+    quality : Schemas_a79e7e74.Image_gen_tool_call_quality.t option;
     action : Schemas_responses_3.Beta_image_gen_action_enum.t option;
     background : Schemas_responses_4.Beta_image_background.t option;
     output_format : Schemas_responses_4.Beta_image_output_format.t option;
@@ -2824,7 +2824,7 @@ module Beta_image_gen_tool_call_2 = struct
     |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
     |> Jsont.Object.mem "status"
-         Schemas_b79fe0b1.Image_gen_tool_call_status.jsont ~enc:(fun (r : t) ->
+         Schemas_a79e7e74.Image_gen_tool_call_status.jsont ~enc:(fun (r : t) ->
            r.status)
     |> Jsont.Object.mem "result" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.result)
@@ -2836,7 +2836,7 @@ module Beta_image_gen_tool_call_2 = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.size)
     |> Jsont.Object.mem "quality"
-         (Jsont.option Schemas_b79fe0b1.Image_gen_tool_call_quality.jsont)
+         (Jsont.option Schemas_a79e7e74.Image_gen_tool_call_quality.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.quality)
     |> Jsont.Object.mem "action"
@@ -2887,7 +2887,7 @@ module Beta_computer_tool_call_2 = struct
     actions : Schemas_responses_3.Beta_computer_action.t list option;
     pending_safety_checks :
       Schemas_responses_3.Beta_computer_call_safety_check_param.t list;
-    status : Schemas_b79fe0b1.Reasoning_item_status.t;
+    status : Schemas_a79e7e74.Reasoning_item_status.t;
   }
 
   let jsont =
@@ -2917,7 +2917,7 @@ module Beta_computer_tool_call_2 = struct
                Schemas_responses_3.Beta_computer_call_safety_check_param.jsont))
          ~dec_absent:[]
          ~enc:(fun (r : t) -> r.pending_safety_checks)
-    |> Jsont.Object.mem "status" Schemas_b79fe0b1.Reasoning_item_status.jsont
+    |> Jsont.Object.mem "status" Schemas_a79e7e74.Reasoning_item_status.jsont
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
@@ -2996,7 +2996,7 @@ module Beta_reasoning_item_2 = struct
     encrypted_content : string option;
     summary : Schemas_responses_4.Beta_summary_text_content.t list;
     content : Schemas_responses_4.Beta_reasoning_text_content.t list option;
-    status : Schemas_b79fe0b1.Reasoning_item_status.t option;
+    status : Schemas_a79e7e74.Reasoning_item_status.t option;
   }
 
   let jsont =
@@ -3023,7 +3023,7 @@ module Beta_reasoning_item_2 = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.content)
     |> Jsont.Object.mem "status"
-         (Jsont.option Schemas_b79fe0b1.Reasoning_item_status.jsont)
+         (Jsont.option Schemas_a79e7e74.Reasoning_item_status.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -3066,7 +3066,7 @@ module Beta_code_interpreter_tool_call_2 = struct
   type t = {
     agent : Schemas_responses_2.Beta_agent_tag.t option;
     id : string;
-    status : Schemas_b79fe0b1.Code_interpreter_tool_call_status.t;
+    status : Schemas_a79e7e74.Code_interpreter_tool_call_status.t;
     container_id : string;
     code : string option;
     outputs :
@@ -3085,7 +3085,7 @@ module Beta_code_interpreter_tool_call_2 = struct
     |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
     |> Jsont.Object.mem "status"
-         Schemas_b79fe0b1.Code_interpreter_tool_call_status.jsont
+         Schemas_a79e7e74.Code_interpreter_tool_call_status.jsont
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.mem "container_id" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.container_id)
@@ -4674,7 +4674,7 @@ module Beta_output_message_2 = struct
     role : string;
     content : Schemas_responses_2.Beta_output_message_content.t list;
     phase : Schemas_responses_2.Beta_message_phase.t option;
-    status : Schemas_b79fe0b1_2.Output_message_status.t;
+    status : Schemas_a79e7e74.Output_message_status.t;
   }
 
   let jsont =
@@ -4698,7 +4698,7 @@ module Beta_output_message_2 = struct
          (Jsont.option Schemas_responses_2.Beta_message_phase.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.phase)
-    |> Jsont.Object.mem "status" Schemas_b79fe0b1_2.Output_message_status.jsont
+    |> Jsont.Object.mem "status" Schemas_a79e7e74.Output_message_status.jsont
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 

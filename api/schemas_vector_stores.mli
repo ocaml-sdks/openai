@@ -65,7 +65,7 @@ module Create_vector_store_file_request : sig
     chunking_strategy : Chunking_strategy_request_param.t option;
         (** The chunking strategy used to chunk the file(s). If not set, will use the [auto] strategy. *)
     attributes :
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t
       option
       option;
@@ -81,7 +81,7 @@ module Create_vector_store_file_request : sig
     file_id:string ->
     ?chunking_strategy:Chunking_strategy_request_param.t ->
     ?attributes:
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t ->
     unit ->
     t
@@ -98,7 +98,7 @@ module Create_vector_store_file_batch_request : sig
     chunking_strategy : Chunking_strategy_request_param.t option;
         (** The chunking strategy used to chunk the file(s). If not set, will use the [auto] strategy. *)
     attributes :
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t
       option
       option;
@@ -115,7 +115,7 @@ module Create_vector_store_file_batch_request : sig
     ?files:Create_vector_store_file_request.t list ->
     ?chunking_strategy:Chunking_strategy_request_param.t ->
     ?attributes:
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t ->
     unit ->
     t
@@ -232,7 +232,7 @@ end
 module Update_vector_store_file_attributes_request : sig
   type t = {
     attributes :
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t
       option;
         (** Set of 16 key-value pairs that can be attached to an object. This can be useful for storing additional information about the object in a structured format, and querying for objects via API or the dashboard. Keys are strings with a maximum length of 64 characters. Values are strings with a maximum length of 512 characters, booleans, or numbers. *)
@@ -243,7 +243,7 @@ module Update_vector_store_file_attributes_request : sig
 
   val make :
     ?attributes:
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t ->
     unit ->
     t
@@ -542,7 +542,7 @@ Always ["vector_store.file"]: [make] sets it. *)
     chunking_strategy : Vector_store_file_object_chunking_strategy.t option;
         (** The strategy used to chunk the file. *)
     attributes :
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t
       option;
         (** Set of 16 key-value pairs that can be attached to an object. This can be useful for storing additional information about the object in a structured format, and querying for objects via API or the dashboard. Keys are strings with a maximum length of 64 characters. Values are strings with a maximum length of 512 characters, booleans, or numbers. *)
@@ -560,7 +560,7 @@ Always ["vector_store.file"]: [make] sets it. *)
     ?last_error:Vector_store_file_object_last_error.t ->
     ?chunking_strategy:Vector_store_file_object_chunking_strategy.t ->
     ?attributes:
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t ->
     unit ->
     t
@@ -683,9 +683,9 @@ end
 @canonical Openai_api.Vector_store_search_request_filters *)
 module Vector_store_search_request_filters : sig
   type t =
-    | Comparison_filter of Schemas_5c0614ab.Comparison_filter.t
+    | Comparison_filter of Schemas_fa8a5370.Comparison_filter.t
         (** A filter used to compare a specified attribute key to a given value using a defined comparison operation. *)
-    | Compound_filter of Schemas_5c0614ab.Compound_filter.t
+    | Compound_filter of Schemas_fa8a5370.Compound_filter.t
         (** Combine multiple filters using [and] or [or]. *)
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
@@ -791,7 +791,7 @@ module Vector_store_search_result_item : sig
     filename : string;  (** The name of the vector store file. *)
     score : float;  (** The similarity score for the result. *)
     attributes :
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t
       option;
         (** Set of 16 key-value pairs that can be attached to an object. This can be useful for storing additional information about the object in a structured format, and querying for objects via API or the dashboard. Keys are strings with a maximum length of 64 characters. Values are strings with a maximum length of 512 characters, booleans, or numbers. *)
@@ -807,7 +807,7 @@ module Vector_store_search_result_item : sig
     filename:string ->
     score:float ->
     ?attributes:
-      Schemas_25ed414a.Vector_store_file_attributes_value.t
+      Schemas_d641cdf6.Vector_store_file_attributes_value.t
       Openapi_runtime.String_map.t ->
     content:Vector_store_search_result_content_object.t list ->
     unit ->

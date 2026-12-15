@@ -442,7 +442,7 @@ module Realtime_mcp_list_tools = struct
     type_ : string;
     id : string option;
     server_label : string;
-    tools : Schemas_ca8b9548.Mcp_list_tools_tool.t list;
+    tools : Schemas_6e311004.Mcp_list_tools_tool.t list;
   }
 
   let jsont =
@@ -457,7 +457,7 @@ module Realtime_mcp_list_tools = struct
          ~dec_absent:"" ~enc:(fun (r : t) -> r.server_label)
     |> Jsont.Object.mem "tools"
          (Openapi_runtime.lenient []
-            (Jsont.list Schemas_ca8b9548.Mcp_list_tools_tool.jsont))
+            (Jsont.list Schemas_6e311004.Mcp_list_tools_tool.jsont))
          ~dec_absent:[]
          ~enc:(fun (r : t) -> r.tools)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -1065,16 +1065,16 @@ module Mcp_tool_2 = struct
   type t = {
     server_label : string;
     server_url : string option;
-    connector_id : Schemas_d380fb3b.Mcp_tool_connector_id.t option;
+    connector_id : Schemas_967c5751.Mcp_tool_connector_id.t option;
     tunnel_id : string option;
     authorization : string option;
     server_description : string option;
     headers : string Openapi_runtime.String_map.t option option;
-    allowed_tools : Schemas_d380fb3b.Mcp_tool_allowed_tools.t option option;
+    allowed_tools : Schemas_967c5751.Mcp_tool_allowed_tools.t option option;
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
     require_approval :
-      Schemas_d380fb3b.Mcp_tool_require_approval.t option option;
+      Schemas_967c5751.Mcp_tool_require_approval.t option option;
     defer_loading : bool option;
   }
 
@@ -1112,7 +1112,7 @@ module Mcp_tool_2 = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.server_url)
     |> Jsont.Object.mem "connector_id"
-         (Jsont.option Schemas_d380fb3b.Mcp_tool_connector_id.jsont)
+         (Jsont.option Schemas_967c5751.Mcp_tool_connector_id.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.connector_id)
     |> Jsont.Object.mem "tunnel_id" (Jsont.option Jsont.string)
@@ -1129,17 +1129,17 @@ module Mcp_tool_2 = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.headers)
     |> Jsont.Object.mem "allowed_tools"
-         (Openapi_runtime.nullable Schemas_d380fb3b.Mcp_tool_allowed_tools.jsont)
+         (Openapi_runtime.nullable Schemas_967c5751.Mcp_tool_allowed_tools.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.allowed_tools)
     |> Jsont.Object.mem "allowed_callers"
          (Openapi_runtime.nullable
-            (Jsont.list Schemas_d380fb3b.Callable_tool_allowed_caller.jsont))
+            (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.allowed_callers)
     |> Jsont.Object.mem "require_approval"
          (Openapi_runtime.nullable
-            Schemas_d380fb3b.Mcp_tool_require_approval.jsont)
+            Schemas_967c5751.Mcp_tool_require_approval.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.require_approval)
     |> Jsont.Object.mem "defer_loading" (Jsont.option Jsont.bool)

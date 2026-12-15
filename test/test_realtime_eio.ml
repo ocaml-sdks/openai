@@ -200,6 +200,101 @@ let broken ~sw =
           `Ok);
       outcome "receive" receive)
 
+(* Live: the spec's examples of the events. *)
+module L = Openai_api.Live
+
+let live_session =
+  {|{"id":"live_abc123","model":"gpt-live-1.1","status":"active","expires_at":1788555600,"input":[],"audio":{"format":{"type":"audio/pcm","rate":24000},"output":{"voice":"marin"}},"delegation":{"type":"client"}}|}
+
+let live_client s =
+  (Result.get_ok (Jsont_bytesrw.decode_string L.Live_client_event.jsont s))
+    .type_
+
+let session_start =
+  live_client
+    {|{"type":"session.start","event_id":"evt_start_001","session":{"model":"gpt-live-1.1","audio":{"format":{"type":"audio/pcm","rate":24000},"output":{"voice":"marin"}},"delegation":{"type":"client"}}}|}
+
+let session_close =
+  live_client {|{"type":"session.close","event_id":"evt_close_001"}|}
+
+let show_live : Openai_live.Primary.server_event -> string = function
+  | Session_started e -> Printf.sprintf "session.started: %s" e.session.id
+  | Session_output_transcript_delta d ->
+      Printf.sprintf "transcript delta %S" d.delta
+  | Session_closed e ->
+      Printf.sprintf "session.closed: %s, %d seconds" e.reason e.usage.seconds
+  | _ -> "another event"
+
+(* A Live session that the client closes with session.close: the server
+   answers session.closed, then ends the connection without a WebSocket
+   close, which ends the session as a close would. *)
+let live ~sw =
+  print_endline "== a Live session";
+  with_pair ~sw
+    (fun ic oc ->
+      accept ic oc switching;
+      let f = server_read ic oc in
+      Printf.printf "  server: text %s\n" f.content;
+      server_write oc
+        (text
+           (Printf.sprintf
+              {|{"type":"session.started","event_id":"e1","client_event_id":"evt_start_001","session":%s}|}
+              live_session));
+      server_write oc
+        (text
+           {|{"type":"session.output_transcript.delta","event_id":"e2","delta":"Hello","start_ms":0,"end_ms":400}|});
+      let f = server_read ic oc in
+      Printf.printf "  server: text %s\n" f.content;
+      server_write oc
+        (text
+           (Printf.sprintf
+              {|{"type":"session.closed","event_id":"e3","client_event_id":"evt_close_001","reason":"close_requested","session":%s,"usage":{"seconds":45}}|}
+              live_session)))
+    (fun flow ->
+      let s =
+        S.Live.of_flow ~sw ~host:"api.openai.com" ~target:"/v1/live/sessions"
+          ~headers:[ ("Authorization", "Bearer sk-test") ]
+          flow
+      in
+      S.send s session_start;
+      let rec loop () =
+        match S.receive s with
+        | Some e ->
+            Printf.printf "  client: %s\n" (show_live e);
+            (match e with
+            | Session_output_transcript_delta _ -> S.send s session_close
+            | _ -> ());
+            loop ()
+        | None -> print_endline "  client: closed"
+      in
+      show_error loop;
+      show_error (fun () ->
+          S.close s;
+          print_endline "  client: close: ok"))
+
+(* A wrong key, as OpenAI refuses it on Live: a JSON body, labelled as
+   text. *)
+let live_refused ~sw =
+  print_endline "== a Live session with a wrong key";
+  let body =
+    {|{"error":{"message":"Incorrect API key provided","type":"invalid_request_error","code":"invalid_api_key"}}|}
+  in
+  with_pair ~sw
+    (fun ic oc ->
+      accept ic oc (fun _ ->
+          Printf.sprintf
+            "HTTP/1.1 401 Unauthorized\r\n\
+             Content-Type: text/plain\r\n\
+             Content-Length: %d\r\n\
+             \r\n\
+             %s"
+            (String.length body) body))
+    (fun flow ->
+      show_error (fun () ->
+          ignore
+            (S.Live.of_flow ~sw ~host:"api.openai.com"
+               ~target:"/v1/live/sessions" flow)))
+
 let () =
   Eio_main.run @@ fun _ ->
   Eio.Switch.run @@ fun sw ->
@@ -216,4 +311,6 @@ let () =
          %s"
         (String.length body) body);
   refused ~sw "a wrong Sec-WebSocket-Accept" (fun _ -> switching "another key");
-  broken ~sw
+  broken ~sw;
+  live ~sw;
+  live_refused ~sw

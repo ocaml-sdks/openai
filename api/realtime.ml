@@ -9,35 +9,35 @@ module Audio_transcription_response =
   Schemas_realtime.Audio_transcription_response
 
 module Callable_tool_allowed_caller =
-  Schemas_d380fb3b.Callable_tool_allowed_caller
+  Schemas_967c5751.Callable_tool_allowed_caller
 
-module File_input_detail = Schemas_d380fb3b.File_input_detail
-module Image_detail = Schemas_d380fb3b.Image_detail
+module File_input_detail = Schemas_967c5751.File_input_detail
+module Image_detail = Schemas_967c5751.Image_detail
 module Input_file_content_3 = Schemas_22fa738d.Input_file_content_3
 module Input_image_content_3 = Schemas_22fa738d.Input_image_content_3
 module Input_text_content_3 = Schemas_9d7f5e59.Input_text_content_3
 module Log_prob_properties = Schemas_realtime.Log_prob_properties
-module Mcp_list_tools_tool = Schemas_ca8b9548.Mcp_list_tools_tool
+module Mcp_list_tools_tool = Schemas_6e311004.Mcp_list_tools_tool
 module Mcp_tool_2 = Schemas_realtime.Mcp_tool_2
-module Mcp_tool_allowed_tools = Schemas_d380fb3b.Mcp_tool_allowed_tools
-module Mcp_tool_connector_id = Schemas_d380fb3b.Mcp_tool_connector_id
-module Mcp_tool_filter = Schemas_d380fb3b.Mcp_tool_filter
-module Mcp_tool_require_approval = Schemas_d380fb3b.Mcp_tool_require_approval
+module Mcp_tool_allowed_tools = Schemas_967c5751.Mcp_tool_allowed_tools
+module Mcp_tool_connector_id = Schemas_967c5751.Mcp_tool_connector_id
+module Mcp_tool_filter = Schemas_967c5751.Mcp_tool_filter
+module Mcp_tool_require_approval = Schemas_967c5751.Mcp_tool_require_approval
 
 module Mcp_tool_require_approval_mcp_tool_approval_filter =
-  Schemas_d380fb3b.Mcp_tool_require_approval_mcp_tool_approval_filter
+  Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_filter
 
 module Mcp_tool_require_approval_mcp_tool_approval_setting =
-  Schemas_d380fb3b.Mcp_tool_require_approval_mcp_tool_approval_setting
+  Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_setting
 
 module Noise_reduction_type = Schemas_realtime.Noise_reduction_type
 module Prompt = Schemas_22fa738d.Prompt
 
 module Prompt_cache_breakpoint_config =
-  Schemas_e77df4ef.Prompt_cache_breakpoint_config
+  Schemas_afa3a584.Prompt_cache_breakpoint_config
 
 module Prompt_cache_breakpoint_param_ttl =
-  Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl
+  Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl
 
 module Realtime_audio_formats = Schemas_realtime.Realtime_audio_formats
 

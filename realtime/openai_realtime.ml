@@ -24,7 +24,7 @@ let query_value s =
     s;
   Buffer.contents b
 
-let url ?(base_url = default_base_url) ~model () =
+let ws_url ~fn ?(base_url = default_base_url) path =
   let scheme, rest =
     match String.index_opt base_url ':' with
     | Some i ->
@@ -36,14 +36,20 @@ let url ?(base_url = default_base_url) ~model () =
     match scheme with
     | "https" -> "wss"
     | "http" -> "ws"
-    | _ -> invalid_arg ("Openai_realtime.url: not an HTTP URL: " ^ base_url)
+    | _ -> invalid_arg (fn ^ ": not an HTTP URL: " ^ base_url)
   in
   let rest =
     if String.ends_with ~suffix:"/" rest then
       String.sub rest 0 (String.length rest - 1)
     else rest
   in
-  scheme ^ rest ^ "/realtime?model=" ^ query_value model
+  scheme ^ rest ^ path
+
+let websocket_url = ws_url ~fn:"Openai_realtime.websocket_url"
+
+let url ?base_url ~model () =
+  ws_url ~fn:"Openai_realtime.url" ?base_url
+    ("/realtime?model=" ^ query_value model)
 
 let headers : R.auth -> _ = function
   | Token t -> [ ("Authorization", "Bearer " ^ t) ]

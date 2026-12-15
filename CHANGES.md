@@ -25,6 +25,16 @@ The first version.
 - `openai-api-realtime-lwt`, `Openai_realtime_lwt`: the same session with
   Lwt on Unix, over a TLS connection of `tls-lwt`, with the key and base
   URL of an `Openai_lwt` client.
+- `openai-api.live`, `Openai_live`: the events of a Live session
+  (GPT-Live, in alpha), of the sideband attached to one, and of the fork
+  of a stored one, generated from the specification's `LiveClientEvent`,
+  `LiveServerEvent` and their sideband and fork versions, to and from
+  the text of WebSocket messages, and the URLs of the three WebSockets.
+  The transports of `openai-api-realtime-eio` and
+  `openai-api-realtime-lwt` open them (`Live.connect`, `Live.attach`,
+  `Live.fork`), with the same `send`, `receive` and `close`; after
+  `session.closed`, a connection that ends without a WebSocket close
+  ends the session as a close does.
 - `openai-api-realtime-js`, `Openai_realtime_js`: the same session for
   js_of_ocaml and wasm_of_ocaml, with the `WebSocket` of a browser or of
   node, the key sent as a subprotocol, as OpenAI asks of browsers, which

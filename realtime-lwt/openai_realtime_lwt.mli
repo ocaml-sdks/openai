@@ -1,4 +1,4 @@
-(** A Realtime session over WebSocket, with Lwt on Unix.
+(** A Realtime or Live session over WebSocket, with Lwt on Unix.
 
     {!connect} opens a session with a model, with the credentials and the
     base URL of an [Openai_lwt] client; {!send} sends the client's events,
@@ -28,10 +28,17 @@
     A write to a connection that the server has closed raises the signal
     [SIGPIPE], which ends a program that does not handle it. A session
     therefore sets [SIGPIPE] to be ignored, when the program left it to
-    its default action, as Eio does. *)
+    its default action, as Eio does.
 
-type t
-(** A session: a WebSocket connection. *)
+    {!Live} opens the sessions of the Live API (GPT-Live) the same way,
+    and {!send}, {!receive} and {!close} work for them too. *)
+
+type ('c, 's) session
+(** A session whose client sends events of type ['c] and whose server
+    sends events of type ['s]: a WebSocket connection. *)
+
+type t = (Openai_realtime.client_event, Openai_realtime.server_event) session
+(** A Realtime session. *)
 
 val connect :
   ?authenticator:X509.Authenticator.t ->
@@ -67,11 +74,11 @@ val of_channels :
     [headers]. The session closes the channels when it ends. It fails as
     {!connect} does. *)
 
-val send : t -> Openai_realtime.client_event -> unit Lwt.t
+val send : ('c, 's) session -> 'c -> unit Lwt.t
 (** [send s e] sends the event [e]. Fails with [Openapi_runner.Error] as a
     [Transport] error when the session is closed. *)
 
-val receive : t -> Openai_realtime.server_event option Lwt.t
+val receive : ('c, 's) session -> 's option Lwt.t
 (** [receive s] is the next event from the server, or [None] once the
     session is closed. It answers the server's pings as it reads. Only one
     [receive] may wait at a time. An [error] event reports a problem of
@@ -81,14 +88,77 @@ val receive : t -> Openai_realtime.server_event option Lwt.t
     goes on; as a [Transport] error when the connection ends before
     either side closed the session, or breaks the protocol. *)
 
-val close : t -> unit Lwt.t
+val close : ('c, 's) session -> unit Lwt.t
 (** [close s] closes the session, then the connection. It waits for the
     server's answer, 5 seconds at most, and drops the events that come
     before it. When a {!receive} is waiting, that [receive] gets those
     events instead, then [None], and closes the connection. Fails with
     [Openapi_runner.Error] as a [Transport] error when the connection is
-    broken already. A session that ends otherwise, by the server or by a
-    broken connection, closes its connection too. *)
+    broken already, unless the server ended the session before. A
+    session that ends otherwise, by the server or by a broken connection,
+    closes its connection too. *)
+
+(** The Live API's sessions ({!Openai_live}): a voice conversation, the
+    sideband that watches and steers it, and the fork of a stored one.
+
+    The first event of a session, or of a fork, is [session.start], with
+    the model of the session, such as [gpt-live-1.1]; the server answers
+    [session.started], with the session's ID, after which the other
+    events may go. To end a session, send [session.close] and receive
+    until [session.closed], which holds its usage, then {!close}: after
+    [session.closed], {!receive} gives [None] even when the server ends
+    the connection without a WebSocket close. A wrong key is refused when
+    the connection opens, as a [Status] error. *)
+module Live : sig
+  type primary =
+    (Openai_live.Primary.client_event, Openai_live.Primary.server_event) session
+
+  type sideband =
+    ( Openai_live.Sideband.client_event,
+      Openai_live.Sideband.server_event )
+    session
+
+  type fork =
+    (Openai_live.Fork.client_event, Openai_live.Fork.server_event) session
+
+  val connect :
+    ?authenticator:X509.Authenticator.t ->
+    ?max_message:int ->
+    Openai_lwt.Client.t ->
+    primary Lwt.t
+  (** [connect client] opens a new session ({!Openai_live.Primary.url}),
+      as {!Openai_realtime_lwt.connect} does. *)
+
+  val attach :
+    ?authenticator:X509.Authenticator.t ->
+    ?max_message:int ->
+    ?graceful_close:bool ->
+    Openai_lwt.Client.t ->
+    session_id:string ->
+    sideband Lwt.t
+  (** [attach client ~session_id] opens a sideband attached to the session
+      [session_id] ({!Openai_live.Sideband.url}). It first gets the events
+      of the last 3 seconds again. *)
+
+  val fork :
+    ?authenticator:X509.Authenticator.t ->
+    ?max_message:int ->
+    Openai_lwt.Client.t ->
+    session_id:string ->
+    fork Lwt.t
+  (** [fork client ~session_id] opens a new session that starts from the
+      stored session [session_id] ({!Openai_live.Fork.url}). *)
+
+  val of_channels :
+    ?max_message:int ->
+    ?headers:(string * string) list ->
+    host:string ->
+    target:string ->
+    Lwt_io.input_channel * Lwt_io.output_channel ->
+    primary Lwt.t
+  (** [of_channels] is {!Openai_realtime_lwt.of_channels} for a Live
+      session. *)
+end
 
 (**/**)
 
@@ -98,6 +168,6 @@ module Private : sig
     include
       Cohttp.S.IO with type 'a t = 'a Lwt.t and type oc = Lwt_io.output_channel
 
-    val input : Lwt_io.input_channel -> ic
+    val input : ?name:string -> Lwt_io.input_channel -> ic
   end
 end

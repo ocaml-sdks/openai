@@ -527,7 +527,7 @@ module
   Create_eval_completions_run_data_source_input_messages_Template_template_item =
 struct
   type t =
-    | Easy_input_message of Schemas_0b35448c.Easy_input_message.t
+    | Easy_input_message of Schemas_c650895d.Easy_input_message.t
     | Eval_item of Schemas_c58f4be4.Eval_item.t
     | Other of Jsont.json
 
@@ -539,7 +539,7 @@ struct
           Openapi_runtime.Untagged.case
             (Openapi_runtime.Untagged.Object
                ([ "role"; "content"; "phase"; "type" ], [ "role"; "content" ]))
-            Schemas_0b35448c.Easy_input_message.jsont
+            Schemas_c650895d.Easy_input_message.jsont
             (fun x -> Easy_input_message x);
           Openapi_runtime.Untagged.case
             (Openapi_runtime.Untagged.Object
@@ -551,7 +551,7 @@ struct
     let enc = function
       | Easy_input_message x ->
           Openapi_runtime.Untagged.encode
-            Schemas_0b35448c.Easy_input_message.jsont x
+            Schemas_c650895d.Easy_input_message.jsont x
       | Eval_item x ->
           Openapi_runtime.Untagged.encode Schemas_c58f4be4.Eval_item.jsont x
       | Other j -> j
@@ -736,7 +736,7 @@ end
 
 module Create_eval_completions_run_data_source_sampling_params = struct
   type t = {
-    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
     temperature : float option;
     max_completion_tokens : int option;
     top_p : float option;
@@ -769,7 +769,7 @@ module Create_eval_completions_run_data_source_sampling_params = struct
           tools;
         })
     |> Jsont.Object.mem "reasoning_effort"
-         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_4e8922b2.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning_effort)
     |> Jsont.Object.mem "temperature" (Jsont.option Jsont.number)
@@ -1119,12 +1119,12 @@ end
 
 module Create_eval_responses_run_data_source_sampling_params = struct
   type t = {
-    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
     temperature : float option;
     max_completion_tokens : int option;
     top_p : float option;
     seed : int option;
-    tools : Schemas_0b35448c.Tool.t list option;
+    tools : Schemas_c650895d.Tool.t list option;
     text : Create_eval_responses_run_data_source_sampling_params_text.t option;
   }
 
@@ -1150,7 +1150,7 @@ module Create_eval_responses_run_data_source_sampling_params = struct
           text;
         })
     |> Jsont.Object.mem "reasoning_effort"
-         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_4e8922b2.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning_effort)
     |> Jsont.Object.mem "temperature" (Jsont.option Jsont.number)
@@ -1166,7 +1166,7 @@ module Create_eval_responses_run_data_source_sampling_params = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.seed)
     |> Jsont.Object.mem "tools"
-         (Jsont.option (Jsont.list Schemas_0b35448c.Tool.jsont))
+         (Jsont.option (Jsont.list Schemas_c650895d.Tool.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.tools)
     |> Jsont.Object.mem "text"
@@ -1196,7 +1196,7 @@ module Eval_responses_source = struct
     instructions_search : string option option;
     created_after : int option option;
     created_before : int option option;
-    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
     temperature : float option option;
     top_p : float option option;
     users : string list option option;
@@ -1246,7 +1246,7 @@ module Eval_responses_source = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.created_before)
     |> Jsont.Object.mem "reasoning_effort"
-         (Openapi_runtime.nullable Schemas_9c3a34cc.Reasoning_effort.jsont)
+         (Openapi_runtime.nullable Schemas_4e8922b2.Reasoning_effort.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.reasoning_effort)
     |> Jsont.Object.mem "temperature" (Openapi_runtime.nullable Jsont.number)

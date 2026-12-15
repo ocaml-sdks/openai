@@ -28,7 +28,7 @@ module Input_image_content_2 : sig
         (** The ID of the file to be sent to the model.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
-    detail : Schemas_d380fb3b.Image_detail.t;
+    detail : Schemas_967c5751.Image_detail.t;
         (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
   }
 
@@ -38,7 +38,7 @@ module Input_image_content_2 : sig
   val make :
     ?image_url:string ->
     ?file_id:string ->
-    detail:Schemas_d380fb3b.Image_detail.t ->
+    detail:Schemas_967c5751.Image_detail.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -59,7 +59,7 @@ module Input_file_content_2 : sig
         (** The content of the file to be sent to the model. *)
     file_url : string option;
         (** The URL of the file to be sent to the model. *)
-    detail : Schemas_d380fb3b.File_input_detail.t option;
+    detail : Schemas_967c5751.File_input_detail.t option;
         (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
   }
 
@@ -71,7 +71,7 @@ module Input_file_content_2 : sig
     ?filename:string ->
     ?file_data:string ->
     ?file_url:string ->
-    ?detail:Schemas_d380fb3b.File_input_detail.t ->
+    ?detail:Schemas_967c5751.File_input_detail.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -142,7 +142,7 @@ Always ["function"]: [make] sets it. *)
     defer_loading : bool option;
         (** Whether this function is deferred and loaded via tool search. *)
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
         (** The tool invocation context(s).
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
@@ -159,7 +159,7 @@ Always ["function"]: [make] sets it. *)
     ?output_schema:Jsont.json Openapi_runtime.String_map.t ->
     ?strict:bool ->
     ?defer_loading:bool ->
-    ?allowed_callers:Schemas_d380fb3b.Callable_tool_allowed_caller.t list ->
+    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -232,9 +232,9 @@ end
 @canonical Openai_api.Filters *)
 module Filters : sig
   type t =
-    | Comparison_filter of Schemas_5c0614ab.Comparison_filter.t
+    | Comparison_filter of Schemas_fa8a5370.Comparison_filter.t
         (** A filter used to compare a specified attribute key to a given value using a defined comparison operation. *)
-    | Compound_filter of Schemas_5c0614ab.Compound_filter.t
+    | Compound_filter of Schemas_fa8a5370.Compound_filter.t
         (** Combine multiple filters using [and] or [or]. *)
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
@@ -491,7 +491,7 @@ Always ["mcp"]: [make] sets it. *)
         (** A label for this MCP server, used to identify it in tool calls. *)
     server_url : string option;
         (** The URL for the MCP server. One of [server_url], [connector_id], or [tunnel_id] must be provided. *)
-    connector_id : Schemas_d380fb3b.Mcp_tool_connector_id.t option;
+    connector_id : Schemas_967c5751.Mcp_tool_connector_id.t option;
         (** Identifier for service connectors, like those available in ChatGPT. One of [server_url], [connector_id], or [tunnel_id] must be provided. Learn more about service connectors {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp#connectors} here}.
 
 This field is deprecated for models released after September 1, 2026. Use [server_url] to connect to a remote MCP server, or [tunnel_id] to connect through a Secure MCP Tunnel.
@@ -519,17 +519,17 @@ Currently supported [connector_id] values are:
         (** Optional HTTP headers to send to the MCP server. Use for authentication or other purposes.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with headers = Some None }]. *)
-    allowed_tools : Schemas_d380fb3b.Mcp_tool_allowed_tools.t option option;
+    allowed_tools : Schemas_967c5751.Mcp_tool_allowed_tools.t option option;
         (** List of allowed tool names or a filter object.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_tools = Some None }]. *)
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
         (** The tool invocation context(s).
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
     require_approval :
-      Schemas_d380fb3b.Mcp_tool_require_approval.t option option;
+      Schemas_967c5751.Mcp_tool_require_approval.t option option;
         (** Specify which of the MCP server's tools require approval.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with require_approval = Some None }]. *)
@@ -543,14 +543,14 @@ Currently supported [connector_id] values are:
   val make :
     server_label:string ->
     ?server_url:string ->
-    ?connector_id:Schemas_d380fb3b.Mcp_tool_connector_id.t ->
+    ?connector_id:Schemas_967c5751.Mcp_tool_connector_id.t ->
     ?tunnel_id:string ->
     ?authorization:string ->
     ?server_description:string ->
     ?headers:string Openapi_runtime.String_map.t ->
-    ?allowed_tools:Schemas_d380fb3b.Mcp_tool_allowed_tools.t ->
-    ?allowed_callers:Schemas_d380fb3b.Callable_tool_allowed_caller.t list ->
-    ?require_approval:Schemas_d380fb3b.Mcp_tool_require_approval.t ->
+    ?allowed_tools:Schemas_967c5751.Mcp_tool_allowed_tools.t ->
+    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
+    ?require_approval:Schemas_967c5751.Mcp_tool_require_approval.t ->
     ?defer_loading:bool ->
     unit ->
     t
@@ -584,7 +584,7 @@ end
 module Container_auto_param_network_policy : sig
   type case =
     | Disabled
-    | Allowlist of Schemas_b1dfc20b.Container_network_policy_allowlist_param.t
+    | Allowlist of Schemas_40eb34e3.Container_network_policy_allowlist_param.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
             object's members other than the common ones, [type] included. *)
@@ -654,7 +654,7 @@ Always ["code_interpreter"]: [make] sets it. *)
     container : Code_interpreter_tool_container.t;
         (** The code interpreter container. Can be a container ID or an object that specifies uploaded file IDs to make available to your code, along with an optional [memory_limit] setting. *)
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
         (** The tool invocation context(s).
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
@@ -665,7 +665,7 @@ Always ["code_interpreter"]: [make] sets it. *)
 
   val make :
     container:Code_interpreter_tool_container.t ->
-    ?allowed_callers:Schemas_d380fb3b.Callable_tool_allowed_caller.t list ->
+    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -831,7 +831,7 @@ Always ["image_generation"]: [make] sets it. *)
         (** Number of GIF frames. Requires [output_format] to be [gif]. Default: 9. *)
     frame_duration_ms : int option;
         (** Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires [output_format] to be [gif]. Default: 200. *)
-    svg : Schemas_3e53dd15.Svg_param.t option;
+    svg : Schemas_c489fd2c.Svg_param.t option;
         (** SVG author model settings. Requires [output_format] to be [svg]. When SVG model selection is enabled, omitting this object uses the outer response model. Otherwise, the default SVG author is used and explicit model overrides are unavailable. *)
     output_compression : int option;
         (** Compression level for the output image. Default: 100. *)
@@ -839,7 +839,7 @@ Always ["image_generation"]: [make] sets it. *)
         (** Moderation level for the generated image. Default: [auto]. *)
     background : Image_gen_tool_background.t option;
         (** Set the background of the generated image. One of [transparent], [opaque], or [auto]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, support [opaque] and [transparent] backgrounds. Transparent backgrounds are available for supported GPT Image models. For [gpt-image-2] and [gpt-image-2-2026-04-21], this support is in preview. When using [transparent], set the output format to [png] or [webp]. Default: [auto]. *)
-    input_fidelity : Schemas_3e53dd15.Input_fidelity.t option option;
+    input_fidelity : Schemas_c489fd2c.Input_fidelity.t option option;
         (** Control how much effort the model will exert to match the style and features, especially facial features, of input images. Supports [high] and [low] on [gpt-image-1.5]; [gpt-image-1-mini] supports only [low]. For [gpt-image-2], omit this parameter. Defaults to [low] on supported models.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with input_fidelity = Some None }]. *)
@@ -862,11 +862,11 @@ Always ["image_generation"]: [make] sets it. *)
     ?output_format:Image_gen_tool_output_format.t ->
     ?frame_count:int ->
     ?frame_duration_ms:int ->
-    ?svg:Schemas_3e53dd15.Svg_param.t ->
+    ?svg:Schemas_c489fd2c.Svg_param.t ->
     ?output_compression:int ->
     ?moderation:Image_gen_tool_moderation.t ->
     ?background:Image_gen_tool_background.t ->
-    ?input_fidelity:Schemas_3e53dd15.Input_fidelity.t ->
+    ?input_fidelity:Schemas_c489fd2c.Input_fidelity.t ->
     ?input_image_mask:Image_gen_tool_input_image_mask.t ->
     ?partial_images:int ->
     ?action:Image_gen_action_enum.t ->
@@ -888,7 +888,7 @@ module Container_auto_param : sig
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with memory_limit = Some None }]. *)
     network_policy : Container_auto_param_network_policy.t option;
         (** Network access policy for the container. *)
-    skills : Schemas_b1dfc20b.Container_auto_param_skills_item.t list option;
+    skills : Schemas_40eb34e3.Container_auto_param_skills_item.t list option;
         (** An optional list of skills referenced by id or inline data. Across all inline skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text must total at most 70,254,592 characters, including line breaks. Skill references do not count toward these limits. *)
   }
 
@@ -899,7 +899,7 @@ module Container_auto_param : sig
     ?file_ids:string list ->
     ?memory_limit:Container_memory_limit.t ->
     ?network_policy:Container_auto_param_network_policy.t ->
-    ?skills:Schemas_b1dfc20b.Container_auto_param_skills_item.t list ->
+    ?skills:Schemas_40eb34e3.Container_auto_param_skills_item.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -988,7 +988,7 @@ Always ["shell"]: [make] sets it. *)
     environment : Function_shell_tool_param_environment.t option option;
         (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with environment = Some None }]. *)
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
         (** The tool invocation context(s).
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
@@ -999,7 +999,7 @@ Always ["shell"]: [make] sets it. *)
 
   val make :
     ?environment:Function_shell_tool_param_environment.t ->
-    ?allowed_callers:Schemas_d380fb3b.Callable_tool_allowed_caller.t list ->
+    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1081,7 +1081,7 @@ Always ["custom"]: [make] sets it. *)
     defer_loading : bool option;
         (** Whether this tool should be deferred and discovered via tool search. *)
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
         (** The tool invocation context(s).
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
@@ -1096,7 +1096,7 @@ Always ["custom"]: [make] sets it. *)
     ?description:string ->
     ?format:Custom_tool_param_format.t ->
     ?defer_loading:bool ->
-    ?allowed_callers:Schemas_d380fb3b.Callable_tool_allowed_caller.t list ->
+    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1193,7 +1193,7 @@ module Namespace_tool_param_tools_item : sig
     async : bool option;
         (** Whether the tool response can be returned asynchronously versus immediately returned on next response creation. *)
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
         (** The tool invocation context(s).
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
@@ -1205,7 +1205,7 @@ module Namespace_tool_param_tools_item : sig
 
   val make :
     ?async:bool ->
-    ?allowed_callers:Schemas_d380fb3b.Callable_tool_allowed_caller.t list ->
+    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
     type_:case ->
     unit ->
     t
@@ -1413,7 +1413,7 @@ module Apply_patch_tool_param : sig
 
 Always ["apply_patch"]: [make] sets it. *)
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
         (** The tool invocation context(s).
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
@@ -1423,7 +1423,7 @@ Always ["apply_patch"]: [make] sets it. *)
   (** JSON codec. *)
 
   val make :
-    ?allowed_callers:Schemas_d380fb3b.Callable_tool_allowed_caller.t list ->
+    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1513,7 +1513,7 @@ module Input_content : sig
 
   type t = {
     prompt_cache_breakpoint :
-      Schemas_e77df4ef.Prompt_cache_breakpoint_config.t option;
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
         (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
     type_ : case;  (** The member [type] selects the case. *)
   }
@@ -1522,7 +1522,7 @@ module Input_content : sig
   (** JSON codec. *)
 
   val make :
-    ?prompt_cache_breakpoint:Schemas_e77df4ef.Prompt_cache_breakpoint_config.t ->
+    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
     type_:case ->
     unit ->
     t
@@ -1567,7 +1567,7 @@ end
 @canonical Openai_api.Easy_input_message *)
 module Easy_input_message : sig
   type t = {
-    role : Schemas_de8a7aeb.Eval_item_role.t;
+    role : Schemas_7db32bfe.Eval_item_role.t;
         (** The role of the message input. One of [user], [assistant], [system], or [developer]. *)
     content : Easy_input_message_content.t;
         (** Text, image, or audio input to the model, used to generate a response. Can also contain previous assistant responses. *)
@@ -1583,7 +1583,7 @@ module Easy_input_message : sig
   (** JSON codec. *)
 
   val make :
-    role:Schemas_de8a7aeb.Eval_item_role.t ->
+    role:Schemas_7db32bfe.Eval_item_role.t ->
     content:Easy_input_message_content.t ->
     ?phase:Message_phase.t ->
     ?type_:string ->

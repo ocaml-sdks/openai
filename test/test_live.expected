@@ -1,0 +1,11 @@
+primary: 29 server events
+primary: 15 client events
+sideband: 27 server events
+sideband: 14 client events
+fork: 15 client events
+0 failures
+== URLs
+wss://api.openai.com/v1/live/sessions
+wss://api.openai.com/v1/live/sessions/live_123/attach
+wss://api.openai.com/v1/live/sessions/live_123/attach?graceful_close=true
+ws://localhost:8080/v1/live/sessions/live%201%2F2/fork

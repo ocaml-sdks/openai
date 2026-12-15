@@ -32,3 +32,15 @@
   client: send: transport error
   client: close: transport error
   client: receive: None
+== a Live session
+  server: GET /v1/live/sessions, host api.openai.com, upgrade websocket, version 13, authorization Bearer sk-test
+  server: text {"type":"session.start","event_id":"evt_start_001","session":{"model":"gpt-live-1.1","audio":{"format":{"type":"audio/pcm","rate":24000},"output":{"voice":"marin"}},"delegation":{"type":"client"}}}
+  client: session.started: live_abc123
+  client: transcript delta "Hello"
+  server: text {"type":"session.close","event_id":"evt_close_001"}
+  client: session.closed: close_requested, 45 seconds
+  client: closed
+  client: close: ok
+== a Live session with a wrong key
+  server: GET /v1/live/sessions, host api.openai.com, upgrade websocket, version 13, authorization -
+  client: error: HTTP 401, invalid_request_error, code invalid_api_key: Incorrect API key provided

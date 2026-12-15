@@ -22,12 +22,12 @@ module Complexity = struct
 end
 
 module Svg_reasoning = struct
-  type t = { effort : Schemas_3e53dd15.Reasoning_effort_enum.t option option }
+  type t = { effort : Schemas_c489fd2c.Reasoning_effort_enum.t option option }
 
   let jsont =
     Jsont.Object.map ~kind:"Svg_reasoning" (fun effort -> { effort })
     |> Jsont.Object.mem "effort"
-         (Openapi_runtime.nullable Schemas_3e53dd15.Reasoning_effort_enum.jsont)
+         (Openapi_runtime.nullable Schemas_c489fd2c.Reasoning_effort_enum.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.effort)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -444,7 +444,7 @@ module Edit_image_body_json_param = struct
     safety_identifier : string option option;
     user : string option;
     output_format : Images_api_output_format.t option option;
-    svg : Schemas_3e53dd15.Svg_param.t option option;
+    svg : Schemas_c489fd2c.Svg_param.t option option;
     output_compression : int option option;
     moderation : Edit_image_body_json_param_moderation.t option option;
     background : Edit_image_body_json_param_background.t option option;
@@ -551,7 +551,7 @@ module Edit_image_body_json_param = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.output_format)
     |> Jsont.Object.mem "svg"
-         (Openapi_runtime.nullable Schemas_3e53dd15.Svg_param.jsont)
+         (Openapi_runtime.nullable Schemas_c489fd2c.Svg_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.svg)
     |> Jsont.Object.mem "output_compression"
@@ -1347,7 +1347,7 @@ module Images_response = struct
     size : string option;
     quality : Images_response_quality.t option;
     usage : Image_gen_usage.t option;
-    svg_usage : Schemas_fa5883f2.Svg_usage.t option;
+    svg_usage : Schemas_f8064b1a.Svg_usage.t option;
   }
 
   let jsont =
@@ -1406,7 +1406,7 @@ module Images_response = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.usage)
     |> Jsont.Object.mem "svg_usage"
-         (Jsont.option Schemas_fa5883f2.Svg_usage.jsont)
+         (Jsont.option Schemas_f8064b1a.Svg_usage.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.svg_usage)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

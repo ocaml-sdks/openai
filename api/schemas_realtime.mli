@@ -414,7 +414,7 @@ module Realtime_mcp_list_tools : sig
 Always ["mcp_list_tools"]: [make] sets it. *)
     id : string option;  (** The unique ID of the list. *)
     server_label : string;  (** The label of the MCP server. *)
-    tools : Schemas_ca8b9548.Mcp_list_tools_tool.t list;
+    tools : Schemas_6e311004.Mcp_list_tools_tool.t list;
         (** The tools available on the server. *)
   }
 
@@ -424,7 +424,7 @@ Always ["mcp_list_tools"]: [make] sets it. *)
   val make :
     ?id:string ->
     server_label:string ->
-    tools:Schemas_ca8b9548.Mcp_list_tools_tool.t list ->
+    tools:Schemas_6e311004.Mcp_list_tools_tool.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -867,7 +867,7 @@ module Mcp_tool_2 : sig
         (** A label for this MCP server, used to identify it in tool calls. *)
     server_url : string option;
         (** The URL for the MCP server. One of [server_url], [connector_id], or [tunnel_id] must be provided. *)
-    connector_id : Schemas_d380fb3b.Mcp_tool_connector_id.t option;
+    connector_id : Schemas_967c5751.Mcp_tool_connector_id.t option;
         (** Identifier for service connectors, like those available in ChatGPT. One of [server_url], [connector_id], or [tunnel_id] must be provided. Learn more about service connectors {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp#connectors} here}.
 
 This field is deprecated for models released after September 1, 2026. Use [server_url] to connect to a remote MCP server, or [tunnel_id] to connect through a Secure MCP Tunnel.
@@ -895,17 +895,17 @@ Currently supported [connector_id] values are:
         (** Optional HTTP headers to send to the MCP server. Use for authentication or other purposes.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with headers = Some None }]. *)
-    allowed_tools : Schemas_d380fb3b.Mcp_tool_allowed_tools.t option option;
+    allowed_tools : Schemas_967c5751.Mcp_tool_allowed_tools.t option option;
         (** List of allowed tool names or a filter object.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_tools = Some None }]. *)
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
         (** The tool invocation context(s).
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
     require_approval :
-      Schemas_d380fb3b.Mcp_tool_require_approval.t option option;
+      Schemas_967c5751.Mcp_tool_require_approval.t option option;
         (** Specify which of the MCP server's tools require approval.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with require_approval = Some None }]. *)
@@ -919,14 +919,14 @@ Currently supported [connector_id] values are:
   val make :
     server_label:string ->
     ?server_url:string ->
-    ?connector_id:Schemas_d380fb3b.Mcp_tool_connector_id.t ->
+    ?connector_id:Schemas_967c5751.Mcp_tool_connector_id.t ->
     ?tunnel_id:string ->
     ?authorization:string ->
     ?server_description:string ->
     ?headers:string Openapi_runtime.String_map.t ->
-    ?allowed_tools:Schemas_d380fb3b.Mcp_tool_allowed_tools.t ->
-    ?allowed_callers:Schemas_d380fb3b.Callable_tool_allowed_caller.t list ->
-    ?require_approval:Schemas_d380fb3b.Mcp_tool_require_approval.t ->
+    ?allowed_tools:Schemas_967c5751.Mcp_tool_allowed_tools.t ->
+    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
+    ?require_approval:Schemas_967c5751.Mcp_tool_require_approval.t ->
     ?defer_loading:bool ->
     unit ->
     t

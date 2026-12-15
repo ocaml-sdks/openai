@@ -31,7 +31,7 @@ module Chat_completion_request_message_content_part_text : sig
 Always ["text"]: [make] sets it. *)
     text : string;  (** The text content. *)
     prompt_cache_breakpoint :
-      Schemas_74afb11f.Prompt_cache_breakpoint_param.t option;
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
         (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
   }
 
@@ -40,7 +40,7 @@ Always ["text"]: [make] sets it. *)
 
   val make :
     text:string ->
-    ?prompt_cache_breakpoint:Schemas_74afb11f.Prompt_cache_breakpoint_param.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -96,7 +96,7 @@ module Chat_completion_request_system_message_content_part : sig
   type t = {
     text : string;  (** The text content. *)
     prompt_cache_breakpoint :
-      Schemas_74afb11f.Prompt_cache_breakpoint_param.t option;
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
         (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
     type_ : case;  (** The member [type] selects the case. *)
   }
@@ -106,7 +106,7 @@ module Chat_completion_request_system_message_content_part : sig
 
   val make :
     text:string ->
-    ?prompt_cache_breakpoint:Schemas_74afb11f.Prompt_cache_breakpoint_param.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
     type_:case ->
     unit ->
     t
@@ -337,7 +337,7 @@ module Chat_completion_request_user_message_content_part : sig
 
   type t = {
     prompt_cache_breakpoint :
-      Schemas_74afb11f.Prompt_cache_breakpoint_param.t option;
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
         (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
     type_ : case;  (** The member [type] selects the case. *)
   }
@@ -346,7 +346,7 @@ module Chat_completion_request_user_message_content_part : sig
   (** JSON codec. *)
 
   val make :
-    ?prompt_cache_breakpoint:Schemas_74afb11f.Prompt_cache_breakpoint_param.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
     type_:case ->
     unit ->
     t
@@ -397,7 +397,7 @@ module Chat_completion_request_message_content_part_text_3 : sig
   type t = {
     text : string;  (** The text content. *)
     prompt_cache_breakpoint :
-      Schemas_74afb11f.Prompt_cache_breakpoint_param.t option;
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
         (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
   }
 
@@ -406,7 +406,7 @@ module Chat_completion_request_message_content_part_text_3 : sig
 
   val make :
     text:string ->
-    ?prompt_cache_breakpoint:Schemas_74afb11f.Prompt_cache_breakpoint_param.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -643,7 +643,7 @@ module Chat_completion_request_tool_message_content_part : sig
   type t = {
     text : string;  (** The text content. *)
     prompt_cache_breakpoint :
-      Schemas_74afb11f.Prompt_cache_breakpoint_param.t option;
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
         (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
     type_ : case;  (** The member [type] selects the case. *)
   }
@@ -653,7 +653,7 @@ module Chat_completion_request_tool_message_content_part : sig
 
   val make :
     text:string ->
-    ?prompt_cache_breakpoint:Schemas_74afb11f.Prompt_cache_breakpoint_param.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
     type_:case ->
     unit ->
     t
@@ -1464,7 +1464,7 @@ The [gpt-4o-audio-preview] model can also be used to {{:https://developers.opena
         (** Constrains the verbosity of the model's response. Lower values will result in more concise responses, while higher values will result in more verbose responses. Currently supported values are [low], [medium], and [high]. The default is [medium].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with verbosity = Some None }]. *)
-    reasoning_effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
+    reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
         (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning_effort = Some None }]. *)
@@ -1600,7 +1600,7 @@ A list of functions the model may generate JSON inputs for.
     ?service_tier:Service_tier.t ->
     ?modalities:Schemas_2e9eb20a.Response_modalities_item.t list ->
     ?verbosity:Schemas_9e5aebac.Verbosity.t ->
-    ?reasoning_effort:Schemas_9c3a34cc.Reasoning_effort.t ->
+    ?reasoning_effort:Schemas_4e8922b2.Reasoning_effort.t ->
     ?max_completion_tokens:int ->
     ?frequency_penalty:float ->
     ?presence_penalty:float ->

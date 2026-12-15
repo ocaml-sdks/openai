@@ -18,7 +18,7 @@ module Input_image_content_2 = struct
   type t = {
     image_url : string option option;
     file_id : string option option;
-    detail : Schemas_d380fb3b.Image_detail.t;
+    detail : Schemas_967c5751.Image_detail.t;
   }
 
   let jsont =
@@ -30,7 +30,7 @@ module Input_image_content_2 = struct
     |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.file_id)
-    |> Jsont.Object.mem "detail" Schemas_d380fb3b.Image_detail.jsont
+    |> Jsont.Object.mem "detail" Schemas_967c5751.Image_detail.jsont
          ~enc:(fun (r : t) -> r.detail)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
@@ -48,7 +48,7 @@ module Input_file_content_2 = struct
     filename : string option;
     file_data : string option;
     file_url : string option;
-    detail : Schemas_d380fb3b.File_input_detail.t option;
+    detail : Schemas_967c5751.File_input_detail.t option;
   }
 
   let jsont =
@@ -68,7 +68,7 @@ module Input_file_content_2 = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.file_url)
     |> Jsont.Object.mem "detail"
-         (Jsont.option Schemas_d380fb3b.File_input_detail.jsont)
+         (Jsont.option Schemas_967c5751.File_input_detail.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.detail)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -132,7 +132,7 @@ module Function_tool = struct
     strict : bool option;
     defer_loading : bool option;
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
   }
 
   let jsont =
@@ -184,7 +184,7 @@ module Function_tool = struct
          ~enc:(fun (r : t) -> r.defer_loading)
     |> Jsont.Object.mem "allowed_callers"
          (Openapi_runtime.nullable
-            (Jsont.list Schemas_d380fb3b.Callable_tool_allowed_caller.jsont))
+            (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.allowed_callers)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -267,8 +267,8 @@ end
 
 module Filters = struct
   type t =
-    | Comparison_filter of Schemas_5c0614ab.Comparison_filter.t
-    | Compound_filter of Schemas_5c0614ab.Compound_filter.t
+    | Comparison_filter of Schemas_fa8a5370.Comparison_filter.t
+    | Compound_filter of Schemas_fa8a5370.Compound_filter.t
     | Other of Jsont.json
 
   let jsont =
@@ -279,21 +279,21 @@ module Filters = struct
           Openapi_runtime.Untagged.case
             (Openapi_runtime.Untagged.Object
                ([ "type"; "key"; "value" ], [ "type"; "key"; "value" ]))
-            Schemas_5c0614ab.Comparison_filter.jsont
+            Schemas_fa8a5370.Comparison_filter.jsont
             (fun x -> Comparison_filter x);
           Openapi_runtime.Untagged.case
             (Openapi_runtime.Untagged.Object
                ([ "type"; "filters" ], [ "type"; "filters" ]))
-            Schemas_5c0614ab.Compound_filter.jsont
+            Schemas_fa8a5370.Compound_filter.jsont
             (fun x -> Compound_filter x);
         ]
     in
     let enc = function
       | Comparison_filter x ->
           Openapi_runtime.Untagged.encode
-            Schemas_5c0614ab.Comparison_filter.jsont x
+            Schemas_fa8a5370.Comparison_filter.jsont x
       | Compound_filter x ->
-          Openapi_runtime.Untagged.encode Schemas_5c0614ab.Compound_filter.jsont
+          Openapi_runtime.Untagged.encode Schemas_fa8a5370.Compound_filter.jsont
             x
       | Other j -> j
     in
@@ -557,16 +557,16 @@ module Mcp_tool = struct
     type_ : string;
     server_label : string;
     server_url : string option;
-    connector_id : Schemas_d380fb3b.Mcp_tool_connector_id.t option;
+    connector_id : Schemas_967c5751.Mcp_tool_connector_id.t option;
     tunnel_id : string option;
     authorization : string option;
     server_description : string option;
     headers : string Openapi_runtime.String_map.t option option;
-    allowed_tools : Schemas_d380fb3b.Mcp_tool_allowed_tools.t option option;
+    allowed_tools : Schemas_967c5751.Mcp_tool_allowed_tools.t option option;
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
     require_approval :
-      Schemas_d380fb3b.Mcp_tool_require_approval.t option option;
+      Schemas_967c5751.Mcp_tool_require_approval.t option option;
     defer_loading : bool option;
   }
 
@@ -608,7 +608,7 @@ module Mcp_tool = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.server_url)
     |> Jsont.Object.mem "connector_id"
-         (Jsont.option Schemas_d380fb3b.Mcp_tool_connector_id.jsont)
+         (Jsont.option Schemas_967c5751.Mcp_tool_connector_id.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.connector_id)
     |> Jsont.Object.mem "tunnel_id" (Jsont.option Jsont.string)
@@ -625,17 +625,17 @@ module Mcp_tool = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.headers)
     |> Jsont.Object.mem "allowed_tools"
-         (Openapi_runtime.nullable Schemas_d380fb3b.Mcp_tool_allowed_tools.jsont)
+         (Openapi_runtime.nullable Schemas_967c5751.Mcp_tool_allowed_tools.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.allowed_tools)
     |> Jsont.Object.mem "allowed_callers"
          (Openapi_runtime.nullable
-            (Jsont.list Schemas_d380fb3b.Callable_tool_allowed_caller.jsont))
+            (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.allowed_callers)
     |> Jsont.Object.mem "require_approval"
          (Openapi_runtime.nullable
-            Schemas_d380fb3b.Mcp_tool_require_approval.jsont)
+            Schemas_967c5751.Mcp_tool_require_approval.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.require_approval)
     |> Jsont.Object.mem "defer_loading" (Jsont.option Jsont.bool)
@@ -687,7 +687,7 @@ end
 module Container_auto_param_network_policy = struct
   type case =
     | Disabled
-    | Allowlist of Schemas_b1dfc20b.Container_network_policy_allowlist_param.t
+    | Allowlist of Schemas_40eb34e3.Container_network_policy_allowlist_param.t
     | Other of Jsont.json
 
   type t = { type_ : case }
@@ -704,7 +704,7 @@ module Container_auto_param_network_policy = struct
     in
     let case_Allowlist =
       Jsont.Object.Case.map (Stdlib.Option.Some "allowlist")
-        Schemas_b1dfc20b.Container_network_policy_allowlist_param.jsont
+        Schemas_40eb34e3.Container_network_policy_allowlist_param.jsont
         ~dec:(fun x -> Allowlist x)
     in
     let case_other =
@@ -806,7 +806,7 @@ module Code_interpreter_tool = struct
     type_ : string;
     container : Code_interpreter_tool_container.t;
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
   }
 
   let jsont =
@@ -819,7 +819,7 @@ module Code_interpreter_tool = struct
          ~enc:(fun (r : t) -> r.container)
     |> Jsont.Object.mem "allowed_callers"
          (Openapi_runtime.nullable
-            (Jsont.list Schemas_d380fb3b.Callable_tool_allowed_caller.jsont))
+            (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.allowed_callers)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -973,11 +973,11 @@ module Image_gen_tool = struct
     output_format : Image_gen_tool_output_format.t option;
     frame_count : int option;
     frame_duration_ms : int option;
-    svg : Schemas_3e53dd15.Svg_param.t option;
+    svg : Schemas_c489fd2c.Svg_param.t option;
     output_compression : int option;
     moderation : Image_gen_tool_moderation.t option;
     background : Image_gen_tool_background.t option;
-    input_fidelity : Schemas_3e53dd15.Input_fidelity.t option option;
+    input_fidelity : Schemas_c489fd2c.Input_fidelity.t option option;
     input_image_mask : Image_gen_tool_input_image_mask.t option;
     partial_images : int option;
     action : Image_gen_action_enum.t option;
@@ -1046,7 +1046,7 @@ module Image_gen_tool = struct
     |> Jsont.Object.mem "frame_duration_ms" (Jsont.option Jsont.int)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.frame_duration_ms)
-    |> Jsont.Object.mem "svg" (Jsont.option Schemas_3e53dd15.Svg_param.jsont)
+    |> Jsont.Object.mem "svg" (Jsont.option Schemas_c489fd2c.Svg_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.svg)
     |> Jsont.Object.mem "output_compression" (Jsont.option Jsont.int)
@@ -1061,7 +1061,7 @@ module Image_gen_tool = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.background)
     |> Jsont.Object.mem "input_fidelity"
-         (Openapi_runtime.nullable Schemas_3e53dd15.Input_fidelity.jsont)
+         (Openapi_runtime.nullable Schemas_c489fd2c.Input_fidelity.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.input_fidelity)
     |> Jsont.Object.mem "input_image_mask"
@@ -1104,7 +1104,7 @@ module Container_auto_param = struct
     file_ids : string list option;
     memory_limit : Container_memory_limit.t option option;
     network_policy : Container_auto_param_network_policy.t option;
-    skills : Schemas_b1dfc20b.Container_auto_param_skills_item.t list option;
+    skills : Schemas_40eb34e3.Container_auto_param_skills_item.t list option;
   }
 
   let jsont =
@@ -1125,7 +1125,7 @@ module Container_auto_param = struct
          ~enc:(fun (r : t) -> r.network_policy)
     |> Jsont.Object.mem "skills"
          (Jsont.option
-            (Jsont.list Schemas_b1dfc20b.Container_auto_param_skills_item.jsont))
+            (Jsont.list Schemas_40eb34e3.Container_auto_param_skills_item.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.skills)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -1246,7 +1246,7 @@ module Function_shell_tool_param = struct
     type_ : string;
     environment : Function_shell_tool_param_environment.t option option;
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
   }
 
   let jsont =
@@ -1261,7 +1261,7 @@ module Function_shell_tool_param = struct
          ~enc:(fun (r : t) -> r.environment)
     |> Jsont.Object.mem "allowed_callers"
          (Openapi_runtime.nullable
-            (Jsont.list Schemas_d380fb3b.Callable_tool_allowed_caller.jsont))
+            (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.allowed_callers)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -1355,7 +1355,7 @@ module Custom_tool_param = struct
     format : Custom_tool_param_format.t option;
     defer_loading : bool option;
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
   }
 
   let jsont =
@@ -1388,7 +1388,7 @@ module Custom_tool_param = struct
          ~enc:(fun (r : t) -> r.defer_loading)
     |> Jsont.Object.mem "allowed_callers"
          (Openapi_runtime.nullable
-            (Jsont.list Schemas_d380fb3b.Callable_tool_allowed_caller.jsont))
+            (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.allowed_callers)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -1497,7 +1497,7 @@ module Namespace_tool_param_tools_item = struct
   type t = {
     async : bool option;
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
     type_ : case;
   }
 
@@ -1527,7 +1527,7 @@ module Namespace_tool_param_tools_item = struct
          ~enc:(fun (r : t) -> r.async)
     |> Jsont.Object.mem "allowed_callers"
          (Openapi_runtime.nullable
-            (Jsont.list Schemas_d380fb3b.Callable_tool_allowed_caller.jsont))
+            (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.allowed_callers)
     |> Jsont.Object.case_mem "type"
@@ -1750,7 +1750,7 @@ module Apply_patch_tool_param = struct
   type t = {
     type_ : string;
     allowed_callers :
-      Schemas_d380fb3b.Callable_tool_allowed_caller.t list option option;
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
   }
 
   let jsont =
@@ -1760,7 +1760,7 @@ module Apply_patch_tool_param = struct
          ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
     |> Jsont.Object.mem "allowed_callers"
          (Openapi_runtime.nullable
-            (Jsont.list Schemas_d380fb3b.Callable_tool_allowed_caller.jsont))
+            (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.allowed_callers)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -2021,7 +2021,7 @@ module Input_content = struct
 
   type t = {
     prompt_cache_breakpoint :
-      Schemas_e77df4ef.Prompt_cache_breakpoint_config.t option;
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
     type_ : case;
   }
 
@@ -2051,7 +2051,7 @@ module Input_content = struct
     Jsont.Object.map ~kind:"Input_content" (fun prompt_cache_breakpoint type_ ->
         { prompt_cache_breakpoint; type_ })
     |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_e77df4ef.Prompt_cache_breakpoint_config.jsont)
+         (Jsont.option Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
     |> Jsont.Object.case_mem "type"
@@ -2123,7 +2123,7 @@ end
 
 module Easy_input_message = struct
   type t = {
-    role : Schemas_de8a7aeb.Eval_item_role.t;
+    role : Schemas_7db32bfe.Eval_item_role.t;
     content : Easy_input_message_content.t;
     phase : Message_phase.t option option;
     type_ : string option;
@@ -2132,7 +2132,7 @@ module Easy_input_message = struct
   let jsont =
     Jsont.Object.map ~kind:"Easy_input_message" (fun role content phase type_ ->
         { role; content; phase; type_ })
-    |> Jsont.Object.mem "role" Schemas_de8a7aeb.Eval_item_role.jsont
+    |> Jsont.Object.mem "role" Schemas_7db32bfe.Eval_item_role.jsont
          ~enc:(fun (r : t) -> r.role)
     |> Jsont.Object.mem "content" Easy_input_message_content.jsont
          ~enc:(fun (r : t) -> r.content)

@@ -193,7 +193,7 @@ end
 module Create_container_body_network_policy : sig
   type case =
     | Disabled
-    | Allowlist of Schemas_b1dfc20b.Container_network_policy_allowlist_param.t
+    | Allowlist of Schemas_40eb34e3.Container_network_policy_allowlist_param.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
             object's members other than the common ones, [type] included. *)
@@ -215,7 +215,7 @@ module Create_container_body : sig
         (** IDs of files to copy to the container. *)
     expires_after : Create_container_body_expires_after.t option;
         (** Container expiration time in seconds relative to the 'anchor' time. *)
-    skills : Schemas_b1dfc20b.Container_auto_param_skills_item.t list option;
+    skills : Schemas_40eb34e3.Container_auto_param_skills_item.t list option;
         (** An optional list of skills referenced by id or inline data. *)
     memory_limit : Create_container_body_memory_limit.t option;
         (** Optional memory limit for the container. Defaults to "1g". *)
@@ -230,7 +230,7 @@ module Create_container_body : sig
     name:string ->
     ?file_ids:string list ->
     ?expires_after:Create_container_body_expires_after.t ->
-    ?skills:Schemas_b1dfc20b.Container_auto_param_skills_item.t list ->
+    ?skills:Schemas_40eb34e3.Container_auto_param_skills_item.t list ->
     ?memory_limit:Create_container_body_memory_limit.t ->
     ?network_policy:Create_container_body_network_policy.t ->
     unit ->

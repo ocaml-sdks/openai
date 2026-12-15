@@ -690,7 +690,7 @@ module Reasoning : sig
         (** Controls the reasoning execution mode for the request.
 
 When returned on a response, this is the effective execution mode. *)
-    effort : Schemas_9c3a34cc.Reasoning_effort.t option option;
+    effort : Schemas_4e8922b2.Reasoning_effort.t option option;
         (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with effort = Some None }]. *)
@@ -721,7 +721,7 @@ A summary of the reasoning performed by the model. This can be useful for debugg
 
   val make :
     ?mode:string ->
-    ?effort:Schemas_9c3a34cc.Reasoning_effort.t ->
+    ?effort:Schemas_4e8922b2.Reasoning_effort.t ->
     ?summary:Reasoning_summary.t ->
     ?context:Reasoning_context.t ->
     ?generate_summary:Reasoning_generate_summary.t ->
@@ -746,7 +746,7 @@ module Input_param : sig
   type t =
     | Text_input of string
         (** A text input to the model, equivalent to a text input with the [user] role. *)
-    | Input_item_list of Schemas_b79fe0b1_2.Input_item.t list
+    | Input_item_list of Schemas_a79e7e74_2.Input_item.t list
         (** A list of one or many input items to the model, containing different content types. *)
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
@@ -945,7 +945,7 @@ Example: [gpt-6.2-astra]. *)
 {ul
 {- {{:https://developers.openai.com/api/docs/guides/text} Text inputs and outputs}}
 {- {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs}}} *)
-    tools : Schemas_0b35448c.Tool.t list option;
+    tools : Schemas_c650895d.Tool.t list option;
         (** An array of tools the model may call while generating a response. You can specify which tool to use by setting the [tool_choice] parameter.
 
 We support the following categories of tools:
@@ -1010,7 +1010,7 @@ Learn more:
 {- {{:https://developers.openai.com/api/docs/guides/file-inputs} File inputs}}
 {- {{:https://developers.openai.com/api/docs/guides/conversation-state} Conversation state}}
 {- {{:https://developers.openai.com/api/docs/guides/function-calling} Function calling}}} *)
-    include_ : Schemas_b79fe0b1_2.Include_enum.t list option option;
+    include_ : Schemas_b79fe0b1.Include_enum.t list option option;
         (** Specify additional output data to include in the model response. Currently supported values are:
 
 {ul
@@ -1084,7 +1084,7 @@ Example: [[{"type":"compaction","compact_threshold":1000}]].
     ?background:bool ->
     ?max_tool_calls:int ->
     ?text:Response_text_param.t ->
-    ?tools:Schemas_0b35448c.Tool.t list ->
+    ?tools:Schemas_c650895d.Tool.t list ->
     ?tool_choice:Tool_choice_param.t ->
     ?prompt:Schemas_22fa738d.Prompt.t ->
     ?access_programs:Access_programs_param.t ->
@@ -1095,7 +1095,7 @@ Example: [[{"type":"compaction","compact_threshold":1000}]].
     ?truncation:Create_response_truncation.t ->
     ?reasoning:Reasoning.t ->
     ?input:Input_param.t ->
-    ?include_:Schemas_b79fe0b1_2.Include_enum.t list ->
+    ?include_:Schemas_b79fe0b1.Include_enum.t list ->
     ?parallel_tool_calls:bool ->
     ?store:bool ->
     ?instructions:string ->
@@ -1120,11 +1120,11 @@ module Input_message_resource : sig
         (** The type of the message input. Always set to [message].
 
 Always ["message"]: [make] sets it. *)
-    role : Schemas_b79fe0b1_2.Input_message_role.t;
+    role : Schemas_a79e7e74.Input_message_role.t;
         (** The role of the message input. One of [user], [system], or [developer]. *)
-    status : Schemas_b79fe0b1_2.Input_message_status.t option;
+    status : Schemas_a79e7e74.Input_message_status.t option;
         (** The status of item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-    content : Schemas_0b35448c.Input_content.t list;
+    content : Schemas_c650895d.Input_content.t list;
         (** A list of one or many input items to the model, containing different content types. *)
     id : string;  (** The unique ID of the message input. *)
   }
@@ -1133,9 +1133,9 @@ Always ["message"]: [make] sets it. *)
   (** JSON codec. *)
 
   val make :
-    role:Schemas_b79fe0b1_2.Input_message_role.t ->
-    ?status:Schemas_b79fe0b1_2.Input_message_status.t ->
-    content:Schemas_0b35448c.Input_content.t list ->
+    role:Schemas_a79e7e74.Input_message_role.t ->
+    ?status:Schemas_a79e7e74.Input_message_status.t ->
+    content:Schemas_c650895d.Input_content.t list ->
     id:string ->
     unit ->
     t
@@ -1155,9 +1155,9 @@ Always ["computer_call_output"]: [make] sets it. *)
     call_id : string;
         (** The ID of the computer tool call that produced the output. *)
     acknowledged_safety_checks :
-      Schemas_b79fe0b1.Computer_call_safety_check_param.t list option;
+      Schemas_a79e7e74.Computer_call_safety_check_param.t list option;
         (** The safety checks reported by the API that have been acknowledged by the developer. *)
-    output : Schemas_b79fe0b1.Computer_screenshot_image.t;
+    output : Schemas_a79e7e74.Computer_screenshot_image.t;
         (** A computer screenshot image used with the computer use tool. *)
     status : Schemas_b79fe0b1.Computer_call_output_status.t;
         (** The status of the message input. One of [in_progress], [completed], or [incomplete]. Populated when input items are returned via API. *)
@@ -1172,8 +1172,8 @@ Always ["computer_call_output"]: [make] sets it. *)
     id:string ->
     call_id:string ->
     ?acknowledged_safety_checks:
-      Schemas_b79fe0b1.Computer_call_safety_check_param.t list ->
-    output:Schemas_b79fe0b1.Computer_screenshot_image.t ->
+      Schemas_a79e7e74.Computer_call_safety_check_param.t list ->
+    output:Schemas_a79e7e74.Computer_screenshot_image.t ->
     status:Schemas_b79fe0b1.Computer_call_output_status.t ->
     ?created_by:string ->
     unit ->
@@ -1193,7 +1193,7 @@ module Function_tool_call_resource_2 : sig
 Always ["function_call"]: [make] sets it. *)
     call_id : string;
         (** The unique ID of the function tool call generated by the model. *)
-    caller : Schemas_b79fe0b1.Tool_call_caller.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller.t option;
         (** The execution context that produced this tool call. *)
     namespace : string option;  (** The namespace of the function to run. *)
     name : string;  (** The name of the function to run. *)
@@ -1213,7 +1213,7 @@ Always ["function_call"]: [make] sets it. *)
   val make :
     id:string ->
     call_id:string ->
-    ?caller:Schemas_b79fe0b1.Tool_call_caller.t ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller.t ->
     ?namespace:string ->
     name:string ->
     arguments:string ->
@@ -1240,7 +1240,7 @@ Always ["function_call_output"]: [make] sets it. *)
     name : string option;  (** The name of the tool that produced the output. *)
     namespace : string option;
         (** The namespace of the tool that produced the output. *)
-    caller : Schemas_b79fe0b1.Tool_call_caller_param.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller_param.t option;
         (** The execution context that produced this tool call. *)
     output : Schemas_b79fe0b1.Function_tool_call_output_output.t;
         (** The output from the function call generated by your code. Can be a string or an list of output content. *)
@@ -1258,7 +1258,7 @@ Always ["function_call_output"]: [make] sets it. *)
     ?call_id:string ->
     ?name:string ->
     ?namespace:string ->
-    ?caller:Schemas_b79fe0b1.Tool_call_caller_param.t ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller_param.t ->
     output:Schemas_b79fe0b1.Function_tool_call_output_output.t ->
     status:Schemas_b79fe0b1.Function_call_output_status_enum.t ->
     ?created_by:string ->
@@ -1279,7 +1279,7 @@ Always ["tool_search_call"]: [make] sets it. *)
     id : string;  (** The unique ID of the tool search call item. *)
     call_id : string option;
         (** The unique ID of the tool search call generated by the model. *)
-    execution : Schemas_0b35448c.Tool_search_execution_type.t;
+    execution : Schemas_c650895d.Tool_search_execution_type.t;
         (** Whether tool search was executed by the server or by the client. *)
     arguments : Jsont.json;  (** Arguments used for the tool search call. *)
     status : Schemas_b79fe0b1.Function_call_status.t;
@@ -1294,7 +1294,7 @@ Always ["tool_search_call"]: [make] sets it. *)
   val make :
     id:string ->
     ?call_id:string ->
-    execution:Schemas_0b35448c.Tool_search_execution_type.t ->
+    execution:Schemas_c650895d.Tool_search_execution_type.t ->
     arguments:Jsont.json ->
     status:Schemas_b79fe0b1.Function_call_status.t ->
     ?created_by:string ->
@@ -1315,9 +1315,9 @@ Always ["tool_search_output"]: [make] sets it. *)
     id : string;  (** The unique ID of the tool search output item. *)
     call_id : string option;
         (** The unique ID of the tool search call generated by the model. *)
-    execution : Schemas_0b35448c.Tool_search_execution_type.t;
+    execution : Schemas_c650895d.Tool_search_execution_type.t;
         (** Whether tool search was executed by the server or by the client. *)
-    tools : Schemas_0b35448c.Tool.t list;
+    tools : Schemas_c650895d.Tool.t list;
         (** The loaded tool definitions returned by tool search. *)
     status : Schemas_b79fe0b1.Function_call_output_status_enum.t;
         (** The status of the tool search output item that was recorded. *)
@@ -1331,8 +1331,8 @@ Always ["tool_search_output"]: [make] sets it. *)
   val make :
     id:string ->
     ?call_id:string ->
-    execution:Schemas_0b35448c.Tool_search_execution_type.t ->
-    tools:Schemas_0b35448c.Tool.t list ->
+    execution:Schemas_c650895d.Tool_search_execution_type.t ->
+    tools:Schemas_c650895d.Tool.t list ->
     status:Schemas_b79fe0b1.Function_call_output_status_enum.t ->
     ?created_by:string ->
     unit ->
@@ -1352,7 +1352,7 @@ Always ["additional_tools"]: [make] sets it. *)
     id : string;  (** The unique ID of the additional tools item. *)
     role : Schemas_b79fe0b1.Message_role.t;
         (** The role that provided the additional tools. *)
-    tools : Schemas_0b35448c.Tool.t list;
+    tools : Schemas_c650895d.Tool.t list;
         (** The additional tool definitions made available at this item. *)
   }
 
@@ -1362,7 +1362,7 @@ Always ["additional_tools"]: [make] sets it. *)
   val make :
     id:string ->
     role:Schemas_b79fe0b1.Message_role.t ->
-    tools:Schemas_0b35448c.Tool.t list ->
+    tools:Schemas_c650895d.Tool.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1384,7 +1384,7 @@ Always ["configuration_update"]: [make] sets it. *)
     reasoning :
       Schemas_b79fe0b1.Response_configuration_update_reasoning.t option;
         (** The reasoning configuration applied by this update. *)
-    text : Schemas_b79fe0b1.Response_configuration_update_text.t option;
+    text : Schemas_a79e7e74.Response_configuration_update_text.t option;
         (** The text output configuration for subsequent responses. *)
   }
 
@@ -1394,7 +1394,7 @@ Always ["configuration_update"]: [make] sets it. *)
   val make :
     id:string ->
     ?reasoning:Schemas_b79fe0b1.Response_configuration_update_reasoning.t ->
-    ?text:Schemas_b79fe0b1.Response_configuration_update_text.t ->
+    ?text:Schemas_a79e7e74.Response_configuration_update_text.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1496,7 +1496,7 @@ Always ["shell_call"]: [make] sets it. *)
         (** The unique ID of the shell tool call. Populated when this item is returned via API. *)
     call_id : string;
         (** The unique ID of the shell tool call generated by the model. *)
-    caller : Schemas_b79fe0b1.Tool_call_caller.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller.t option;
         (** The execution context that produced this tool call. *)
     action : Schemas_b79fe0b1.Function_shell_action.t;
         (** The shell commands and limits that describe how to run the tool call. *)
@@ -1513,7 +1513,7 @@ Always ["shell_call"]: [make] sets it. *)
   val make :
     id:string ->
     call_id:string ->
-    ?caller:Schemas_b79fe0b1.Tool_call_caller.t ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller.t ->
     action:Schemas_b79fe0b1.Function_shell_action.t ->
     status:Schemas_b79fe0b1.Function_shell_call_status.t ->
     ?environment:Schemas_b79fe0b1.Function_shell_call_environment.t ->
@@ -1536,7 +1536,7 @@ Always ["shell_call_output"]: [make] sets it. *)
         (** The unique ID of the shell call output. Populated when this item is returned via API. *)
     call_id : string;
         (** The unique ID of the shell tool call generated by the model. *)
-    caller : Schemas_b79fe0b1.Tool_call_caller.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller.t option;
         (** The execution context that produced this tool call. *)
     status : Schemas_b79fe0b1.Function_shell_call_output_status_enum.t;
         (** The status of the shell call output. One of [in_progress], [completed], or [incomplete]. *)
@@ -1554,7 +1554,7 @@ Always ["shell_call_output"]: [make] sets it. *)
   val make :
     id:string ->
     call_id:string ->
-    ?caller:Schemas_b79fe0b1.Tool_call_caller.t ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller.t ->
     status:Schemas_b79fe0b1.Function_shell_call_output_status_enum.t ->
     output:Schemas_b79fe0b1.Function_shell_call_output_content.t list ->
     ?max_output_length:int ->
@@ -1577,7 +1577,7 @@ Always ["apply_patch_call"]: [make] sets it. *)
         (** The unique ID of the apply patch tool call. Populated when this item is returned via API. *)
     call_id : string;
         (** The unique ID of the apply patch tool call generated by the model. *)
-    caller : Schemas_b79fe0b1.Tool_call_caller.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller.t option;
         (** The execution context that produced this tool call. *)
     status : Schemas_b79fe0b1.Apply_patch_call_status.t;
         (** The status of the apply patch tool call. One of [in_progress] or [completed]. *)
@@ -1593,7 +1593,7 @@ Always ["apply_patch_call"]: [make] sets it. *)
   val make :
     id:string ->
     call_id:string ->
-    ?caller:Schemas_b79fe0b1.Tool_call_caller.t ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller.t ->
     status:Schemas_b79fe0b1.Apply_patch_call_status.t ->
     operation:Schemas_b79fe0b1.Apply_patch_tool_call_operation.t ->
     ?created_by:string ->
@@ -1615,7 +1615,7 @@ Always ["apply_patch_call_output"]: [make] sets it. *)
         (** The unique ID of the apply patch tool call output. Populated when this item is returned via API. *)
     call_id : string;
         (** The unique ID of the apply patch tool call generated by the model. *)
-    caller : Schemas_b79fe0b1.Tool_call_caller.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller.t option;
         (** The execution context that produced this tool call. *)
     status : Schemas_b79fe0b1.Apply_patch_call_output_status.t;
         (** The status of the apply patch tool call output. One of [completed] or [failed]. *)
@@ -1631,7 +1631,7 @@ Always ["apply_patch_call_output"]: [make] sets it. *)
   val make :
     id:string ->
     call_id:string ->
-    ?caller:Schemas_b79fe0b1.Tool_call_caller.t ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller.t ->
     status:Schemas_b79fe0b1.Apply_patch_call_output_status.t ->
     ?output:string ->
     ?created_by:string ->
@@ -1681,7 +1681,7 @@ Always ["custom_tool_call"]: [make] sets it. *)
     id : string;  (** The unique ID of the custom tool call item. *)
     call_id : string;
         (** An identifier used to map this custom tool call to a tool call output. *)
-    caller : Schemas_b79fe0b1.Tool_call_caller.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller.t option;
         (** The execution context that produced this tool call. *)
     namespace : string option;
         (** The namespace of the custom tool being called. *)
@@ -1702,7 +1702,7 @@ Always ["custom_tool_call"]: [make] sets it. *)
   val make :
     id:string ->
     call_id:string ->
-    ?caller:Schemas_b79fe0b1.Tool_call_caller.t ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller.t ->
     ?namespace:string ->
     name:string ->
     input:string ->
@@ -1726,9 +1726,9 @@ Always ["custom_tool_call_output"]: [make] sets it. *)
     id : string;  (** The unique ID of the custom tool call output item. *)
     call_id : string;
         (** The call ID, used to map this custom tool call output to a custom tool call. *)
-    caller : Schemas_b79fe0b1.Tool_call_caller_param.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller_param.t option;
         (** The execution context that produced this tool call. *)
-    output : Schemas_b79fe0b1_2.Custom_tool_call_output_output.t;
+    output : Schemas_a79e7e74.Custom_tool_call_output_output.t;
         (** The output from the custom tool call generated by your code. Can be a string or an list of output content. *)
     status : Schemas_b79fe0b1.Function_call_output_status_enum.t;
         (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
@@ -1742,8 +1742,8 @@ Always ["custom_tool_call_output"]: [make] sets it. *)
   val make :
     id:string ->
     call_id:string ->
-    ?caller:Schemas_b79fe0b1.Tool_call_caller_param.t ->
-    output:Schemas_b79fe0b1_2.Custom_tool_call_output_output.t ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller_param.t ->
+    output:Schemas_a79e7e74.Custom_tool_call_output_output.t ->
     status:Schemas_b79fe0b1.Function_call_output_status_enum.t ->
     ?created_by:string ->
     unit ->
@@ -1757,15 +1757,15 @@ end
 module Item_resource : sig
   type t =
     | Input_message_resource of Input_message_resource.t
-    | Output_message of Schemas_b79fe0b1_2.Output_message.t
+    | Output_message of Schemas_a79e7e74.Output_message.t
         (** An output message from the model. *)
-    | File_search_tool_call_2 of Schemas_b79fe0b1_2.File_search_tool_call_2.t
+    | File_search_tool_call_2 of Schemas_a79e7e74.File_search_tool_call_2.t
         (** The results of a file search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search guide} for more information. *)
-    | Computer_tool_call_2 of Schemas_b79fe0b1_2.Computer_tool_call_2.t
+    | Computer_tool_call_2 of Schemas_a79e7e74.Computer_tool_call_2.t
         (** A tool call to a computer use tool. See the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer use guide} for more information. *)
     | Computer_tool_call_output_resource_2 of
         Computer_tool_call_output_resource_2.t
-    | Web_search_tool_call_2 of Schemas_b79fe0b1_2.Web_search_tool_call_2.t
+    | Web_search_tool_call_2 of Schemas_a79e7e74.Web_search_tool_call_2.t
         (** The results of a web search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search guide} for more information. *)
     | Function_tool_call_resource_2 of Function_tool_call_resource_2.t
     | Function_tool_call_output_resource_2 of
@@ -1775,16 +1775,16 @@ module Item_resource : sig
     | Additional_tools_2 of Additional_tools_2.t
     | Response_configuration_update_2 of Response_configuration_update_2.t
         (** A configuration update for subsequent responses. Each setting stays in effect until a later update replaces that setting. *)
-    | Reasoning_item_2 of Schemas_b79fe0b1_2.Reasoning_item_2.t
+    | Reasoning_item_2 of Schemas_a79e7e74.Reasoning_item_2.t
         (** A description of the chain of thought used by a reasoning model while generating a response. Be sure to include these items in your [input] to the Responses API for subsequent turns of a conversation if you are manually {{:https://developers.openai.com/api/docs/guides/conversation-state} managing context}. *)
     | Program_2 of Program_2.t
     | Program_output_2 of Program_output_2.t
     | Compaction_body_2 of Compaction_body_2.t
         (** A compaction item generated by the {{:https://developers.openai.com/api/reference/resources/responses/methods/compact} [v1/responses/compact] API}. *)
-    | Image_gen_tool_call_2 of Schemas_b79fe0b1_2.Image_gen_tool_call_2.t
+    | Image_gen_tool_call_2 of Schemas_a79e7e74.Image_gen_tool_call_2.t
         (** An image generation request made by the model. *)
     | Code_interpreter_tool_call_2 of
-        Schemas_b79fe0b1_2.Code_interpreter_tool_call_2.t
+        Schemas_a79e7e74.Code_interpreter_tool_call_2.t
         (** A tool call to run code. *)
     | Function_shell_call_2 of Function_shell_call_2.t
         (** A tool call that executes one or more shell commands in a managed environment. *)
@@ -1794,13 +1794,13 @@ module Item_resource : sig
         (** A tool call that applies file diffs by creating, deleting, or updating files. *)
     | Apply_patch_tool_call_output_2 of Apply_patch_tool_call_output_2.t
         (** The output emitted by an apply patch tool call. *)
-    | Mcp_list_tools_2 of Schemas_b79fe0b1_2.Mcp_list_tools_2.t
+    | Mcp_list_tools_2 of Schemas_a79e7e74_2.Mcp_list_tools_2.t
         (** A list of tools available on an MCP server. *)
-    | Mcp_approval_request_2 of Schemas_b79fe0b1_2.Mcp_approval_request_2.t
+    | Mcp_approval_request_2 of Schemas_a79e7e74_2.Mcp_approval_request_2.t
         (** A request for human approval of a tool invocation. *)
     | Mcp_approval_response_resource_2 of Mcp_approval_response_resource_2.t
         (** A response to an MCP approval request. *)
-    | Mcp_tool_call_2 of Schemas_b79fe0b1_2.Mcp_tool_call_2.t
+    | Mcp_tool_call_2 of Schemas_a79e7e74_2.Mcp_tool_call_2.t
         (** An invocation of a tool on an MCP server. *)
     | Custom_tool_call_resource of Custom_tool_call_resource.t
         (** ResponseCustomToolCallItem *)
@@ -2063,11 +2063,11 @@ module Output_message_2 : sig
         (** The role of the output message. Always [assistant].
 
 Always ["assistant"]: [make] sets it. *)
-    content : Schemas_b79fe0b1_2.Output_message_content.t list;
+    content : Schemas_a79e7e74.Output_message_content.t list;
         (** The content of the output message. *)
-    phase : Schemas_0b35448c.Message_phase.t option;
+    phase : Schemas_c650895d.Message_phase.t option;
         (** Labels an [assistant] message as intermediate commentary ([commentary]) or the final answer ([final_answer]). For models like [gpt-5.3-codex] and beyond, when sending follow-up requests, preserve and resend phase on all assistant messages — dropping it can degrade performance. Not used for user messages. *)
-    status : Schemas_b79fe0b1_2.Output_message_status.t;
+    status : Schemas_a79e7e74.Output_message_status.t;
         (** The status of the message input. One of [in_progress], [completed], or [incomplete]. Populated when input items are returned via API. *)
   }
 
@@ -2076,9 +2076,9 @@ Always ["assistant"]: [make] sets it. *)
 
   val make :
     id:string ->
-    content:Schemas_b79fe0b1_2.Output_message_content.t list ->
-    ?phase:Schemas_0b35448c.Message_phase.t ->
-    status:Schemas_b79fe0b1_2.Output_message_status.t ->
+    content:Schemas_a79e7e74.Output_message_content.t list ->
+    ?phase:Schemas_c650895d.Message_phase.t ->
+    status:Schemas_a79e7e74.Output_message_status.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -2092,13 +2092,13 @@ module Function_tool_call_2 : sig
     id : string option;  (** The unique ID of the function tool call. *)
     call_id : string;
         (** The unique ID of the function tool call generated by the model. *)
-    caller : Schemas_b79fe0b1.Tool_call_caller.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller.t option;
         (** The execution context that produced this tool call. *)
     namespace : string option;  (** The namespace of the function to run. *)
     name : string;  (** The name of the function to run. *)
     arguments : string;
         (** A JSON string of the arguments to pass to the function. *)
-    status : Schemas_b79fe0b1.Reasoning_item_status.t option;
+    status : Schemas_a79e7e74.Reasoning_item_status.t option;
         (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
     async : bool option;
         (** Whether the function tool call runs asynchronously. *)
@@ -2110,11 +2110,11 @@ module Function_tool_call_2 : sig
   val make :
     ?id:string ->
     call_id:string ->
-    ?caller:Schemas_b79fe0b1.Tool_call_caller.t ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller.t ->
     ?namespace:string ->
     name:string ->
     arguments:string ->
-    ?status:Schemas_b79fe0b1.Reasoning_item_status.t ->
+    ?status:Schemas_a79e7e74.Reasoning_item_status.t ->
     ?async:bool ->
     unit ->
     t
@@ -2129,9 +2129,9 @@ module Custom_tool_call_output_resource_2 : sig
     id : string;  (** The unique ID of the custom tool call output item. *)
     call_id : string;
         (** The call ID, used to map this custom tool call output to a custom tool call. *)
-    caller : Schemas_b79fe0b1.Tool_call_caller_param.t option;
+    caller : Schemas_a79e7e74.Tool_call_caller_param.t option;
         (** The execution context that produced this tool call. *)
-    output : Schemas_b79fe0b1_2.Custom_tool_call_output_output.t;
+    output : Schemas_a79e7e74.Custom_tool_call_output_output.t;
         (** The output from the custom tool call generated by your code. Can be a string or an list of output content. *)
     status : Schemas_b79fe0b1.Function_call_output_status_enum.t;
         (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
@@ -2145,8 +2145,8 @@ module Custom_tool_call_output_resource_2 : sig
   val make :
     id:string ->
     call_id:string ->
-    ?caller:Schemas_b79fe0b1.Tool_call_caller_param.t ->
-    output:Schemas_b79fe0b1_2.Custom_tool_call_output_output.t ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller_param.t ->
+    output:Schemas_a79e7e74.Custom_tool_call_output_output.t ->
     status:Schemas_b79fe0b1.Function_call_output_status_enum.t ->
     ?created_by:string ->
     unit ->
@@ -2181,12 +2181,11 @@ module Output_item : sig
     | Shell_call_output of Schemas_b79fe0b1.Function_shell_call_output.t
     | Apply_patch_call of Schemas_b79fe0b1.Apply_patch_tool_call.t
     | Apply_patch_call_output of Schemas_b79fe0b1.Apply_patch_tool_call_output.t
-    | Mcp_call of Schemas_b79fe0b1_2.Mcp_tool_call.t
-    | Mcp_list_tools of Schemas_b79fe0b1_2.Mcp_list_tools.t
-    | Mcp_approval_request of Schemas_b79fe0b1_2.Mcp_approval_request.t
-    | Mcp_approval_response of
-        Schemas_b79fe0b1_2.Mcp_approval_response_resource.t
-    | Custom_tool_call of Schemas_b79fe0b1_2.Custom_tool_call.t
+    | Mcp_call of Schemas_b79fe0b1.Mcp_tool_call.t
+    | Mcp_list_tools of Schemas_b79fe0b1.Mcp_list_tools.t
+    | Mcp_approval_request of Schemas_b79fe0b1.Mcp_approval_request.t
+    | Mcp_approval_response of Schemas_b79fe0b1.Mcp_approval_response_resource.t
+    | Custom_tool_call of Schemas_b79fe0b1.Custom_tool_call.t
     | Custom_tool_call_output of Custom_tool_call_output_resource_2.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
@@ -2210,7 +2209,7 @@ module Response_instructions : sig
   type t =
     | String of string
         (** A text input to the model, equivalent to a text input with the [developer] role. *)
-    | Input_item_list of Schemas_b79fe0b1_2.Input_item.t list
+    | Input_item_list of Schemas_a79e7e74_2.Input_item.t list
         (** A list of one or many input items to the model, containing different content types. *)
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
@@ -2677,7 +2676,7 @@ Example: [gpt-6.2-astra]. *)
 {ul
 {- {{:https://developers.openai.com/api/docs/guides/text} Text inputs and outputs}}
 {- {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs}}} *)
-    tools : Schemas_0b35448c.Tool.t list;
+    tools : Schemas_c650895d.Tool.t list;
         (** An array of tools the model may call while generating a response. You can specify which tool to use by setting the [tool_choice] parameter.
 
 We support the following categories of tools:
@@ -2786,7 +2785,7 @@ Default: [true]. *)
     ?background:bool ->
     ?max_tool_calls:int ->
     ?text:Response_text_param.t ->
-    tools:Schemas_0b35448c.Tool.t list ->
+    tools:Schemas_c650895d.Tool.t list ->
     tool_choice:Tool_choice_param.t ->
     ?prompt:Schemas_22fa738d.Prompt.t ->
     ?image:Resolved_image_options.t ->
@@ -3035,8 +3034,8 @@ end
 @canonical Openai_api.Output_content *)
 module Output_content : sig
   type case =
-    | Output_text of Schemas_b79fe0b1.Output_text_content.t
-    | Refusal of Schemas_b79fe0b1.Refusal_content.t
+    | Output_text of Schemas_a79e7e74.Output_text_content.t
+    | Refusal of Schemas_a79e7e74.Refusal_content.t
     | Reasoning_text of Schemas_b79fe0b1.Reasoning_text_content.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the

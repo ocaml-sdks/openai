@@ -7,7 +7,7 @@ module Input_text_content_3 = struct
     type_ : string;
     text : string;
     prompt_cache_breakpoint :
-      Schemas_e77df4ef.Prompt_cache_breakpoint_config.t option;
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
   }
 
   let jsont =
@@ -19,7 +19,7 @@ module Input_text_content_3 = struct
     |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
     |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_e77df4ef.Prompt_cache_breakpoint_config.jsont)
+         (Jsont.option Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

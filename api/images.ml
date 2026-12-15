@@ -99,13 +99,13 @@ module Images_usage = Schemas_images.Images_usage
 module Images_usage_input_tokens_details =
   Schemas_images.Images_usage_input_tokens_details
 
-module Input_fidelity = Schemas_3e53dd15.Input_fidelity
-module Reasoning_effort_enum = Schemas_3e53dd15.Reasoning_effort_enum
+module Input_fidelity = Schemas_c489fd2c.Input_fidelity
+module Reasoning_effort_enum = Schemas_c489fd2c.Reasoning_effort_enum
 module Svg = Schemas_images.Svg
-module Svg_param = Schemas_3e53dd15.Svg_param
+module Svg_param = Schemas_c489fd2c.Svg_param
 module Svg_reasoning = Schemas_images.Svg_reasoning
-module Svg_reasoning_param = Schemas_3e53dd15.Svg_reasoning_param
-module Svg_usage = Schemas_fa5883f2.Svg_usage
+module Svg_reasoning_param = Schemas_c489fd2c.Svg_reasoning_param
+module Svg_usage = Schemas_f8064b1a.Svg_usage
 
 module Create_edit_multipart_body_image = struct
   type t = String of string | List of string list | Other of Jsont.json

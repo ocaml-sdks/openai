@@ -2,6 +2,1894 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
+(** Update the Responses backend for an existing Live session without changing delegation ownership.
+
+@canonical Openai_api.Live_responses_delegation_update_param *)
+module Live_responses_delegation_update_param : sig
+  type t = {
+    responses :
+      Schemas_live.Live_responses_delegation_settings_update_input_param.t
+      option;
+        (** Responses backend settings to update. Omitted settings keep their existing values. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?responses:
+      Schemas_live.Live_responses_delegation_settings_update_input_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [decisions] member of {!Openai_api.Live_decisions_delegation_update_param.t}.
+
+@canonical Openai_api.Live_decisions_settings_update_param *)
+module Live_decisions_settings_update_param : sig
+  type t = {
+    model : string option;
+    questions : Schemas_live.Live_decision_question.t list option;
+        (** Native Decision API questions evaluated together, in order. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?model:string ->
+    ?questions:Schemas_live.Live_decision_question.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "decisions"] in {!Openai_api.Live_session_update_params_delegation.t}.
+
+@canonical Openai_api.Live_decisions_delegation_update_param *)
+module Live_decisions_delegation_update_param : sig
+  type t = { decisions : Live_decisions_settings_update_param.t option }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?decisions:Live_decisions_settings_update_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Delegation settings to update. The delegation type must match the current session; omitted settings retain their values.
+
+@canonical Openai_api.Live_session_update_params_delegation *)
+module Live_session_update_params_delegation : sig
+  type case =
+    | Client
+    | Responses of Live_responses_delegation_update_param.t
+    | Decisions of Live_decisions_delegation_update_param.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = {
+    acknowledgement_delay_ms : int option;
+        (** Milliseconds to wait before requesting an automatic spoken acknowledgement for a delegation. The model may still speak before this delay. Any commentary or thinking appended to the session cancels all pending acknowledgements, including those for other delegations. Defaults to 400 for Decisions sessions and 0 (request immediately) for other sessions. Omission in a session update preserves the current value. Updates apply to subsequent delegations. *)
+    type_ : case;  (** The member [type] selects the case. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?acknowledgement_delay_ms:int -> type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Changes to an active Live session's delegation settings and transcript triggers.
+
+@canonical Openai_api.Live_session_update_params *)
+module Live_session_update_params : sig
+  type t = {
+    delegation : Live_session_update_params_delegation.t option;
+        (** Delegation settings to update. The delegation type must match the current session; omitted settings retain their values. *)
+    triggers : Schemas_live.Live_decision_trigger_input_param.t list option;
+        (** At most one Decisions trigger per transcript event type. Triggers run independently of delegation. On update, omit triggers to keep the current configuration, send a list to replace it, or send an empty list to disable triggers. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?delegation:Live_session_update_params_delegation.t ->
+    ?triggers:Schemas_live.Live_decision_trigger_input_param.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Update the delegation settings or transcript triggers of an active Live session. The server acknowledges accepted changes with [session.updated].
+
+@canonical Openai_api.Live_session_update_param *)
+module Live_session_update_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    session : Live_session_update_params.t;
+        (** Sparse delegation and trigger updates. Omitted settings retain their values. The delegation type cannot change. Model, frontend instructions, audio, and startup input are immutable. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?event_id:string -> session:Live_session_update_params.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Send audio to a Live session over its primary WebSocket. WebRTC and SIP sessions send audio over their media transport.
+
+@canonical Openai_api.Live_input_audio_append_event *)
+module Live_input_audio_append_event : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    audio : string;
+        (** Base64-encoded raw audio in the startup-selected format, without a WAV or other container header. Primary WebSocket only; media transports use their audio track. Audio appends have no acknowledgment. Reflected sideband server events reuse this event type and audio key, with no timestamps or event_id; their audio is always mono PCM16LE at 24 kHz. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?event_id:string -> audio:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Mute audio input to the Live model without closing the session. The server acknowledges with [session.input_audio.muted].
+
+@canonical Openai_api.Live_input_audio_mute_param *)
+module Live_input_audio_mute_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Resume audio input to a Live model after muting it. The server acknowledges with [session.input_audio.unmuted]. An active audio fixture still pauses inference until playback finishes.
+
+@canonical Openai_api.Live_input_audio_unmute_param *)
+module Live_input_audio_unmute_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Play one complete audio fixture through the session output. Send this event over the primary WebSocket or a server sideband. Audio must be raw mono PCM16 little-endian at 24 kHz, regardless of the session audio format, and at most 30 seconds. The entire payload is validated before model speech is interrupted and input is muted. Only one fixture can be active. fixture.playing acknowledges acceptance and fixture.played reports server mixer drain. These notifications are not exact transport-media boundaries. Input arriving during playback is dropped and not replayed.
+
+@canonical Openai_api.Live_output_audio_fixture_play_param *)
+module Live_output_audio_fixture_play_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    audio : string;
+        (** Base64-encoded raw mono PCM16 audio, little-endian, at 24 kHz. Do not include a WAV or other container header. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?event_id:string -> audio:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Append developer instructions to the Live conversation while it is running, optionally associating them with an existing client delegation. Rejected while an audio fixture is active. These instructions remain in conversation history through compaction and are included in future backend delegations. For external audio, describe content already delivered so the assistant does not repeat it.
+
+@canonical Openai_api.Live_instructions_append_param *)
+module Live_instructions_append_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    delegation_id : string option;
+        (** Required, nullable. Set null for general session context, or use the ID from session.delegation.created for an existing client delegation. Non-null IDs are not accepted with Responses delegation. *)
+    content : string;
+        (** Instruction text to append, limited to 500 tokens. This is a plain string, not an array of content parts. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?event_id:string -> ?delegation_id:string -> content:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Provide silent reasoning or progress context to the Live model, optionally for an existing client delegation. Rejected while an audio fixture is active.
+
+@canonical Openai_api.Live_thinking_append_param *)
+module Live_thinking_append_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    delegation_id : string option;
+        (** Required, nullable. Set null for general session context, or use the ID from session.delegation.created for an existing client delegation. Non-null IDs are not accepted with Responses delegation. *)
+    content : string;
+        (** Silent reasoning or progress context, limited to 500 tokens. It does not directly request speech, but can influence later speech and is not a secrecy boundary. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?event_id:string -> ?delegation_id:string -> content:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Provide context the Live model can communicate to the user, optionally for an existing client delegation. Rejected while an audio fixture is active.
+
+@canonical Openai_api.Live_commentary_append_param *)
+module Live_commentary_append_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    delegation_id : string option;
+        (** Required, nullable. Set null for general session context, or use the ID from session.delegation.created for an existing client delegation. Non-null IDs are not accepted with Responses delegation. *)
+    content : string;
+        (** Speakable context for the Live model, limited to 500 tokens. Use this for a result the model should communicate; use session.thinking.append for silent context. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?event_id:string -> ?delegation_id:string -> content:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Evaluate the configured questions using the current conversation and Decision inputs. Reusing an event_id is rejected for the lifetime of the session.
+
+@canonical Openai_api.Live_decision_create_param *)
+module Live_decision_create_param : sig
+  type t = { event_id : string }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [status] member of {!Openai_api.Live_decision_function_call_param.t}.
+
+@canonical Openai_api.Live_function_call_item_status *)
+module Live_function_call_item_status : sig
+  type t =
+    | In_progress
+    | Completed
+    | Incomplete
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Members specific to [type = "function_call"] in {!Openai_api.Live_decision_input_item_param.t}.
+
+@canonical Openai_api.Live_decision_function_call_param *)
+module Live_decision_function_call_param : sig
+  type t = {
+    id : string option;  (** The local Decision item ID. *)
+    call_id : string;
+        (** The unique ID of the function tool call generated by the model. *)
+    status : Live_function_call_item_status.t option;
+    name : string;
+    namespace : string option;  (** The namespace of the function to call. *)
+    arguments : string;  (** The function arguments as a JSON string. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    call_id:string ->
+    ?status:Live_function_call_item_status.t ->
+    name:string ->
+    ?namespace:string ->
+    arguments:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Live_decision_function_call_output_param_output.t}.
+
+@canonical Openai_api.Live_decision_function_call_output_param_output_2_item *)
+module Live_decision_function_call_output_param_output_2_item : sig
+  type case =
+    | Input_text of Schemas_live.Live_decision_input_text_param.t
+    | Input_image of Schemas_live.Live_decision_input_image_param.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [output] member of {!Openai_api.Live_decision_function_call_output_param.t}.
+
+@canonical Openai_api.Live_decision_function_call_output_param_output *)
+module Live_decision_function_call_output_param_output : sig
+  type t =
+    | String of string  (** The text input to the model. *)
+    | List of Live_decision_function_call_output_param_output_2_item.t list
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Members specific to [type = "function_call_output"] in {!Openai_api.Live_decision_input_item_param.t}.
+
+@canonical Openai_api.Live_decision_function_call_output_param *)
+module Live_decision_function_call_output_param : sig
+  type t = {
+    id : string option;  (** The local Decision item ID. *)
+    call_id : string;
+        (** The unique ID of the function tool call generated by the model. *)
+    status : Live_function_call_item_status.t option;
+    output : Live_decision_function_call_output_param_output.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    call_id:string ->
+    ?status:Live_function_call_item_status.t ->
+    output:Live_decision_function_call_output_param_output.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "custom_tool_call"] in {!Openai_api.Live_decision_input_item_param.t}.
+
+@canonical Openai_api.Live_decision_custom_tool_call_param *)
+module Live_decision_custom_tool_call_param : sig
+  type t = {
+    id : string option;  (** The local Decision item ID. *)
+    call_id : string;
+        (** The unique ID of the function tool call generated by the model. *)
+    status : Live_function_call_item_status.t option;
+    name : string;  (** The name of the custom tool to call. *)
+    namespace : string option;  (** The namespace of the function to call. *)
+    input : string;  (** The input to the custom tool call. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    call_id:string ->
+    ?status:Live_function_call_item_status.t ->
+    name:string ->
+    ?namespace:string ->
+    input:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "custom_tool_call_output"] in {!Openai_api.Live_decision_input_item_param.t}.
+
+@canonical Openai_api.Live_decision_custom_tool_call_output_param *)
+module Live_decision_custom_tool_call_output_param : sig
+  type t = {
+    id : string option;  (** The local Decision item ID. *)
+    call_id : string;
+        (** The unique ID of the function tool call generated by the model. *)
+    status : Live_function_call_item_status.t option;
+    output : Live_decision_function_call_output_param_output.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    call_id:string ->
+    ?status:Live_function_call_item_status.t ->
+    output:Live_decision_function_call_output_param_output.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [item] member of {!Openai_api.Live_decision_item_create_param.t}.
+
+@canonical Openai_api.Live_decision_input_item_param *)
+module Live_decision_input_item_param : sig
+  type case =
+    | Message
+    | Function_call of Live_decision_function_call_param.t
+    | Function_call_output of Live_decision_function_call_output_param.t
+    | Custom_tool_call of Live_decision_custom_tool_call_param.t
+    | Custom_tool_call_output of Live_decision_custom_tool_call_output_param.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Append an input item for future decisions without starting an evaluation or changing Live voice context.
+
+@canonical Openai_api.Live_decision_item_create_param *)
+module Live_decision_item_create_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    item : Live_decision_input_item_param.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?event_id:string -> item:Live_decision_input_item_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Delete an input item from future decisions without starting an evaluation or changing Live voice context.
+
+@canonical Openai_api.Live_decision_item_delete_param *)
+module Live_decision_item_delete_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    item_id : string;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?event_id:string -> item_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Add an input item to the Live session’s Responses backend. Requires Responses delegation; use [response.create] to request a response.
+
+@canonical Openai_api.Live_response_item_create_param *)
+module Live_response_item_create_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    item : Schemas_a79e7e74_2.Input_item.t;
+        (** An input item to append to the Responses backend conversation, such as a user message or a function tool result. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?event_id:string -> item:Schemas_a79e7e74_2.Input_item.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Request a response from the Live session’s Responses backend, or continue a delegated response waiting for tool results. Requires Responses delegation.
+
+@canonical Openai_api.Live_response_create_param *)
+module Live_response_create_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Request that the Live session close. The terminal [session.closed] event contains the close reason and final usage.
+
+@canonical Openai_api.Live_session_close_param *)
+module Live_session_close_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Client events for Live. Initialize a primary WebSocket with session.start and wait for session.started. WebRTC creation already starts the session. Audio append is primary WebSocket-only. See the {{:https://developers.openai.com/api/docs/guides/live-prompting} Live prompting guide} before writing frontend instructions and delegation policies.
+
+@canonical Openai_api.Live_client_event *)
+module Live_client_event : sig
+  type case =
+    | Session_start of Schemas_live.Live_session_start_event.t
+    | Session_update of Live_session_update_param.t
+    | Session_input_audio_append of Live_input_audio_append_event.t
+    | Session_input_audio_mute of Live_input_audio_mute_param.t
+    | Session_input_audio_unmute of Live_input_audio_unmute_param.t
+    | Session_output_audio_fixture_play of
+        Live_output_audio_fixture_play_param.t
+    | Session_instructions_append of Live_instructions_append_param.t
+    | Session_thinking_append of Live_thinking_append_param.t
+    | Session_commentary_append of Live_commentary_append_param.t
+    | Decision_create of Live_decision_create_param.t
+    | Decision_item_create of Live_decision_item_create_param.t
+    | Decision_item_delete of Live_decision_item_delete_param.t
+    | Response_item_create of Live_response_item_create_param.t
+    | Response_create of Live_response_create_param.t
+    | Session_close of Live_session_close_param.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The newly created Live session. Use its ID for session controls and sideband connections.
+
+@canonical Openai_api.Live_create_response_session *)
+module Live_create_response_session : sig
+  type t = {
+    id : string;
+        (** Opaque session identifier. Preserve the returned value unchanged, including its prefix. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** WebRTC transport carrying the offer SDP in a creation request or answer SDP in its response.
+
+@canonical Openai_api.Live_web_rtc_transport *)
+module Live_web_rtc_transport : sig
+  type t = {
+    type_ : string;
+        (** The transport used for the Live session. Always [webrtc].
+
+Always ["webrtc"]: [make] sets it. *)
+    sdp : string;
+        (** Session Description Protocol message for the WebRTC connection. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : sdp:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The created Live session identifier and WebRTC answer. Apply transport.sdp as the peer's remote answer and wait for session.started on the data channel before sending commands.
+
+@canonical Openai_api.Live_create_response *)
+module Live_create_response : sig
+  type t = {
+    session : Live_create_response_session.t;
+        (** The newly created Live session. Use its ID for session controls and sideband connections. *)
+    transport : Live_web_rtc_transport.t;
+        (** WebRTC transport with the SDP answer. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    session:Live_create_response_session.t ->
+    transport:Live_web_rtc_transport.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Audio format for the new WebSocket connection to a forked Live session. The stored voice is preserved.
+
+@canonical Openai_api.Live_fork_audio_param *)
+module Live_fork_audio_param : sig
+  type t = {
+    format : Schemas_live.Live_audio_format.t option;
+        (** Audio encoding and sample rate for audio sent and received over a Live WebSocket connection. WebRTC and SIP negotiate their media format separately. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?format:Schemas_live.Live_audio_format.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Update the Responses backend for an existing Live session without changing delegation ownership.
+
+@canonical Openai_api.Live_responses_delegation_update_param_2 *)
+module Live_responses_delegation_update_param_2 : sig
+  type t = {
+    acknowledgement_delay_ms : int option;
+        (** Milliseconds to wait before requesting an automatic spoken acknowledgement for a delegation. The model may still speak before this delay. Any commentary or thinking appended to the session cancels all pending acknowledgements, including those for other delegations. Defaults to 400 for Decisions sessions and 0 (request immediately) for other sessions. Omission in a session update preserves the current value. Updates apply to subsequent delegations. *)
+    type_ : string;
+        (** The delegation owner. Always [responses] for tasks handled by the Responses API.
+
+Always ["responses"]: [make] sets it. *)
+    responses :
+      Schemas_live.Live_responses_delegation_settings_update_input_param.t
+      option;
+        (** Responses backend settings to update. Omitted settings keep their existing values. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?acknowledgement_delay_ms:int ->
+    ?responses:
+      Schemas_live.Live_responses_delegation_settings_update_input_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Overrides for a stored session after connecting to the fork WebSocket. An empty object inherits the stored configuration; do not supply a new model. audio.format applies only to the new WebSocket connection. client overrides are only supported for WebRTC forks.
+
+@canonical Openai_api.Live_fork_session_config_param *)
+module Live_fork_session_config_param : sig
+  type t = {
+    audio : Live_fork_audio_param.t option;
+        (** Audio format for a WebSocket fork. WebRTC forks negotiate their audio format and must omit this field. *)
+    delegation : Live_responses_delegation_update_param_2.t option;
+        (** Overrides for the stored session’s Responses backend. Only supported when the stored session already uses Responses delegation; the delegation type cannot change. *)
+    store : bool option;
+        (** Whether to store the forked session. Omission inherits the stored session's setting. *)
+    client : Schemas_live.Live_client_config_param.t option;
+        (** Frontend data-channel permissions for a WebRTC fork. Omitted permissions inherit the stored values. Not supported for WebSocket forks. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?audio:Live_fork_audio_param.t ->
+    ?delegation:Live_responses_delegation_update_param_2.t ->
+    ?store:bool ->
+    ?client:Schemas_live.Live_client_config_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Start a Live session after connecting to a stored session’s fork WebSocket. Send an empty [session] object to use the stored configuration.
+
+@canonical Openai_api.Live_fork_session_start_event *)
+module Live_fork_session_start_event : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    session : Live_fork_session_config_param.t;
+        (** Overrides for a stored session after connecting to the fork WebSocket. An empty object inherits the stored configuration; do not supply a new model. audio.format applies only to the new WebSocket connection. client overrides are only supported for WebRTC forks. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?event_id:string -> session:Live_fork_session_config_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Client events for a Live fork WebSocket. First send session.start with an overrides object (which may be empty), then wait for session.started before sending other commands. The model and conversation are inherited from the stored session.
+
+@canonical Openai_api.Live_fork_client_event *)
+module Live_fork_client_event : sig
+  type case =
+    | Session_start of Live_fork_session_start_event.t
+    | Session_update of Live_session_update_param.t
+    | Session_input_audio_append of Live_input_audio_append_event.t
+    | Session_input_audio_mute of Live_input_audio_mute_param.t
+    | Session_input_audio_unmute of Live_input_audio_unmute_param.t
+    | Session_output_audio_fixture_play of
+        Live_output_audio_fixture_play_param.t
+    | Session_instructions_append of Live_instructions_append_param.t
+    | Session_thinking_append of Live_thinking_append_param.t
+    | Session_commentary_append of Live_commentary_append_param.t
+    | Decision_create of Live_decision_create_param.t
+    | Decision_item_create of Live_decision_item_create_param.t
+    | Decision_item_delete of Live_decision_item_delete_param.t
+    | Response_item_create of Live_response_item_create_param.t
+    | Response_create of Live_response_create_param.t
+    | Session_close of Live_session_close_param.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Optional overrides for a stored Live session. Omitted settings are inherited. The model, voice, frontend instructions, and prior conversation come from the stored session. WebRTC negotiates its audio format; audio.format is only supported on WebSocket forks.
+
+@canonical Openai_api.Live_media_session_fork_params *)
+module Live_media_session_fork_params : sig
+  type t = {
+    store : bool option;
+        (** Whether to store the forked session. Omission inherits the stored session's setting. *)
+    delegation : Live_responses_delegation_update_param_2.t option;
+        (** Update the Responses backend for an existing Live session without changing delegation ownership. *)
+    client : Schemas_live.Live_client_config_param.t option;
+        (** Startup-only capabilities for an untrusted frontend attached to a unified WebRTC session. Trusted sideband connections are unaffected. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?store:bool ->
+    ?delegation:Live_responses_delegation_update_param_2.t ->
+    ?client:Schemas_live.Live_client_config_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Fork a stored Live session onto a new WebRTC connection. Omit session or send an empty object to inherit its configuration.
+
+@canonical Openai_api.Live_fork_request *)
+module Live_fork_request : sig
+  type t = {
+    session : Live_media_session_fork_params.t option;
+        (** Optional configuration overrides for the new Live session. Omit this object or send an empty object to inherit the stored session's settings. *)
+    transport : Live_web_rtc_transport.t;
+        (** WebRTC transport with an SDP offer for the new connection to the forked session. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?session:Live_media_session_fork_params.t ->
+    transport:Live_web_rtc_transport.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The resolved Live session configuration and server-assigned session metadata.
+
+@canonical Openai_api.Live_session_resource_param *)
+module Live_session_resource_param : sig
+  type t = {
+    model : string;
+        (** The Live model. Required in the session configuration for every transport; do not pass it as a URL query parameter.
+
+Example: [gpt-live-1.1]. *)
+    safety_identifier : string option;
+        (** A stable identifier for your end user, used for safety monitoring and abuse detection. *)
+    instructions : string option;
+        (** Frontend instructions for voice, conversation, interruptions, and when to delegate. Start with the {{:https://developers.openai.com/api/docs/guides/live-prompting} Live prompting guide}; put business rules and tool workflows in a separate {{:https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt} backend prompt}. Limited to 16,384 client-supplied tokens. Omitted or blank instructions use server defaults. Immutable after startup. *)
+    input : Schemas_live.Live_initial_item.t list option;
+        (** Ordered text-only history supplied before startup. Supports developer, user, and assistant messages with one text part each; at most 128 messages and a configured rendered-token limit (8,192 by default). *)
+    audio : Schemas_live.Live_initial_session_audio_param.t option;
+        (** Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP negotiate their media format. Voice and format are immutable after startup. *)
+    delegation : Schemas_live.Live_session_create_params_delegation.t option;
+        (** Who handles tasks delegated by the Live model. Omitted or null selects your application; use [responses] or [decisions] to delegate to the corresponding API. *)
+    triggers : Schemas_live.Live_decision_trigger_input_param.t list option;
+        (** At most one Decisions trigger per transcript event type. Triggers run independently of delegation. On update, omit triggers to keep the current configuration, send a list to replace it, or send an empty list to disable triggers. *)
+    store : bool option;
+        (** Whether to store the session for later forking and recording download. Defaults to false for new sessions. *)
+    client : Schemas_live.Live_client_config_param.t option;
+        (** Startup-only capabilities for an untrusted frontend attached to a unified WebRTC session. Trusted sideband connections are unaffected. *)
+    id : string;
+        (** The unique ID of the Live session. Use this ID for sideband connections, forking, and recording download. *)
+    expires_at : int;
+        (** The Unix timestamp, in seconds, at which the Live session expires. *)
+    status : string;
+        (** The status of the session snapshot. Always [active], including the final snapshot in session.closed; use the event type to determine that the session has closed.
+
+Always ["active"]: [make] sets it. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    model:string ->
+    ?safety_identifier:string ->
+    ?instructions:string ->
+    ?input:Schemas_live.Live_initial_item.t list ->
+    ?audio:Schemas_live.Live_initial_session_audio_param.t ->
+    ?delegation:Schemas_live.Live_session_create_params_delegation.t ->
+    ?triggers:Schemas_live.Live_decision_trigger_input_param.t list ->
+    ?store:bool ->
+    ?client:Schemas_live.Live_client_config_param.t ->
+    id:string ->
+    expires_at:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Returned when a Live session has started. Contains the resolved session configuration, including server defaults.
+
+@canonical Openai_api.Live_session_started *)
+module Live_session_started : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    session : Live_session_resource_param.t;
+        (** The resolved Live session configuration and server-assigned session metadata. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    session:Live_session_resource_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Returned when a Live session update is accepted. Contains the resolved session configuration after the update.
+
+@canonical Openai_api.Live_session_updated *)
+module Live_session_updated : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    session : Live_session_resource_param.t;
+        (** The resolved Live session configuration and server-assigned session metadata. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    session:Live_session_resource_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Sent when speech wakes inference and it is ready for audio in a Live WebRTC session. This occurs on the first wake and after each later wake. Delivered to the sideband and, when permitted by its event settings, the data channel.
+
+@canonical Openai_api.Live_session_resumed *)
+module Live_session_resumed : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_id:string -> ?client_event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC connection, sideband, and session ID persist. Delivered to the sideband and, when permitted by its event settings, the data channel.
+
+@canonical Openai_api.Live_session_paused *)
+module Live_session_paused : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_id:string -> ?client_event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Acknowledges a session.input_audio.mute command. An independent input mute sends silence to the model and preserves sideband audio reflection. Fixture playback does not emit this event.
+
+@canonical Openai_api.Live_input_audio_muted *)
+module Live_input_audio_muted : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_id:string -> ?client_event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Acknowledges a session.input_audio.unmute command, removing the independent input mute. An active audio fixture still pauses inference until playback finishes. Fixture playback does not emit this event.
+
+@canonical Openai_api.Live_input_audio_unmuted *)
+module Live_input_audio_unmuted : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_id:string -> ?client_event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The existing playback path has accepted the validated audio fixture. This acknowledgment does not identify when the listener receives the first sample. The optional client_event_id echoes the play command.
+
+@canonical Openai_api.Live_output_audio_fixture_playing *)
+module Live_output_audio_fixture_playing : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_id:string -> ?client_event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The complete audio fixture has drained from the server mixer and normal inference has resumed. Transport buffers may still contain audio; this event does not prove listener-side completion. The optional client_event_id echoes the play command. This event is not emitted for canceled or failed playback.
+
+@canonical Openai_api.Live_output_audio_fixture_played *)
+module Live_output_audio_fixture_played : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_id:string -> ?client_event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Returned when a session.instructions.append command is accepted into the Live session timeline. Acknowledges the appended instructions without guaranteeing that the model has acted on them.
+
+@canonical Openai_api.Live_instructions_appended *)
+module Live_instructions_appended : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    start_ms : int;
+        (** The start of this event on the Live session timeline, in milliseconds from the beginning of the session. *)
+    end_ms : int;
+        (** The end of this event on the Live session timeline, in milliseconds from the beginning of the session. For appended context, this can equal start_ms. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    start_ms:int ->
+    end_ms:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Returned when a session.thinking.append command is accepted into the Live session timeline. Acknowledges the added reasoning context without guaranteeing any spoken output.
+
+@canonical Openai_api.Live_thinking_appended *)
+module Live_thinking_appended : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    start_ms : int;
+        (** The start of this event on the Live session timeline, in milliseconds from the beginning of the session. *)
+    end_ms : int;
+        (** The end of this event on the Live session timeline, in milliseconds from the beginning of the session. For appended context, this can equal start_ms. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    start_ms:int ->
+    end_ms:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Returned when a session.commentary.append command is accepted into the Live session timeline. Acknowledges the added commentary without guaranteeing exact wording or completed audio playback.
+
+@canonical Openai_api.Live_commentary_appended *)
+module Live_commentary_appended : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    start_ms : int;
+        (** The start of this event on the Live session timeline, in milliseconds from the beginning of the session. *)
+    end_ms : int;
+        (** The end of this event on the Live session timeline, in milliseconds from the beginning of the session. For appended context, this can equal start_ms. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    start_ms:int ->
+    end_ms:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Input audio received from the primary transport and reflected to a Live sideband connection before model-input muting.
+
+@canonical Openai_api.Live_input_audio_append *)
+module Live_input_audio_append : sig
+  type t = {
+    audio : string;
+        (** Base64-encoded raw mono PCM16LE at 24 kHz received from the primary transport, reflected to the sideband before model-input muting. This server event uses the same audio key as the client command, but is not an acknowledgment of it. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : audio:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An audio chunk generated by the Live model. Decode and play primary WebSocket chunks in delivery order using the configured session audio format. Sideband connections receive reflected output audio with timestamps.
+
+@canonical Openai_api.Live_output_audio_delta *)
+module Live_output_audio_delta : sig
+  type t = {
+    delta : string;
+        (** Base64-encoded raw audio. Primary WebSocket events use the session's configured format; reflected sideband events use mono PCM16LE at 24 kHz. *)
+    start_ms : int option;
+        (** Inclusive session-relative start in milliseconds. Required on reflected sideband events; omitted on the primary WebSocket. *)
+    end_ms : int option;
+        (** Exclusive session-relative end in milliseconds. Required on reflected sideband events; omitted on the primary WebSocket. Dropped output frames leave gaps between reflected ranges. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : delta:string -> ?start_ms:int -> ?end_ms:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A transcript fragment for user input audio in the Live session. Accumulate fragments in delivery order; these events do not define complete turns or include a transcript-done event.
+
+@canonical Openai_api.Live_input_transcript_delta *)
+module Live_input_transcript_delta : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    start_ms : int;
+        (** The start of this event on the Live session timeline, in milliseconds from the beginning of the session. *)
+    end_ms : int;
+        (** The end of this event on the Live session timeline, in milliseconds from the beginning of the session. For appended context, this can equal start_ms. *)
+    delta : string;
+        (** The transcript text fragment for the audio in this time range. Append fragments in delivery order to build the transcript. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    start_ms:int ->
+    end_ms:int ->
+    delta:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A transcript fragment for assistant output audio in the Live session. Accumulate fragments in delivery order; these events do not define complete turns or include a transcript-done event.
+
+@canonical Openai_api.Live_output_transcript_delta *)
+module Live_output_transcript_delta : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    start_ms : int;
+        (** The start of this event on the Live session timeline, in milliseconds from the beginning of the session. *)
+    end_ms : int;
+        (** The end of this event on the Live session timeline, in milliseconds from the beginning of the session. For appended context, this can equal start_ms. *)
+    delta : string;
+        (** The transcript text fragment for the audio in this time range. Append fragments in delivery order to build the transcript. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    start_ms:int ->
+    end_ms:int ->
+    delta:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Metadata for work delegated by the Live model to your application, Responses, or Decisions.
+
+@canonical Openai_api.Live_delegation_item *)
+module Live_delegation_item : sig
+  type t = {
+    id : string;
+        (** The unique ID of the delegation. Use this as delegation_id when replying to client-owned work or correlating backend events. *)
+    type_ : string;
+        (** The object type, always [delegation].
+
+Always ["delegation"]: [make] sets it. *)
+    target : string;
+        (** Where the Live model delegated the work: [client], [responses], or [decisions]. *)
+    response_id : string option;
+        (** The ID of the Responses API response associated with a Responses delegation. Omitted for client delegations. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> target:string -> ?response_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Returned when the Live model delegates work to your application, Responses, or Decisions. Contains delegation metadata and the position on the session timeline where the work was delegated.
+
+@canonical Openai_api.Live_delegation_created *)
+module Live_delegation_created : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    offset_ms : int;
+        (** The position on the Live session timeline where the delegation was created, in milliseconds from the beginning of the session. *)
+    delegation : Live_delegation_item.t;
+        (** The delegated work identifier and destination. This object contains metadata, not the task text. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    offset_ms:int ->
+    delegation:Live_delegation_item.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [event] member of {!Openai_api.Live_decision_event.t}.
+
+@canonical Openai_api.Live_decision_completed *)
+module Live_decision_completed : sig
+  type t = {
+    type_ : string;  (** Always ["decision.completed"]: [make] sets it. *)
+    decision : Schemas_ef95e4cf.Decision_response.t;
+        (** The native Decision API response, including its model, ordered answers, and token usage. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : decision:Schemas_ef95e4cf.Decision_response.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A Decision API event for a Live delegation or transcript trigger. For a trigger, source_event_id identifies the transcript delta that caused this evaluation.
+
+@canonical Openai_api.Live_decision_event *)
+module Live_decision_event : sig
+  type t = {
+    event_id : string;  (** The unique ID of this Live server event. *)
+    delegation_id : string option;
+        (** The Live delegation ID, or null for a transcript trigger. *)
+    trigger_id : string option;
+        (** The Live-assigned ID of this trigger firing, or null for a delegation. *)
+    source_event_type : string option;
+    source_event_id : string option;
+        (** The event_id of the transcript delta that fired this trigger, or null for a delegation. *)
+    event : Live_decision_completed.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?delegation_id:string ->
+    ?trigger_id:string ->
+    ?source_event_type:string ->
+    ?source_event_id:string ->
+    event:Live_decision_completed.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "function_call"] in {!Openai_api.Live_decision_stored_input_item_param.t}.
+
+@canonical Openai_api.Live_decision_stored_function_call_param *)
+module Live_decision_stored_function_call_param : sig
+  type t = {
+    id : string;
+    call_id : string;
+        (** The unique ID of the function tool call generated by the model. *)
+    status : Live_function_call_item_status.t option;
+    name : string;
+    namespace : string option;  (** The namespace of the function to call. *)
+    arguments : string;  (** The function arguments as a JSON string. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    call_id:string ->
+    ?status:Live_function_call_item_status.t ->
+    name:string ->
+    ?namespace:string ->
+    arguments:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "function_call_output"] in {!Openai_api.Live_decision_stored_input_item_param.t}.
+
+@canonical Openai_api.Live_decision_stored_function_call_output_param *)
+module Live_decision_stored_function_call_output_param : sig
+  type t = {
+    id : string;
+    call_id : string;
+        (** The unique ID of the function tool call generated by the model. *)
+    status : Live_function_call_item_status.t option;
+    output : Live_decision_function_call_output_param_output.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    call_id:string ->
+    ?status:Live_function_call_item_status.t ->
+    output:Live_decision_function_call_output_param_output.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "custom_tool_call"] in {!Openai_api.Live_decision_stored_input_item_param.t}.
+
+@canonical Openai_api.Live_decision_stored_custom_tool_call_param *)
+module Live_decision_stored_custom_tool_call_param : sig
+  type t = {
+    id : string;
+    call_id : string;
+        (** The unique ID of the function tool call generated by the model. *)
+    status : Live_function_call_item_status.t option;
+    name : string;  (** The name of the custom tool to call. *)
+    namespace : string option;  (** The namespace of the function to call. *)
+    input : string;  (** The input to the custom tool call. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    call_id:string ->
+    ?status:Live_function_call_item_status.t ->
+    name:string ->
+    ?namespace:string ->
+    input:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "custom_tool_call_output"] in {!Openai_api.Live_decision_stored_input_item_param.t}.
+
+@canonical Openai_api.Live_decision_stored_custom_tool_call_output_param *)
+module Live_decision_stored_custom_tool_call_output_param : sig
+  type t = {
+    id : string;
+    call_id : string;
+        (** The unique ID of the function tool call generated by the model. *)
+    status : Live_function_call_item_status.t option;
+    output : Live_decision_function_call_output_param_output.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    call_id:string ->
+    ?status:Live_function_call_item_status.t ->
+    output:Live_decision_function_call_output_param_output.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [item] member of {!Openai_api.Live_decision_item_created.t}.
+
+@canonical Openai_api.Live_decision_stored_input_item_param *)
+module Live_decision_stored_input_item_param : sig
+  type case =
+    | Message
+    | Function_call of Live_decision_stored_function_call_param.t
+    | Function_call_output of Live_decision_stored_function_call_output_param.t
+    | Custom_tool_call of Live_decision_stored_custom_tool_call_param.t
+    | Custom_tool_call_output of
+        Live_decision_stored_custom_tool_call_output_param.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An input item was appended for future decisions.
+
+@canonical Openai_api.Live_decision_item_created *)
+module Live_decision_item_created : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    item : Live_decision_stored_input_item_param.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    item:Live_decision_stored_input_item_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An input item was removed from future decisions.
+
+@canonical Openai_api.Live_decision_item_deleted *)
+module Live_decision_item_deleted : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    item_id : string;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string -> ?client_event_id:string -> item_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A streaming Responses API event from a backend delegated to by the Live session. Use the outer delegation_id to associate the nested stream with its Live delegation.
+
+@canonical Openai_api.Live_response_event *)
+module Live_response_event : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    delegation_id : string option;
+        (** The Live delegation associated with the nested Responses event. May be null or omitted when the event cannot be correlated with a delegation. *)
+    event : Jsont.json Openapi_runtime.String_map.t;
+        (** The nested Responses streaming event. Dispatch on its type field. Response lifecycle snapshots omit input and clear instructions, tools, and output to keep messages small; consume granular output events for the generated content. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    ?delegation_id:string ->
+    event:Jsont.json Openapi_runtime.String_map.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Cumulative billable duration for a Live session. Eligible WebRTC sessions also report the active and paused breakdown. Do not sum values across usage events.
+
+@canonical Openai_api.Live_session_usage *)
+module Live_session_usage : sig
+  type t = {
+    seconds : int;
+        (** The cumulative billable duration in whole seconds. When present, the active and paused breakdown adds up to this total. *)
+    active_seconds : int option;
+        (** The remaining billable seconds attributed to active audio and any unused prepaid duration. *)
+    paused_seconds : int option;
+        (** Billable time attributed to paused inference at the configured rate, rounded down to whole seconds. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    seconds:int -> ?active_seconds:int -> ?paused_seconds:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The latest measured context-window usage of the Live model. This is separate from billing usage and delegated Responses token usage.
+
+@canonical Openai_api.Live_context_window_usage *)
+module Live_context_window_usage : sig
+  type t = {
+    usage_ratio : float;
+        (** The latest active context token count divided by the Live model context limit. Can decrease after compaction and may lag between measured audio frames. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : usage_ratio:float -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Reports cumulative Live audio usage and, when available, the most recent context-window usage. Delegated Responses token usage is reported separately in response.event events.
+
+@canonical Openai_api.Live_session_usage_updated *)
+module Live_session_usage_updated : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    usage : Live_session_usage.t;
+        (** The cumulative Live audio usage so far. *)
+    context_window : Live_context_window_usage.t option;
+        (** The latest measured Live context-window usage. Omitted when the context limit is unknown. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    usage:Live_session_usage.t ->
+    ?context_window:Live_context_window_usage.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Returned after the Live session finishes finalizing, with the close reason, final session snapshot, and cumulative audio usage. A connection closing without this event does not confirm successful finalization.
+
+@canonical Openai_api.Live_session_closed *)
+module Live_session_closed : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    reason : string;
+        (** Why the Live session ended: [close_requested] for an application close or hangup request, [expired] for the session duration limit, [content] for a safety filter, [remote_hangup] for a graceful remote disconnect, or [connection_lost] for an unexpected primary or upstream disconnection. *)
+    session : Live_session_resource_param.t;
+        (** The resolved Live session configuration and server-assigned session metadata. *)
+    usage : Live_session_usage.t;
+        (** The final cumulative Live audio usage after session finalization. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    reason:string ->
+    session:Live_session_resource_param.t ->
+    usage:Live_session_usage.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Details of an error encountered by the Live session, including the affected parameter or client command when available.
+
+@canonical Openai_api.Live_live_error *)
+module Live_live_error : sig
+  type t = {
+    type_ : string;
+        (** The category of error, such as [invalid_request_error] for an invalid Live client command. *)
+    code : string;
+        (** A machine-readable code identifying the Live error, such as [unknown_parameter]. *)
+    message : string;  (** A human-readable explanation of the Live error. *)
+    param : string option;
+        (** The parameter that caused the error, when applicable, such as [session.voice]. *)
+    client_event_id : string option;
+        (** The event_id of the client command that caused the error, when supplied. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    type_:string ->
+    code:string ->
+    message:string ->
+    ?param:string ->
+    ?client_event_id:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Reports an error in the Live session, such as an invalid client command. Use error.client_event_id, when present, to identify the command that caused the error.
+
+@canonical Openai_api.Live_error_event *)
+module Live_error_event : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    error : Live_live_error.t;
+        (** Details of the Live error and the client command that caused it, when known. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    error:Live_live_error.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An informational notice about the Live session, such as the event permissions applied to a frontend data channel.
+
+@canonical Openai_api.Live_info_event *)
+module Live_info_event : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    code : string;
+        (** A machine-readable code for the notice, such as [data_channel_permissions]. *)
+    message : string;
+        (** A human-readable explanation of the Live session notice. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    code:string ->
+    message:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A SIP DTMF keypress received from the caller. Delivered only to sideband observers.
+
+@canonical Openai_api.Live_transport_dtmf_received *)
+module Live_transport_dtmf_received : sig
+  type t = { event_id : string; event : string }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_id:string -> event:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to sideband observers; this is not a client command.
+
+@canonical Openai_api.Live_transport_dtmf_sent *)
+module Live_transport_dtmf_sent : sig
+  type t = {
+    event_id : string;
+    event : string;
+    client_event_id : string option;
+        (** The event_id of the client command, when supplied. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string -> event:string -> ?client_event_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The outbound SIP provider leg is ringing or providing early media. Delivered only to sideband observers.
+
+@canonical Openai_api.Live_transport_ringing *)
+module Live_transport_ringing : sig
+  type t = {
+    event_id : string;
+    session_id : string;  (** The canonical Live session ID. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_id:string -> session_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The outbound SIP provider leg answered and media is established. Delivered only to sideband observers.
+
+@canonical Openai_api.Live_transport_answered *)
+module Live_transport_answered : sig
+  type t = {
+    event_id : string;
+    session_id : string;  (** The canonical Live session ID. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_id:string -> session_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [error] member of {!Openai_api.Live_transport_failed.t}.
+
+@canonical Openai_api.Live_transport_call_error *)
+module Live_transport_call_error : sig
+  type t = {
+    type_ : string;  (** Always ["call_error"]: [make] sets it. *)
+    code : string;  (** The call setup failure code. *)
+    message : string;
+    param : string option;
+        (** The parameter related to the error, if any. Empty when no parameter applies. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : code:string -> message:string -> ?param:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An asynchronous outbound SIP setup failure. Delivered only to sideband observers.
+
+@canonical Openai_api.Live_transport_failed *)
+module Live_transport_failed : sig
+  type t = {
+    event_id : string;
+    session_id : string;  (** The canonical Live session ID. *)
+    error : Live_transport_call_error.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    session_id:string ->
+    error:Live_transport_call_error.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An event sent by the Live API on a primary WebSocket or sideband connection.
+
+@canonical Openai_api.Live_server_event *)
+module Live_server_event : sig
+  type case =
+    | Session_started of Live_session_started.t
+    | Session_updated of Live_session_updated.t
+    | Session_resumed of Live_session_resumed.t
+    | Session_paused of Live_session_paused.t
+    | Session_input_audio_muted of Live_input_audio_muted.t
+    | Session_input_audio_unmuted of Live_input_audio_unmuted.t
+    | Session_output_audio_fixture_playing of
+        Live_output_audio_fixture_playing.t
+    | Session_output_audio_fixture_played of Live_output_audio_fixture_played.t
+    | Session_instructions_appended of Live_instructions_appended.t
+    | Session_thinking_appended of Live_thinking_appended.t
+    | Session_commentary_appended of Live_commentary_appended.t
+    | Session_input_audio_append of Live_input_audio_append.t
+    | Session_output_audio_delta of Live_output_audio_delta.t
+    | Session_input_transcript_delta of Live_input_transcript_delta.t
+    | Session_output_transcript_delta of Live_output_transcript_delta.t
+    | Session_delegation_created of Live_delegation_created.t
+    | Decision_event of Live_decision_event.t
+    | Decision_item_created of Live_decision_item_created.t
+    | Decision_item_deleted of Live_decision_item_deleted.t
+    | Response_event of Live_response_event.t
+    | Session_usage_updated of Live_session_usage_updated.t
+    | Session_closed of Live_session_closed.t
+    | Error of Live_error_event.t
+    | Info of Live_info_event.t
+    | Transport_dtmf_received of Live_transport_dtmf_received.t
+    | Transport_dtmf_sent of Live_transport_dtmf_sent.t
+    | Transport_ringing of Live_transport_ringing.t
+    | Transport_answered of Live_transport_answered.t
+    | Transport_failed of Live_transport_failed.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Starts inference when microphone speech is detected.
+
+@canonical Openai_api.Live_speech_wake_policy_param *)
+module Live_speech_wake_policy_param : sig
+  type t = {
+    type_ : string;
+        (** The wake policy type, always [speech].
+
+Always ["speech"]: [make] sets it. *)
+    vad_threshold : float option;
+        (** The speech detection threshold for the first wake and each later wake, from 0 to 1 inclusive. Defaults to 0.5. Higher values require stronger evidence of speech. This setting is independent of active turn detection. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?vad_threshold:float -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Startup configuration for a Live media session. Follow the {{:https://developers.openai.com/api/docs/guides/live-prompting} Live prompting guide} when writing frontend instructions and the backend prompt under delegation.responses.instructions.
+
+@canonical Openai_api.Live_media_session_create_params *)
+module Live_media_session_create_params : sig
+  type t = {
+    model : string;
+        (** The Live model. Required in the session configuration for every transport; do not pass it as a URL query parameter.
+
+Example: [gpt-live-1.1]. *)
+    safety_identifier : string option option;
+        (** A stable identifier for your end user, used for safety monitoring and abuse detection.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with safety_identifier = Some None }]. *)
+    instructions : string option option;
+        (** Frontend instructions for voice, conversation, interruptions, and when to delegate. Start with the {{:https://developers.openai.com/api/docs/guides/live-prompting} Live prompting guide}; put business rules and tool workflows in a separate {{:https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt} backend prompt}. Limited to 16,384 client-supplied tokens. Omitted or blank instructions use server defaults. Immutable after startup.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with instructions = Some None }]. *)
+    audio : Schemas_live.Live_media_session_audio_param.t option;
+        (** Startup audio configuration. WebRTC and SIP negotiate their audio format on the media transport. *)
+    delegation : Schemas_live.Delegation.t option option;
+        (** Who handles tasks delegated by the Live model. Omitted or null selects your application; use [responses] or [decisions] to delegate to the corresponding API.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with delegation = Some None }]. *)
+    triggers : Schemas_live.Live_decision_trigger_input_param.t list option;
+        (** At most one Decisions trigger per transcript event type. Triggers run independently of delegation. On update, omit triggers to keep the current configuration, send a list to replace it, or send an empty list to disable triggers. *)
+    store : bool option;
+        (** Whether to store the session for later forking and recording download. Defaults to false for new sessions. *)
+    input : Schemas_live.Live_initial_item.t list option;
+        (** Ordered text-only history supplied before startup. Supports developer, user, and assistant messages with one text part each; at most 128 messages and a configured rendered-token limit (8,192 by default). *)
+    client : Schemas_live.Live_client_config_param.t option;
+        (** Startup-only capabilities for an untrusted frontend attached to a unified WebRTC session. Trusted sideband connections are unaffected. *)
+    wake_policy : Live_speech_wake_policy_param.t option;
+        (** Starts inference when microphone speech is detected. *)
+    idle_timeout_s : int option;
+        (** Whole seconds of inactivity after which a Live WebRTC or SIP session with a speech wake policy pauses inference. The connection and conversation history are retained. Omit to keep inference active after the first wake until the session ends. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    model:string ->
+    ?safety_identifier:string ->
+    ?instructions:string ->
+    ?audio:Schemas_live.Live_media_session_audio_param.t ->
+    ?delegation:Schemas_live.Delegation.t ->
+    ?triggers:Schemas_live.Live_decision_trigger_input_param.t list ->
+    ?store:bool ->
+    ?input:Schemas_live.Live_initial_item.t list ->
+    ?client:Schemas_live.Live_client_config_param.t ->
+    ?wake_policy:Live_speech_wake_policy_param.t ->
+    ?idle_timeout_s:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** WebRTC transport carrying the offer SDP in a creation request or answer SDP in its response.
 
 @canonical Openai_api.Live_web_rtc_transport_2 *)
@@ -125,7 +2013,7 @@ end
 @canonical Openai_api.Live_session_create_request *)
 module Live_session_create_request : sig
   type t = {
-    session : Schemas_live.Live_media_session_create_params.t;
+    session : Live_media_session_create_params.t;
         (** Startup configuration for the Live session. *)
     transport : Live_session_create_request_transport.t;
         (** WebRTC transport with an SDP offer, or SIP transport with a destination and per-call trunk credentials. *)
@@ -135,7 +2023,7 @@ module Live_session_create_request : sig
   (** JSON codec. *)
 
   val make :
-    session:Schemas_live.Live_media_session_create_params.t ->
+    session:Live_media_session_create_params.t ->
     transport:Live_session_create_request_transport.t ->
     unit ->
     t
@@ -197,5 +2085,102 @@ module Live_session_create_response : sig
     transport:Live_session_create_response_transport.t ->
     unit ->
     t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Send one DTMF keypress to the SIP trunk through a Live sideband connection. This command is supported only for SIP calls. A successful send emits [transport.dtmf.sent] on sideband. If you provide [event_id], the success notification includes it as [client_event_id]; a failure includes it as [error.client_event_id]. Send separate events for multiple keypresses.
+
+@canonical Openai_api.Live_transport_dtmf_send_param *)
+module Live_transport_dtmf_send_param : sig
+  type t = {
+    event_id : string option;
+        (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    event : string;
+        (** The DTMF key to send: one of [0]–[9], [A]–[D], [*], or [#]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?event_id:string -> event:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Client events accepted by an attached Live sideband WebSocket. The session has already started. Send input audio over the primary connection.
+
+@canonical Openai_api.Live_sideband_client_event *)
+module Live_sideband_client_event : sig
+  type case =
+    | Session_update of Live_session_update_param.t
+    | Session_input_audio_mute of Live_input_audio_mute_param.t
+    | Session_input_audio_unmute of Live_input_audio_unmute_param.t
+    | Session_output_audio_fixture_play of
+        Live_output_audio_fixture_play_param.t
+    | Transport_dtmf_send of Live_transport_dtmf_send_param.t
+    | Session_instructions_append of Live_instructions_append_param.t
+    | Session_thinking_append of Live_thinking_append_param.t
+    | Session_commentary_append of Live_commentary_append_param.t
+    | Decision_create of Live_decision_create_param.t
+    | Decision_item_create of Live_decision_item_create_param.t
+    | Decision_item_delete of Live_decision_item_delete_param.t
+    | Response_item_create of Live_response_item_create_param.t
+    | Response_create of Live_response_create_param.t
+    | Session_close of Live_session_close_param.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Server events received by an attached Live sideband WebSocket. Audio deltas are delivered over the primary connection.
+
+@canonical Openai_api.Live_sideband_server_event *)
+module Live_sideband_server_event : sig
+  type case =
+    | Transport_ringing of Live_transport_ringing.t
+    | Transport_answered of Live_transport_answered.t
+    | Transport_failed of Live_transport_failed.t
+    | Transport_dtmf_received of Live_transport_dtmf_received.t
+    | Transport_dtmf_sent of Live_transport_dtmf_sent.t
+    | Session_started of Live_session_started.t
+    | Session_updated of Live_session_updated.t
+    | Session_resumed of Live_session_resumed.t
+    | Session_paused of Live_session_paused.t
+    | Session_input_audio_muted of Live_input_audio_muted.t
+    | Session_input_audio_unmuted of Live_input_audio_unmuted.t
+    | Session_output_audio_fixture_playing of
+        Live_output_audio_fixture_playing.t
+    | Session_output_audio_fixture_played of Live_output_audio_fixture_played.t
+    | Session_instructions_appended of Live_instructions_appended.t
+    | Session_thinking_appended of Live_thinking_appended.t
+    | Session_commentary_appended of Live_commentary_appended.t
+    | Session_input_transcript_delta of Live_input_transcript_delta.t
+    | Session_output_transcript_delta of Live_output_transcript_delta.t
+    | Session_delegation_created of Live_delegation_created.t
+    | Decision_event of Live_decision_event.t
+    | Decision_item_created of Live_decision_item_created.t
+    | Decision_item_deleted of Live_decision_item_deleted.t
+    | Response_event of Live_response_event.t
+    | Session_usage_updated of Live_session_usage_updated.t
+    | Session_closed of Live_session_closed.t
+    | Error of Live_error_event.t
+    | Info of Live_info_event.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
   (** A {!type-t}, from its fields. *)
 end

@@ -28,7 +28,7 @@ module Eval_item_content_output_text =
   Schemas_c58f4be4.Eval_item_content_output_text
 
 module Eval_item_input_image = Schemas_c58f4be4.Eval_item_input_image
-module Eval_item_role = Schemas_de8a7aeb.Eval_item_role
+module Eval_item_role = Schemas_7db32bfe.Eval_item_role
 
 module Fine_tune_dpo_hyperparameters =
   Schemas_fine_tuning.Fine_tune_dpo_hyperparameters
@@ -149,12 +149,12 @@ module List_fine_tuning_checkpoint_permission_response =
   Schemas_fine_tuning.List_fine_tuning_checkpoint_permission_response
 
 module Prompt_cache_breakpoint_config =
-  Schemas_e77df4ef.Prompt_cache_breakpoint_config
+  Schemas_afa3a584.Prompt_cache_breakpoint_config
 
 module Prompt_cache_breakpoint_param_ttl =
-  Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl
+  Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl
 
-module Reasoning_effort = Schemas_9c3a34cc.Reasoning_effort
+module Reasoning_effort = Schemas_4e8922b2.Reasoning_effort
 module Run_grader_request = Schemas_fine_tuning.Run_grader_request
 module Run_grader_request_grader = Schemas_fine_tuning.Run_grader_request_grader
 module Run_grader_response = Schemas_fine_tuning.Run_grader_response

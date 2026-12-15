@@ -87,10 +87,10 @@ Always ["input_image"]: [make] sets it. *)
         (** The ID of the file to be sent to the model.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
-    detail : Schemas_d380fb3b.Image_detail.t;
+    detail : Schemas_967c5751.Image_detail.t;
         (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
     prompt_cache_breakpoint :
-      Schemas_e77df4ef.Prompt_cache_breakpoint_config.t option;
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
         (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
   }
 
@@ -100,8 +100,8 @@ Always ["input_image"]: [make] sets it. *)
   val make :
     ?image_url:string ->
     ?file_id:string ->
-    detail:Schemas_d380fb3b.Image_detail.t ->
-    ?prompt_cache_breakpoint:Schemas_e77df4ef.Prompt_cache_breakpoint_config.t ->
+    detail:Schemas_967c5751.Image_detail.t ->
+    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -125,11 +125,11 @@ Always ["input_file"]: [make] sets it. *)
     file_data : string option;
         (** The content of the file to be sent to the model. *)
     prompt_cache_breakpoint :
-      Schemas_e77df4ef.Prompt_cache_breakpoint_config.t option;
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
         (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
     file_url : string option;
         (** The URL of the file to be sent to the model. *)
-    detail : Schemas_d380fb3b.File_input_detail.t option;
+    detail : Schemas_967c5751.File_input_detail.t option;
         (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
   }
 
@@ -140,9 +140,9 @@ Always ["input_file"]: [make] sets it. *)
     ?file_id:string ->
     ?filename:string ->
     ?file_data:string ->
-    ?prompt_cache_breakpoint:Schemas_e77df4ef.Prompt_cache_breakpoint_config.t ->
+    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
     ?file_url:string ->
-    ?detail:Schemas_d380fb3b.File_input_detail.t ->
+    ?detail:Schemas_967c5751.File_input_detail.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)

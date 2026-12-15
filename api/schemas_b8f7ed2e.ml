@@ -5,7 +5,7 @@
 module Text_response_format_configuration = struct
   type case =
     | Text
-    | Json_schema of Schemas_0b35448c.Text_response_format_json_schema.t
+    | Json_schema of Schemas_c650895d.Text_response_format_json_schema.t
     | Json_object
     | Other of Jsont.json
 
@@ -23,7 +23,7 @@ module Text_response_format_configuration = struct
     in
     let case_Json_schema =
       Jsont.Object.Case.map (Stdlib.Option.Some "json_schema")
-        Schemas_0b35448c.Text_response_format_json_schema.jsont ~dec:(fun x ->
+        Schemas_c650895d.Text_response_format_json_schema.jsont ~dec:(fun x ->
           Json_schema x)
     in
     let case_Json_object =

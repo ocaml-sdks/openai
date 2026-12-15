@@ -351,16 +351,58 @@ uses it: give it an ephemeral key, which your server asks for with
 `A.Realtime.create_client_secret` and which expires after 10 minutes by
 default.
 
+### The Live API
+
+The Live API (GPT-Live, in alpha) holds a voice conversation over a
+WebSocket too, with events of its own. `Openai_realtime_eio.Live` and
+`Openai_realtime_lwt.Live` open its sessions, and the same `send`,
+`receive` and `close` carry them. The first event gives the model; to
+end a session, send `session.close`, and read until `session.closed`,
+which gives the session's usage:
+
+```ocaml
+let live_session () =
+  let open Lwt.Syntax in
+  Lwt_main.run
+    (let* session = Openai_realtime_lwt.Live.connect (Openai_lwt.Client.from_env ()) in
+     let* () =
+       Openai_realtime_lwt.send session
+         (Session_start
+            (A.Live.Live_session_start_event.make
+               ~session:(A.Live.Live_session_create_params.make ~model:"gpt-live-1.1" ())
+               ()))
+     in
+     let rec read () =
+       let* e = Openai_realtime_lwt.receive session in
+       match e with
+       | Some (Session_started _) ->
+           (* Send audio in session.input_audio.append events, play the
+              session.output_audio.delta events; here, end at once. *)
+           let* () = Openai_realtime_lwt.send session (Session_close (A.Live.Live_session_close_param.make ())) in
+           read ()
+       | Some (Session_closed e) -> Printf.printf "%d seconds\n" e.usage.seconds; read ()
+       | Some _ -> read ()
+       | None -> Openai_realtime_lwt.close session
+     in
+     read ())
+```
+
+A session also has a sideband, which a server attaches to it to watch
+and steer it (`Live.attach`), and a stored session can be forked
+(`Live.fork`). A browser cannot open these WebSockets: Live reads the
+key in a header only, and OpenAI points browsers to WebRTC
+(`A.Live.create`).
+
 ## The packages
 
 | Package | What it has |
 |---|---|
-| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream; `openai-api.realtime`, the events of a Realtime session |
+| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream; `openai-api.realtime` and `openai-api.live`, the events of Realtime and Live sessions |
 | `openai-api-lwt` | The runner for Lwt: link `openapi-lwt-curl` or `openapi-lwt-cohttp` natively, or `openapi-lwt-js` in JavaScript |
 | `openai-api-eio` | The runner for Eio (OCaml 5.1 or later) |
 | `openai-api-async` | The runner for Async (OCaml 5.1 or later) |
-| `openai-api-realtime-eio` | A Realtime session over WebSocket, with Eio (OCaml 5.1 or later) |
-| `openai-api-realtime-lwt` | A Realtime session over WebSocket, with Lwt on Unix |
+| `openai-api-realtime-eio` | A Realtime or Live session over WebSocket, with Eio (OCaml 5.1 or later) |
+| `openai-api-realtime-lwt` | A Realtime or Live session over WebSocket, with Lwt on Unix |
 | `openai-api-realtime-js` | A Realtime session over the WebSocket of a browser or of node, with js_of_ocaml or wasm_of_ocaml |
 
 ## Working on the bindings
@@ -417,6 +459,9 @@ The checks:
   `checks/live/realtime_check_js.html` runs the last one in a browser,
   with an ephemeral key that `checks/live/realtime_secret.exe` makes;
   its first comment says how.
+- `checks/live/live_check.exe` starts a Live session and closes it at
+  once, with the model given as its argument, `gpt-live-1.1` by default.
+  It is billed for the session's few seconds.
 
 ## License
 

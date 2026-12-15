@@ -16,7 +16,7 @@ Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensure
 module Text_response_format_configuration : sig
   type case =
     | Text
-    | Json_schema of Schemas_0b35448c.Text_response_format_json_schema.t
+    | Json_schema of Schemas_c650895d.Text_response_format_json_schema.t
     | Json_object
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the

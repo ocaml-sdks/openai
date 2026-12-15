@@ -5,15 +5,15 @@
 (** {1 Types} *)
 
 module Container_auto_param_skills_item =
-  Schemas_b1dfc20b.Container_auto_param_skills_item
+  Schemas_40eb34e3.Container_auto_param_skills_item
 
 module Container_file_resource = Schemas_containers.Container_file_resource
 
 module Container_network_policy_allowlist_param =
-  Schemas_b1dfc20b.Container_network_policy_allowlist_param
+  Schemas_40eb34e3.Container_network_policy_allowlist_param
 
 module Container_network_policy_domain_secret_param =
-  Schemas_b1dfc20b.Container_network_policy_domain_secret_param
+  Schemas_40eb34e3.Container_network_policy_domain_secret_param
 
 module Container_resource = Schemas_containers.Container_resource
 
@@ -43,9 +43,9 @@ module Create_container_body_network_policy =
 module Create_container_file_body =
   Schemas_containers.Create_container_file_body
 
-module Inline_skill_param = Schemas_b1dfc20b.Inline_skill_param
-module Inline_skill_source_param = Schemas_b1dfc20b.Inline_skill_source_param
-module Skill_reference_param = Schemas_b1dfc20b.Skill_reference_param
+module Inline_skill_param = Schemas_40eb34e3.Inline_skill_param
+module Inline_skill_source_param = Schemas_40eb34e3.Inline_skill_source_param
+module Skill_reference_param = Schemas_40eb34e3.Skill_reference_param
 
 (** Type of the [order] parameter of {!val-list} and {!val-list_files}. *)
 module Order : sig

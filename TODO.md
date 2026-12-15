@@ -17,8 +17,15 @@
   JavaScript transport has not run in a browser, nor with an ephemeral
   key: `checks/live/realtime_check_js.html` does both. The Eio and Lwt transports open their own TLS connections: they
   could move to openapi-gen's runners if another API needs WebSocket.
-  GPT-Live (`/v1/live/sessions`, `LiveClientEvent` and
-  `LiveServerEvent`) is a WebSocket API too, not bound.
+- GPT-Live: `Openai_live` and the `Live` modules of the Eio and Lwt
+  transports. With an invalid key, `checks/live/live_check` got an HTTP
+  401 at the handshake, unlike Realtime, which opens a session and sends
+  an `error` event; the key in a subprotocol is not read, so the
+  JavaScript transport does not open Live sessions. `live_check` has not
+  run with a real key, and neither the sideband nor forks have been
+  tried. Audio has not been sent: `session.input_audio.append` takes
+  it in base64, in the format that `session.start` set, such as raw
+  mono 16-bit little-endian PCM.
 - An `error` event in the middle of a media stream has not been seen
   live: the decoders take one as the Responses API's, with its error in
   `error` or in its own members. `checks/live/media_check` passed on

@@ -1,0 +1,8 @@
+; The Live API's events, as WebSocket messages: the URLs of its three
+; WebSockets, and each event to and from its text. No I/O: the
+; transports of openai-api-realtime-eio and openai-api-realtime-lwt use
+; it.
+(library
+ (name openai_live)
+ (public_name openai-api.live)
+ (libraries openai_api openai_realtime openapi-runtime openapi-runtime.runner jsont jsont.bytesrw))

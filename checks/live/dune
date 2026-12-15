@@ -4,7 +4,8 @@
 ; one low-quality image; agent_check the tokens of two short agent
 ; sessions, at most 5 cents each; realtime_check (Eio),
 ; realtime_check_lwt and realtime_check_js (node) a text answer of at
-; most 50 tokens from a Realtime model.
+; most 50 tokens from a Realtime model; live_check the few seconds of a
+; Live session.
 (executables
  (names models_check stream_check media_check agent_check)
  (modules models_check stream_check media_check agent_check)
@@ -20,6 +21,13 @@
  (modules realtime_check)
  (libraries realtime_common openai_api openai_eio openai_realtime
   openai_realtime_eio openapi-eio openapi-runtime.runner eio eio_main))
+
+; A Live session (GPT-Live), started and closed at once.
+(executable
+ (name live_check)
+ (modules live_check)
+ (libraries openai_api openai_lwt openapi-lwt-curl openai_live
+  openai_realtime_lwt openapi-runtime.runner lwt lwt.unix))
 
 ; An ephemeral key, for realtime_check_js in a browser.
 (executable

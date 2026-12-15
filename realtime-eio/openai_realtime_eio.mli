@@ -1,4 +1,4 @@
-(** A Realtime session over WebSocket, with Eio.
+(** A Realtime or Live session over WebSocket, with Eio.
 
     {!connect} opens a session with a model, with the credentials and the
     base URL of an [Openai_eio] client; {!send} sends the client's events,
@@ -19,10 +19,17 @@
           | Some _ -> loop ()
         in
         loop ()
-    ]} *)
+    ]}
 
-type t
-(** A session: a WebSocket connection. *)
+    {!Live} opens the sessions of the Live API (GPT-Live) the same way,
+    and {!send}, {!receive} and {!close} work for them too. *)
+
+type ('c, 's) session
+(** A session whose client sends events of type ['c] and whose server
+    sends events of type ['s]: a WebSocket connection. *)
+
+type t = (Openai_realtime.client_event, Openai_realtime.server_event) session
+(** A Realtime session. *)
 
 val connect :
   sw:Eio.Switch.t ->
@@ -61,11 +68,11 @@ val of_flow :
     It writes to [flow] from a fiber of [sw]. It raises as {!connect}
     does. *)
 
-val send : t -> Openai_realtime.client_event -> unit
+val send : ('c, 's) session -> 'c -> unit
 (** [send s e] sends the event [e]. Raises [Openapi_runner.Error] as a
     [Transport] error when the session is closed. *)
 
-val receive : t -> Openai_realtime.server_event option
+val receive : ('c, 's) session -> 's option
 (** [receive s] is the next event from the server, or [None] once the
     session is closed. It answers the server's pings as it reads. An
     [error] event reports a problem of the client's or the server's; most
@@ -75,7 +82,77 @@ val receive : t -> Openai_realtime.server_event option
     on; as a [Transport] error when the connection ends before either side
     closed the session, or breaks the protocol. *)
 
-val close : t -> unit
+val close : ('c, 's) session -> unit
 (** [close s] closes the session: the server then closes the connection,
     and {!receive} gives [None]. Raises [Openapi_runner.Error] as a
-    [Transport] error when the connection is broken already. *)
+    [Transport] error when the connection is broken already, unless the
+    server ended the session before. *)
+
+(** The Live API's sessions ({!Openai_live}): a voice conversation, the
+    sideband that watches and steers it, and the fork of a stored one.
+
+    The first event of a session, or of a fork, is [session.start], with
+    the model of the session, such as [gpt-live-1.1]; the server answers
+    [session.started], with the session's ID, after which the other
+    events may go. To end a session, send [session.close] and receive
+    until [session.closed], which holds its usage, then {!close}: after
+    [session.closed], {!receive} gives [None] even when the server ends
+    the connection without a WebSocket close. A wrong key is refused when
+    the connection opens, as a [Status] error. *)
+module Live : sig
+  type primary =
+    (Openai_live.Primary.client_event, Openai_live.Primary.server_event) session
+
+  type sideband =
+    ( Openai_live.Sideband.client_event,
+      Openai_live.Sideband.server_event )
+    session
+
+  type fork =
+    (Openai_live.Fork.client_event, Openai_live.Fork.server_event) session
+
+  val connect :
+    sw:Eio.Switch.t ->
+    net:_ Eio.Net.t ->
+    ?authenticator:X509.Authenticator.t ->
+    ?max_message:int ->
+    Openai_eio.Client.t ->
+    primary
+  (** [connect ~sw ~net client] opens a new session
+      ({!Openai_live.Primary.url}), as {!Openai_realtime_eio.connect}
+      does. *)
+
+  val attach :
+    sw:Eio.Switch.t ->
+    net:_ Eio.Net.t ->
+    ?authenticator:X509.Authenticator.t ->
+    ?max_message:int ->
+    ?graceful_close:bool ->
+    Openai_eio.Client.t ->
+    session_id:string ->
+    sideband
+  (** [attach ~sw ~net client ~session_id] opens a sideband attached to the
+      session [session_id] ({!Openai_live.Sideband.url}). It first gets
+      the events of the last 3 seconds again. *)
+
+  val fork :
+    sw:Eio.Switch.t ->
+    net:_ Eio.Net.t ->
+    ?authenticator:X509.Authenticator.t ->
+    ?max_message:int ->
+    Openai_eio.Client.t ->
+    session_id:string ->
+    fork
+  (** [fork ~sw ~net client ~session_id] opens a new session that starts
+      from the stored session [session_id] ({!Openai_live.Fork.url}). *)
+
+  val of_flow :
+    sw:Eio.Switch.t ->
+    ?max_message:int ->
+    ?headers:(string * string) list ->
+    host:string ->
+    target:string ->
+    _ Eio.Flow.two_way ->
+    primary
+  (** [of_flow] is {!Openai_realtime_eio.of_flow} for a Live session. *)
+end

@@ -23,6 +23,15 @@ val url : ?base_url:string -> model:string -> unit -> string
     scheme [https] becomes [wss], and [http] becomes [ws]. Raises
     [Invalid_argument] for another scheme. *)
 
+val websocket_url : ?base_url:string -> string -> string
+(** [websocket_url path] is the URL of the WebSocket at [path] (such as
+    [/realtime?model=gpt-realtime]), under [base_url] as {!url} gives
+    it. *)
+
+val query_value : string -> string
+(** [query_value s] is [s] as the value of a URL's query: letters, digits
+    and [-._~] as they are, the other bytes percent-encoded. *)
+
 val headers : Openapi_runner.auth -> (string * string) list
 (** [headers auth] is the credentials [auth] as headers, such as
     [Authorization: Bearer KEY] for [Openapi_runner.Token KEY]. A browser

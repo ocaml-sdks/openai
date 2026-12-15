@@ -203,7 +203,7 @@ module Beta_computer_tool_call = struct
     action : Beta_computer_action.t option;
     actions : Beta_computer_action.t list option;
     pending_safety_checks : Beta_computer_call_safety_check_param.t list;
-    status : Schemas_b79fe0b1.Reasoning_item_status.t;
+    status : Schemas_a79e7e74.Reasoning_item_status.t;
   }
 
   let jsont =
@@ -241,7 +241,7 @@ module Beta_computer_tool_call = struct
             (Jsont.list Beta_computer_call_safety_check_param.jsont))
          ~dec_absent:[]
          ~enc:(fun (r : t) -> r.pending_safety_checks)
-    |> Jsont.Object.mem "status" Schemas_b79fe0b1.Reasoning_item_status.jsont
+    |> Jsont.Object.mem "status" Schemas_a79e7e74.Reasoning_item_status.jsont
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
@@ -412,7 +412,7 @@ module Beta_web_search_action_search = struct
     query : string option;
     queries : string list option;
     sources :
-      Schemas_b79fe0b1.Web_search_action_search_sources_item.t list option;
+      Schemas_a79e7e74.Web_search_action_search_sources_item.t list option;
   }
 
   let jsont =
@@ -428,7 +428,7 @@ module Beta_web_search_action_search = struct
     |> Jsont.Object.mem "sources"
          (Jsont.option
             (Jsont.list
-               Schemas_b79fe0b1.Web_search_action_search_sources_item.jsont))
+               Schemas_a79e7e74.Web_search_action_search_sources_item.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.sources)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -632,7 +632,7 @@ module Beta_function_tool_call = struct
     namespace : string option;
     name : string;
     arguments : string;
-    status : Schemas_b79fe0b1.Reasoning_item_status.t option;
+    status : Schemas_a79e7e74.Reasoning_item_status.t option;
     async : bool option;
   }
 
@@ -675,7 +675,7 @@ module Beta_function_tool_call = struct
     |> Jsont.Object.mem "arguments" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.arguments)
     |> Jsont.Object.mem "status"
-         (Jsont.option Schemas_b79fe0b1.Reasoning_item_status.jsont)
+         (Jsont.option Schemas_a79e7e74.Reasoning_item_status.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.mem "async" (Jsont.option Jsont.bool)
@@ -702,7 +702,7 @@ end
 module Beta_prompt_cache_breakpoint_param = struct
   type t = {
     mode : string;
-    ttl : Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl.t option;
+    ttl : Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl.t option;
   }
 
   let jsont =
@@ -711,7 +711,7 @@ module Beta_prompt_cache_breakpoint_param = struct
     |> Jsont.Object.mem "mode" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.mode)
     |> Jsont.Object.mem "ttl"
-         (Jsont.option Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl.jsont)
+         (Jsont.option Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.ttl)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -1759,24 +1759,24 @@ end
 
 module Beta_comparison_filter = struct
   type t = {
-    type_ : Schemas_5c0614ab.Comparison_filter_type.t;
+    type_ : Schemas_fa8a5370.Comparison_filter_type.t;
     key : string;
-    value : Schemas_5c0614ab.Comparison_filter_value.t;
+    value : Schemas_fa8a5370.Comparison_filter_value.t;
   }
 
   let jsont =
     Jsont.Object.map ~kind:"Beta_comparison_filter" (fun type_ key value ->
         { type_; key; value })
-    |> Jsont.Object.mem "type" Schemas_5c0614ab.Comparison_filter_type.jsont
-         ~dec_absent:Schemas_5c0614ab.Comparison_filter_type.Eq
+    |> Jsont.Object.mem "type" Schemas_fa8a5370.Comparison_filter_type.jsont
+         ~dec_absent:Schemas_fa8a5370.Comparison_filter_type.Eq
          ~enc:(fun (r : t) -> r.type_)
     |> Jsont.Object.mem "key" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.key)
-    |> Jsont.Object.mem "value" Schemas_5c0614ab.Comparison_filter_value.jsont
+    |> Jsont.Object.mem "value" Schemas_fa8a5370.Comparison_filter_value.jsont
          ~enc:(fun (r : t) -> r.value)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ?(type_ = Schemas_5c0614ab.Comparison_filter_type.Eq) ~key ~value ()
+  let make ?(type_ = Schemas_fa8a5370.Comparison_filter_type.Eq) ~key ~value ()
       =
     { type_; key; value }
 end
@@ -1826,14 +1826,14 @@ end
 
 and Beta_compound_filter_rec : sig
   type t = {
-    type_ : Schemas_5c0614ab.Compound_filter_type.t;
+    type_ : Schemas_fa8a5370.Compound_filter_type.t;
     filters : Beta_compound_filter_filters_item_rec.t list;
   }
 
   val self : t Jsont.t Stdlib.Lazy.t
 end = struct
   type t = {
-    type_ : Schemas_5c0614ab.Compound_filter_type.t;
+    type_ : Schemas_fa8a5370.Compound_filter_type.t;
     filters : Beta_compound_filter_filters_item_rec.t list;
   }
 
@@ -1841,7 +1841,7 @@ end = struct
     lazy
       (Jsont.Object.map ~kind:"Beta_compound_filter" (fun type_ filters ->
            { type_; filters })
-      |> Jsont.Object.mem "type" Schemas_5c0614ab.Compound_filter_type.jsont
+      |> Jsont.Object.mem "type" Schemas_fa8a5370.Compound_filter_type.jsont
            ~enc:(fun (r : t) -> r.type_)
       |> Jsont.Object.mem "filters"
            (Openapi_runtime.lenient []
@@ -2048,12 +2048,12 @@ end
 
 module Beta_web_search_tool = struct
   type t = {
-    type_ : Schemas_0b35448c.Web_search_tool_type.t;
+    type_ : Schemas_c650895d.Web_search_tool_type.t;
     external_web_access : bool option;
-    filters : Schemas_0b35448c.Web_search_tool_filters.t option option;
+    filters : Schemas_c650895d.Web_search_tool_filters.t option option;
     user_location : Beta_web_search_approximate_location.t option option;
     search_context_size :
-      Schemas_0b35448c.Web_search_tool_search_context_size.t option;
+      Schemas_c650895d.Web_search_tool_search_context_size.t option;
   }
 
   let jsont =
@@ -2067,15 +2067,15 @@ module Beta_web_search_tool = struct
           user_location;
           search_context_size;
         })
-    |> Jsont.Object.mem "type" Schemas_0b35448c.Web_search_tool_type.jsont
-         ~dec_absent:Schemas_0b35448c.Web_search_tool_type.Web_search
+    |> Jsont.Object.mem "type" Schemas_c650895d.Web_search_tool_type.jsont
+         ~dec_absent:Schemas_c650895d.Web_search_tool_type.Web_search
          ~enc:(fun (r : t) -> r.type_)
     |> Jsont.Object.mem "external_web_access" (Jsont.option Jsont.bool)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.external_web_access)
     |> Jsont.Object.mem "filters"
          (Openapi_runtime.nullable
-            Schemas_0b35448c.Web_search_tool_filters.jsont)
+            Schemas_c650895d.Web_search_tool_filters.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.filters)
     |> Jsont.Object.mem "user_location"
@@ -2084,12 +2084,12 @@ module Beta_web_search_tool = struct
          ~enc:(fun (r : t) -> r.user_location)
     |> Jsont.Object.mem "search_context_size"
          (Jsont.option
-            Schemas_0b35448c.Web_search_tool_search_context_size.jsont)
+            Schemas_c650895d.Web_search_tool_search_context_size.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.search_context_size)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ?(type_ = Schemas_0b35448c.Web_search_tool_type.Web_search)
+  let make ?(type_ = Schemas_c650895d.Web_search_tool_type.Web_search)
       ?external_web_access ?filters ?user_location ?search_context_size () =
     {
       type_;
@@ -2173,7 +2173,7 @@ module Beta_mcp_tool_require_approval = struct
     | Mcp_tool_approval_filter of
         Beta_mcp_tool_require_approval_mcp_tool_approval_filter.t
     | Mcp_tool_approval_setting of
-        Schemas_d380fb3b.Mcp_tool_require_approval_mcp_tool_approval_setting.t
+        Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_setting.t
     | Other of Jsont.json
 
   let jsont =
@@ -2187,7 +2187,7 @@ module Beta_mcp_tool_require_approval = struct
             (fun x -> Mcp_tool_approval_filter x);
           Openapi_runtime.Untagged.case
             (Openapi_runtime.Untagged.Enum [ "always"; "never" ])
-            Schemas_d380fb3b.Mcp_tool_require_approval_mcp_tool_approval_setting
+            Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_setting
             .jsont
             (fun x -> Mcp_tool_approval_setting x);
         ]
@@ -2198,7 +2198,7 @@ module Beta_mcp_tool_require_approval = struct
             Beta_mcp_tool_require_approval_mcp_tool_approval_filter.jsont x
       | Mcp_tool_approval_setting x ->
           Openapi_runtime.Untagged.encode
-            Schemas_d380fb3b.Mcp_tool_require_approval_mcp_tool_approval_setting
+            Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_setting
             .jsont x
       | Other j -> j
     in
@@ -2210,7 +2210,7 @@ module Beta_mcp_tool = struct
     type_ : string;
     server_label : string;
     server_url : string option;
-    connector_id : Schemas_d380fb3b.Mcp_tool_connector_id.t option;
+    connector_id : Schemas_967c5751.Mcp_tool_connector_id.t option;
     tunnel_id : string option;
     authorization : string option;
     server_description : string option;
@@ -2259,7 +2259,7 @@ module Beta_mcp_tool = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.server_url)
     |> Jsont.Object.mem "connector_id"
-         (Jsont.option Schemas_d380fb3b.Mcp_tool_connector_id.jsont)
+         (Jsont.option Schemas_967c5751.Mcp_tool_connector_id.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.connector_id)
     |> Jsont.Object.mem "tunnel_id" (Jsont.option Jsont.string)
@@ -2644,19 +2644,19 @@ module Beta_image_gen_tool = struct
   type t = {
     type_ : string;
     model : string option;
-    complexity : Schemas_0b35448c.Image_gen_tool_complexity.t option;
-    quality : Schemas_0b35448c.Image_gen_tool_quality.t option;
+    complexity : Schemas_c650895d.Image_gen_tool_complexity.t option;
+    quality : Schemas_c650895d.Image_gen_tool_quality.t option;
     size : string option;
-    output_format : Schemas_0b35448c.Image_gen_tool_output_format.t option;
+    output_format : Schemas_c650895d.Image_gen_tool_output_format.t option;
     frame_count : int option;
     frame_duration_ms : int option;
     svg : Beta_svg_param.t option;
     output_compression : int option;
-    moderation : Schemas_0b35448c.Image_gen_tool_moderation.t option;
-    background : Schemas_0b35448c.Image_gen_tool_background.t option;
+    moderation : Schemas_c650895d.Image_gen_tool_moderation.t option;
+    background : Schemas_c650895d.Image_gen_tool_background.t option;
     input_fidelity : Beta_input_fidelity.t option option;
     input_image_mask :
-      Schemas_0b35448c.Image_gen_tool_input_image_mask.t option;
+      Schemas_c650895d.Image_gen_tool_input_image_mask.t option;
     partial_images : int option;
     action : Beta_image_gen_action_enum.t option;
   }
@@ -2705,18 +2705,18 @@ module Beta_image_gen_tool = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.model)
     |> Jsont.Object.mem "complexity"
-         (Jsont.option Schemas_0b35448c.Image_gen_tool_complexity.jsont)
+         (Jsont.option Schemas_c650895d.Image_gen_tool_complexity.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.complexity)
     |> Jsont.Object.mem "quality"
-         (Jsont.option Schemas_0b35448c.Image_gen_tool_quality.jsont)
+         (Jsont.option Schemas_c650895d.Image_gen_tool_quality.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.quality)
     |> Jsont.Object.mem "size" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.size)
     |> Jsont.Object.mem "output_format"
-         (Jsont.option Schemas_0b35448c.Image_gen_tool_output_format.jsont)
+         (Jsont.option Schemas_c650895d.Image_gen_tool_output_format.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.output_format)
     |> Jsont.Object.mem "frame_count" (Jsont.option Jsont.int)
@@ -2732,11 +2732,11 @@ module Beta_image_gen_tool = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.output_compression)
     |> Jsont.Object.mem "moderation"
-         (Jsont.option Schemas_0b35448c.Image_gen_tool_moderation.jsont)
+         (Jsont.option Schemas_c650895d.Image_gen_tool_moderation.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.moderation)
     |> Jsont.Object.mem "background"
-         (Jsont.option Schemas_0b35448c.Image_gen_tool_background.jsont)
+         (Jsont.option Schemas_c650895d.Image_gen_tool_background.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.background)
     |> Jsont.Object.mem "input_fidelity"
@@ -2744,7 +2744,7 @@ module Beta_image_gen_tool = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.input_fidelity)
     |> Jsont.Object.mem "input_image_mask"
-         (Jsont.option Schemas_0b35448c.Image_gen_tool_input_image_mask.jsont)
+         (Jsont.option Schemas_c650895d.Image_gen_tool_input_image_mask.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.input_image_mask)
     |> Jsont.Object.mem "partial_images" (Jsont.option Jsont.int)

@@ -11,7 +11,7 @@ module Prompt_cache_breakpoint_param : sig
         (** The breakpoint mode. Always [explicit].
 
 Always ["explicit"]: [make] sets it. *)
-    ttl : Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl.t option;
+    ttl : Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl.t option;
         (** The minimum lifetime of this cache breakpoint. Defaults to the request TTL. *)
   }
 
@@ -19,6 +19,6 @@ Always ["explicit"]: [make] sets it. *)
   (** JSON codec. *)
 
   val make :
-    ?ttl:Schemas_62a9c644.Prompt_cache_breakpoint_param_ttl.t -> unit -> t
+    ?ttl:Schemas_7c8268ef.Prompt_cache_breakpoint_param_ttl.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end

@@ -233,7 +233,7 @@ end
 module Create_container_body_network_policy = struct
   type case =
     | Disabled
-    | Allowlist of Schemas_b1dfc20b.Container_network_policy_allowlist_param.t
+    | Allowlist of Schemas_40eb34e3.Container_network_policy_allowlist_param.t
     | Other of Jsont.json
 
   type t = { type_ : case }
@@ -250,7 +250,7 @@ module Create_container_body_network_policy = struct
     in
     let case_Allowlist =
       Jsont.Object.Case.map (Stdlib.Option.Some "allowlist")
-        Schemas_b1dfc20b.Container_network_policy_allowlist_param.jsont
+        Schemas_40eb34e3.Container_network_policy_allowlist_param.jsont
         ~dec:(fun x -> Allowlist x)
     in
     let case_other =
@@ -284,7 +284,7 @@ module Create_container_body = struct
     name : string;
     file_ids : string list option;
     expires_after : Create_container_body_expires_after.t option;
-    skills : Schemas_b1dfc20b.Container_auto_param_skills_item.t list option;
+    skills : Schemas_40eb34e3.Container_auto_param_skills_item.t list option;
     memory_limit : Create_container_body_memory_limit.t option;
     network_policy : Create_container_body_network_policy.t option;
   }
@@ -305,7 +305,7 @@ module Create_container_body = struct
          ~enc:(fun (r : t) -> r.expires_after)
     |> Jsont.Object.mem "skills"
          (Jsont.option
-            (Jsont.list Schemas_b1dfc20b.Container_auto_param_skills_item.jsont))
+            (Jsont.list Schemas_40eb34e3.Container_auto_param_skills_item.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.skills)
     |> Jsont.Object.mem "memory_limit"
