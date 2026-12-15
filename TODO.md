@@ -22,9 +22,12 @@
   transports. With an invalid key, `checks/live/live_check` got an HTTP
   401 at the handshake, unlike Realtime, which opens a session and sends
   an `error` event; the key in a subprotocol is not read, so the
-  JavaScript transport does not open Live sessions. `live_check` has not
-  run with a real key, and neither the sideband nor forks have been
-  tried. Audio has not been sent: `session.input_audio.append` takes
+  JavaScript transport does not open Live sessions. `live_check` passed
+  on 2026-12-15 with gpt-live-1.1: session.started, one other known
+  event, then session.closed (close_requested, 0 seconds of usage) after
+  our session.close, and the end of the session; whether the server sent
+  a WebSocket close or dropped the connection, the check does not say.
+  Neither the sideband nor forks have been tried. Audio has not been sent: `session.input_audio.append` takes
   it in base64, in the format that `session.start` set, such as raw
   mono 16-bit little-endian PCM.
 - An `error` event in the middle of a media stream has not been seen
