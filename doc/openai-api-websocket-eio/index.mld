@@ -1,8 +1,7 @@
 {0 openai-api-websocket-eio}
 
 A session with the Realtime API or the Live API, or responses, over
-WebSocket, with
-Eio: send the client's events, such as [response.create] or
+WebSocket, with Eio: send the client's events, such as [response.create] or
 [session.start], and receive the server's, such as
 [response.output_text.delta] or [session.output_audio.delta], typed as
 the specification describes them. The connection takes its credentials

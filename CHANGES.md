@@ -22,9 +22,13 @@ The first version.
   TLS connection, and the key and base URL of an `Openai_eio` client.
   It answers pings, puts together messages sent in several frames, and
   reports a refused session as the API's error.
-- `openai-api-websocket-lwt`, `Openai_websocket_lwt`: the same session with
-  Lwt on Unix, over a TLS connection of `tls-lwt`, with the key and base
-  URL of an `Openai_lwt` client.
+- `openai-api-websocket-lwt`, `Openai_websocket_lwt`: the same session
+  with Lwt on Unix, over a TLS connection of `tls-lwt`, with the key and
+  base URL of an `Openai_lwt` client.
+- `openai-api-websocket-js`, `Openai_websocket_js`: a Realtime session,
+  as above, for js_of_ocaml and wasm_of_ocaml, with the `WebSocket` of a
+  browser or of node, the key sent as a subprotocol, as OpenAI asks of
+  browsers, which should be given an ephemeral key.
 - `openai-api.live`, `Openai_live`: the events of a Live session
   (GPT-Live, in alpha), of the sideband attached to one, and of the fork
   of a stored one, generated from the specification's `LiveClientEvent`,
@@ -43,10 +47,6 @@ The first version.
   `openai-api-websocket-eio` and `openai-api-websocket-lwt` open it
   (`Responses.connect`), and give the code of the server's close frame
   (`close_code`).
-- `openai-api-websocket-js`, `Openai_websocket_js`: the same session for
-  js_of_ocaml and wasm_of_ocaml, with the `WebSocket` of a browser or of
-  node, the key sent as a subprotocol, as OpenAI asks of browsers, which
-  should be given an ephemeral key.
 - `openai-api.stream`, `Openai_stream`: decoders that rebuild a chat
   completion from its chunks, tool calls included, and give the response
   that ends a Responses stream; the audio of streamed speech, the

@@ -10,6 +10,8 @@ This repository lets you use OpenAI's API from OCaml:
   completions, speech, transcriptions, images and agent sessions as they
   come, and what they make.
 - **Large files**, uploaded in parts.
+- **Sessions over WebSocket**: the Realtime API, the Live API
+  (GPT-Live), and responses, many on one connection.
 
 One client sends them, with Lwt, Eio or Async, natively or, with Lwt, in
 JavaScript and WebAssembly. It retries failed requests as OpenAI's own
@@ -396,7 +398,8 @@ key in a header only, and OpenAI points browsers to WebRTC
 ### Responses over WebSocket
 
 The Responses API also takes one WebSocket for many responses, which
-saves a connection per turn: `Responses.connect` opens it, each
+saves a connection per turn: `Openai_websocket_eio.Responses` and
+`Openai_websocket_lwt.Responses` open it, each
 `response.create` event starts a response, with the body of
 `Responses.create`, and its events come as over HTTP with
 `stream: true`, each with the lane (`stream_id`) that its

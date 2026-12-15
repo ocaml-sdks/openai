@@ -1,0 +1,47 @@
+# Each package on Windows, on its own: its dependencies installed by opam,
+# then its build and tests, as opam-repository's CI does. Not
+# openai-api-async: Jane Street's core does not build on Windows. Not
+# the Eio packages under 4.14: Eio needs OCaml 5.
+name: Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# openapi-gen is not released yet: pinned at the commit of ci.yml.
+env:
+  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#4e6a3d3066574eacb1d70ce56273b2f5d0ae33c1
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        ocaml: ["4.14", "5.4"]
+        package:
+          - openai-api
+          - openai-api-lwt
+          - openai-api-eio
+          - openai-api-websocket-lwt
+          - openai-api-websocket-eio
+          - openai-api-websocket-js
+        exclude:
+          - { ocaml: "4.14", package: openai-api-eio }
+          - { ocaml: "4.14", package: openai-api-websocket-eio }
+    runs-on: windows-latest
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: ${{ matrix.ocaml }}
+      # Strawberry Perl's pkg-config, a Perl script, comes first in PATH
+      # and fails in opam's Cygwin, where bytesrw looks for zlib with it.
+      - run: Remove-Item C:\Strawberry\perl\bin\pkg-config* -Force
+        shell: pwsh
+      - run: opam pin add -n "$env:OPENAPI_GEN"
+      - run: opam install --deps-only --with-test ./${{ matrix.package }}.opam
+      # Quoted: in PowerShell, @name is a splat, and expands to nothing.
+      - run: opam exec -- dune build -p ${{ matrix.package }} '@install'
+      - run: opam exec -- dune build -p ${{ matrix.package }} '@runtest'

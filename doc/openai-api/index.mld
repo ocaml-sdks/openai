@@ -18,7 +18,8 @@ let main () =
 {ul
 {- {{:https://github.com/ocaml-sdks/openai#readme}The README}: installing, a first response,
    streaming, chat completions, speech, transcriptions and images, agent
-   sessions, large files, errors and retries.}
+   sessions, large files, errors and retries, and the Realtime API, the
+   Live API and responses over WebSocket.}
 {- {!Openai_api}: the groups of operations, such as
    {!Openai_api.Responses}, {!Openai_api.Chat} and {!Openai_api.Files},
    and every schema's type.}
@@ -52,7 +53,8 @@ let main () =
 {- {{:https://ocaml-sdks.github.io/openai/openai-api-websocket-eio/index.html}openai-api-websocket-eio},
    {{:https://ocaml-sdks.github.io/openai/openai-api-websocket-lwt/index.html}openai-api-websocket-lwt} and
    {{:https://ocaml-sdks.github.io/openai/openai-api-websocket-js/index.html}openai-api-websocket-js}:
-   a Realtime session over WebSocket, with Eio, with Lwt on Unix, or
-   with the WebSocket of a browser or of node.}}
+   a Realtime or Live session, or responses, over WebSocket, with Eio or
+   with Lwt on Unix; a Realtime session with the WebSocket of a browser
+   or of node.}}
 
 {!modules: Openai_api Openai_stream Openai_realtime Openai_live Openai_responses_ws}

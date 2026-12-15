@@ -65,6 +65,27 @@ jobs:
         with:
           path: site
 
+  macos:
+    # The packages' tests on macOS, as opam-repository's CI runs them. The
+    # release profile: no mdx, no documentation. Not
+    # openai-api-websocket-js, whose tests need js_of_ocaml and
+    # wasm_of_ocaml: the js job runs them.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.4"
+      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: >
+          opam install --deps-only --with-test ./openai-api.opam
+          ./openai-api-lwt.opam ./openai-api-eio.opam ./openai-api-websocket-eio.opam
+          ./openai-api-websocket-lwt.opam ./openai-api-async.opam
+      - run: >
+          opam exec -- dune build
+          -p openai-api,openai-api-lwt,openai-api-eio,openai-api-websocket-eio,openai-api-websocket-lwt,openai-api-async
+          @install @runtest
+
   js:
     # openai-api-websocket-js in JavaScript and WebAssembly, under node,
     # against the fake WebSocket of its test.
