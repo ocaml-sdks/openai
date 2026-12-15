@@ -413,7 +413,7 @@ let responses_over_websocket () =
          Openai_websocket_lwt.send ws
            (Response_create
               (A.Responses.Responses_client_event_response_create.make ?previous_response_id
-                 ~model:(String "gpt-4.1-mini") ~input:(Text_input text) ()))
+                 ~model:(String "gpt-6.3-astra") ~input:(Text_input text) ()))
        in
        let rec read () =
          let* e = Openai_websocket_lwt.receive ws in
@@ -507,7 +507,8 @@ The checks:
   forks it. It is billed for the sessions' few seconds.
 - `checks/live/responses_ws_check.exe` asks for two short answers over
   one WebSocket, the second following the first, with the model in
-  `OPENAI_CHECK_MODEL`. It is billed a few hundred tokens.
+  `OPENAI_CHECK_MODEL`, `gpt-6.3-astra` by default. It is billed a few
+  hundred tokens.
 
 ## License
 

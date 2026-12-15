@@ -35,8 +35,12 @@
 - The Responses API over WebSocket (`Openai_responses_ws`): with an
   invalid key, the server refuses the handshake with a 401, as Live
   does, and reads no key in a subprotocol, so the JavaScript transport
-  does not open it. `checks/live/responses_ws_check` has not run with a
-  real key. Steering (`response.steer`) has not been tried. Audio has not been sent: `session.input_audio.append` takes
+  does not open it. `checks/live/responses_ws_check` passed on
+  2026-12-15 with gpt-6.3-astra, both turns. With gpt-4.1-mini, the first
+  turn worked, and the second, which follows it with
+  previous_response_id and store set to false, got an error event, "The
+  selected model is not supported for this request"; OpenAI's guide
+  names no such limit. Steering (`response.steer`) has not been tried. Audio has not been sent: `session.input_audio.append` takes
   it in base64, in the format that `session.start` set, such as raw
   mono 16-bit little-endian PCM.
 - An `error` event in the middle of a media stream has not been seen

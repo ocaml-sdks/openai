@@ -1,6 +1,6 @@
 (* responses_ws_check: two turns of the Responses API over one WebSocket,
    with Lwt, with the key in OPENAI_API_KEY and the model in
-   OPENAI_CHECK_MODEL (gpt-4.1-mini by default): the second follows the
+   OPENAI_CHECK_MODEL (gpt-6.3-astra by default): the second follows the
    first by its previous_response_id, with store set to false, so that
    the connection, not OpenAI's storage, keeps the first. It prints each
    answer, its usage, and the events seen. Billed: a few hundred
@@ -12,7 +12,7 @@ module S = Openai_websocket_lwt
 let ( let* ) = Lwt.bind
 
 let model =
-  Option.value (Sys.getenv_opt "OPENAI_CHECK_MODEL") ~default:"gpt-4.1-mini"
+  Option.value (Sys.getenv_opt "OPENAI_CHECK_MODEL") ~default:"gpt-6.3-astra"
 
 let create ?previous_response_id text : Openai_responses_ws.client_event =
   Response_create
