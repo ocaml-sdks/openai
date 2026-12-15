@@ -273,14 +273,53 @@ let eio_models () =
   List.iter (fun (m : A.Models.Model.t) -> print_endline m.id) models.data
 ```
 
+### The Realtime API
+
+The Realtime API holds a conversation over a WebSocket connection: the
+client sends events, and the server answers with others as they come.
+`openai-api-realtime-eio` opens such a session with Eio, with the key
+and base URL of an `Openai_eio` client. A voice application sends audio
+in `input_audio_buffer.append` events from one fiber, and plays the
+audio deltas that another receives. Here, a text answer:
+
+```ocaml
+let realtime_hello () =
+  Eio_main.run @@ fun env ->
+  let net = Eio.Stdenv.net env in
+  let client = Openai_eio.Client.from_env (Openapi_eio.make ~net ~clock:(Eio.Stdenv.clock env) ()) in
+  Eio.Switch.run @@ fun sw ->
+  let session = Openai_realtime_eio.connect ~sw ~net client ~model:"gpt-realtime-mini" in
+  Openai_realtime_eio.send session
+    (Response_create
+       (A.Realtime.Realtime_client_event_response_create.make
+          ~response:
+            (A.Realtime.Realtime_response_create_params.make ~output_modalities:[ Text ]
+               ~instructions:"Say hello in five words." ())
+          ()));
+  let rec read () =
+    match Openai_realtime_eio.receive session with
+    | Some (Response_output_text_delta d) -> print_string d.delta; read ()
+    | Some (Response_done _) -> print_newline (); Openai_realtime_eio.close session
+    | Some (Error e) -> prerr_endline e.error.message; Openai_realtime_eio.close session
+    | Some _ -> read ()
+    | None -> ()
+  in
+  read ()
+```
+
+An `error` event reports a problem, the client's or the server's; most
+leave the session open. Events that these bindings do not know yet
+come as `Other`, with their JSON.
+
 ## The packages
 
 | Package | What it has |
 |---|---|
-| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream |
+| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream; `openai-api.realtime`, the events of a Realtime session |
 | `openai-api-lwt` | The runner for Lwt: link `openapi-lwt-curl` or `openapi-lwt-cohttp` natively, or `openapi-lwt-js` in JavaScript |
 | `openai-api-eio` | The runner for Eio (OCaml 5.1 or later) |
 | `openai-api-async` | The runner for Async (OCaml 5.1 or later) |
+| `openai-api-realtime-eio` | A Realtime session over WebSocket, with Eio (OCaml 5.1 or later) |
 
 ## Working on the bindings
 

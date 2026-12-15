@@ -4,13 +4,16 @@
   session's stream as soon as the session is idle, and the idle
   session had no `usage` and 0 cents `consumed` (floored) for a
   one-line answer. Still unseen: an `error` event in a session.
-- The Realtime API, over WebSocket, is out of reach of the runners: only
-  its REST operations (client secrets, calls) are bound. Its client and
-  server events, schemas of the specification, are not generated, since
-  no operation refers to them; they could be, as GitHub's webhook events
-  are. The `websocket` package could
-  carry them: its core is a functor over cohttp's I/O, with
-  `websocket-lwt-unix` for Lwt; JavaScript has its own WebSocket.
+- The Realtime API over WebSocket has an Eio transport only
+  (`openai-api-realtime-eio`), not checked live yet
+  (`checks/live/realtime_check`, billed). Next: Lwt, with
+  `websocket-lwt-unix` (TLS through conduit, which needs `tls-lwt` or
+  `lwt_ssl`), and JavaScript, with the platform's `WebSocket` and an
+  ephemeral key sent as a subprotocol, since a browser cannot send
+  headers. The Eio transport opens its own TLS connection: it could move
+  to openapi-eio if another API needs WebSocket. GPT-Live
+  (`/v1/live/sessions`, `LiveClientEvent` and `LiveServerEvent`) is a
+  WebSocket API too, not bound.
 - An `error` event in the middle of a media stream has not been seen
   live: the decoders take one as the Responses API's, with its error in
   `error` or in its own members. `checks/live/media_check` passed on

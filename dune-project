@@ -30,6 +30,12 @@
  (depends (ocaml (>= 5.1)) dune (openai-api (= :version)) (openapi-runtime (>= 0.1.0)) (openapi-eio (>= 0.1.0)) (eio (>= 1.0)) (cstruct (>= 6.0.1))))
 
 (package
+ (name openai-api-realtime-eio)
+ (synopsis "The OpenAI Realtime API over WebSocket, with Eio")
+ (description "A Realtime session with Eio: the events of openai-api.realtime, sent and received as WebSocket messages with the websocket library, over TLS from tls-eio, with the credentials and base URL of an openai-api-eio client.")
+ (tags (openai eio realtime websocket))
+ (depends (ocaml (>= 5.1)) dune (openai-api (= :version)) (openai-api-eio (= :version)) (openapi-runtime (>= 0.1.0)) (openapi-eio (>= 0.1.0)) (eio (>= 1.0)) (websocket (>= 2.18)) (cohttp (>= 6.0.0)) (cohttp-eio (>= 6.0.0)) (tls (>= 1.0.0)) (tls-eio (>= 1.0.0)) (x509 (>= 1.0.0)) (domain-name (>= 0.4.0)) (ca-certs (>= 1.0.0)) (mirage-crypto-rng (>= 1.0.0)) (base64 (>= 3.3.0)) (uri (>= 4.0.0)) (eio_main :with-test)))
+(package
  (name openai-api-async)
  (synopsis "Run the OpenAI API's operations with Async")
  (description "openapi-async (libcurl) with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses.")

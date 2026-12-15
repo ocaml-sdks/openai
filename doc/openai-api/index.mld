@@ -24,7 +24,11 @@ let main () =
    and every schema's type.}
 {- {!Openai_stream}, in the library [openai-api.stream]: what a stream
    makes: a response, a chat completion, speech, a transcription,
-   images or an agent session.}}
+   images or an agent session.}
+{- {!Openai_realtime}, in the library [openai-api.realtime]: the events
+   of a Realtime session, as WebSocket messages, which
+   {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-eio/index.html}openai-api-realtime-eio}
+   sends with Eio.}}
 
 {1 The packages}
 
@@ -35,6 +39,8 @@ let main () =
    {{:https://ocaml-sdks.github.io/openai/openai-api-eio/index.html}openai-api-eio} and
    {{:https://ocaml-sdks.github.io/openai/openai-api-async/index.html}openai-api-async}: the runners,
    which send them with Lwt, Eio or Async, stream answers and upload
-   large files in parts.}}
+   large files in parts.}
+{- {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-eio/index.html}openai-api-realtime-eio}:
+   a Realtime session over WebSocket, with Eio.}}
 
-{!modules: Openai_api Openai_stream}
+{!modules: Openai_api Openai_stream Openai_realtime}

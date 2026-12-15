@@ -7,3 +7,23 @@
  (package openai-api)
  (deps (glob_files data/*))
  (libraries openai_api openai_stream openapi-runtime openapi-runtime.runner jsont jsont.bytesrw))
+
+; A Realtime session with Eio, against a scripted WebSocket server at the
+; other end of a socket pair.
+(test
+ (name test_realtime_eio)
+ (modules test_realtime_eio)
+ (package openai-api-realtime-eio)
+ (libraries openai_api openai_realtime openai_realtime_eio openapi-runtime.runner
+  eio eio.unix eio_main websocket cohttp cohttp-eio jsont jsont.bytesrw
+  mirage-crypto-rng.unix))
+
+; The Realtime events: the specification's examples of each, decoded
+; (openai-api.realtime).
+(test
+ (name test_realtime)
+ (modules test_realtime)
+ (package openai-api)
+ (deps ../gen/spec/openai.json)
+ (action (run %{test} %{dep:../gen/spec/openai.json}))
+ (libraries openai_api openai_realtime openapi-runtime.runner jsont jsont.bytesrw))

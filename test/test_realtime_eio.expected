@@ -1,0 +1,34 @@
+== URLs
+  (default): wss://api.openai.com/v1/realtime?model=gpt-realtime
+  http://localhost:8080/v1/: ws://localhost:8080/v1/realtime?model=gpt-realtime
+  HTTPS://example.com/openai: wss://example.com/openai/realtime?model=gpt-realtime
+  ftp://example.com: Openai_realtime.url: not an HTTP URL: ftp://example.com
+  a model to encode: wss://api.openai.com/v1/realtime?model=a%20b%26c%3Dd
+== an event to send
+  {"type":"response.create"}
+== a session
+  server: GET /v1/realtime?model=gpt-realtime, host api.openai.com, upgrade websocket, version 13, authorization Bearer sk-test
+  server: text {"type":"response.create"}
+  client: text delta "Hel"
+  server: pong p1
+  client: text delta "lo"
+  client: other: {"type":"future.event","x":1}
+  client: error event: Unknown parameter
+  client: unexpected: not an event
+  server: close, code 1000
+  client: closed
+  client: and again: true
+  client: error: transport error: Realtime: the session is closed
+== a wrong key
+  server: GET /v1/realtime?model=x, host api.openai.com, upgrade websocket, version 13, authorization -
+  client: error: HTTP 401, invalid_request_error, code invalid_api_key: Incorrect API key provided
+== a wrong Sec-WebSocket-Accept
+  server: GET /v1/realtime?model=x, host api.openai.com, upgrade websocket, version 13, authorization -
+  client: error: transport error: Realtime: the server's Sec-WebSocket-Accept is wrong
+== a broken connection
+  server: GET /v1/realtime?model=x, host api.openai.com, upgrade websocket, version 13, authorization -
+  client: receive: transport error
+  client: send: transport error
+  client: send: transport error
+  client: close: transport error
+  client: receive: None

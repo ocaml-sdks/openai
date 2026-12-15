@@ -1,0 +1,219 @@
+(* A Realtime session with Eio, against a scripted server at the other end
+   of a socket pair: no network, no port. The server reads the client's
+   frames in websocket's server mode, which fails on a frame that the
+   client did not mask. *)
+
+module R = Openapi_runner
+module E = Openai_api.Realtime
+module Ws = Websocket.Make (Cohttp_eio.Private.IO)
+module Frame = Websocket.Frame
+module S = Openai_realtime_eio
+
+let () =
+  Mirage_crypto_rng_unix.use_default ();
+  print_endline "== URLs";
+  List.iter
+    (fun base_url ->
+      Printf.printf "  %s: %s\n"
+        (Option.value base_url ~default:"(default)")
+        (try Openai_realtime.url ?base_url ~model:"gpt-realtime" ()
+         with Invalid_argument m -> m))
+    [
+      None;
+      Some "http://localhost:8080/v1/";
+      Some "HTTPS://example.com/openai";
+      Some "ftp://example.com";
+    ];
+  Printf.printf "  a model to encode: %s\n"
+    (Openai_realtime.url ~model:"a b&c=d" ());
+  print_endline "== an event to send";
+  Printf.printf "  %s\n"
+    (Openai_realtime.encode
+       (Response_create (E.Realtime_client_event_response_create.make ())))
+
+(* The server's side. *)
+let server_write oc frame =
+  let b = Buffer.create 64 in
+  Ws.write_frame_to_buf ~mode:Server b frame;
+  Eio.Buf_write.string oc (Buffer.contents b);
+  Eio.Buf_write.flush oc
+
+let text ?(final = true) ?(opcode = Frame.Opcode.Text) content =
+  Frame.create ~opcode ~final ~content ()
+
+let server_read ic oc = Ws.make_read_frame ~mode:Server ic oc ()
+
+(* Reads the request, prints it, and answers with [answer key]. *)
+let accept ic oc answer =
+  match Ws.Request.read ic with
+  | `Ok req ->
+      let h = Cohttp.Request.headers req in
+      let get k = Option.value (Cohttp.Header.get h k) ~default:"-" in
+      Printf.printf
+        "  server: %s %s, host %s, upgrade %s, version %s, authorization %s\n"
+        (Cohttp.Code.string_of_method (Cohttp.Request.meth req))
+        (Cohttp.Request.resource req)
+        (get "host") (get "upgrade")
+        (get "sec-websocket-version")
+        (get "authorization");
+      Eio.Buf_write.string oc (answer (get "sec-websocket-key"));
+      Eio.Buf_write.flush oc
+  | `Eof | `Invalid _ -> print_endline "  server: no request"
+
+let switching key =
+  Printf.sprintf
+    "HTTP/1.1 101 Switching Protocols\r\n\
+     Upgrade: websocket\r\n\
+     Connection: Upgrade\r\n\
+     Sec-WebSocket-Accept: %s\r\n\
+     \r\n"
+    (Websocket.b64_encoded_sha1sum (key ^ Websocket.websocket_uuid))
+
+let with_pair ~sw server client =
+  let a, b = Eio_unix.Net.socketpair_stream ~sw () in
+  Eio.Fiber.both
+    (fun () ->
+      let ic = Eio.Buf_read.of_flow ~max_size:1_000_000 b in
+      Eio.Buf_write.with_flow b (fun oc -> server ic oc);
+      Eio.Flow.shutdown b `All)
+    (fun () -> client a)
+
+let show_error f =
+  try f ()
+  with R.Error e -> Format.printf "  client: error: %a@." R.pp_error e
+
+let delta i d =
+  Printf.sprintf
+    {|{"type":"response.output_text.delta","event_id":"e%d","response_id":"r","item_id":"i","output_index":0,"content_index":0,"delta":%S}|}
+    i d
+
+let show_event : Openai_realtime.server_event -> string = function
+  | Response_output_text_delta d -> Printf.sprintf "text delta %S" d.delta
+  | Error e -> Printf.sprintf "error event: %s" e.error.message
+  | Other j ->
+      Printf.sprintf "other: %s"
+        (Result.get_ok (Jsont_bytesrw.encode_string Jsont.json j))
+  | _ -> "another event"
+
+let session ~sw =
+  print_endline "== a session";
+  with_pair ~sw
+    (fun ic oc ->
+      accept ic oc switching;
+      (match server_read ic oc with
+      | f ->
+          Printf.printf "  server: %s %s\n"
+            (Frame.Opcode.to_string f.opcode)
+            f.content);
+      server_write oc (text (delta 1 "Hel"));
+      server_write oc (Frame.create ~opcode:Ping ~content:"p1" ());
+      (match server_read ic oc with
+      | f ->
+          Printf.printf "  server: %s %s\n"
+            (Frame.Opcode.to_string f.opcode)
+            f.content);
+      (* A message in two frames, with a ping between them. *)
+      let m = delta 2 "lo" in
+      let half = String.length m / 2 in
+      server_write oc (text ~final:false (String.sub m 0 half));
+      server_write oc (Frame.create ~opcode:Ping ~content:"p2" ());
+      server_write oc
+        (text ~opcode:Continuation (String.sub m half (String.length m - half)));
+      ignore (server_read ic oc);
+      server_write oc (text {|{"type":"future.event","x":1}|});
+      server_write oc
+        (text
+           {|{"type":"error","event_id":"e3","error":{"type":"invalid_request_error","message":"Unknown parameter"}}|});
+      server_write oc (text "not an event");
+      server_write oc (Frame.close 1000);
+      match server_read ic oc with
+      | f ->
+          Printf.printf "  server: %s, code %d\n"
+            (Frame.Opcode.to_string f.opcode)
+            (if String.length f.content >= 2 then
+               (Char.code f.content.[0] lsl 8) lor Char.code f.content.[1]
+             else -1))
+    (fun flow ->
+      let s =
+        S.of_flow ~sw
+          ~headers:[ ("Authorization", "Bearer sk-test") ]
+          ~host:"api.openai.com" ~target:"/v1/realtime?model=gpt-realtime" flow
+      in
+      S.send s
+        (Response_create (E.Realtime_client_event_response_create.make ()));
+      let rec loop () =
+        match S.receive s with
+        | Some e ->
+            Printf.printf "  client: %s\n" (show_event e);
+            loop ()
+        | None -> print_endline "  client: closed"
+        | exception R.Error (Unexpected { body; _ }) ->
+            (* Not the reason: it holds jsont's message. *)
+            Printf.printf "  client: unexpected: %s\n" body;
+            loop ()
+      in
+      loop ();
+      Printf.printf "  client: and again: %b\n" (S.receive s = None);
+      show_error (fun () ->
+          S.send s
+            (Response_create (E.Realtime_client_event_response_create.make ()))))
+
+let refused ~sw name answer =
+  Printf.printf "== %s\n" name;
+  with_pair ~sw
+    (fun ic oc -> accept ic oc answer)
+    (fun flow ->
+      show_error (fun () ->
+          ignore
+            (S.of_flow ~sw ~host:"api.openai.com" ~target:"/v1/realtime?model=x"
+               flow)))
+
+(* The server goes away after the handshake: each call fails with a
+   [Transport] error, or gives [None] once the session is closed. *)
+let broken ~sw =
+  print_endline "== a broken connection";
+  with_pair ~sw
+    (fun ic oc -> accept ic oc switching)
+    (fun flow ->
+      let s =
+        S.of_flow ~sw ~host:"api.openai.com" ~target:"/v1/realtime?model=x" flow
+      in
+      let outcome name f =
+        Printf.printf "  client: %s: %s\n" name
+          (match f () with
+          | `Ok -> "ok"
+          | `None -> "None"
+          | exception R.Error (Transport _) -> "transport error"
+          | exception R.Error e -> Format.asprintf "%a" R.pp_error e)
+      in
+      let send () =
+        S.send s
+          (Response_create (E.Realtime_client_event_response_create.make ()));
+        `Ok
+      in
+      let receive () = match S.receive s with Some _ -> `Ok | None -> `None in
+      outcome "receive" receive;
+      outcome "send" send;
+      outcome "send" send;
+      outcome "close" (fun () ->
+          S.close s;
+          `Ok);
+      outcome "receive" receive)
+
+let () =
+  Eio_main.run @@ fun _ ->
+  Eio.Switch.run @@ fun sw ->
+  session ~sw;
+  let body =
+    {|{"error":{"message":"Incorrect API key provided","type":"invalid_request_error","code":"invalid_api_key"}}|}
+  in
+  refused ~sw "a wrong key" (fun _ ->
+      Printf.sprintf
+        "HTTP/1.1 401 Unauthorized\r\n\
+         Content-Type: application/json\r\n\
+         Content-Length: %d\r\n\
+         \r\n\
+         %s"
+        (String.length body) body);
+  refused ~sw "a wrong Sec-WebSocket-Accept" (fun _ -> switching "another key");
+  broken ~sw

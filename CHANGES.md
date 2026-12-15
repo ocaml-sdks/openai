@@ -13,6 +13,15 @@ The first version.
   from their path (`Organization.list_external_keys`). The Assistants
   API (assistants, threads and runs), which OpenAI shut down on
   2026-08-26, is left out, though the specification still has it.
+- `openai-api.realtime`, `Openai_realtime`: the events of a Realtime
+  session, generated from the specification's `RealtimeClientEvent` and
+  `RealtimeServerEvent`, to and from the text of WebSocket messages, and
+  the URL and headers that open a session.
+- `openai-api-realtime-eio`, `Openai_realtime_eio`: a Realtime session
+  over WebSocket with Eio, with the `websocket` library's frames over a
+  TLS connection, and the key and base URL of an `Openai_eio` client.
+  It answers pings, puts together messages sent in several frames, and
+  reports a refused session as the API's error.
 - `openai-api.stream`, `Openai_stream`: decoders that rebuild a chat
   completion from its chunks, tool calls included, and give the response
   that ends a Responses stream; the audio of streamed speech, the

@@ -2,7 +2,15 @@
 ; never by dune test. models_check is not billed; stream_check costs a
 ; few hundred tokens; media_check a short speech, its transcription and
 ; one low-quality image; agent_check the tokens of two short agent
-; sessions, at most 5 cents each.
+; sessions, at most 5 cents each; realtime_check (Eio) a text answer of
+; at most 50 tokens from a Realtime model.
 (executables
  (names models_check stream_check media_check agent_check)
+ (modules models_check stream_check media_check agent_check)
  (libraries openai_api openai_lwt openapi-lwt-curl openapi-runtime openapi-runtime.runner jsont lwt lwt.unix))
+
+(executable
+ (name realtime_check)
+ (modules realtime_check)
+ (libraries openai_api openai_eio openai_realtime openai_realtime_eio openapi-eio
+  openapi-runtime.runner eio eio_main jsont jsont.bytesrw))

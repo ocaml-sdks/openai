@@ -11,4 +11,4 @@
  (modules readme)
  (enabled_if (and (= %{profile} dev) %{bin-available:ocaml-mdx}))
  (libraries openai_api openai_lwt openai_eio openai_stream openapi-runtime openapi-runtime.runner openapi-lwt openapi-lwt-curl
-  openapi-eio lwt lwt.unix eio eio_main))
+  openapi-eio openai_realtime_eio lwt lwt.unix eio eio_main))
