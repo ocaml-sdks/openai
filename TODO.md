@@ -5,8 +5,11 @@
   session had no `usage` and 0 cents `consumed` (floored) for a
   one-line answer. Still unseen: an `error` event in a session.
 - The Realtime API over WebSocket has an Eio transport only
-  (`openai-api-realtime-eio`), not checked live yet
-  (`checks/live/realtime_check`, billed). Next: Lwt, with
+  (`openai-api-realtime-eio`). `checks/live/realtime_check` passed on
+  2026-12-15 with gpt-realtime-mini: every event decoded, the text
+  answer came in deltas, and the server closed the session after ours.
+  Its usage said 0 input tokens for a response made from instructions
+  alone. Next: Lwt, with
   `websocket-lwt-unix` (TLS through conduit, which needs `tls-lwt` or
   `lwt_ssl`), and JavaScript, with the platform's `WebSocket` and an
   ephemeral key sent as a subprotocol, since a browser cannot send
