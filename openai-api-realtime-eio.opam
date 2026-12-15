@@ -21,12 +21,12 @@ depends: [
   "websocket" {>= "2.18"}
   "cohttp" {>= "6.0.0"}
   "cohttp-eio" {>= "6.0.0"}
-  "tls" {>= "1.0.0"}
-  "tls-eio" {>= "1.0.0"}
+  "tls" {>= "2.0.1"}
+  "tls-eio" {>= "2.0.1"}
   "x509" {>= "1.0.0"}
-  "domain-name" {>= "0.4.0"}
-  "ca-certs" {>= "1.0.0"}
-  "mirage-crypto-rng" {>= "1.0.0"}
+  "domain-name" {>= "0.3.0"}
+  "ca-certs" {>= "1.0.1"}
+  "mirage-crypto-rng" {>= "2.0.1"}
   "base64" {>= "3.3.0"}
   "uri" {>= "4.0.0"}
   "eio_main" {with-test}

@@ -77,7 +77,8 @@ jobs:
       - run: opam pin add -n "$OPENAPI_GEN"
       - run: opam install --deps-only --with-test ./openai-api.opam ./openai-api-lwt.opam
       - run: opam exec -- dune build -p openai-api,openai-api-lwt @install
-      - run: opam exec -- dune test test
+      # Only their tests: the others need OCaml 5.
+      - run: opam exec -- dune test test --only-packages openai-api,openai-api-lwt
 
   opam-install:
     # Each package installed by opam from this checkout, as opam-repository
