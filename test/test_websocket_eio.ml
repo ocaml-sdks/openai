@@ -95,8 +95,12 @@ let show_event : Openai_realtime.server_event -> string = function
         (Result.get_ok (Jsont_bytesrw.encode_string Jsont.json j))
   | _ -> "another event"
 
+(* The server's last line comes after the client's: the two run at
+   once. *)
 let session ~sw =
   print_endline "== a session";
+  let last = ref "" in
+  Fun.protect ~finally:(fun () -> print_string !last) @@ fun () ->
   with_pair ~sw
     (fun ic oc ->
       accept ic oc switching;
@@ -128,11 +132,12 @@ let session ~sw =
       server_write oc (Frame.close 1000);
       match server_read ic oc with
       | f ->
-          Printf.printf "  server: %s, code %d\n"
-            (Frame.Opcode.to_string f.opcode)
-            (if String.length f.content >= 2 then
-               (Char.code f.content.[0] lsl 8) lor Char.code f.content.[1]
-             else -1))
+          last :=
+            Printf.sprintf "  server: %s, code %d\n"
+              (Frame.Opcode.to_string f.opcode)
+              (if String.length f.content >= 2 then
+                 (Char.code f.content.[0] lsl 8) lor Char.code f.content.[1]
+               else -1))
     (fun flow ->
       let s =
         S.of_flow ~sw

@@ -26,6 +26,7 @@ type ('c, 's) session = {
   mutable closed : bool;  (** The server's close frame is read. *)
   mutable ended : bool;  (** The server's last event is read. *)
   mutable close_code : int option;  (** Of the server's close frame. *)
+  mutable broken : bool;  (** A read failed: the connection is over. *)
 }
 
 type t = (Openai_realtime.client_event, Openai_realtime.server_event) session
@@ -65,7 +66,9 @@ let write_frame t frame =
   let b = Buffer.create (String.length frame.Frame.content + 14) in
   Ws.write_frame_to_buf ~mode b frame;
   Eio.Mutex.use_ro t.write (fun () ->
-      if Eio.Buf_write.is_closed t.oc then
+      (* After a failed read, a write could still go to the socket's
+         buffer on some systems, and fail on others. *)
+      if t.broken || Eio.Buf_write.is_closed t.oc then
         raise (transport t "the connection is closed");
       io t.codec.name (fun () ->
           try
@@ -159,6 +162,7 @@ let open_flow codec ~sw ?(max_message = default_max_message) ?(headers = [])
     closed = false;
     ended = false;
     close_code = None;
+    broken = false;
   }
 
 let of_flow ~sw ?max_message ?headers ~host ~target flow =
@@ -212,6 +216,10 @@ let receive t =
     | exception R.Error _ when t.closing || t.ended ->
         Eio.Promise.try_resolve t.stop () |> ignore;
         None
+    | exception (R.Error _ as e) ->
+        t.broken <- true;
+        Eio.Promise.try_resolve t.stop () |> ignore;
+        raise e
     | frame -> (
         match (frame.opcode, message) with
         | Ping, _ ->

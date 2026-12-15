@@ -100,75 +100,84 @@ let show_frame (f : Frame.t) =
 
 let create = E.Realtime_client_event_response_create.make
 
+(* The server's last line comes after the client's: the two run at
+   once. *)
 let session () =
   print_endline "== a session";
-  with_pair
-    (fun ic oc ->
-      let* () = accept ic oc switching in
-      let* f = server_read ic oc in
-      show_frame f;
-      let* () = server_write oc (text (delta 1 "Hel")) in
-      let* () = server_write oc (Frame.create ~opcode:Ping ~content:"p1" ()) in
-      let* f = server_read ic oc in
-      show_frame f;
-      (* A message in two frames, with a ping between them. *)
-      let m = delta 2 "lo" in
-      let half = String.length m / 2 in
-      let* () = server_write oc (text ~final:false (String.sub m 0 half)) in
-      let* () = server_write oc (Frame.create ~opcode:Ping ~content:"p2" ()) in
-      let* () =
-        server_write oc
-          (text ~opcode:Continuation
-             (String.sub m half (String.length m - half)))
-      in
-      let* _ = server_read ic oc in
-      (* Larger than the reader's buffer, and than 64 KiB. *)
-      let* () = server_write oc (text (delta 3 (String.make 100_000 'x'))) in
-      let* () = server_write oc (text {|{"type":"future.event","x":1}|}) in
-      let* () =
-        server_write oc
-          (text
-             {|{"type":"error","event_id":"e3","error":{"type":"invalid_request_error","message":"Unknown parameter"}}|})
-      in
-      let* () = server_write oc (text "not an event") in
-      let* () = server_write oc (Frame.close 1000) in
-      let* f = server_read ic oc in
-      Printf.printf "  server: %s, code %d\n"
-        (Frame.Opcode.to_string f.opcode)
-        (if String.length f.content >= 2 then
-           (Char.code f.content.[0] lsl 8) lor Char.code f.content.[1]
-         else -1);
-      Lwt.return ())
-    (fun channels ->
-      let* s =
-        S.of_channels
-          ~headers:[ ("Authorization", "Bearer sk-test") ]
-          ~host:"api.openai.com" ~target:"/v1/realtime?model=gpt-realtime"
-          channels
-      in
-      let* () = S.send s (Response_create (create ())) in
-      let rec loop () =
-        Lwt.catch
-          (fun () ->
-            let* e = S.receive s in
-            match e with
-            | Some e ->
-                Printf.printf "  client: %s\n" (show_event e);
-                loop ()
-            | None ->
-                print_endline "  client: closed";
-                Lwt.return ())
-          (function
-            | R.Error (Unexpected { body; _ }) ->
-                (* Not the reason: it holds jsont's message. *)
-                Printf.printf "  client: unexpected: %s\n" body;
-                loop ()
-            | e -> Lwt.fail e)
-      in
-      let* () = loop () in
-      let* e = S.receive s in
-      Printf.printf "  client: and again: %b\n" (e = None);
-      show_error (fun () -> S.send s (Response_create (create ()))))
+  let last = ref "" in
+  Lwt.map (fun () -> print_string !last)
+  @@ with_pair
+       (fun ic oc ->
+         let* () = accept ic oc switching in
+         let* f = server_read ic oc in
+         show_frame f;
+         let* () = server_write oc (text (delta 1 "Hel")) in
+         let* () =
+           server_write oc (Frame.create ~opcode:Ping ~content:"p1" ())
+         in
+         let* f = server_read ic oc in
+         show_frame f;
+         (* A message in two frames, with a ping between them. *)
+         let m = delta 2 "lo" in
+         let half = String.length m / 2 in
+         let* () = server_write oc (text ~final:false (String.sub m 0 half)) in
+         let* () =
+           server_write oc (Frame.create ~opcode:Ping ~content:"p2" ())
+         in
+         let* () =
+           server_write oc
+             (text ~opcode:Continuation
+                (String.sub m half (String.length m - half)))
+         in
+         let* _ = server_read ic oc in
+         (* Larger than the reader's buffer, and than 64 KiB. *)
+         let* () = server_write oc (text (delta 3 (String.make 100_000 'x'))) in
+         let* () = server_write oc (text {|{"type":"future.event","x":1}|}) in
+         let* () =
+           server_write oc
+             (text
+                {|{"type":"error","event_id":"e3","error":{"type":"invalid_request_error","message":"Unknown parameter"}}|})
+         in
+         let* () = server_write oc (text "not an event") in
+         let* () = server_write oc (Frame.close 1000) in
+         let* f = server_read ic oc in
+         last :=
+           Printf.sprintf "  server: %s, code %d\n"
+             (Frame.Opcode.to_string f.opcode)
+             (if String.length f.content >= 2 then
+                (Char.code f.content.[0] lsl 8) lor Char.code f.content.[1]
+              else -1);
+         Lwt.return ())
+       (fun channels ->
+         let* s =
+           S.of_channels
+             ~headers:[ ("Authorization", "Bearer sk-test") ]
+             ~host:"api.openai.com" ~target:"/v1/realtime?model=gpt-realtime"
+             channels
+         in
+         let* () = S.send s (Response_create (create ())) in
+         let rec loop () =
+           Lwt.catch
+             (fun () ->
+               let* e = S.receive s in
+               match e with
+               | Some e ->
+                   Printf.printf "  client: %s\n" (show_event e);
+                   loop ()
+               | None ->
+                   print_endline "  client: closed";
+                   Lwt.return ())
+             (function
+               | R.Error (Unexpected { body; _ }) ->
+                   (* Not the reason: it holds jsont's message. *)
+                   Printf.printf "  client: unexpected: %s\n" body;
+                   loop ()
+               | e -> Lwt.fail e)
+         in
+         let* () = loop () in
+         let* e = S.receive s in
+         Printf.printf "  client: and again: %b\n" (e = None);
+         show_error (fun () -> S.send s (Response_create (create ()))))
 
 let refused name answer =
   Printf.printf "== %s\n" name;
