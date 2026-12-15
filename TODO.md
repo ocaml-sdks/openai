@@ -13,9 +13,10 @@
   reached the API and got the same `error` event, which shows that a
   wrong key opens a session rather than failing the handshake, and that
   the JavaScript transport's key in a subprotocol is read. Without a
-  `close` of the client's, the server closed that session at once. The
-  JavaScript transport has not run in a browser, nor with an ephemeral
-  key: `checks/live/realtime_check_js.html` does both. The Eio and Lwt transports open their own TLS connections: they
+  `close` of the client's, the server closed that session at once. In a
+  browser, with an ephemeral key from `realtime_secret`,
+  `checks/live/realtime_check_js.html` passed on 2026-12-15 the same
+  way. The Eio and Lwt transports open their own TLS connections: they
   could move to openapi-gen's runners if another API needs WebSocket.
 - GPT-Live: `Openai_live` and the `Live` modules of the Eio and Lwt
   transports. With an invalid key, `checks/live/live_check` got an HTTP
