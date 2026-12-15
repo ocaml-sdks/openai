@@ -85,7 +85,9 @@ let read label s ~on_started =
   in
   go ()
 
-(* The sideband's events for 3 seconds, then its close. *)
+(* The sideband's events for 3 seconds, then its close: the [receive]
+   that waits reads the server's answer, and ends the reader. A timeout
+   that cancelled that [receive] would close the connection instead. *)
 let watch client session_id =
   let* sb = S.Live.attach client ~session_id in
   let seen = Hashtbl.create 8 in
@@ -106,8 +108,10 @@ let watch client session_id =
           Printf.printf "sideband: event %s\n%!" n);
         go ()
   in
-  let* () = Lwt.pick [ go (); Lwt_unix.sleep 3. ] in
+  let reader = go () in
+  let* () = Lwt_unix.sleep 3. in
   let* () = S.close sb in
+  let* () = reader in
   ended "sideband" sb;
   Lwt.return ()
 

@@ -53,7 +53,14 @@ let turn s text ?previous_response_id () =
     | Some { event = Stream (Response_failed _ | Response_incomplete _); _ } ->
         Lwt.fail_with "the response failed or is incomplete"
     | Some { event = Error e; _ } ->
-        Lwt.fail_with ("error event: " ^ e.error.message)
+        Lwt.fail_with
+          (Printf.sprintf
+             "error event: status %s, type %s, code %s, param %s: %s"
+             (Option.fold ~none:"-" ~some:string_of_int e.status)
+             e.error.type_
+             (Option.value e.error.code ~default:"-")
+             (Option.value e.error.param ~default:"-")
+             e.error.message)
     | Some { event = Stream (Response_created _); _ } ->
         note "response.created";
         read ()
@@ -64,6 +71,7 @@ let turn s text ?previous_response_id () =
   read ()
 
 let () =
+  Printf.printf "model: %s\n%!" model;
   Lwt_main.run
     (Lwt.catch
        (fun () ->

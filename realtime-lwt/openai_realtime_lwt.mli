@@ -87,7 +87,11 @@ val receive : ('c, 's) session -> 's option Lwt.t
     [Openapi_runner.Error]: as an [Unexpected] error for a message that
     is not an event ({!Openai_realtime.decode}), after which the session
     goes on; as a [Transport] error when the connection ends before
-    either side closed the session, or breaks the protocol. *)
+    either side closed the session, or breaks the protocol.
+
+    Cancelling a [receive] that waits, as a timeout does, closes the
+    connection, since a message may be half read: to stop reading, call
+    {!close}, whose answer the waiting [receive] reads. *)
 
 val close : ('c, 's) session -> unit Lwt.t
 (** [close s] closes the session, then the connection. It waits for the
