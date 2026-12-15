@@ -12,7 +12,7 @@
    Billed for the sessions' few seconds. *)
 
 module L = Openai_api.Live
-module S = Openai_realtime_lwt
+module S = Openai_websocket_lwt
 
 let ( let* ) = Lwt.bind
 

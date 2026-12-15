@@ -17,12 +17,12 @@ The first version.
   session, generated from the specification's `RealtimeClientEvent` and
   `RealtimeServerEvent`, to and from the text of WebSocket messages, and
   the URL and headers that open a session.
-- `openai-api-realtime-eio`, `Openai_realtime_eio`: a Realtime session
+- `openai-api-websocket-eio`, `Openai_websocket_eio`: a Realtime session
   over WebSocket with Eio, with the `websocket` library's frames over a
   TLS connection, and the key and base URL of an `Openai_eio` client.
   It answers pings, puts together messages sent in several frames, and
   reports a refused session as the API's error.
-- `openai-api-realtime-lwt`, `Openai_realtime_lwt`: the same session with
+- `openai-api-websocket-lwt`, `Openai_websocket_lwt`: the same session with
   Lwt on Unix, over a TLS connection of `tls-lwt`, with the key and base
   URL of an `Openai_lwt` client.
 - `openai-api.live`, `Openai_live`: the events of a Live session
@@ -30,8 +30,8 @@ The first version.
   of a stored one, generated from the specification's `LiveClientEvent`,
   `LiveServerEvent` and their sideband and fork versions, to and from
   the text of WebSocket messages, and the URLs of the three WebSockets.
-  The transports of `openai-api-realtime-eio` and
-  `openai-api-realtime-lwt` open them (`Live.connect`, `Live.attach`,
+  The transports of `openai-api-websocket-eio` and
+  `openai-api-websocket-lwt` open them (`Live.connect`, `Live.attach`,
   `Live.fork`), with the same `send`, `receive` and `close`; after
   `session.closed`, a connection that ends without a WebSocket close
   ends the session as a close does.
@@ -40,10 +40,10 @@ The first version.
   events, and the server's, which are the events of a response's
   stream, as over HTTP, with their lane (`stream_id`), the WebSocket's
   `error` event and the steering events. The transports of
-  `openai-api-realtime-eio` and `openai-api-realtime-lwt` open it
+  `openai-api-websocket-eio` and `openai-api-websocket-lwt` open it
   (`Responses.connect`), and give the code of the server's close frame
   (`close_code`).
-- `openai-api-realtime-js`, `Openai_realtime_js`: the same session for
+- `openai-api-websocket-js`, `Openai_websocket_js`: the same session for
   js_of_ocaml and wasm_of_ocaml, with the `WebSocket` of a browser or of
   node, the key sent as a subprotocol, as OpenAI asks of browsers, which
   should be given an ephemeral key.

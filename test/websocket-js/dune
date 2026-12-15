@@ -2,29 +2,29 @@
 ; test installs: in JavaScript and in WebAssembly, with the same output.
 ; Run when node and js_of_ocaml (or wasm_of_ocaml) are installed.
 (executable
- (name test_realtime_js)
+ (name test_websocket_js)
  (modes js wasm)
  (optional)
- (libraries openai_api openai_realtime openai_realtime_js openai_lwt
+ (libraries openai_api openai_realtime openai_websocket_js openai_lwt
   openapi-lwt-js openapi-runtime.runner lwt js_of_ocaml jsont jsont.bytesrw))
 
 (rule
  (alias runtest)
- (package openai-api-realtime-js)
+ (package openai-api-websocket-js)
  (enabled_if (and %{bin-available:node} %{bin-available:js_of_ocaml}))
  (action
   (progn
-   (with-stdout-to test_realtime_js.js.output
-    (run node %{dep:test_realtime_js.bc.js}))
-   (diff test_realtime_js.expected test_realtime_js.js.output))))
+   (with-stdout-to test_websocket_js.js.output
+    (run node %{dep:test_websocket_js.bc.js}))
+   (diff test_websocket_js.expected test_websocket_js.js.output))))
 
 (rule
  (alias runtest)
- (package openai-api-realtime-js)
+ (package openai-api-websocket-js)
  (enabled_if (and %{bin-available:node} %{bin-available:wasm_of_ocaml}))
- (deps test_realtime_js.bc.wasm.assets)
+ (deps test_websocket_js.bc.wasm.assets)
  (action
   (progn
-   (with-stdout-to test_realtime_js.wasm.output
-    (run node %{dep:test_realtime_js.bc.wasm.js}))
-   (diff test_realtime_js.expected test_realtime_js.wasm.output))))
+   (with-stdout-to test_websocket_js.wasm.output
+    (run node %{dep:test_websocket_js.bc.wasm.js}))
+   (diff test_websocket_js.expected test_websocket_js.wasm.output))))

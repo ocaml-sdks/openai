@@ -7,7 +7,7 @@ module R = Openapi_runner
 module E = Openai_api.Realtime
 module Ws = Websocket.Make (Cohttp_eio.Private.IO)
 module Frame = Websocket.Frame
-module S = Openai_realtime_eio
+module S = Openai_websocket_eio
 
 let () =
   Mirage_crypto_rng_unix.use_default ();

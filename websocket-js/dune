@@ -1,8 +1,8 @@
 ; A Realtime session over the JavaScript environment's WebSocket, for
 ; js_of_ocaml and wasm_of_ocaml: browsers, and node 22 and later.
 (library
- (name openai_realtime_js)
- (public_name openai-api-realtime-js)
+ (name openai_websocket_js)
+ (public_name openai-api-websocket-js)
  (libraries openai_realtime openai_lwt openapi-runtime openapi-runtime.runner
   lwt js_of_ocaml)
  (preprocess (pps js_of_ocaml-ppx)))

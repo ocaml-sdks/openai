@@ -27,16 +27,16 @@ let main () =
    images or an agent session.}
 {- {!Openai_realtime}, in the library [openai-api.realtime]: the events
    of a Realtime session, as WebSocket messages, which
-   {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-eio/index.html}openai-api-realtime-eio},
-   {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-lwt/index.html}openai-api-realtime-lwt}
-   and {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-js/index.html}openai-api-realtime-js}
+   {{:https://ocaml-sdks.github.io/openai/openai-api-websocket-eio/index.html}openai-api-websocket-eio},
+   {{:https://ocaml-sdks.github.io/openai/openai-api-websocket-lwt/index.html}openai-api-websocket-lwt}
+   and {{:https://ocaml-sdks.github.io/openai/openai-api-websocket-js/index.html}openai-api-websocket-js}
    send.}
 {- {!Openai_live}, in the library [openai-api.live]: the events of a
    Live session (GPT-Live) and of its sideband and forks, which
-   openai-api-realtime-eio and openai-api-realtime-lwt send.}
+   openai-api-websocket-eio and openai-api-websocket-lwt send.}
 {- {!Openai_responses_ws}, in the library [openai-api.responses-ws]: the
    events of the Responses API over WebSocket, many responses on one
-   connection, which openai-api-realtime-eio and openai-api-realtime-lwt
+   connection, which openai-api-websocket-eio and openai-api-websocket-lwt
    send.}}
 
 {1 The packages}
@@ -49,9 +49,9 @@ let main () =
    {{:https://ocaml-sdks.github.io/openai/openai-api-async/index.html}openai-api-async}: the runners,
    which send them with Lwt, Eio or Async, stream answers and upload
    large files in parts.}
-{- {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-eio/index.html}openai-api-realtime-eio},
-   {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-lwt/index.html}openai-api-realtime-lwt} and
-   {{:https://ocaml-sdks.github.io/openai/openai-api-realtime-js/index.html}openai-api-realtime-js}:
+{- {{:https://ocaml-sdks.github.io/openai/openai-api-websocket-eio/index.html}openai-api-websocket-eio},
+   {{:https://ocaml-sdks.github.io/openai/openai-api-websocket-lwt/index.html}openai-api-websocket-lwt} and
+   {{:https://ocaml-sdks.github.io/openai/openai-api-websocket-js/index.html}openai-api-websocket-js}:
    a Realtime session over WebSocket, with Eio, with Lwt on Unix, or
    with the WebSocket of a browser or of node.}}
 

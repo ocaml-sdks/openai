@@ -15,15 +15,15 @@ let () =
       (Openapi_eio.make ~net ~clock:(Eio.Stdenv.clock env) ())
   in
   Eio.Switch.run @@ fun sw ->
-  match Openai_realtime_eio.connect ~sw ~net client ~model with
+  match Openai_websocket_eio.connect ~sw ~net client ~model with
   | exception Openapi_runner.Error e ->
       Format.printf "connect: error: %a@." Openapi_runner.pp_error e
   | session -> (
-      Openai_realtime_eio.send session hello;
+      Openai_websocket_eio.send session hello;
       let text = Buffer.create 64 in
       let seen = Hashtbl.create 8 in
       let rec read () =
-        match Openai_realtime_eio.receive session with
+        match Openai_websocket_eio.receive session with
         | exception Openapi_runner.Error (Unexpected { body; _ }) ->
             Printf.printf "does not decode: an event of type %s\n%!"
               (event_type body);
@@ -43,11 +43,11 @@ let () =
             | Response_done d ->
                 Printf.printf "answer: %s\n" (Buffer.contents text);
                 usage d;
-                Openai_realtime_eio.close session;
+                Openai_websocket_eio.close session;
                 read ()
             | Error e ->
                 Printf.printf "error event: %s\n" e.error.message;
-                Openai_realtime_eio.close session;
+                Openai_websocket_eio.close session;
                 read ()
             | _ -> read ())
       in

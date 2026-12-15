@@ -6,8 +6,8 @@
     each as a text message holding a JSON object. This module gives the
     URL to connect to, the headers of the request that opens the
     connection, and each event to and from its text. A transport sends
-    them: [Openai_realtime_eio], [Openai_realtime_lwt] or
-    [Openai_realtime_js]. *)
+    them: [Openai_websocket_eio], [Openai_websocket_lwt] or
+    [Openai_websocket_js]. *)
 
 type client_event = Openai_api.Realtime.Realtime_client_event.case
 (** An event that the client sends. *)

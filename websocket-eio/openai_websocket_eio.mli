@@ -8,13 +8,13 @@
 
     {[
       let hello ~sw ~net client =
-        let s = Openai_realtime_eio.connect ~sw ~net client ~model:"gpt-realtime" in
-        Openai_realtime_eio.send s
+        let s = Openai_websocket_eio.connect ~sw ~net client ~model:"gpt-realtime" in
+        Openai_websocket_eio.send s
           (Response_create
              (Openai_api.Realtime.Realtime_client_event_response_create.make ()));
         let rec loop () =
-          match Openai_realtime_eio.receive s with
-          | Some (Response_done _) | None -> Openai_realtime_eio.close s
+          match Openai_websocket_eio.receive s with
+          | Some (Response_done _) | None -> Openai_websocket_eio.close s
           | Some (Response_output_text_delta d) -> print_string d.delta; loop ()
           | Some _ -> loop ()
         in
@@ -125,7 +125,7 @@ module Live : sig
     Openai_eio.Client.t ->
     primary
   (** [connect ~sw ~net client] opens a new session
-      ({!Openai_live.Primary.url}), as {!Openai_realtime_eio.connect}
+      ({!Openai_live.Primary.url}), as {!Openai_websocket_eio.connect}
       does. *)
 
   val attach :
@@ -160,7 +160,7 @@ module Live : sig
     target:string ->
     _ Eio.Flow.two_way ->
     primary
-  (** [of_flow] is {!Openai_realtime_eio.of_flow} for a Live session. *)
+  (** [of_flow] is {!Openai_websocket_eio.of_flow} for a Live session. *)
 end
 
 (** The Responses API over WebSocket ({!Openai_responses_ws}): one
@@ -182,7 +182,7 @@ module Responses : sig
     Openai_eio.Client.t ->
     t
   (** [connect ~sw ~net client] opens the WebSocket
-      ({!Openai_responses_ws.url}), as {!Openai_realtime_eio.connect}
+      ({!Openai_responses_ws.url}), as {!Openai_websocket_eio.connect}
       does. *)
 
   val of_flow :
@@ -193,5 +193,5 @@ module Responses : sig
     target:string ->
     _ Eio.Flow.two_way ->
     t
-  (** [of_flow] is {!Openai_realtime_eio.of_flow} for the Responses API. *)
+  (** [of_flow] is {!Openai_websocket_eio.of_flow} for the Responses API. *)
 end

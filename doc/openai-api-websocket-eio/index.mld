@@ -1,4 +1,4 @@
-{0 openai-api-realtime-eio}
+{0 openai-api-websocket-eio}
 
 A session with the Realtime API or the Live API, or responses, over
 WebSocket, with
@@ -7,9 +7,9 @@ Eio: send the client's events, such as [response.create] or
 [response.output_text.delta] or [session.output_audio.delta], typed as
 the specification describes them. The connection takes its credentials
 and base URL from an {{:https://ocaml-sdks.github.io/openai/openai-api-eio/index.html}openai-api-eio}
-client. See {!Openai_realtime_eio}, the events' text in
+client. See {!Openai_websocket_eio}, the events' text in
 [Openai_realtime], [Openai_live] and [Openai_responses_ws] (in
 openai-api), and the
 {{:https://github.com/ocaml-sdks/openai#readme}README}.
 
-{!modules: Openai_realtime_eio}
+{!modules: Openai_websocket_eio}

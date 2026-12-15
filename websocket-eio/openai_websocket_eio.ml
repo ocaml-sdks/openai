@@ -255,7 +255,7 @@ let open_url codec ~sw ~net ?authenticator ?max_message client url =
   let host =
     match Uri.host uri with
     | Some h -> h
-    | None -> invalid_arg ("Openai_realtime_eio: no host in " ^ url)
+    | None -> invalid_arg ("Openai_websocket_eio: no host in " ^ url)
   in
   let port =
     match Uri.port uri with Some p -> p | None -> if secure then 443 else 80

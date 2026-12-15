@@ -1,4 +1,4 @@
-{0 openai-api-realtime-js}
+{0 openai-api-websocket-js}
 
 A session with the Realtime API over the WebSocket of a JavaScript
 environment, a browser or node 22 and later, for programs compiled with
@@ -6,7 +6,7 @@ js_of_ocaml or wasm_of_ocaml: send the client's events and receive the
 server's, typed as the specification describes them. The key of an
 {{:https://ocaml-sdks.github.io/openai/openai-api-lwt/index.html}openai-api-lwt}
 client goes in a subprotocol; in a browser, it is an ephemeral key. See
-{!Openai_realtime_js}, the events' text in [Openai_realtime] (in
+{!Openai_websocket_js}, the events' text in [Openai_realtime] (in
 openai-api), and the {{:https://github.com/ocaml-sdks/openai#readme}README}.
 
-{!modules: Openai_realtime_js}
+{!modules: Openai_websocket_js}

@@ -7,7 +7,7 @@
 open Js_of_ocaml
 module R = Openapi_runner
 module E = Openai_api.Realtime
-module S = Openai_realtime_js
+module S = Openai_websocket_js
 
 let ( let* ) = Lwt.bind
 

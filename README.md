@@ -280,7 +280,7 @@ let eio_models () =
 
 The Realtime API holds a conversation over a WebSocket connection: the
 client sends events, and the server answers with others as they come.
-`openai-api-realtime-eio` opens such a session with Eio, with the key
+`openai-api-websocket-eio` opens such a session with Eio, with the key
 and base URL of an `Openai_eio` client. A voice application sends audio
 in `input_audio_buffer.append` events from one fiber, and plays the
 audio deltas that another receives. Here, a text answer:
@@ -291,8 +291,8 @@ let realtime_hello () =
   let net = Eio.Stdenv.net env in
   let client = Openai_eio.Client.from_env (Openapi_eio.make ~net ~clock:(Eio.Stdenv.clock env) ()) in
   Eio.Switch.run @@ fun sw ->
-  let session = Openai_realtime_eio.connect ~sw ~net client ~model:"gpt-realtime-mini" in
-  Openai_realtime_eio.send session
+  let session = Openai_websocket_eio.connect ~sw ~net client ~model:"gpt-realtime-mini" in
+  Openai_websocket_eio.send session
     (Response_create
        (A.Realtime.Realtime_client_event_response_create.make
           ~response:
@@ -300,10 +300,10 @@ let realtime_hello () =
                ~instructions:"Say hello in five words." ())
           ()));
   let rec read () =
-    match Openai_realtime_eio.receive session with
+    match Openai_websocket_eio.receive session with
     | Some (Response_output_text_delta d) -> print_string d.delta; read ()
-    | Some (Response_done _) -> print_newline (); Openai_realtime_eio.close session
-    | Some (Error e) -> prerr_endline e.error.message; Openai_realtime_eio.close session
+    | Some (Response_done _) -> print_newline (); Openai_websocket_eio.close session
+    | Some (Error e) -> prerr_endline e.error.message; Openai_websocket_eio.close session
     | Some _ -> read ()
     | None -> ()
   in
@@ -314,16 +314,16 @@ An `error` event reports a problem, the client's or the server's; most
 leave the session open. Events that these bindings do not know yet
 come as `Other`, with their JSON.
 
-`openai-api-realtime-lwt` has the same functions for Lwt on Unix, with
+`openai-api-websocket-lwt` has the same functions for Lwt on Unix, with
 the key and base URL of an `Openai_lwt` client:
 
 ```ocaml
 let realtime_lwt_hello () =
   let open Lwt.Syntax in
   Lwt_main.run
-    (let* session = Openai_realtime_lwt.connect (Openai_lwt.Client.from_env ()) ~model:"gpt-realtime-mini" in
+    (let* session = Openai_websocket_lwt.connect (Openai_lwt.Client.from_env ()) ~model:"gpt-realtime-mini" in
      let* () =
-       Openai_realtime_lwt.send session
+       Openai_websocket_lwt.send session
          (Response_create
             (A.Realtime.Realtime_client_event_response_create.make
                ~response:
@@ -332,18 +332,18 @@ let realtime_lwt_hello () =
                ()))
      in
      let rec read () =
-       let* e = Openai_realtime_lwt.receive session in
+       let* e = Openai_websocket_lwt.receive session in
        match e with
        | Some (Response_output_text_delta d) -> print_string d.delta; read ()
-       | Some (Response_done _) -> print_newline (); Openai_realtime_lwt.close session
-       | Some (Error e) -> prerr_endline e.error.message; Openai_realtime_lwt.close session
+       | Some (Response_done _) -> print_newline (); Openai_websocket_lwt.close session
+       | Some (Error e) -> prerr_endline e.error.message; Openai_websocket_lwt.close session
        | Some _ -> read ()
        | None -> Lwt.return ()
      in
      read ())
 ```
 
-`openai-api-realtime-js` has them too, for programs compiled with
+`openai-api-websocket-js` has them too, for programs compiled with
 js_of_ocaml or wasm_of_ocaml, in browsers and in node 22 and later. It
 uses the environment's `WebSocket`, which cannot send headers, so the
 key goes in a subprotocol instead. A web page shows its key to whoever
@@ -354,8 +354,8 @@ default.
 ### The Live API
 
 The Live API (GPT-Live, in alpha) holds a voice conversation over a
-WebSocket too, with events of its own. `Openai_realtime_eio.Live` and
-`Openai_realtime_lwt.Live` open its sessions, and the same `send`,
+WebSocket too, with events of its own. `Openai_websocket_eio.Live` and
+`Openai_websocket_lwt.Live` open its sessions, and the same `send`,
 `receive` and `close` carry them. The first event gives the model; to
 end a session, send `session.close`, and read until `session.closed`,
 which gives the session's usage:
@@ -364,25 +364,25 @@ which gives the session's usage:
 let live_session () =
   let open Lwt.Syntax in
   Lwt_main.run
-    (let* session = Openai_realtime_lwt.Live.connect (Openai_lwt.Client.from_env ()) in
+    (let* session = Openai_websocket_lwt.Live.connect (Openai_lwt.Client.from_env ()) in
      let* () =
-       Openai_realtime_lwt.send session
+       Openai_websocket_lwt.send session
          (Session_start
             (A.Live.Live_session_start_event.make
                ~session:(A.Live.Live_session_create_params.make ~model:"gpt-live-1.1" ())
                ()))
      in
      let rec read () =
-       let* e = Openai_realtime_lwt.receive session in
+       let* e = Openai_websocket_lwt.receive session in
        match e with
        | Some (Session_started _) ->
            (* Send audio in session.input_audio.append events, play the
               session.output_audio.delta events; here, end at once. *)
-           let* () = Openai_realtime_lwt.send session (Session_close (A.Live.Live_session_close_param.make ())) in
+           let* () = Openai_websocket_lwt.send session (Session_close (A.Live.Live_session_close_param.make ())) in
            read ()
        | Some (Session_closed e) -> Printf.printf "%d seconds\n" e.usage.seconds; read ()
        | Some _ -> read ()
-       | None -> Openai_realtime_lwt.close session
+       | None -> Openai_websocket_lwt.close session
      in
      read ())
 ```
@@ -407,16 +407,16 @@ saves a connection per turn: `Responses.connect` opens it, each
 let responses_over_websocket () =
   let open Lwt.Syntax in
   Lwt_main.run
-    (let* ws = Openai_realtime_lwt.Responses.connect (Openai_lwt.Client.from_env ()) in
+    (let* ws = Openai_websocket_lwt.Responses.connect (Openai_lwt.Client.from_env ()) in
      let ask ?previous_response_id text =
        let* () =
-         Openai_realtime_lwt.send ws
+         Openai_websocket_lwt.send ws
            (Response_create
               (A.Responses.Responses_client_event_response_create.make ?previous_response_id
                  ~model:(String "gpt-4.1-mini") ~input:(Text_input text) ()))
        in
        let rec read () =
-         let* e = Openai_realtime_lwt.receive ws in
+         let* e = Openai_websocket_lwt.receive ws in
          match e with
          | Some { event = Stream (Response_output_text_delta d); _ } -> print_string d.delta; read ()
          | Some { event = Stream (Response_completed c); _ } -> print_newline (); Lwt.return c.response.id
@@ -428,7 +428,7 @@ let responses_over_websocket () =
      in
      let* id = ask "Name three colours." in
      let* _ = ask ~previous_response_id:id "The same, in French." in
-     Openai_realtime_lwt.close ws)
+     Openai_websocket_lwt.close ws)
 ```
 
 An `error` event reports a request's error, such as a
@@ -443,9 +443,9 @@ connection goes on. OpenAI ends a connection after 60 minutes.
 | `openai-api-lwt` | The runner for Lwt: link `openapi-lwt-curl` or `openapi-lwt-cohttp` natively, or `openapi-lwt-js` in JavaScript |
 | `openai-api-eio` | The runner for Eio (OCaml 5.1 or later) |
 | `openai-api-async` | The runner for Async (OCaml 5.1 or later) |
-| `openai-api-realtime-eio` | A Realtime or Live session, or responses, over WebSocket, with Eio (OCaml 5.1 or later) |
-| `openai-api-realtime-lwt` | A Realtime or Live session, or responses, over WebSocket, with Lwt on Unix |
-| `openai-api-realtime-js` | A Realtime session over the WebSocket of a browser or of node, with js_of_ocaml or wasm_of_ocaml |
+| `openai-api-websocket-eio` | A Realtime or Live session, or responses, over WebSocket, with Eio (OCaml 5.1 or later) |
+| `openai-api-websocket-lwt` | A Realtime or Live session, or responses, over WebSocket, with Lwt on Unix |
+| `openai-api-websocket-js` | A Realtime session over the WebSocket of a browser or of node, with js_of_ocaml or wasm_of_ocaml |
 
 ## Working on the bindings
 

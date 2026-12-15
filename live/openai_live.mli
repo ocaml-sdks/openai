@@ -15,8 +15,8 @@
       when it started).
 
     This module gives the URL of each, and each event to and from its
-    text. The transports of [Openai_realtime_eio] and
-    [Openai_realtime_lwt] send them. The credentials go in an
+    text. The transports of [Openai_websocket_eio] and
+    [Openai_websocket_lwt] send them. The credentials go in an
     [Authorization] header, as {!Openai_realtime.headers} gives them: Live
     reads no key in a subprotocol, so a browser cannot open these
     WebSockets. OpenAI points browsers to WebRTC

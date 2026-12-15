@@ -2,7 +2,7 @@
     programs compiled with js_of_ocaml or wasm_of_ocaml: in browsers, and
     in node 22 and later.
 
-    It works as [Openai_realtime_lwt] does: {!connect} opens a session
+    It works as [Openai_websocket_lwt] does: {!connect} opens a session
     with a model, {!send} sends the client's events, and {!receive} gives
     the server's. The environment's [WebSocket] does the rest: the
     connection, its TLS, and the answers to the server's pings.
@@ -18,16 +18,16 @@
       let hello ~ephemeral_key =
         let open Lwt.Syntax in
         let client = Openai_lwt.Client.make (Openapi_runner.Token ephemeral_key) in
-        let* s = Openai_realtime_js.connect client ~model:"gpt-realtime" in
+        let* s = Openai_websocket_js.connect client ~model:"gpt-realtime" in
         let* () =
-          Openai_realtime_js.send s
+          Openai_websocket_js.send s
             (Response_create
                (Openai_api.Realtime.Realtime_client_event_response_create.make ()))
         in
         let rec loop () =
-          let* e = Openai_realtime_js.receive s in
+          let* e = Openai_websocket_js.receive s in
           match e with
-          | Some (Response_done _) | None -> Openai_realtime_js.close s
+          | Some (Response_done _) | None -> Openai_websocket_js.close s
           | Some (Response_output_text_delta d) -> print_string d.delta; loop ()
           | Some _ -> loop ()
         in

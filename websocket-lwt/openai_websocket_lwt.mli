@@ -9,16 +9,16 @@
     {[
       let hello client =
         let open Lwt.Syntax in
-        let* s = Openai_realtime_lwt.connect client ~model:"gpt-realtime" in
+        let* s = Openai_websocket_lwt.connect client ~model:"gpt-realtime" in
         let* () =
-          Openai_realtime_lwt.send s
+          Openai_websocket_lwt.send s
             (Response_create
                (Openai_api.Realtime.Realtime_client_event_response_create.make ()))
         in
         let rec loop () =
-          let* e = Openai_realtime_lwt.receive s in
+          let* e = Openai_websocket_lwt.receive s in
           match e with
-          | Some (Response_done _) | None -> Openai_realtime_lwt.close s
+          | Some (Response_done _) | None -> Openai_websocket_lwt.close s
           | Some (Response_output_text_delta d) -> print_string d.delta; loop ()
           | Some _ -> loop ()
         in
@@ -137,7 +137,7 @@ module Live : sig
     Openai_lwt.Client.t ->
     primary Lwt.t
   (** [connect client] opens a new session ({!Openai_live.Primary.url}),
-      as {!Openai_realtime_lwt.connect} does. *)
+      as {!Openai_websocket_lwt.connect} does. *)
 
   val attach :
     ?authenticator:X509.Authenticator.t ->
@@ -166,7 +166,7 @@ module Live : sig
     target:string ->
     Lwt_io.input_channel * Lwt_io.output_channel ->
     primary Lwt.t
-  (** [of_channels] is {!Openai_realtime_lwt.of_channels} for a Live
+  (** [of_channels] is {!Openai_websocket_lwt.of_channels} for a Live
       session. *)
 end
 
@@ -187,7 +187,7 @@ module Responses : sig
     Openai_lwt.Client.t ->
     t Lwt.t
   (** [connect client] opens the WebSocket ({!Openai_responses_ws.url}),
-      as {!Openai_realtime_lwt.connect} does. *)
+      as {!Openai_websocket_lwt.connect} does. *)
 
   val of_channels :
     ?max_message:int ->
@@ -196,7 +196,7 @@ module Responses : sig
     target:string ->
     Lwt_io.input_channel * Lwt_io.output_channel ->
     t Lwt.t
-  (** [of_channels] is {!Openai_realtime_lwt.of_channels} for the
+  (** [of_channels] is {!Openai_websocket_lwt.of_channels} for the
       Responses API. *)
 end
 

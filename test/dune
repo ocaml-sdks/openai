@@ -11,20 +11,20 @@
 ; A Realtime session with Eio, against a scripted WebSocket server at the
 ; other end of a socket pair.
 (test
- (name test_realtime_eio)
- (modules test_realtime_eio)
- (package openai-api-realtime-eio)
- (libraries openai_api openai_realtime openai_live openai_responses_ws openai_realtime_eio openapi-runtime.runner
+ (name test_websocket_eio)
+ (modules test_websocket_eio)
+ (package openai-api-websocket-eio)
+ (libraries openai_api openai_realtime openai_live openai_responses_ws openai_websocket_eio openapi-runtime.runner
   eio eio.unix eio_main websocket cohttp cohttp-eio jsont jsont.bytesrw
   mirage-crypto-rng.unix))
 
 ; The same session with Lwt, with the same output: the transport's own
 ; IO on the server's side.
 (test
- (name test_realtime_lwt)
- (modules test_realtime_lwt)
- (package openai-api-realtime-lwt)
- (libraries openai_api openai_realtime openai_live openai_responses_ws openai_realtime_lwt openapi-runtime.runner
+ (name test_websocket_lwt)
+ (modules test_websocket_lwt)
+ (package openai-api-websocket-lwt)
+ (libraries openai_api openai_realtime openai_live openai_responses_ws openai_websocket_lwt openapi-runtime.runner
   openapi-lwt-curl lwt lwt.unix websocket cohttp jsont jsont.bytesrw
   mirage-crypto-rng.unix))
 

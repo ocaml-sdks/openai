@@ -7,12 +7,12 @@ open Realtime_common
 let ( let* ) = Lwt.bind
 
 let session s =
-  let* () = Openai_realtime_lwt.send s hello in
+  let* () = Openai_websocket_lwt.send s hello in
   let text = Buffer.create 64 in
   let seen = Hashtbl.create 8 in
   let rec read () =
     Lwt.try_bind
-      (fun () -> Openai_realtime_lwt.receive s)
+      (fun () -> Openai_websocket_lwt.receive s)
       (function
         | None ->
             print_endline "closed by the server";
@@ -29,11 +29,11 @@ let session s =
             | Response_done d ->
                 Printf.printf "answer: %s\n" (Buffer.contents text);
                 usage d;
-                let* () = Openai_realtime_lwt.close s in
+                let* () = Openai_websocket_lwt.close s in
                 read ()
             | Error e ->
                 Printf.printf "error event: %s\n" e.error.message;
-                let* () = Openai_realtime_lwt.close s in
+                let* () = Openai_websocket_lwt.close s in
                 read ()
             | _ -> read ()))
       (function
@@ -58,7 +58,7 @@ let () =
   Lwt_main.run
     (let client = Openai_lwt.Client.from_env () in
      Lwt.try_bind
-       (fun () -> Openai_realtime_lwt.connect client ~model)
+       (fun () -> Openai_websocket_lwt.connect client ~model)
        session
        (function
          | Openapi_runner.Error e ->

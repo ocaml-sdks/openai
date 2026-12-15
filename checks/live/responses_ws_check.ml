@@ -7,7 +7,7 @@
    tokens. *)
 
 module A = Openai_api.Responses
-module S = Openai_realtime_lwt
+module S = Openai_websocket_lwt
 
 let ( let* ) = Lwt.bind
 

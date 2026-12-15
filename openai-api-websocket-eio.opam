@@ -3,7 +3,7 @@ opam-version: "2.0"
 synopsis:
   "The OpenAI Realtime and Live APIs, and responses, over WebSocket, with Eio"
 description:
-  "A Realtime or Live session with Eio: the events of openai-api.realtime, openai-api.live and openai-api.responses-ws, sent and received as WebSocket messages with the websocket library, over TLS from tls-eio, with the credentials and base URL of an openai-api-eio client."
+  "A Realtime or Live session, or responses, over WebSocket with Eio: the events of openai-api.realtime, openai-api.live and openai-api.responses-ws, sent and received as WebSocket messages with the websocket library, over TLS from tls-eio, with the credentials and base URL of an openai-api-eio client."
 maintainer: ["Jérôme Vouillon <jerome.vouillon@gmail.com>"]
 authors: ["Jérôme Vouillon"]
 license: "ISC"

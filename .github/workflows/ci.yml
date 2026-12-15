@@ -11,7 +11,7 @@ on:
 # code that needs it, so that its pushes do not break this build.
 env:
   OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#4e6a3d3066574eacb1d70ce56273b2f5d0ae33c1
-  PACKAGES: ./openai-api.opam ./openai-api-lwt.opam ./openai-api-eio.opam ./openai-api-realtime-eio.opam ./openai-api-realtime-lwt.opam ./openai-api-realtime-js.opam ./openai-api-async.opam
+  PACKAGES: ./openai-api.opam ./openai-api-lwt.opam ./openai-api-eio.opam ./openai-api-websocket-eio.opam ./openai-api-websocket-lwt.opam ./openai-api-websocket-js.opam ./openai-api-async.opam
 
 jobs:
   native:
@@ -31,7 +31,7 @@ jobs:
       # The opam files (generated from dune-project) as opam-repository
       # checks them.
       - run: opam lint *.opam
-      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-eio,openai-api-realtime-eio,openai-api-realtime-lwt,openai-api-realtime-js,openai-api-async @install
+      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-eio,openai-api-websocket-eio,openai-api-websocket-lwt,openai-api-websocket-js,openai-api-async @install
       - run: opam exec -- dune test test
       # The README's code must compile.
       - run: opam exec -- dune build ./examples
@@ -66,7 +66,7 @@ jobs:
           path: site
 
   js:
-    # openai-api-realtime-js in JavaScript and WebAssembly, under node,
+    # openai-api-websocket-js in JavaScript and WebAssembly, under node,
     # against the fake WebSocket of its test.
     runs-on: ubuntu-24.04
     steps:
@@ -75,7 +75,7 @@ jobs:
         with:
           ocaml-compiler: "5.4"
       - run: opam pin add -n "$OPENAPI_GEN"
-      - run: opam install --deps-only --with-test ./openai-api.opam ./openai-api-lwt.opam ./openai-api-realtime-js.opam
+      - run: opam install --deps-only --with-test ./openai-api.opam ./openai-api-lwt.opam ./openai-api-websocket-js.opam
       - run: opam install js_of_ocaml-compiler openapi-lwt-js
       # Binaryen: wasm_of_ocaml needs version 119 or later, and Ubuntu 24.04
       # has 108. The release goes first in PATH, before the one that
@@ -90,8 +90,8 @@ jobs:
       - run: opam install wasm_of_ocaml-compiler
       # With js_of_ocaml and wasm_of_ocaml; both outputs are checked, so
       # neither may be missing.
-      - run: opam exec -- dune build @test/realtime-js/runtest
-      - run: test -f _build/default/test/realtime-js/test_realtime_js.js.output && test -f _build/default/test/realtime-js/test_realtime_js.wasm.output
+      - run: opam exec -- dune build @test/websocket-js/runtest
+      - run: test -f _build/default/test/websocket-js/test_websocket_js.js.output && test -f _build/default/test/websocket-js/test_websocket_js.wasm.output
 
   ocaml-4_14:
     # The packages that allow OCaml 4.14.
@@ -103,10 +103,10 @@ jobs:
           ocaml-compiler: "4.14"
       - run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
       - run: opam pin add -n "$OPENAPI_GEN"
-      - run: opam install --deps-only --with-test ./openai-api.opam ./openai-api-lwt.opam ./openai-api-realtime-lwt.opam ./openai-api-realtime-js.opam
-      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-realtime-lwt,openai-api-realtime-js @install
+      - run: opam install --deps-only --with-test ./openai-api.opam ./openai-api-lwt.opam ./openai-api-websocket-lwt.opam ./openai-api-websocket-js.opam
+      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-websocket-lwt,openai-api-websocket-js @install
       # Only their tests: the others need OCaml 5.
-      - run: opam exec -- dune test test --only-packages openai-api,openai-api-lwt,openai-api-realtime-lwt,openai-api-realtime-js
+      - run: opam exec -- dune test test --only-packages openai-api,openai-api-lwt,openai-api-websocket-lwt,openai-api-websocket-js
 
   opam-install:
     # Each package installed by opam from this checkout, as opam-repository
@@ -138,7 +138,7 @@ jobs:
       - run: opam pin add -n "$OPENAPI_GEN"
       - run: opam install --deps-only $PACKAGES
       - run: opam list --installed --columns=name,version
-      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-eio,openai-api-realtime-eio,openai-api-realtime-lwt,openai-api-realtime-js,openai-api-async @install
+      - run: opam exec -- dune build -p openai-api,openai-api-lwt,openai-api-eio,openai-api-websocket-eio,openai-api-websocket-lwt,openai-api-websocket-js,openai-api-async @install
 
   # The API documentation (built by the native job) on GitHub Pages, once
   # every job has passed on main.

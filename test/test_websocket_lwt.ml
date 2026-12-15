@@ -1,15 +1,15 @@
 (* A Realtime session with Lwt, against a scripted server at the other end
    of a socket pair: no network, no port. The same script as
-   test_realtime_eio's, with the same output. The server reads the
+   test_websocket_eio's, with the same output. The server reads the
    client's frames in websocket's server mode, which fails on a frame
    that the client did not mask. *)
 
 module R = Openapi_runner
 module E = Openai_api.Realtime
-module Io = Openai_realtime_lwt.Private.Io
+module Io = Openai_websocket_lwt.Private.Io
 module Ws = Websocket.Make (Io)
 module Frame = Websocket.Frame
-module S = Openai_realtime_lwt
+module S = Openai_websocket_lwt
 
 let ( let* ) = Lwt.bind
 
