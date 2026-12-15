@@ -125,7 +125,7 @@ module Email_notification_channel =
   Schemas_organization.Email_notification_channel
 
 module Email_params = Schemas_organization_2.Email_params
-module Error_rate_condition = Schemas_organization.Error_rate_condition
+module Error_rate_condition = Schemas_organization_2.Error_rate_condition
 
 module Error_rate_condition_params =
   Schemas_organization_2.Error_rate_condition_params
@@ -171,7 +171,7 @@ module Health_alert_rule_resource =
   Schemas_organization_2.Health_alert_rule_resource
 
 module Health_alert_rule_resource_condition =
-  Schemas_organization.Health_alert_rule_resource_condition
+  Schemas_organization_2.Health_alert_rule_resource_condition
 
 module Oci_external_key_params = Schemas_organization.Oci_external_key_params
 
@@ -197,6 +197,9 @@ module Organization_spend_limit_deleted_resource =
 
 module Organization_spend_limit_resource =
   Schemas_organization.Organization_spend_limit_resource
+
+module Organization_text_watermarking_resource =
+  Schemas_organization.Organization_text_watermarking_resource
 
 module Platform_federation_rule = Schemas_organization.Platform_federation_rule
 
@@ -235,6 +238,12 @@ module Project_spend_limit_deleted_resource =
 module Project_spend_limit_resource =
   Schemas_organization.Project_spend_limit_resource
 
+module Project_text_watermarking_resource =
+  Schemas_organization.Project_text_watermarking_resource
+
+module Project_text_watermarking_source =
+  Schemas_organization.Project_text_watermarking_source
+
 module Prompt_cache_hit_rate_condition_params =
   Schemas_organization_2.Prompt_cache_hit_rate_condition_params
 
@@ -242,10 +251,10 @@ module Prompt_cache_hit_rate_measurement =
   Schemas_organization.Prompt_cache_hit_rate_measurement
 
 module Rate_limit_metric = Schemas_organization.Rate_limit_metric
-module Rate_limit_metric1 = Schemas_organization.Rate_limit_metric1
+module Rate_limit_metric1 = Schemas_organization_2.Rate_limit_metric1
 
 module Rate_limit_utilization_condition =
-  Schemas_organization.Rate_limit_utilization_condition
+  Schemas_organization_2.Rate_limit_utilization_condition
 
 module Rate_limit_utilization_condition_params =
   Schemas_organization_2.Rate_limit_utilization_condition_params
@@ -266,7 +275,7 @@ module Service_account_api_key_body =
 module Service_tier_2 = Schemas_organization_2.Service_tier_2
 
 module Service_tier_fallback_condition =
-  Schemas_organization.Service_tier_fallback_condition
+  Schemas_organization_2.Service_tier_fallback_condition
 
 module Service_tier_fallback_condition_params =
   Schemas_organization_2.Service_tier_fallback_condition_params
@@ -308,6 +317,9 @@ module Update_organization_service_tier_settings_body =
 module Update_organization_spend_limit_body =
   Schemas_organization.Update_organization_spend_limit_body
 
+module Update_organization_text_watermarking_body =
+  Schemas_organization.Update_organization_text_watermarking_body
+
 module Update_platform_workload_identity_federation_rule_body =
   Schemas_organization.Update_platform_workload_identity_federation_rule_body
 
@@ -319,6 +331,9 @@ module Update_project_service_tier_settings_body =
 
 module Update_project_spend_limit_body =
   Schemas_organization.Update_project_spend_limit_body
+
+module Update_project_text_watermarking_body =
+  Schemas_organization.Update_project_text_watermarking_body
 
 module Update_webhook_params = Schemas_organization_2.Update_webhook_params
 
@@ -497,6 +512,46 @@ let validate_external_key ~external_key_id () =
            "/validate";
          ])
     ~response:(Openapi_runtime.Json Validate_external_key_resource.jsont) ()
+
+let retrieve_text_watermarking () =
+  Openapi_runtime.make ~meth:`GET
+    ~path:(Stdlib.String.concat "" [ "/organization/text_watermarking" ])
+    ~response:
+      (Openapi_runtime.Json Organization_text_watermarking_resource.jsont) ()
+
+let update_text_watermarking ~body () =
+  Openapi_runtime.make ~meth:`POST
+    ~path:(Stdlib.String.concat "" [ "/organization/text_watermarking" ])
+    ~body:
+      (Openapi_runtime.Json_body
+         (Update_organization_text_watermarking_body.jsont, body))
+    ~response:
+      (Openapi_runtime.Json Organization_text_watermarking_resource.jsont) ()
+
+let retrieve_project_text_watermarking ~project_id () =
+  Openapi_runtime.make ~meth:`GET
+    ~path:
+      (Stdlib.String.concat ""
+         [
+           "/organization/projects/";
+           Openapi_runtime.path_segment (Stdlib.Fun.id project_id);
+           "/text_watermarking";
+         ])
+    ~response:(Openapi_runtime.Json Project_text_watermarking_resource.jsont) ()
+
+let update_project_text_watermarking ~project_id ~body () =
+  Openapi_runtime.make ~meth:`POST
+    ~path:
+      (Stdlib.String.concat ""
+         [
+           "/organization/projects/";
+           Openapi_runtime.path_segment (Stdlib.Fun.id project_id);
+           "/text_watermarking";
+         ])
+    ~body:
+      (Openapi_runtime.Json_body
+         (Update_project_text_watermarking_body.jsont, body))
+    ~response:(Openapi_runtime.Json Project_text_watermarking_resource.jsont) ()
 
 let get_profile () =
   Openapi_runtime.make ~meth:`GET

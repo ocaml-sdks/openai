@@ -119,8 +119,9 @@ module Conversation_item = struct
     | Code_interpreter_call of Schemas_b79fe0b1.Code_interpreter_tool_call.t
     | Shell_call of Schemas_b79fe0b1.Function_shell_call.t
     | Shell_call_output of Schemas_b79fe0b1.Function_shell_call_output.t
-    | Apply_patch_call of Schemas_b79fe0b1.Apply_patch_tool_call.t
-    | Apply_patch_call_output of Schemas_b79fe0b1.Apply_patch_tool_call_output.t
+    | Apply_patch_call of Schemas_b79fe0b1_2.Apply_patch_tool_call.t
+    | Apply_patch_call_output of
+        Schemas_b79fe0b1_2.Apply_patch_tool_call_output.t
     | Mcp_list_tools of Schemas_b79fe0b1_2.Mcp_list_tools.t
     | Mcp_approval_request of Schemas_b79fe0b1_2.Mcp_approval_request.t
     | Mcp_approval_response of
@@ -256,12 +257,12 @@ module Conversation_item = struct
     in
     let case_Apply_patch_call =
       Jsont.Object.Case.map (Stdlib.Option.Some "apply_patch_call")
-        Schemas_b79fe0b1.Apply_patch_tool_call.jsont ~dec:(fun x ->
+        Schemas_b79fe0b1_2.Apply_patch_tool_call.jsont ~dec:(fun x ->
           Apply_patch_call x)
     in
     let case_Apply_patch_call_output =
       Jsont.Object.Case.map (Stdlib.Option.Some "apply_patch_call_output")
-        Schemas_b79fe0b1.Apply_patch_tool_call_output.jsont ~dec:(fun x ->
+        Schemas_b79fe0b1_2.Apply_patch_tool_call_output.jsont ~dec:(fun x ->
           Apply_patch_call_output x)
     in
     let case_Mcp_list_tools =
@@ -447,11 +448,426 @@ module Conversation_resource = struct
     { id; object_ = "conversation"; metadata; created_at }
 end
 
+module Conversation_input_item = struct
+  type t =
+    | Easy_input_message of Schemas_0b35448c.Easy_input_message.t
+    | Input_message of Schemas_b79fe0b1_2.Input_message.t
+    | Output_message of Schemas_b79fe0b1_2.Output_message.t
+    | File_search_tool_call_2 of Schemas_b79fe0b1_2.File_search_tool_call_2.t
+    | Computer_tool_call_2 of Schemas_b79fe0b1_2.Computer_tool_call_2.t
+    | Computer_call_output_item_param of
+        Schemas_b79fe0b1_2.Computer_call_output_item_param.t
+    | Web_search_tool_call_2 of Schemas_b79fe0b1_2.Web_search_tool_call_2.t
+    | Function_tool_call of Schemas_b79fe0b1_2.Function_tool_call.t
+    | Function_call_output_item_param of
+        Schemas_b79fe0b1_2.Function_call_output_item_param.t
+    | Tool_search_call_item_param of
+        Schemas_b79fe0b1_2.Tool_search_call_item_param.t
+    | Tool_search_output_item_param of
+        Schemas_b79fe0b1_2.Tool_search_output_item_param.t
+    | Additional_tools_item_param of
+        Schemas_b79fe0b1_2.Additional_tools_item_param.t
+    | Reasoning_item_2 of Schemas_b79fe0b1_2.Reasoning_item_2.t
+    | Compaction_summary_item_param of
+        Schemas_b79fe0b1_2.Compaction_summary_item_param.t
+    | Image_gen_tool_call_2 of Schemas_b79fe0b1_2.Image_gen_tool_call_2.t
+    | Code_interpreter_tool_call_2 of
+        Schemas_b79fe0b1_2.Code_interpreter_tool_call_2.t
+    | Function_shell_call_item_param of
+        Schemas_b79fe0b1_2.Function_shell_call_item_param.t
+    | Function_shell_call_output_item_param of
+        Schemas_b79fe0b1_2.Function_shell_call_output_item_param.t
+    | Apply_patch_tool_call_item_param of
+        Schemas_b79fe0b1_2.Apply_patch_tool_call_item_param.t
+    | Apply_patch_tool_call_output_item_param of
+        Schemas_b79fe0b1_2.Apply_patch_tool_call_output_item_param.t
+    | Mcp_list_tools_2 of Schemas_b79fe0b1_2.Mcp_list_tools_2.t
+    | Mcp_approval_request_2 of Schemas_b79fe0b1_2.Mcp_approval_request_2.t
+    | Mcp_approval_response of Schemas_b79fe0b1_2.Mcp_approval_response.t
+    | Mcp_tool_call_2 of Schemas_b79fe0b1_2.Mcp_tool_call_2.t
+    | Custom_tool_call_output_2 of
+        Schemas_b79fe0b1_2.Custom_tool_call_output_2.t
+    | Custom_tool_call_2 of Schemas_b79fe0b1_2.Custom_tool_call_2.t
+    | Compaction_trigger_item_param of
+        Schemas_b79fe0b1_2.Compaction_trigger_item_param.t
+    | Item_reference_param of Schemas_b79fe0b1_2.Item_reference_param.t
+    | Program_item_param of Schemas_b79fe0b1_2.Program_item_param.t
+    | Program_output_item_param of
+        Schemas_b79fe0b1_2.Program_output_item_param.t
+    | Other of Jsont.json
+
+  let jsont =
+    let dec =
+      Openapi_runtime.Untagged.decode
+        ~other:(fun j -> Other j)
+        [
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ([ "role"; "content"; "phase"; "type" ], [ "role"; "content" ]))
+            Schemas_0b35448c.Easy_input_message.jsont
+            (fun x -> Easy_input_message x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ([ "type"; "role"; "status"; "content" ], [ "role"; "content" ]))
+            Schemas_b79fe0b1_2.Input_message.jsont
+            (fun x -> Input_message x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "id"; "type"; "role"; "content"; "phase"; "status" ],
+                 [ "id"; "type"; "role"; "content"; "status" ] ))
+            Schemas_b79fe0b1_2.Output_message.jsont
+            (fun x -> Output_message x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "id"; "type"; "status"; "queries"; "results" ],
+                 [ "id"; "type"; "status"; "queries" ] ))
+            Schemas_b79fe0b1_2.File_search_tool_call_2.jsont
+            (fun x -> File_search_tool_call_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "id";
+                   "call_id";
+                   "action";
+                   "actions";
+                   "pending_safety_checks";
+                   "status";
+                 ],
+                 [ "type"; "id"; "call_id"; "pending_safety_checks"; "status" ]
+               ))
+            Schemas_b79fe0b1_2.Computer_tool_call_2.jsont
+            (fun x -> Computer_tool_call_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "id";
+                   "call_id";
+                   "type";
+                   "output";
+                   "acknowledged_safety_checks";
+                   "status";
+                 ],
+                 [ "call_id"; "type"; "output" ] ))
+            Schemas_b79fe0b1_2.Computer_call_output_item_param.jsont
+            (fun x -> Computer_call_output_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "id"; "type"; "status"; "action"; "results" ],
+                 [ "id"; "type"; "status" ] ))
+            Schemas_b79fe0b1_2.Web_search_tool_call_2.jsont
+            (fun x -> Web_search_tool_call_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "id";
+                   "type";
+                   "call_id";
+                   "caller";
+                   "namespace";
+                   "name";
+                   "arguments";
+                   "status";
+                   "async";
+                 ],
+                 [ "type"; "call_id"; "name"; "arguments" ] ))
+            Schemas_b79fe0b1_2.Function_tool_call.jsont
+            (fun x -> Function_tool_call x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "id";
+                   "call_id";
+                   "type";
+                   "output";
+                   "name";
+                   "namespace";
+                   "caller";
+                   "status";
+                 ],
+                 [ "type"; "output" ] ))
+            Schemas_b79fe0b1_2.Function_call_output_item_param.jsont
+            (fun x -> Function_call_output_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "id"; "call_id"; "type"; "execution"; "arguments"; "status" ],
+                 [ "type"; "arguments" ] ))
+            Schemas_b79fe0b1_2.Tool_search_call_item_param.jsont
+            (fun x -> Tool_search_call_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "id"; "call_id"; "type"; "execution"; "tools"; "status" ],
+                 [ "type"; "tools" ] ))
+            Schemas_b79fe0b1_2.Tool_search_output_item_param.jsont
+            (fun x -> Tool_search_output_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ([ "id"; "type"; "role"; "tools" ], [ "type"; "role"; "tools" ]))
+            Schemas_b79fe0b1_2.Additional_tools_item_param.jsont
+            (fun x -> Additional_tools_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "id";
+                   "encrypted_content";
+                   "summary";
+                   "content";
+                   "status";
+                 ],
+                 [ "id"; "summary"; "type" ] ))
+            Schemas_b79fe0b1_2.Reasoning_item_2.jsont
+            (fun x -> Reasoning_item_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "id"; "type"; "encrypted_content" ],
+                 [ "type"; "encrypted_content" ] ))
+            Schemas_b79fe0b1_2.Compaction_summary_item_param.jsont
+            (fun x -> Compaction_summary_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "id";
+                   "status";
+                   "result";
+                   "error";
+                   "size";
+                   "quality";
+                   "action";
+                   "background";
+                   "output_format";
+                   "svg_usage";
+                   "revised_prompt";
+                 ],
+                 [ "type"; "id"; "status"; "result" ] ))
+            Schemas_b79fe0b1_2.Image_gen_tool_call_2.jsont
+            (fun x -> Image_gen_tool_call_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "type"; "id"; "status"; "container_id"; "code"; "outputs" ],
+                 [ "type"; "id"; "status"; "container_id"; "code"; "outputs" ]
+               ))
+            Schemas_b79fe0b1_2.Code_interpreter_tool_call_2.jsont
+            (fun x -> Code_interpreter_tool_call_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "id";
+                   "call_id";
+                   "caller";
+                   "type";
+                   "action";
+                   "status";
+                   "environment";
+                 ],
+                 [ "call_id"; "type"; "action" ] ))
+            Schemas_b79fe0b1_2.Function_shell_call_item_param.jsont
+            (fun x -> Function_shell_call_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "id";
+                   "call_id";
+                   "caller";
+                   "type";
+                   "output";
+                   "status";
+                   "max_output_length";
+                 ],
+                 [ "call_id"; "type"; "output" ] ))
+            Schemas_b79fe0b1_2.Function_shell_call_output_item_param.jsont
+            (fun x -> Function_shell_call_output_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "type"; "id"; "call_id"; "caller"; "status"; "operation" ],
+                 [ "type"; "call_id"; "status"; "operation" ] ))
+            Schemas_b79fe0b1_2.Apply_patch_tool_call_item_param.jsont
+            (fun x -> Apply_patch_tool_call_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "type"; "id"; "call_id"; "caller"; "status"; "output" ],
+                 [ "type"; "call_id"; "status" ] ))
+            Schemas_b79fe0b1_2.Apply_patch_tool_call_output_item_param.jsont
+            (fun x -> Apply_patch_tool_call_output_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "type"; "id"; "server_label"; "tools"; "error" ],
+                 [ "type"; "id"; "server_label"; "tools" ] ))
+            Schemas_b79fe0b1_2.Mcp_list_tools_2.jsont
+            (fun x -> Mcp_list_tools_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "type"; "id"; "server_label"; "name"; "arguments" ],
+                 [ "type"; "id"; "server_label"; "name"; "arguments" ] ))
+            Schemas_b79fe0b1_2.Mcp_approval_request_2.jsont
+            (fun x -> Mcp_approval_request_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "type"; "id"; "approval_request_id"; "approve"; "reason" ],
+                 [ "type"; "approve"; "approval_request_id" ] ))
+            Schemas_b79fe0b1_2.Mcp_approval_response.jsont
+            (fun x -> Mcp_approval_response x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "id";
+                   "server_label";
+                   "name";
+                   "arguments";
+                   "output";
+                   "error";
+                   "status";
+                   "approval_request_id";
+                 ],
+                 [ "type"; "id"; "server_label"; "name"; "arguments" ] ))
+            Schemas_b79fe0b1_2.Mcp_tool_call_2.jsont
+            (fun x -> Mcp_tool_call_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "type"; "id"; "call_id"; "caller"; "output" ],
+                 [ "type"; "call_id"; "output" ] ))
+            Schemas_b79fe0b1_2.Custom_tool_call_output_2.jsont
+            (fun x -> Custom_tool_call_output_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "id";
+                   "call_id";
+                   "caller";
+                   "namespace";
+                   "name";
+                   "input";
+                   "async";
+                 ],
+                 [ "type"; "call_id"; "name"; "input" ] ))
+            Schemas_b79fe0b1_2.Custom_tool_call_2.jsont
+            (fun x -> Custom_tool_call_2 x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object ([ "id"; "type" ], [ "type" ]))
+            Schemas_b79fe0b1_2.Compaction_trigger_item_param.jsont
+            (fun x -> Compaction_trigger_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object ([ "type"; "id" ], [ "id" ]))
+            Schemas_b79fe0b1_2.Item_reference_param.jsont
+            (fun x -> Item_reference_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "id"; "type"; "call_id"; "code"; "fingerprint" ],
+                 [ "id"; "type"; "call_id"; "code"; "fingerprint" ] ))
+            Schemas_b79fe0b1_2.Program_item_param.jsont
+            (fun x -> Program_item_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "id"; "type"; "call_id"; "result"; "status" ],
+                 [ "id"; "type"; "call_id"; "result"; "status" ] ))
+            Schemas_b79fe0b1_2.Program_output_item_param.jsont
+            (fun x -> Program_output_item_param x);
+        ]
+    in
+    let enc = function
+      | Easy_input_message x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_0b35448c.Easy_input_message.jsont x
+      | Input_message x ->
+          Openapi_runtime.Untagged.encode Schemas_b79fe0b1_2.Input_message.jsont
+            x
+      | Output_message x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Output_message.jsont x
+      | File_search_tool_call_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.File_search_tool_call_2.jsont x
+      | Computer_tool_call_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Computer_tool_call_2.jsont x
+      | Computer_call_output_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Computer_call_output_item_param.jsont x
+      | Web_search_tool_call_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Web_search_tool_call_2.jsont x
+      | Function_tool_call x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Function_tool_call.jsont x
+      | Function_call_output_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Function_call_output_item_param.jsont x
+      | Tool_search_call_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Tool_search_call_item_param.jsont x
+      | Tool_search_output_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Tool_search_output_item_param.jsont x
+      | Additional_tools_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Additional_tools_item_param.jsont x
+      | Reasoning_item_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Reasoning_item_2.jsont x
+      | Compaction_summary_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Compaction_summary_item_param.jsont x
+      | Image_gen_tool_call_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Image_gen_tool_call_2.jsont x
+      | Code_interpreter_tool_call_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Code_interpreter_tool_call_2.jsont x
+      | Function_shell_call_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Function_shell_call_item_param.jsont x
+      | Function_shell_call_output_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Function_shell_call_output_item_param.jsont x
+      | Apply_patch_tool_call_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Apply_patch_tool_call_item_param.jsont x
+      | Apply_patch_tool_call_output_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Apply_patch_tool_call_output_item_param.jsont x
+      | Mcp_list_tools_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Mcp_list_tools_2.jsont x
+      | Mcp_approval_request_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Mcp_approval_request_2.jsont x
+      | Mcp_approval_response x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Mcp_approval_response.jsont x
+      | Mcp_tool_call_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Mcp_tool_call_2.jsont x
+      | Custom_tool_call_output_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Custom_tool_call_output_2.jsont x
+      | Custom_tool_call_2 x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Custom_tool_call_2.jsont x
+      | Compaction_trigger_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Compaction_trigger_item_param.jsont x
+      | Item_reference_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Item_reference_param.jsont x
+      | Program_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Program_item_param.jsont x
+      | Program_output_item_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_b79fe0b1_2.Program_output_item_param.jsont x
+      | Other j -> j
+    in
+    Jsont.map ~kind:"Conversation_input_item" ~dec ~enc Jsont.json
+end
+
 module Create_conversation_body = struct
   type t = {
     metadata : string Openapi_runtime.String_map.t option option;
     safety_identifier : string option option;
-    items : Schemas_b79fe0b1_2.Input_item.t list option option;
+    items : Conversation_input_item.t list option option;
   }
 
   let jsont =
@@ -467,8 +883,7 @@ module Create_conversation_body = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.safety_identifier)
     |> Jsont.Object.mem "items"
-         (Openapi_runtime.nullable
-            (Jsont.list Schemas_b79fe0b1_2.Input_item.jsont))
+         (Openapi_runtime.nullable (Jsont.list Conversation_input_item.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.items)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish

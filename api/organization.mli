@@ -127,7 +127,7 @@ module Email_notification_channel =
   Schemas_organization.Email_notification_channel
 
 module Email_params = Schemas_organization_2.Email_params
-module Error_rate_condition = Schemas_organization.Error_rate_condition
+module Error_rate_condition = Schemas_organization_2.Error_rate_condition
 
 module Error_rate_condition_params =
   Schemas_organization_2.Error_rate_condition_params
@@ -173,7 +173,7 @@ module Health_alert_rule_resource =
   Schemas_organization_2.Health_alert_rule_resource
 
 module Health_alert_rule_resource_condition =
-  Schemas_organization.Health_alert_rule_resource_condition
+  Schemas_organization_2.Health_alert_rule_resource_condition
 
 module Oci_external_key_params = Schemas_organization.Oci_external_key_params
 
@@ -199,6 +199,9 @@ module Organization_spend_limit_deleted_resource =
 
 module Organization_spend_limit_resource =
   Schemas_organization.Organization_spend_limit_resource
+
+module Organization_text_watermarking_resource =
+  Schemas_organization.Organization_text_watermarking_resource
 
 module Platform_federation_rule = Schemas_organization.Platform_federation_rule
 
@@ -237,6 +240,12 @@ module Project_spend_limit_deleted_resource =
 module Project_spend_limit_resource =
   Schemas_organization.Project_spend_limit_resource
 
+module Project_text_watermarking_resource =
+  Schemas_organization.Project_text_watermarking_resource
+
+module Project_text_watermarking_source =
+  Schemas_organization.Project_text_watermarking_source
+
 module Prompt_cache_hit_rate_condition_params =
   Schemas_organization_2.Prompt_cache_hit_rate_condition_params
 
@@ -244,10 +253,10 @@ module Prompt_cache_hit_rate_measurement =
   Schemas_organization.Prompt_cache_hit_rate_measurement
 
 module Rate_limit_metric = Schemas_organization.Rate_limit_metric
-module Rate_limit_metric1 = Schemas_organization.Rate_limit_metric1
+module Rate_limit_metric1 = Schemas_organization_2.Rate_limit_metric1
 
 module Rate_limit_utilization_condition =
-  Schemas_organization.Rate_limit_utilization_condition
+  Schemas_organization_2.Rate_limit_utilization_condition
 
 module Rate_limit_utilization_condition_params =
   Schemas_organization_2.Rate_limit_utilization_condition_params
@@ -268,7 +277,7 @@ module Service_account_api_key_body =
 module Service_tier_2 = Schemas_organization_2.Service_tier_2
 
 module Service_tier_fallback_condition =
-  Schemas_organization.Service_tier_fallback_condition
+  Schemas_organization_2.Service_tier_fallback_condition
 
 module Service_tier_fallback_condition_params =
   Schemas_organization_2.Service_tier_fallback_condition_params
@@ -310,6 +319,9 @@ module Update_organization_service_tier_settings_body =
 module Update_organization_spend_limit_body =
   Schemas_organization.Update_organization_spend_limit_body
 
+module Update_organization_text_watermarking_body =
+  Schemas_organization.Update_organization_text_watermarking_body
+
 module Update_platform_workload_identity_federation_rule_body =
   Schemas_organization.Update_platform_workload_identity_federation_rule_body
 
@@ -321,6 +333,9 @@ module Update_project_service_tier_settings_body =
 
 module Update_project_spend_limit_body =
   Schemas_organization.Update_project_spend_limit_body
+
+module Update_project_text_watermarking_body =
+  Schemas_organization.Update_project_text_watermarking_body
 
 module Update_webhook_params = Schemas_organization_2.Update_webhook_params
 
@@ -493,6 +508,45 @@ val validate_external_key :
 Validate an external key config for the user's organization
 
 {b Request:} [POST /organization/external_keys/{external_key_id}/validate] *)
+
+val retrieve_text_watermarking :
+  unit -> Organization_text_watermarking_resource.t Openapi_runtime.op
+(** Get organization text watermarking settings.
+
+Get the organization's default text watermarking model selection. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+
+{b Request:} [GET /organization/text_watermarking] *)
+
+val update_text_watermarking :
+  body:Update_organization_text_watermarking_body.t ->
+  unit ->
+  Organization_text_watermarking_resource.t Openapi_runtime.op
+(** Update organization text watermarking settings.
+
+Replace the organization's default text watermarking model selection. The bare model ID covers every [service_tier] except [ultrafast], including [default], [flex], [fast], and [priority]. For [auto], the resolved tier determines the selection. To enable both regular and ultrafast requests where supported, send [{"enabled_model_ids": ["gpt-5.6-sol", "gpt-5.6-sol (ultrafast)"]}]. Use the suffix only in watermarking settings. Keep the bare model ID in generation requests. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+
+{b Request:} [POST /organization/text_watermarking] *)
+
+val retrieve_project_text_watermarking :
+  project_id:string ->
+  unit ->
+  Project_text_watermarking_resource.t Openapi_runtime.op
+(** Get project text watermarking settings.
+
+Get a project's effective text watermarking model selection. If the project cannot see all selected fine-tuned models, the read fails with HTTP 409 and [error.code] set to [text_watermarking_selection_incomplete]. Restore access to read the full list. The saved selection stays intact. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+
+{b Request:} [GET /organization/projects/{project_id}/text_watermarking] *)
+
+val update_project_text_watermarking :
+  project_id:string ->
+  body:Update_project_text_watermarking_body.t ->
+  unit ->
+  Project_text_watermarking_resource.t Openapi_runtime.op
+(** Update project text watermarking settings.
+
+Replace a project's text watermarking selection or restore the organization default. The bare model ID covers every [service_tier] except [ultrafast], including [default], [flex], [fast], and [priority]. For [auto], the resolved tier determines the selection. To enable both regular and ultrafast requests where supported, send [{"enabled_model_ids": ["gpt-5.6-sol", "gpt-5.6-sol (ultrafast)"]}]. Use the suffix only in watermarking settings. Keep the bare model ID in generation requests. An empty object reads the current settings without changing them. If the project cannot see all selected fine-tuned models, the read fails with HTTP 409 and [error.code] set to [text_watermarking_selection_incomplete]. Restore access to read the full list. The saved selection stays intact. A concurrent write can also return HTTP 409 with a null error code. In that case, read the latest settings and retry. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+
+{b Request:} [POST /organization/projects/{project_id}/text_watermarking] *)
 
 val get_profile : unit -> Typed_organization_resource.t Openapi_runtime.op
 (** Get organization.

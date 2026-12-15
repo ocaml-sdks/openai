@@ -856,6 +856,82 @@ module Web_search_tool_call_action : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** Members specific to [type = "text_result"] in {!Openai_api.Web_search_result.t}.
+
+@canonical Openai_api.Web_search_result_Text_result *)
+module Web_search_result_Text_result : sig
+  type t = {
+    url : string option;  (** The URL of the webpage result. *)
+    title : string option;  (** The title of the webpage result. *)
+    snippet : string option;  (** The snippet of the webpage result. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?url:string -> ?title:string -> ?snippet:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "image_result"] in {!Openai_api.Web_search_result.t}.
+
+@canonical Openai_api.Web_search_image_result *)
+module Web_search_image_result : sig
+  type t = {
+    image_url : string;  (** The canonical image URL for the result. *)
+    thumbnail_url : string option;
+        (** An optional thumbnail URL for the image result. *)
+    source_website_url : string;
+        (** The source website that published the image. *)
+    caption : string option;
+        (** An optional caption describing the image result. *)
+    image_width : int option;
+        (** Indexed original image width in pixels, when available. May differ from the current asset. *)
+    image_height : int option;
+        (** Indexed original image height in pixels, when available. May differ from the current asset. *)
+    thumbnail_width : int option;
+        (** Indexed thumbnail width in pixels, when available. May differ from the current asset. *)
+    thumbnail_height : int option;
+        (** Indexed thumbnail height in pixels, when available. May differ from the current asset. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    image_url:string ->
+    ?thumbnail_url:string ->
+    source_website_url:string ->
+    ?caption:string ->
+    ?image_width:int ->
+    ?image_height:int ->
+    ?thumbnail_width:int ->
+    ?thumbnail_height:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [results] member of {!Openai_api.Web_search_tool_call.t}.
+
+@canonical Openai_api.Web_search_result *)
+module Web_search_result : sig
+  type case =
+    | Text_result of Web_search_result_Text_result.t
+    | Image_result of Web_search_image_result.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** The results of a web search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search guide} for more information.
 
 @canonical Openai_api.Web_search_tool_call *)
@@ -866,6 +942,7 @@ module Web_search_tool_call : sig
         (** The status of the web search tool call. *)
     action : Web_search_tool_call_action.t option;
         (** An object describing the specific action taken in this web search call. Includes details on how the model used the web (search, open_page, find_in_page). *)
+    results : Web_search_result.t list option;
   }
 
   val jsont : t Jsont.t
@@ -875,6 +952,7 @@ module Web_search_tool_call : sig
     id:string ->
     status:Web_search_call_status.t ->
     ?action:Web_search_tool_call_action.t ->
+    ?results:Web_search_result.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1478,6 +1556,47 @@ module Tool_search_call : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** A tool that can be used to generate a response.
+
+@canonical Openai_api.Replay_tool *)
+module Replay_tool : sig
+  type t =
+    | Function_tool of Schemas_0b35448c.Function_tool.t
+        (** Defines a function in your own code the model can choose to call. Learn more about {{:https://developers.openai.com/api/docs/guides/function-calling} function calling}. *)
+    | File_search_tool of Schemas_0b35448c.File_search_tool.t
+        (** A tool that searches for relevant content from uploaded files. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search tool}. *)
+    | Computer_tool of Schemas_0b35448c.Computer_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Computer_use_preview_tool of Schemas_0b35448c.Computer_use_preview_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Web_search_tool of Schemas_0b35448c.Web_search_tool.t
+        (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Mcp_tool of Schemas_0b35448c.Mcp_tool.t
+        (** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}. *)
+    | Code_interpreter_tool of Schemas_0b35448c.Code_interpreter_tool.t
+        (** A tool that runs Python code to help generate a response to a prompt. *)
+    | Programmatic_tool_calling_param of
+        Schemas_0b35448c.Programmatic_tool_calling_param.t
+    | Image_gen_tool of Schemas_0b35448c.Image_gen_tool.t
+        (** A tool that generates images using the GPT image models. *)
+    | Function_shell_tool_param of Schemas_0b35448c.Function_shell_tool_param.t
+        (** A tool that allows the model to execute shell commands. *)
+    | Custom_tool_param of Schemas_0b35448c.Custom_tool_param.t
+        (** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools} *)
+    | Namespace_tool_param of Schemas_0b35448c.Namespace_tool_param.t
+        (** Groups function/custom tools under a shared namespace. *)
+    | Tool_search_tool_param of Schemas_0b35448c.Tool_search_tool_param.t
+        (** Hosted or BYOT tool search configuration for deferred tools. *)
+    | Web_search_preview_tool of Schemas_0b35448c.Web_search_preview_tool.t
+        (** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Apply_patch_tool_param of Schemas_0b35448c.Apply_patch_tool_param.t
+        (** Allows the assistant to create, delete, or update files using unified diffs. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
 (** Members specific to [type = "tool_search_output"] in {!Openai_api.Conversation_item.t}.
 
 @canonical Openai_api.Tool_search_output *)
@@ -1488,7 +1607,7 @@ module Tool_search_output : sig
         (** The unique ID of the tool search call generated by the model. *)
     execution : Schemas_0b35448c.Tool_search_execution_type.t;
         (** Whether tool search was executed by the server or by the client. *)
-    tools : Schemas_0b35448c.Tool.t list;
+    tools : Replay_tool.t list;
         (** The loaded tool definitions returned by tool search. *)
     status : Function_call_output_status_enum.t;
         (** The status of the tool search output item that was recorded. *)
@@ -1503,7 +1622,7 @@ module Tool_search_output : sig
     id:string ->
     ?call_id:string ->
     execution:Schemas_0b35448c.Tool_search_execution_type.t ->
-    tools:Schemas_0b35448c.Tool.t list ->
+    tools:Replay_tool.t list ->
     status:Function_call_output_status_enum.t ->
     ?created_by:string ->
     unit ->
@@ -1518,7 +1637,7 @@ module Additional_tools : sig
   type t = {
     id : string;  (** The unique ID of the additional tools item. *)
     role : Message_role.t;  (** The role that provided the additional tools. *)
-    tools : Schemas_0b35448c.Tool.t list;
+    tools : Replay_tool.t list;
         (** The additional tool definitions made available at this item. *)
   }
 
@@ -1526,11 +1645,36 @@ module Additional_tools : sig
   (** JSON codec. *)
 
   val make :
-    id:string ->
-    role:Message_role.t ->
-    tools:Schemas_0b35448c.Tool.t list ->
-    unit ->
-    t
+    id:string -> role:Message_role.t -> tools:Replay_tool.t list -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [persistent] member of {!Openai_api.Experimental_reasoning.t}.
+
+@canonical Openai_api.Persistent_reasoning *)
+module Persistent_reasoning : sig
+  type t = { deadline : string  (** Always ["24h"]: [make] sets it. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [experimental] member of {!Openai_api.Response_configuration_update_reasoning.t}.
+
+@canonical Openai_api.Experimental_reasoning *)
+module Experimental_reasoning : sig
+  type t = {
+    persistent : Persistent_reasoning.t;
+        (** The active deadline setting is ["24h"]. The latest [reasoning_deadline] item in the conversation gives the exact UTC cutoff. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : persistent:Persistent_reasoning.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1539,6 +1683,7 @@ end
 @canonical Openai_api.Response_configuration_update_reasoning *)
 module Response_configuration_update_reasoning : sig
   type t = {
+    experimental : Experimental_reasoning.t option;
     effort : Schemas_9c3a34cc.Reasoning_effort.t option;
         (** The reasoning effort used for subsequent responses until another configuration update replaces it. *)
   }
@@ -1546,7 +1691,11 @@ module Response_configuration_update_reasoning : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : ?effort:Schemas_9c3a34cc.Reasoning_effort.t -> unit -> t
+  val make :
+    ?experimental:Experimental_reasoning.t ->
+    ?effort:Schemas_9c3a34cc.Reasoning_effort.t ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -2105,142 +2254,5 @@ module Apply_patch_create_file_operation : sig
   (** JSON codec. *)
 
   val make : path:string -> diff:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Instruction describing how to delete a file via the apply_patch tool.
-
-@canonical Openai_api.Apply_patch_delete_file_operation *)
-module Apply_patch_delete_file_operation : sig
-  type t = { path : string  (** Path of the file to delete. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : path:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Instruction describing how to update a file via the apply_patch tool.
-
-@canonical Openai_api.Apply_patch_update_file_operation *)
-module Apply_patch_update_file_operation : sig
-  type t = {
-    path : string;  (** Path of the file to update. *)
-    diff : string;  (** Diff to apply. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : path:string -> diff:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** One of the create_file, delete_file, or update_file operations applied via apply_patch.
-
-@canonical Openai_api.Apply_patch_tool_call_operation *)
-module Apply_patch_tool_call_operation : sig
-  type case =
-    | Create_file of Apply_patch_create_file_operation.t
-    | Delete_file of Apply_patch_delete_file_operation.t
-    | Update_file of Apply_patch_update_file_operation.t
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A tool call that applies file diffs by creating, deleting, or updating files.
-
-@canonical Openai_api.Apply_patch_tool_call *)
-module Apply_patch_tool_call : sig
-  type t = {
-    id : string;
-        (** The unique ID of the apply patch tool call. Populated when this item is returned via API. *)
-    call_id : string;
-        (** The unique ID of the apply patch tool call generated by the model. *)
-    caller : Tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    status : Apply_patch_call_status.t;
-        (** The status of the apply patch tool call. One of [in_progress] or [completed]. *)
-    operation : Apply_patch_tool_call_operation.t;
-        (** One of the create_file, delete_file, or update_file operations applied via apply_patch. *)
-    created_by : string option;
-        (** The ID of the entity that created this tool call. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    call_id:string ->
-    ?caller:Tool_call_caller.t ->
-    status:Apply_patch_call_status.t ->
-    operation:Apply_patch_tool_call_operation.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [status] member of {!Openai_api.Apply_patch_tool_call_output.t}.
-
-@canonical Openai_api.Apply_patch_call_output_status *)
-module Apply_patch_call_output_status : sig
-  type t =
-    | Completed
-    | Failed
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** The output emitted by an apply patch tool call.
-
-@canonical Openai_api.Apply_patch_tool_call_output *)
-module Apply_patch_tool_call_output : sig
-  type t = {
-    id : string;
-        (** The unique ID of the apply patch tool call output. Populated when this item is returned via API. *)
-    call_id : string;
-        (** The unique ID of the apply patch tool call generated by the model. *)
-    caller : Tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    status : Apply_patch_call_output_status.t;
-        (** The status of the apply patch tool call output. One of [completed] or [failed]. *)
-    output : string option;
-        (** Optional textual output returned by the apply patch tool. *)
-    created_by : string option;
-        (** The ID of the entity that created this tool call output. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    call_id:string ->
-    ?caller:Tool_call_caller.t ->
-    status:Apply_patch_call_output_status.t ->
-    ?output:string ->
-    ?created_by:string ->
-    unit ->
-    t
   (** A {!type-t}, from its fields. *)
 end

@@ -276,7 +276,7 @@ Get costs details for the organization.
 
 @param api_key_ids Return only costs for these API keys.
 
-@param line_items Return only costs for these exact line item names. Each value must match the complete [line_item] value, for example [gpt-6.2-astra, input_tokens].
+@param line_items Return only costs for these exact line item names. Each value must match the complete [line_item] value, for example [gpt-6.3-astra, input_tokens].
 
 @param group_by Group the costs by the specified fields. Supported fields include [project_id], [user_id], [line_item], [api_key_id], [api_source], and [completion_window]. Support for combining [user_id] with [project_id] grouping or the [project_ids] filter depends on the organization and requested time range. Unsupported combinations return HTTP 400. When grouped by [api_source], results use [agents_api] for attributed Agents API activity and [unlabeled] for all other activity. Without source grouping, [api_source] is null. When grouped by [completion_window], results use [2h], [8h], or [unlabeled] when no known or applicable window is available. Without window grouping, [completion_window] is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Batch's 24h window and legacy Flex scheduling are not included. Existing line item names and exact-name filters are unchanged. Keep the same grouping and filters when following [next_page].
 

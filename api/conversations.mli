@@ -12,7 +12,7 @@ module Additional_tools_item_param =
 module Annotation = Schemas_b79fe0b1.Annotation
 
 module Apply_patch_call_output_status =
-  Schemas_b79fe0b1.Apply_patch_call_output_status
+  Schemas_b79fe0b1_2.Apply_patch_call_output_status
 
 module Apply_patch_call_output_status_param =
   Schemas_b79fe0b1_2.Apply_patch_call_output_status_param
@@ -29,7 +29,7 @@ module Apply_patch_create_file_operation_param =
   Schemas_b79fe0b1_2.Apply_patch_create_file_operation_param
 
 module Apply_patch_delete_file_operation =
-  Schemas_b79fe0b1.Apply_patch_delete_file_operation
+  Schemas_b79fe0b1_2.Apply_patch_delete_file_operation
 
 module Apply_patch_delete_file_operation_param =
   Schemas_b79fe0b1_2.Apply_patch_delete_file_operation_param
@@ -37,16 +37,16 @@ module Apply_patch_delete_file_operation_param =
 module Apply_patch_operation_param =
   Schemas_b79fe0b1_2.Apply_patch_operation_param
 
-module Apply_patch_tool_call = Schemas_b79fe0b1.Apply_patch_tool_call
+module Apply_patch_tool_call = Schemas_b79fe0b1_2.Apply_patch_tool_call
 
 module Apply_patch_tool_call_item_param =
   Schemas_b79fe0b1_2.Apply_patch_tool_call_item_param
 
 module Apply_patch_tool_call_operation =
-  Schemas_b79fe0b1.Apply_patch_tool_call_operation
+  Schemas_b79fe0b1_2.Apply_patch_tool_call_operation
 
 module Apply_patch_tool_call_output =
-  Schemas_b79fe0b1.Apply_patch_tool_call_output
+  Schemas_b79fe0b1_2.Apply_patch_tool_call_output
 
 module Apply_patch_tool_call_output_item_param =
   Schemas_b79fe0b1_2.Apply_patch_tool_call_output_item_param
@@ -54,7 +54,7 @@ module Apply_patch_tool_call_output_item_param =
 module Apply_patch_tool_param = Schemas_0b35448c.Apply_patch_tool_param
 
 module Apply_patch_update_file_operation =
-  Schemas_b79fe0b1.Apply_patch_update_file_operation
+  Schemas_b79fe0b1_2.Apply_patch_update_file_operation
 
 module Apply_patch_update_file_operation_param =
   Schemas_b79fe0b1_2.Apply_patch_update_file_operation_param
@@ -161,6 +161,7 @@ module Container_reference_param = Schemas_0b35448c.Container_reference_param
 module Container_reference_resource =
   Schemas_b79fe0b1.Container_reference_resource
 
+module Conversation_input_item = Schemas_conversations.Conversation_input_item
 module Conversation_item = Schemas_conversations.Conversation_item
 module Conversation_item_list = Schemas_conversations.Conversation_item_list
 module Conversation_resource = Schemas_conversations.Conversation_resource
@@ -192,6 +193,7 @@ module Easy_input_message = Schemas_0b35448c.Easy_input_message
 module Easy_input_message_content = Schemas_0b35448c.Easy_input_message_content
 module Empty_model_param = Schemas_0b35448c.Empty_model_param
 module Eval_item_role = Schemas_de8a7aeb.Eval_item_role
+module Experimental_reasoning = Schemas_b79fe0b1.Experimental_reasoning
 module File_citation_body = Schemas_b79fe0b1.File_citation_body
 module File_detail_enum = Schemas_b79fe0b1_2.File_detail_enum
 module File_input_detail = Schemas_d380fb3b.File_input_detail
@@ -338,7 +340,6 @@ module Input_image_content_2 = Schemas_0b35448c.Input_image_content_2
 module Input_image_content_param_auto_param =
   Schemas_b79fe0b1_2.Input_image_content_param_auto_param
 
-module Input_item = Schemas_b79fe0b1_2.Input_item
 module Input_message = Schemas_b79fe0b1_2.Input_message
 module Input_message_role = Schemas_b79fe0b1_2.Input_message_role
 module Input_message_status = Schemas_b79fe0b1_2.Input_message_status
@@ -394,6 +395,7 @@ module Output_message = Schemas_b79fe0b1_2.Output_message
 module Output_message_content = Schemas_b79fe0b1_2.Output_message_content
 module Output_message_status = Schemas_b79fe0b1_2.Output_message_status
 module Output_text_content = Schemas_b79fe0b1.Output_text_content
+module Persistent_reasoning = Schemas_b79fe0b1.Persistent_reasoning
 module Program = Schemas_b79fe0b1.Program
 module Program_item_param = Schemas_b79fe0b1_2.Program_item_param
 module Program_output = Schemas_b79fe0b1.Program_output
@@ -430,15 +432,10 @@ module Reasoning_item_status = Schemas_b79fe0b1.Reasoning_item_status
 module Reasoning_text_content = Schemas_b79fe0b1.Reasoning_text_content
 module Reasoning_text_content_2 = Schemas_b79fe0b1.Reasoning_text_content_2
 module Refusal_content = Schemas_b79fe0b1.Refusal_content
+module Replay_tool = Schemas_b79fe0b1.Replay_tool
 
 module Response_configuration_update =
   Schemas_conversations.Response_configuration_update
-
-module Response_configuration_update_item_param =
-  Schemas_b79fe0b1_2.Response_configuration_update_item_param
-
-module Response_configuration_update_item_param_reasoning =
-  Schemas_b79fe0b1_2.Response_configuration_update_item_param_reasoning
 
 module Response_configuration_update_reasoning =
   Schemas_b79fe0b1.Response_configuration_update_reasoning
@@ -463,7 +460,6 @@ module Text_content = Schemas_b79fe0b1.Text_content
 module Text_response_format_json_schema =
   Schemas_0b35448c.Text_response_format_json_schema
 
-module Tool = Schemas_0b35448c.Tool
 module Tool_call_caller = Schemas_b79fe0b1.Tool_call_caller
 module Tool_call_caller_param = Schemas_b79fe0b1.Tool_call_caller_param
 module Tool_search_call = Schemas_b79fe0b1.Tool_search_call
@@ -510,10 +506,20 @@ module Web_search_approximate_location =
   Schemas_0b35448c.Web_search_approximate_location
 
 module Web_search_call_status = Schemas_b79fe0b1.Web_search_call_status
+module Web_search_image_result = Schemas_b79fe0b1.Web_search_image_result
+
+module Web_search_image_settings_param =
+  Schemas_0b35448c.Web_search_image_settings_param
+
 module Web_search_preview_tool = Schemas_0b35448c.Web_search_preview_tool
 
 module Web_search_preview_tool_type =
   Schemas_0b35448c.Web_search_preview_tool_type
+
+module Web_search_result = Schemas_b79fe0b1.Web_search_result
+
+module Web_search_result_Text_result =
+  Schemas_b79fe0b1.Web_search_result_Text_result
 
 module Web_search_tool = Schemas_0b35448c.Web_search_tool
 module Web_search_tool_call = Schemas_b79fe0b1.Web_search_tool_call
@@ -549,14 +555,14 @@ end
 (** Request body of {!val-create_items}. *)
 module Create_items_body : sig
   type t = {
-    items : Input_item.t list;
+    items : Conversation_input_item.t list;
         (** The items to add to the conversation. You may add up to 20 items at a time. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : items:Input_item.t list -> unit -> t
+  val make : items:Conversation_input_item.t list -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 

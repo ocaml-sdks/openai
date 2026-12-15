@@ -1434,9 +1434,9 @@ For older models that support both [in_memory] and [24h], the default depends on
     messages : Chat_completion_request_message.t list;
         (** A list of messages comprising the conversation so far. Depending on the {{:https://developers.openai.com/api/docs/models} model} you use, different message types (modalities) are supported, like {{:https://developers.openai.com/api/docs/guides/text} text}, {{:https://developers.openai.com/api/docs/guides/images-vision} images}, and {{:https://developers.openai.com/api/docs/guides/audio} audio}. *)
     model : string;
-        (** Model ID used to generate the response, like [gpt-6.2-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models.
+        (** Model ID used to generate the response, like [gpt-6.3-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models.
 
-Example: [gpt-6.2-astra]. *)
+Example: [gpt-6.3-astra]. *)
     service_tier : Service_tier.t option option;
         (** Specifies the processing type used for serving the request.
 

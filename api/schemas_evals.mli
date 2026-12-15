@@ -781,7 +781,7 @@ module Create_eval_responses_run_data_source_sampling_params : sig
         (** An alternative to temperature for nucleus sampling; 1.0 includes all tokens. *)
     seed : int option;
         (** A seed value to initialize the randomness, during sampling. *)
-    tools : Schemas_0b35448c.Tool.t list option;
+    tools : Schemas_b8f7ed2e.Tool.t list option;
         (** An array of tools the model may call while generating a response. You can specify which tool to use by setting the [tool_choice] parameter.
 
 The two categories of tools you can provide the model are:
@@ -806,7 +806,7 @@ The two categories of tools you can provide the model are:
     ?max_completion_tokens:int ->
     ?top_p:float ->
     ?seed:int ->
-    ?tools:Schemas_0b35448c.Tool.t list ->
+    ?tools:Schemas_b8f7ed2e.Tool.t list ->
     ?text:Create_eval_responses_run_data_source_sampling_params_text.t ->
     unit ->
     t
