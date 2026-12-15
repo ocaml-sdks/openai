@@ -357,7 +357,7 @@ module Mcp_approval_response_resource =
 
 module Mcp_list_tools = Schemas_b79fe0b1_2.Mcp_list_tools
 module Mcp_list_tools_2 = Schemas_b79fe0b1_2.Mcp_list_tools_2
-module Mcp_list_tools_tool = Schemas_b79fe0b1_2.Mcp_list_tools_tool
+module Mcp_list_tools_tool = Schemas_ca8b9548.Mcp_list_tools_tool
 module Mcp_protocol_error = Schemas_b79fe0b1_2.Mcp_protocol_error
 module Mcp_tool = Schemas_0b35448c.Mcp_tool
 module Mcp_tool_allowed_tools = Schemas_d380fb3b.Mcp_tool_allowed_tools

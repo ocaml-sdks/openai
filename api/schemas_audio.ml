@@ -326,69 +326,10 @@ module Transcription_diarized_segment = struct
     { type_ = "transcript.text.segment"; id; start; end_; text; speaker }
 end
 
-module Transcript_text_usage_tokens_input_token_details = struct
-  type t = { text_tokens : int option; audio_tokens : int option }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Transcript_text_usage_tokens_input_token_details"
-      (fun text_tokens audio_tokens -> { text_tokens; audio_tokens })
-    |> Jsont.Object.mem "text_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.text_tokens)
-    |> Jsont.Object.mem "audio_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.audio_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make ?text_tokens ?audio_tokens () = { text_tokens; audio_tokens }
-end
-
-module Transcript_text_usage_tokens = struct
-  type t = {
-    input_tokens : int;
-    input_token_details :
-      Transcript_text_usage_tokens_input_token_details.t option;
-    output_tokens : int;
-    total_tokens : int;
-  }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Transcript_text_usage_tokens"
-      (fun input_tokens input_token_details output_tokens total_tokens ->
-        { input_tokens; input_token_details; output_tokens; total_tokens })
-    |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
-    |> Jsont.Object.mem "input_token_details"
-         (Jsont.option Transcript_text_usage_tokens_input_token_details.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.input_token_details)
-    |> Jsont.Object.mem "output_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.output_tokens)
-    |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make ~input_tokens ?input_token_details ~output_tokens ~total_tokens () =
-    { input_tokens; input_token_details; output_tokens; total_tokens }
-end
-
-module Transcript_text_usage_duration = struct
-  type t = { seconds : float }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Transcript_text_usage_duration" (fun seconds ->
-        { seconds })
-    |> Jsont.Object.mem "seconds" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.seconds)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make ~seconds () = { seconds }
-end
-
 module Create_transcription_response_diarized_json_usage = struct
   type case =
-    | Tokens of Transcript_text_usage_tokens.t
-    | Duration of Transcript_text_usage_duration.t
+    | Tokens of Schemas_67981508.Transcript_text_usage_tokens.t
+    | Duration of Schemas_67981508.Transcript_text_usage_duration.t
     | Other of Jsont.json
 
   type t = { type_ : case }
@@ -399,11 +340,13 @@ module Create_transcription_response_diarized_json_usage = struct
     let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
     let case_Tokens =
       Jsont.Object.Case.map (Stdlib.Option.Some "tokens")
-        Transcript_text_usage_tokens.jsont ~dec:(fun x -> Tokens x)
+        Schemas_67981508.Transcript_text_usage_tokens.jsont ~dec:(fun x ->
+          Tokens x)
     in
     let case_Duration =
       Jsont.Object.Case.map (Stdlib.Option.Some "duration")
-        Transcript_text_usage_duration.jsont ~dec:(fun x -> Duration x)
+        Schemas_67981508.Transcript_text_usage_duration.jsont ~dec:(fun x ->
+          Duration x)
     in
     let case_other =
       Jsont.Object.Case.map Stdlib.Option.None
@@ -465,18 +408,6 @@ module Create_transcription_response_diarized_json = struct
     { task = "transcribe"; duration; text; segments; usage }
 end
 
-module Transcription_language = struct
-  type t = { code : string }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Transcription_language" (fun code -> { code })
-    |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make ~code () = { code }
-end
-
 module Create_transcription_response_json_logprobs_item = struct
   type t = {
     token : string option;
@@ -504,8 +435,8 @@ end
 
 module Create_transcription_response_json_usage = struct
   type case =
-    | Tokens of Transcript_text_usage_tokens.t
-    | Duration of Transcript_text_usage_duration.t
+    | Tokens of Schemas_67981508.Transcript_text_usage_tokens.t
+    | Duration of Schemas_67981508.Transcript_text_usage_duration.t
     | Other of Jsont.json
 
   type t = { type_ : case }
@@ -516,11 +447,13 @@ module Create_transcription_response_json_usage = struct
     let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
     let case_Tokens =
       Jsont.Object.Case.map (Stdlib.Option.Some "tokens")
-        Transcript_text_usage_tokens.jsont ~dec:(fun x -> Tokens x)
+        Schemas_67981508.Transcript_text_usage_tokens.jsont ~dec:(fun x ->
+          Tokens x)
     in
     let case_Duration =
       Jsont.Object.Case.map (Stdlib.Option.Some "duration")
-        Transcript_text_usage_duration.jsont ~dec:(fun x -> Duration x)
+        Schemas_67981508.Transcript_text_usage_duration.jsont ~dec:(fun x ->
+          Duration x)
     in
     let case_other =
       Jsont.Object.Case.map Stdlib.Option.None
@@ -551,7 +484,7 @@ end
 module Create_transcription_response_json = struct
   type t = {
     text : string;
-    languages : Transcription_language.t list option;
+    languages : Schemas_67981508.Transcription_language.t list option;
     logprobs : Create_transcription_response_json_logprobs_item.t list option;
     usage : Create_transcription_response_json_usage.t option;
   }
@@ -563,7 +496,8 @@ module Create_transcription_response_json = struct
     |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
     |> Jsont.Object.mem "languages"
-         (Jsont.option (Jsont.list Transcription_language.jsont))
+         (Jsont.option
+            (Jsont.list Schemas_67981508.Transcription_language.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.languages)
     |> Jsont.Object.mem "logprobs"
@@ -664,7 +598,7 @@ module Transcript_text_usage_tokens_2 = struct
     type_ : string;
     input_tokens : int;
     input_token_details :
-      Transcript_text_usage_tokens_input_token_details.t option;
+      Schemas_67981508.Transcript_text_usage_tokens_input_token_details.t option;
     output_tokens : int;
     total_tokens : int;
   }
@@ -684,7 +618,9 @@ module Transcript_text_usage_tokens_2 = struct
     |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
          ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
     |> Jsont.Object.mem "input_token_details"
-         (Jsont.option Transcript_text_usage_tokens_input_token_details.jsont)
+         (Jsont.option
+            Schemas_67981508.Transcript_text_usage_tokens_input_token_details
+            .jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.input_token_details)
     |> Jsont.Object.mem "output_tokens" (Openapi_runtime.lenient 0 Jsont.int)
@@ -706,7 +642,7 @@ end
 module Transcript_text_done_event = struct
   type t = {
     text : string;
-    languages : Transcription_language.t list option;
+    languages : Schemas_67981508.Transcription_language.t list option;
     logprobs : Transcript_text_done_event_logprobs_item.t list option;
     usage : Transcript_text_usage_tokens_2.t option;
   }
@@ -718,7 +654,8 @@ module Transcript_text_done_event = struct
     |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
     |> Jsont.Object.mem "languages"
-         (Jsont.option (Jsont.list Transcription_language.jsont))
+         (Jsont.option
+            (Jsont.list Schemas_67981508.Transcription_language.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.languages)
     |> Jsont.Object.mem "logprobs"

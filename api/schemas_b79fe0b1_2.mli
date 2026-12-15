@@ -2,37 +2,6 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** A tool available on an MCP server.
-
-@canonical Openai_api.Mcp_list_tools_tool *)
-module Mcp_list_tools_tool : sig
-  type t = {
-    name : string;  (** The name of the tool. *)
-    description : string option option;
-        (** The description of the tool.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with description = Some None }]. *)
-    input_schema : Jsont.json;
-        (** The JSON schema describing the tool's input. *)
-    annotations : Jsont.json option option;
-        (** Additional annotations about the tool.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with annotations = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    name:string ->
-    ?description:string ->
-    input_schema:Jsont.json ->
-    ?annotations:Jsont.json ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** A list of tools available on an MCP server.
 
 @canonical Openai_api.Mcp_list_tools *)
@@ -40,7 +9,7 @@ module Mcp_list_tools : sig
   type t = {
     id : string;  (** The unique ID of the list. *)
     server_label : string;  (** The label of the MCP server. *)
-    tools : Mcp_list_tools_tool.t list;
+    tools : Schemas_ca8b9548.Mcp_list_tools_tool.t list;
         (** The tools available on the server. *)
     error : string option;
         (** Error message if the server could not list tools. *)
@@ -52,7 +21,7 @@ module Mcp_list_tools : sig
   val make :
     id:string ->
     server_label:string ->
-    tools:Mcp_list_tools_tool.t list ->
+    tools:Schemas_ca8b9548.Mcp_list_tools_tool.t list ->
     ?error:string ->
     unit ->
     t
@@ -1780,7 +1749,7 @@ module Mcp_list_tools_2 : sig
 Always ["mcp_list_tools"]: [make] sets it. *)
     id : string;  (** The unique ID of the list. *)
     server_label : string;  (** The label of the MCP server. *)
-    tools : Mcp_list_tools_tool.t list;
+    tools : Schemas_ca8b9548.Mcp_list_tools_tool.t list;
         (** The tools available on the server. *)
     error : string option option;
         (** Error message if the server could not list tools.
@@ -1794,7 +1763,7 @@ Always ["mcp_list_tools"]: [make] sets it. *)
   val make :
     id:string ->
     server_label:string ->
-    tools:Mcp_list_tools_tool.t list ->
+    tools:Schemas_ca8b9548.Mcp_list_tools_tool.t list ->
     ?error:string ->
     unit ->
     t

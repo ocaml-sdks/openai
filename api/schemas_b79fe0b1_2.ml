@@ -2,44 +2,11 @@
 
 [@@@warning "-30"]
 
-module Mcp_list_tools_tool = struct
-  type t = {
-    name : string;
-    description : string option option;
-    input_schema : Jsont.json;
-    annotations : Jsont.json option option;
-  }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Mcp_list_tools_tool"
-      (fun name description input_schema annotations ->
-        { name; description; input_schema; annotations })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "input_schema" Jsont.json ~enc:(fun (r : t) ->
-        r.input_schema)
-    |> Jsont.Object.mem "annotations" (Openapi_runtime.nullable Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.annotations)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make ~name ?description ~input_schema ?annotations () =
-    {
-      name;
-      description = Stdlib.Option.map Stdlib.Option.some description;
-      input_schema;
-      annotations = Stdlib.Option.map Stdlib.Option.some annotations;
-    }
-end
-
 module Mcp_list_tools = struct
   type t = {
     id : string;
     server_label : string;
-    tools : Mcp_list_tools_tool.t list;
+    tools : Schemas_ca8b9548.Mcp_list_tools_tool.t list;
     error : string option;
   }
 
@@ -51,7 +18,8 @@ module Mcp_list_tools = struct
     |> Jsont.Object.mem "server_label" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.server_label)
     |> Jsont.Object.mem "tools"
-         (Openapi_runtime.lenient [] (Jsont.list Mcp_list_tools_tool.jsont))
+         (Openapi_runtime.lenient []
+            (Jsont.list Schemas_ca8b9548.Mcp_list_tools_tool.jsont))
          ~dec_absent:[]
          ~enc:(fun (r : t) -> r.tools)
     |> Jsont.Object.mem "error" (Jsont.option Jsont.string)
@@ -2403,7 +2371,7 @@ module Mcp_list_tools_2 = struct
     type_ : string;
     id : string;
     server_label : string;
-    tools : Mcp_list_tools_tool.t list;
+    tools : Schemas_ca8b9548.Mcp_list_tools_tool.t list;
     error : string option option;
   }
 
@@ -2418,7 +2386,8 @@ module Mcp_list_tools_2 = struct
     |> Jsont.Object.mem "server_label" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.server_label)
     |> Jsont.Object.mem "tools"
-         (Openapi_runtime.lenient [] (Jsont.list Mcp_list_tools_tool.jsont))
+         (Openapi_runtime.lenient []
+            (Jsont.list Schemas_ca8b9548.Mcp_list_tools_tool.jsont))
          ~dec_absent:[]
          ~enc:(fun (r : t) -> r.tools)
     |> Jsont.Object.mem "error" (Openapi_runtime.nullable Jsont.string)

@@ -235,70 +235,13 @@ Always ["transcript.text.segment"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Details about the input tokens billed for this request.
-
-@canonical Openai_api.Transcript_text_usage_tokens_input_token_details *)
-module Transcript_text_usage_tokens_input_token_details : sig
-  type t = {
-    text_tokens : int option;
-        (** Number of text tokens billed for this request. *)
-    audio_tokens : int option;
-        (** Number of audio tokens billed for this request. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : ?text_tokens:int -> ?audio_tokens:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Usage statistics for models billed by token usage.
-
-@canonical Openai_api.Transcript_text_usage_tokens *)
-module Transcript_text_usage_tokens : sig
-  type t = {
-    input_tokens : int;  (** Number of input tokens billed for this request. *)
-    input_token_details :
-      Transcript_text_usage_tokens_input_token_details.t option;
-        (** Details about the input tokens billed for this request. *)
-    output_tokens : int;  (** Number of output tokens generated. *)
-    total_tokens : int;  (** Total number of tokens used (input + output). *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    input_tokens:int ->
-    ?input_token_details:Transcript_text_usage_tokens_input_token_details.t ->
-    output_tokens:int ->
-    total_tokens:int ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Usage statistics for models billed by audio input duration.
-
-@canonical Openai_api.Transcript_text_usage_duration *)
-module Transcript_text_usage_duration : sig
-  type t = { seconds : float  (** Duration of the input audio in seconds. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : seconds:float -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Token or duration usage statistics for the request.
 
 @canonical Openai_api.Create_transcription_response_diarized_json_usage *)
 module Create_transcription_response_diarized_json_usage : sig
   type case =
-    | Tokens of Transcript_text_usage_tokens.t
-    | Duration of Transcript_text_usage_duration.t
+    | Tokens of Schemas_67981508.Transcript_text_usage_tokens.t
+    | Duration of Schemas_67981508.Transcript_text_usage_duration.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
             object's members other than the common ones, [type] included. *)
@@ -343,21 +286,6 @@ Always ["transcribe"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** A language detected in transcribed audio.
-
-@canonical Openai_api.Transcription_language *)
-module Transcription_language : sig
-  type t = {
-    code : string;  (** The code of a language detected in the audio. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : code:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Type of the [logprobs] member of {!Openai_api.Create_transcription_response_json.t}.
 
 @canonical Openai_api.Create_transcription_response_json_logprobs_item *)
@@ -380,8 +308,8 @@ end
 @canonical Openai_api.Create_transcription_response_json_usage *)
 module Create_transcription_response_json_usage : sig
   type case =
-    | Tokens of Transcript_text_usage_tokens.t
-    | Duration of Transcript_text_usage_duration.t
+    | Tokens of Schemas_67981508.Transcript_text_usage_tokens.t
+    | Duration of Schemas_67981508.Transcript_text_usage_duration.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
             object's members other than the common ones, [type] included. *)
@@ -401,7 +329,7 @@ end
 module Create_transcription_response_json : sig
   type t = {
     text : string;  (** The transcribed text. *)
-    languages : Transcription_language.t list option;
+    languages : Schemas_67981508.Transcription_language.t list option;
         (** The languages detected in the audio. Returned by [gpt-transcribe]. An empty array indicates that no language could be reliably detected. *)
     logprobs : Create_transcription_response_json_logprobs_item.t list option;
         (** The log probabilities of the tokens in the transcription. Only returned with the models [gpt-4o-transcribe] and [gpt-4o-mini-transcribe] if [logprobs] is added to the [include] array. *)
@@ -414,7 +342,7 @@ module Create_transcription_response_json : sig
 
   val make :
     text:string ->
-    ?languages:Transcription_language.t list ->
+    ?languages:Schemas_67981508.Transcription_language.t list ->
     ?logprobs:Create_transcription_response_json_logprobs_item.t list ->
     ?usage:Create_transcription_response_json_usage.t ->
     unit ->
@@ -502,7 +430,7 @@ module Transcript_text_usage_tokens_2 : sig
 Always ["tokens"]: [make] sets it. *)
     input_tokens : int;  (** Number of input tokens billed for this request. *)
     input_token_details :
-      Transcript_text_usage_tokens_input_token_details.t option;
+      Schemas_67981508.Transcript_text_usage_tokens_input_token_details.t option;
         (** Details about the input tokens billed for this request. *)
     output_tokens : int;  (** Number of output tokens generated. *)
     total_tokens : int;  (** Total number of tokens used (input + output). *)
@@ -513,7 +441,8 @@ Always ["tokens"]: [make] sets it. *)
 
   val make :
     input_tokens:int ->
-    ?input_token_details:Transcript_text_usage_tokens_input_token_details.t ->
+    ?input_token_details:
+      Schemas_67981508.Transcript_text_usage_tokens_input_token_details.t ->
     output_tokens:int ->
     total_tokens:int ->
     unit ->
@@ -527,7 +456,7 @@ end
 module Transcript_text_done_event : sig
   type t = {
     text : string;  (** The text that was transcribed. *)
-    languages : Transcription_language.t list option;
+    languages : Schemas_67981508.Transcription_language.t list option;
         (** The languages detected in the audio. Returned by [gpt-transcribe]. An empty array indicates that no language could be reliably detected. *)
     logprobs : Transcript_text_done_event_logprobs_item.t list option;
         (** The log probabilities of the individual tokens in the transcription. Only included if you {{:https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create} create a transcription} with the [include[]] parameter set to [logprobs]. *)
@@ -540,7 +469,7 @@ module Transcript_text_done_event : sig
 
   val make :
     text:string ->
-    ?languages:Transcription_language.t list ->
+    ?languages:Schemas_67981508.Transcription_language.t list ->
     ?logprobs:Transcript_text_done_event_logprobs_item.t list ->
     ?usage:Transcript_text_usage_tokens_2.t ->
     unit ->

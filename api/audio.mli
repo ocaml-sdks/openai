@@ -70,23 +70,24 @@ module Transcript_text_segment_event =
   Schemas_audio.Transcript_text_segment_event
 
 module Transcript_text_usage_duration =
-  Schemas_audio.Transcript_text_usage_duration
+  Schemas_67981508.Transcript_text_usage_duration
 
 module Transcript_text_usage_duration_2 =
   Schemas_audio.Transcript_text_usage_duration_2
 
-module Transcript_text_usage_tokens = Schemas_audio.Transcript_text_usage_tokens
+module Transcript_text_usage_tokens =
+  Schemas_67981508.Transcript_text_usage_tokens
 
 module Transcript_text_usage_tokens_2 =
   Schemas_audio.Transcript_text_usage_tokens_2
 
 module Transcript_text_usage_tokens_input_token_details =
-  Schemas_audio.Transcript_text_usage_tokens_input_token_details
+  Schemas_67981508.Transcript_text_usage_tokens_input_token_details
 
 module Transcription_diarized_segment =
   Schemas_audio.Transcription_diarized_segment
 
-module Transcription_language = Schemas_audio.Transcription_language
+module Transcription_language = Schemas_67981508.Transcription_language
 module Transcription_segment = Schemas_audio.Transcription_segment
 module Transcription_word = Schemas_audio.Transcription_word
 module Update_voice_consent_request = Schemas_audio.Update_voice_consent_request
