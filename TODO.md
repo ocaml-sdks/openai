@@ -27,9 +27,11 @@
   event, then session.closed (close_requested, 0 seconds of usage) after
   our session.close, and the end of the session; whether the server sent
   a WebSocket close or dropped the connection, the check does not say.
-  `live_check --sideband --fork` tries the sideband and forks, and says
-  whether the server ends a connection with a close frame; it has not
-  run with a real key.
+  `live_check --sideband --fork` passed on 2026-12-15: the sideband
+  attached and replayed session.started, the fork of the stored session
+  started and closed. After session.closed the server drops the
+  session's and the fork's connections without a close frame; it
+  answers the sideband's close with code 1000.
 - The Responses API over WebSocket (`Openai_responses_ws`): with an
   invalid key, the server refuses the handshake with a 401, as Live
   does, and reads no key in a subprotocol, so the JavaScript transport
