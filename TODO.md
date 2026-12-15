@@ -9,7 +9,7 @@
   text answer came in deltas, and the server closed the session after
   ours. Its usage said 0 input tokens for a response made from
   instructions alone. `realtime_check_lwt` and `realtime_check_js`
-  (node) have not run with a real key; with an invalid one, all three
+  (node) passed the same way on 2026-12-15. With an invalid key, all three
   reached the API and got the same `error` event, which shows that a
   wrong key opens a session rather than failing the handshake, and that
   the JavaScript transport's key in a subprotocol is read. Without a
