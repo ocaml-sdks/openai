@@ -2,7 +2,7 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** The amount of reasoning effort used by an agent.
+(** The amount of reasoning effort used by an agent. [persistent] indicates persistent reasoning in a V2 session.
 
 @canonical Openai_api.Reasoning_effort_resource *)
 module Reasoning_effort_resource : sig
@@ -14,6 +14,7 @@ module Reasoning_effort_resource : sig
     | High
     | Xhigh
     | Max
+    | Persistent
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -1278,7 +1279,7 @@ module Experimental_config_overrides_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** The amount of reasoning effort the model should use.
+(** The amount of reasoning effort the model should use. Use [persistent] on supported models in V2 sessions to keep working without a fixed reasoning budget. This mode does not set a deadline.
 
 @canonical Openai_api.Reasoning_effort_param *)
 module Reasoning_effort_param : sig
@@ -1290,6 +1291,7 @@ module Reasoning_effort_param : sig
     | High
     | Xhigh
     | Max
+    | Persistent
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -2041,12 +2043,13 @@ module Desktop_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** References a skill uploaded through the Skills API.
+(** References a skill by ID.
 
 @canonical Openai_api.Hosted_skill_param_skill_reference *)
 module Hosted_skill_param_skill_reference : sig
   type t = {
-    skill_id : string;  (** The ID of the skill created through [/v1/skills]. *)
+    skill_id : string;
+        (** A project skill ID from [/v1/skills]. Beta agent environments also accept OpenAI skills by ID, such as [openai/diagnose-ci-jobs]. *)
     version : string option option;
         (** The skill version, a positive integer or [latest]; omission selects the default.
 

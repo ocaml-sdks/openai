@@ -2,13 +2,55 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
+(** A tool that can be used to generate a response.
+
+@canonical Openai_api.Tool *)
+module Tool : sig
+  type t =
+    | Function_tool of Schemas_c650895d.Function_tool.t
+        (** Defines a function in your own code the model can choose to call. Learn more about {{:https://developers.openai.com/api/docs/guides/function-calling} function calling}. *)
+    | File_search_tool of Schemas_c650895d.File_search_tool.t
+        (** A tool that searches for relevant content from uploaded files. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search tool}. *)
+    | Computer_tool of Schemas_c650895d.Computer_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Computer_use_preview_tool of Schemas_c650895d.Computer_use_preview_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Web_search_tool of Schemas_c650895d.Web_search_tool.t
+        (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Mcp_tool of Schemas_c650895d.Mcp_tool.t
+        (** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}. *)
+    | Code_interpreter_tool of Schemas_c650895d.Code_interpreter_tool.t
+        (** A tool that runs Python code to help generate a response to a prompt. *)
+    | Clock_tool_param of Schemas_c650895d.Clock_tool_param.t
+    | Programmatic_tool_calling_param of
+        Schemas_c650895d.Programmatic_tool_calling_param.t
+    | Image_gen_tool of Schemas_c650895d.Image_gen_tool.t
+        (** A tool that generates images using the GPT image models. *)
+    | Function_shell_tool_param of Schemas_c650895d.Function_shell_tool_param.t
+        (** A tool that allows the model to execute shell commands. *)
+    | Custom_tool_param of Schemas_c650895d.Custom_tool_param.t
+        (** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools} *)
+    | Namespace_tool_param of Schemas_c650895d.Namespace_tool_param.t
+        (** Groups function/custom tools under a shared namespace. *)
+    | Tool_search_tool_param of Schemas_c650895d.Tool_search_tool_param.t
+        (** Hosted or BYOT tool search configuration for deferred tools. *)
+    | Web_search_preview_tool of Schemas_c650895d.Web_search_preview_tool.t
+        (** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Apply_patch_tool_param of Schemas_c650895d.Apply_patch_tool_param.t
+        (** Allows the assistant to create, delete, or update files using unified diffs. *)
+    | Response_video_read_tool of Schemas_c650895d.Response_video_read_tool.t
+        (** Reads metadata, frames, and audio from video references in user messages. Supply this tool once. Set [execution] on the tool and each new reference to the same value. With [server], supply a Files API [file_id] on the reference. The service performs reads and includes calls and their outputs in the response. With [client], supply a local [video_id] and fulfill the returned calls. Hosted reads require unrestricted processing and cannot be combined with tools that require a client handoff. In the beta Responses API, hosted reads also cannot be combined with [multi_agent.enabled: true]. Both modes support response creation and compaction. Neither mode supports Conversations, signed assistant history, or input token counting. Background requests require [store: false] and inline history without [previous_response_id]. For client reads with [store: true], send the matching tool outputs with [previous_response_id] set to the response that requested them. With stateless HTTP, replay prior input and response items in order before appending the tool outputs. For hosted replay, include the original video reference and completed calls with their matching results in order. On a WebSocket connection, use [previous_response_id] on that same connection to continue an unstored response. The combined inline image and audio data in [input], including data URL prefixes and encoded bytes, must be less than 512 MiB per request. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
 (** An object specifying the format that the model must output.
 
 Configuring [{ "type": "json_schema" }] enables Structured Outputs, which ensures the model will match your supplied JSON schema. Learn more in the {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs guide}.
 
 The default format is [{ "type": "text" }] with no additional options.
-
-{b Not recommended for gpt-4o and newer models:}
 
 Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensures the message the model generates is valid JSON. Using [json_schema] is preferred for models that support it.
 

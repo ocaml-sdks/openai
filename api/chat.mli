@@ -498,7 +498,7 @@ val list_completions :
   Create_chat_completion_response.t Openapi_runtime.page Openapi_runtime.op
 (** List Chat Completions.
 
-List stored Chat Completions. Only Chat Completions that have been stored with the [store] parameter set to [true] will be returned.
+List chat completions stored with [store: true] or by default through your project's {{:https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions} API call logging setting}.
 
 {b Request:} [GET /chat/completions]
 
@@ -536,7 +536,7 @@ val get_completion :
   Create_chat_completion_response.t Openapi_runtime.op
 (** Get chat completion.
 
-Get a stored chat completion. Only Chat Completions that have been created with the [store] parameter set to [true] will be returned.
+Get a chat completion stored with [store: true] or by default through your project's {{:https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions} API call logging setting}.
 
 {b Request:} [GET /chat/completions/{completion_id}]
 
@@ -549,7 +549,7 @@ val update_completion :
   Create_chat_completion_response.t Openapi_runtime.op
 (** Update chat completion.
 
-Modify a stored chat completion. Only Chat Completions that have been created with the [store] parameter set to [true] can be modified. Currently, the only supported modification is to update the [metadata] field.
+Update the [metadata] field of a stored chat completion. This is the only field you can modify.
 
 {b Request:} [POST /chat/completions/{completion_id}]
 
@@ -559,7 +559,7 @@ val delete_completion :
   completion_id:string -> unit -> Chat_completion_deleted.t Openapi_runtime.op
 (** Delete chat completion.
 
-Delete a stored chat completion. Only Chat Completions that have been created with the [store] parameter set to [true] can be deleted.
+Delete a stored chat completion.
 
 {b Request:} [DELETE /chat/completions/{completion_id}]
 
@@ -574,7 +574,7 @@ val get_completion_messages :
   Get_completion_messages_item.t Openapi_runtime.page Openapi_runtime.op
 (** Get chat messages.
 
-Get the messages in a stored chat completion. Only Chat Completions that have been created with the [store] parameter set to [true] will be returned.
+Get the messages in a stored chat completion.
 
 {b Request:} [GET /chat/completions/{completion_id}/messages]
 

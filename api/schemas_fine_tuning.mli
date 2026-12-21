@@ -650,7 +650,7 @@ end
 module Create_fine_tuning_job_request : sig
   type t = {
     model : string;
-        (** The name of the model to fine-tune. You can select one of the {{:https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods} supported models}.
+        (** The base model of a historical or restricted-access fine-tuning job. Self-serve training ended on December 15, 2026. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning timeline}.
 
 Example: [gpt-4.1-mini-2025-04-14]. *)
     training_file : string;

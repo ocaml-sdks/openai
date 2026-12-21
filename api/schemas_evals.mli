@@ -504,7 +504,11 @@ end
 module Create_eval_completions_run_data_source_sampling_params : sig
   type t = {
     reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
-        (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
+        (** Controls how much the model reasons. Lower effort can reduce latency and reasoning token use. Supported values and defaults depend on the model and API. Values can include [none], [minimal], [low], [medium], [high], [xhigh], and [max].
+
+The schema lists [medium] as the default. If you omit this field, the model's default can be [none]. If you need [medium], set it explicitly when supported. A client that inserts [medium] can enable reasoning and cause the API to reject a custom [temperature] or [top_p].
+
+When creating a response, use [reasoning.effort]. In Chat Completions, use [reasoning_effort]. The same model can accept [max] on Responses and reject it on Chat Completions. Chat Completions can reject an explicit [null]. See the {{:https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort} reasoning effort examples}.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning_effort = Some None }]. *)
     temperature : float option;
@@ -751,8 +755,6 @@ Configuring [{ "type": "json_schema" }] enables Structured Outputs, which ensure
 
 The default format is [{ "type": "text" }] with no additional options.
 
-{b Not recommended for gpt-4o and newer models:}
-
 Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensures the message the model generates is valid JSON. Using [json_schema] is preferred for models that support it. *)
   }
 
@@ -770,7 +772,11 @@ end
 module Create_eval_responses_run_data_source_sampling_params : sig
   type t = {
     reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
-        (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
+        (** Controls how much the model reasons. Lower effort can reduce latency and reasoning token use. Supported values and defaults depend on the model and API. Values can include [none], [minimal], [low], [medium], [high], [xhigh], and [max].
+
+The schema lists [medium] as the default. If you omit this field, the model's default can be [none]. If you need [medium], set it explicitly when supported. A client that inserts [medium] can enable reasoning and cause the API to reject a custom [temperature] or [top_p].
+
+When creating a response, use [reasoning.effort]. In Chat Completions, use [reasoning_effort]. The same model can accept [max] on Responses and reject it on Chat Completions. Chat Completions can reject an explicit [null]. See the {{:https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort} reasoning effort examples}.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning_effort = Some None }]. *)
     temperature : float option;
@@ -781,7 +787,7 @@ module Create_eval_responses_run_data_source_sampling_params : sig
         (** An alternative to temperature for nucleus sampling; 1.0 includes all tokens. *)
     seed : int option;
         (** A seed value to initialize the randomness, during sampling. *)
-    tools : Schemas_c650895d.Tool.t list option;
+    tools : Schemas_b8f7ed2e.Tool.t list option;
         (** An array of tools the model may call while generating a response. You can specify which tool to use by setting the [tool_choice] parameter.
 
 The two categories of tools you can provide the model are:
@@ -806,7 +812,7 @@ The two categories of tools you can provide the model are:
     ?max_completion_tokens:int ->
     ?top_p:float ->
     ?seed:int ->
-    ?tools:Schemas_c650895d.Tool.t list ->
+    ?tools:Schemas_b8f7ed2e.Tool.t list ->
     ?text:Create_eval_responses_run_data_source_sampling_params_text.t ->
     unit ->
     t

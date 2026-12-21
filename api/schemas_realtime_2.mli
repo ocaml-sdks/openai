@@ -1736,7 +1736,9 @@ Note that the server sets default instructions which will be used if this field 
     include_ : string list option;
         (** Additional fields to include in server outputs.
 
-[item.input_audio_transcription.logprobs]: Include logprobs for input audio transcription. *)
+[item.input_audio_transcription.logprobs]: Include logprobs for input audio transcription on supported models. Omit this option with [gpt-live-transcribe].
+
+Example: [[]]. *)
     tracing :
       Schemas_realtime.Realtime_session_create_request_ga_tracing.t option
       option;
@@ -1752,9 +1754,9 @@ Note that the server sets default instructions which will be used if this field 
       Schemas_realtime.Realtime_response_create_params_tool_choice.t option;
         (** How the model chooses tools. Provide one of the string modes or force a specific function/MCP tool. *)
     parallel_tool_calls : bool option;
-        (** Whether the model may call multiple tools in parallel. Only supported by reasoning Realtime models such as [gpt-realtime-2]. *)
+        (** Whether the model may call multiple tools in parallel. Only supported by reasoning Realtime models such as [gpt-realtime-2.1]. *)
     reasoning : Schemas_realtime.Realtime_reasoning.t option;
-        (** Configuration for reasoning-capable Realtime models such as [gpt-realtime-2]. *)
+        (** Configuration for reasoning-capable Realtime models such as [gpt-realtime-2.1]. *)
     max_output_tokens :
       Schemas_realtime.Realtime_response_create_params_max_output_tokens.t
       option;
@@ -2031,7 +2033,7 @@ Note that the server sets default instructions which will be used if this field 
   (** A {!type-t}, from its fields. *)
 end
 
-(** Configuration for turn detection. Can be set to [null] to turn off. Server VAD means that the model will detect the start and end of speech based on audio volume and respond at the end of user speech.
+(** Set [turn_detection] to [null] to disable voice activity detection (VAD). On a session update, omitting this field preserves the current setting for models that support VAD. Switching to [gpt-live-transcribe] disables VAD even when you omit this field. Server VAD detects when speech starts and stops based on audio volume.
 
 @canonical Openai_api.Realtime_transcription_session_create_request_turn_detection *)
 module Realtime_transcription_session_create_request_turn_detection : sig
@@ -2102,7 +2104,7 @@ module Realtime_transcription_session_create_request : sig
   type t = {
     turn_detection :
       Realtime_transcription_session_create_request_turn_detection.t option;
-        (** Configuration for turn detection. Can be set to [null] to turn off. Server VAD means that the model will detect the start and end of speech based on audio volume and respond at the end of user speech. *)
+        (** Set [turn_detection] to [null] to disable voice activity detection (VAD). On a session update, omitting this field preserves the current setting for models that support VAD. Switching to [gpt-live-transcribe] disables VAD even when you omit this field. Server VAD detects when speech starts and stops based on audio volume. *)
     input_audio_noise_reduction :
       Realtime_transcription_session_create_request_input_audio_noise_reduction
       .t
@@ -2153,6 +2155,34 @@ module Realtime_transcription_session_create_response_client_secret : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** This field is [null] when voice activity detection (VAD) is disabled. Server VAD detects when speech starts and stops based on audio volume.
+
+@canonical Openai_api.Realtime_transcription_session_create_response_turn_detection *)
+module Realtime_transcription_session_create_response_turn_detection : sig
+  type t = {
+    type_ : string option;
+        (** Type of turn detection, only [server_vad] is currently supported. *)
+    threshold : float option;
+        (** Activation threshold for VAD (0.0 to 1.0), this defaults to 0.5. A higher threshold will require louder audio to activate the model, and thus might perform better in noisy environments. *)
+    prefix_padding_ms : int option;
+        (** Amount of audio to include before the VAD detected speech (in milliseconds). Defaults to 300ms. *)
+    silence_duration_ms : int option;
+        (** Duration of silence to detect speech stop (in milliseconds). Defaults to 500ms. With shorter values the model will respond more quickly, but may jump in on short pauses from the user. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?type_:string ->
+    ?threshold:float ->
+    ?prefix_padding_ms:int ->
+    ?silence_duration_ms:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** A new Realtime transcription session configuration.
 
 When a session is created on the server via REST API, the session object also contains an ephemeral key. Default TTL for keys is 10 minutes. This property is not present when a session is updated via the WebSocket API.
@@ -2170,8 +2200,9 @@ module Realtime_transcription_session_create_response : sig
     input_audio_transcription :
       Schemas_realtime.Audio_transcription_response.t option;
         (** Configuration of the transcription model. *)
-    turn_detection : Realtime_session_create_request_turn_detection.t option;
-        (** Configuration for turn detection. Can be set to [null] to turn off. Server VAD means that the model will detect the start and end of speech based on audio volume and respond at the end of user speech. *)
+    turn_detection :
+      Realtime_transcription_session_create_response_turn_detection.t option;
+        (** This field is [null] when voice activity detection (VAD) is disabled. Server VAD detects when speech starts and stops based on audio volume. *)
   }
 
   val jsont : t Jsont.t
@@ -2182,7 +2213,8 @@ module Realtime_transcription_session_create_response : sig
     ?modalities:Jsont.json ->
     ?input_audio_format:string ->
     ?input_audio_transcription:Schemas_realtime.Audio_transcription_response.t ->
-    ?turn_detection:Realtime_session_create_request_turn_detection.t ->
+    ?turn_detection:
+      Realtime_transcription_session_create_response_turn_detection.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)

@@ -2,6 +2,248 @@
 
 [@@@warning "-30"]
 
+module Tool = struct
+  type t =
+    | Function_tool of Schemas_c650895d.Function_tool.t
+    | File_search_tool of Schemas_c650895d.File_search_tool.t
+    | Computer_tool of Schemas_c650895d.Computer_tool.t
+    | Computer_use_preview_tool of Schemas_c650895d.Computer_use_preview_tool.t
+    | Web_search_tool of Schemas_c650895d.Web_search_tool.t
+    | Mcp_tool of Schemas_c650895d.Mcp_tool.t
+    | Code_interpreter_tool of Schemas_c650895d.Code_interpreter_tool.t
+    | Clock_tool_param of Schemas_c650895d.Clock_tool_param.t
+    | Programmatic_tool_calling_param of
+        Schemas_c650895d.Programmatic_tool_calling_param.t
+    | Image_gen_tool of Schemas_c650895d.Image_gen_tool.t
+    | Function_shell_tool_param of Schemas_c650895d.Function_shell_tool_param.t
+    | Custom_tool_param of Schemas_c650895d.Custom_tool_param.t
+    | Namespace_tool_param of Schemas_c650895d.Namespace_tool_param.t
+    | Tool_search_tool_param of Schemas_c650895d.Tool_search_tool_param.t
+    | Web_search_preview_tool of Schemas_c650895d.Web_search_preview_tool.t
+    | Apply_patch_tool_param of Schemas_c650895d.Apply_patch_tool_param.t
+    | Response_video_read_tool of Schemas_c650895d.Response_video_read_tool.t
+    | Other of Jsont.json
+
+  let jsont =
+    let dec =
+      Openapi_runtime.Untagged.decode
+        ~other:(fun j -> Other j)
+        [
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "name";
+                   "async";
+                   "description";
+                   "parameters";
+                   "output_schema";
+                   "strict";
+                   "defer_loading";
+                   "allowed_callers";
+                 ],
+                 [ "type"; "name"; "strict"; "parameters" ] ))
+            Schemas_c650895d.Function_tool.jsont
+            (fun x -> Function_tool x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "vector_store_ids";
+                   "max_num_results";
+                   "ranking_options";
+                   "filters";
+                 ],
+                 [ "type"; "vector_store_ids" ] ))
+            Schemas_c650895d.File_search_tool.jsont
+            (fun x -> File_search_tool x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object ([ "type" ], [ "type" ]))
+            Schemas_c650895d.Computer_tool.jsont
+            (fun x -> Computer_tool x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "type"; "environment"; "display_width"; "display_height" ],
+                 [ "type"; "environment"; "display_width"; "display_height" ] ))
+            Schemas_c650895d.Computer_use_preview_tool.jsont
+            (fun x -> Computer_use_preview_tool x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "external_web_access";
+                   "filters";
+                   "user_location";
+                   "search_context_size";
+                   "search_content_types";
+                   "image_settings";
+                 ],
+                 [ "type" ] ))
+            Schemas_c650895d.Web_search_tool.jsont
+            (fun x -> Web_search_tool x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "server_label";
+                   "server_url";
+                   "connector_id";
+                   "tunnel_id";
+                   "authorization";
+                   "server_description";
+                   "headers";
+                   "allowed_tools";
+                   "allowed_callers";
+                   "require_approval";
+                   "defer_loading";
+                 ],
+                 [ "type"; "server_label" ] ))
+            Schemas_c650895d.Mcp_tool.jsont
+            (fun x -> Mcp_tool x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "type"; "container"; "allowed_callers" ],
+                 [ "type"; "container" ] ))
+            Schemas_c650895d.Code_interpreter_tool.jsont
+            (fun x -> Code_interpreter_tool x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object ([ "type" ], [ "type" ]))
+            Schemas_c650895d.Clock_tool_param.jsont
+            (fun x -> Clock_tool_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object ([ "type" ], [ "type" ]))
+            Schemas_c650895d.Programmatic_tool_calling_param.jsont
+            (fun x -> Programmatic_tool_calling_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "model";
+                   "complexity";
+                   "quality";
+                   "size";
+                   "output_format";
+                   "frame_count";
+                   "frame_duration_ms";
+                   "svg";
+                   "output_compression";
+                   "moderation";
+                   "background";
+                   "input_fidelity";
+                   "input_image_mask";
+                   "partial_images";
+                   "action";
+                 ],
+                 [ "type" ] ))
+            Schemas_c650895d.Image_gen_tool.jsont
+            (fun x -> Image_gen_tool x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ([ "type"; "environment"; "allowed_callers" ], [ "type" ]))
+            Schemas_c650895d.Function_shell_tool_param.jsont
+            (fun x -> Function_shell_tool_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "name";
+                   "async";
+                   "description";
+                   "format";
+                   "defer_loading";
+                   "allowed_callers";
+                 ],
+                 [ "type"; "name" ] ))
+            Schemas_c650895d.Custom_tool_param.jsont
+            (fun x -> Custom_tool_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [ "type"; "name"; "description"; "tools" ],
+                 [ "type"; "name"; "description"; "tools" ] ))
+            Schemas_c650895d.Namespace_tool_param.jsont
+            (fun x -> Namespace_tool_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ([ "type"; "execution"; "description"; "parameters" ], [ "type" ]))
+            Schemas_c650895d.Tool_search_tool_param.jsont
+            (fun x -> Tool_search_tool_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ( [
+                   "type";
+                   "user_location";
+                   "search_context_size";
+                   "search_content_types";
+                 ],
+                 [ "type" ] ))
+            Schemas_c650895d.Web_search_preview_tool.jsont
+            (fun x -> Web_search_preview_tool x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ([ "type"; "allowed_callers" ], [ "type" ]))
+            Schemas_c650895d.Apply_patch_tool_param.jsont
+            (fun x -> Apply_patch_tool_param x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Object
+               ([ "type"; "execution" ], [ "type"; "execution" ]))
+            Schemas_c650895d.Response_video_read_tool.jsont
+            (fun x -> Response_video_read_tool x);
+        ]
+    in
+    let enc = function
+      | Function_tool x ->
+          Openapi_runtime.Untagged.encode Schemas_c650895d.Function_tool.jsont x
+      | File_search_tool x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.File_search_tool.jsont x
+      | Computer_tool x ->
+          Openapi_runtime.Untagged.encode Schemas_c650895d.Computer_tool.jsont x
+      | Computer_use_preview_tool x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Computer_use_preview_tool.jsont x
+      | Web_search_tool x ->
+          Openapi_runtime.Untagged.encode Schemas_c650895d.Web_search_tool.jsont
+            x
+      | Mcp_tool x ->
+          Openapi_runtime.Untagged.encode Schemas_c650895d.Mcp_tool.jsont x
+      | Code_interpreter_tool x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Code_interpreter_tool.jsont x
+      | Clock_tool_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Clock_tool_param.jsont x
+      | Programmatic_tool_calling_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Programmatic_tool_calling_param.jsont x
+      | Image_gen_tool x ->
+          Openapi_runtime.Untagged.encode Schemas_c650895d.Image_gen_tool.jsont
+            x
+      | Function_shell_tool_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Function_shell_tool_param.jsont x
+      | Custom_tool_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Custom_tool_param.jsont x
+      | Namespace_tool_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Namespace_tool_param.jsont x
+      | Tool_search_tool_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Tool_search_tool_param.jsont x
+      | Web_search_preview_tool x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Web_search_preview_tool.jsont x
+      | Apply_patch_tool_param x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Apply_patch_tool_param.jsont x
+      | Response_video_read_tool x ->
+          Openapi_runtime.Untagged.encode
+            Schemas_c650895d.Response_video_read_tool.jsont x
+      | Other j -> j
+    in
+    Jsont.map ~kind:"Tool" ~dec ~enc Jsont.json
+end
+
 module Text_response_format_configuration = struct
   type case =
     | Text

@@ -154,7 +154,7 @@ end
 module Response_prompt_variables_value : sig
   type t =
     | String of string
-    | Input_text_content_3 of Schemas_9d7f5e59.Input_text_content_3.t
+    | Input_text_content_2 of Schemas_9d7f5e59.Input_text_content_2.t
         (** A text input to the model. *)
     | Input_image_content_3 of Input_image_content_3.t
         (** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}. *)

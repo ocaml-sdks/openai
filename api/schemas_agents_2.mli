@@ -460,7 +460,7 @@ module Hosted_environment_file_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** A skill installed from the Skills API.
+(** A skill installed by reference.
 
 @canonical Openai_api.Hosted_skill_resource_skill_reference *)
 module Hosted_skill_resource_skill_reference : sig
@@ -706,6 +706,46 @@ module Deleted_history_store_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** The evaluation criteria, optionally accompanied by reference images.
+
+@canonical Openai_api.Outcome_input_resource *)
+module Outcome_input_resource : sig
+  type t =
+    | String of string
+    | List of Schemas_agents.Input_content_resource.t list
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Type of the [outcome] member of {!Openai_api.Session_resource.t}.
+
+@canonical Openai_api.Session_outcome_resource *)
+module Session_outcome_resource : sig
+  type t = {
+    id : string;
+    model : string;
+    input : Outcome_input_resource.t;
+        (** The evaluation criteria, optionally accompanied by reference images. *)
+    max_iterations : int64;
+    remaining_iterations : int64;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    model:string ->
+    input:Outcome_input_resource.t ->
+    max_iterations:int64 ->
+    remaining_iterations:int64 ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Cyber access program selected for a session.
 
 @canonical Openai_api.Cyber_access_program_resource *)
@@ -808,6 +848,25 @@ module Session_budget_control_resource : sig
   (** JSON codec. *)
 
   val make : ?limit:int64 -> ?consumed:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [expires_after] member of {!Openai_api.Session_resource.t}.
+
+@canonical Openai_api.Session_expiration_resource *)
+module Session_expiration_resource : sig
+  type t = {
+    anchor : string;
+        (** Session timestamp from which to measure inactivity.
+
+Always ["last_active_at"]: [make] sets it. *)
+    minutes : int64;  (** Minutes of inactivity before the session expires. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : minutes:int64 -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1288,12 +1347,14 @@ end
 @canonical Openai_api.Session_resource *)
 module Session_resource : sig
   type t = {
+    outcome : Session_outcome_resource.t option;
+        (** The outcome configured by input events, if any. *)
     access_programs : Access_programs_resource.t option;
         (** Access programs explicitly selected for this session. Omitted when the session uses the model default. *)
     prompt_cache_options : Prompt_cache_options_resource.t option;
         (** Default prompt cache lifetime for turns in this session, when configured. *)
     review : Session_review_resource.t option;
-        (** Review applied to eligible actions in this session. Omitted when review is none and automatic review is not enabled. Omission means none. *)
+        (** Review applied to eligible actions in this session. Omission means none. *)
     spend_control : Session_budget_control_resource.t;
         (** Spending limit and best-effort consumption, in USD cents. The limit is null for an unlimited session. Consumption is null when unavailable. *)
     metadata : string Openapi_runtime.String_map.t;
@@ -1307,6 +1368,8 @@ Always ["agent.session"]: [make] sets it. *)
         (** The Unix timestamp, in seconds, when the session was created. *)
     last_active_at : int64;
         (** The Unix timestamp, in seconds, when the session was last active. *)
+    expires_after : Session_expiration_resource.t option;
+        (** Inactivity timeout, or null if the session does not expire. *)
     status : Session_status_resource.t;
         (** The current status of the session. *)
     required_actions : Session_required_action_resource.t list;
@@ -1326,6 +1389,7 @@ Always ["agent.session"]: [make] sets it. *)
   (** JSON codec. *)
 
   val make :
+    ?outcome:Session_outcome_resource.t ->
     ?access_programs:Access_programs_resource.t ->
     ?prompt_cache_options:Prompt_cache_options_resource.t ->
     ?review:Session_review_resource.t ->
@@ -1334,6 +1398,7 @@ Always ["agent.session"]: [make] sets it. *)
     id:string ->
     created_at:int64 ->
     last_active_at:int64 ->
+    ?expires_after:Session_expiration_resource.t ->
     status:Session_status_resource.t ->
     required_actions:Session_required_action_resource.t list ->
     ?error:string ->
@@ -2248,91 +2313,6 @@ module Create_subagent_call_item_resource : sig
     content:Agent_content_resource.t list ->
     ?model:string ->
     ?reasoning_effort:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A request to send input to another agent.
-
-@canonical Openai_api.Send_subagent_input_call_item_resource *)
-module Send_subagent_input_call_item_resource : sig
-  type t = {
-    id : string;  (** The ID of the tool call item. *)
-    turn_id : string;  (** The ID of the turn that contains this item. *)
-    status : Function_call_status_resource.t;
-        (** The status of the tool call. *)
-    sender_agent_id : string;  (** The ID of the agent sending the input. *)
-    recipient_agent_id : string;
-        (** The ID of the agent receiving the input. *)
-    content : Agent_content_resource.t list;
-        (** The input sent to the receiving agent. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    turn_id:string ->
-    status:Function_call_status_resource.t ->
-    sender_agent_id:string ->
-    recipient_agent_id:string ->
-    content:Agent_content_resource.t list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A request to resume a subagent.
-
-@canonical Openai_api.Resume_subagent_call_item_resource *)
-module Resume_subagent_call_item_resource : sig
-  type t = {
-    id : string;  (** The ID of the tool call item. *)
-    turn_id : string;  (** The ID of the turn that contains this item. *)
-    status : Function_call_status_resource.t;
-        (** The status of the tool call. *)
-    sender_agent_id : string;  (** The ID of the agent requesting the resume. *)
-    recipient_agent_id : string;  (** The ID of the agent to resume. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    turn_id:string ->
-    status:Function_call_status_resource.t ->
-    sender_agent_id:string ->
-    recipient_agent_id:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A request to wait for one or more subagents.
-
-@canonical Openai_api.Wait_for_subagents_call_item_resource *)
-module Wait_for_subagents_call_item_resource : sig
-  type t = {
-    id : string;  (** The ID of the tool call item. *)
-    turn_id : string;  (** The ID of the turn that contains this item. *)
-    status : Function_call_status_resource.t;
-        (** The status of the tool call. *)
-    sender_agent_id : string;  (** The ID of the agent waiting for results. *)
-    recipient_agent_ids : string list;  (** The IDs of the agents to wait for. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    turn_id:string ->
-    status:Function_call_status_resource.t ->
-    sender_agent_id:string ->
-    recipient_agent_ids:string list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)

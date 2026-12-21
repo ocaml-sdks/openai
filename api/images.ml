@@ -20,9 +20,6 @@ module Create_image_request_response_format =
 module Create_image_request_style = Schemas_images.Create_image_request_style
 module Edit_image_body_json_param = Schemas_images.Edit_image_body_json_param
 
-module Edit_image_body_json_param_background =
-  Schemas_images.Edit_image_body_json_param_background
-
 module Edit_image_body_json_param_input_fidelity =
   Schemas_images.Edit_image_body_json_param_input_fidelity
 
@@ -210,6 +207,7 @@ module Create_edit_multipart_body = struct
     complexity : Complexity.t option;
     image : Openapi_runtime.Multipart.file;
     prompt : string;
+    encrypted_edit_state : string option;
     mask : Openapi_runtime.Multipart.file option;
     markup : Openapi_runtime.Multipart.file option;
     moderation : Image_moderation.t option;
@@ -254,6 +252,9 @@ module Create_edit_multipart_body = struct
             ]
         | None -> []);
         [ Openapi_runtime.Multipart.text "prompt" r.prompt ];
+        (match r.encrypted_edit_state with
+        | Some v -> [ Openapi_runtime.Multipart.text "encrypted_edit_state" v ]
+        | None -> []);
         (match r.moderation with
         | Some v ->
             [
@@ -338,16 +339,18 @@ module Create_edit_multipart_body = struct
         (match r.markup with Some v -> [ ("markup", v) ] | None -> []);
       ]
 
-  let make ?frame_count ?frame_duration_ms ?complexity ~image ~prompt ?mask
-      ?markup ?moderation ?background ~model ?n ?size ?response_format
-      ?output_format ?svg ?output_compression ?safety_identifier ?user
-      ?input_fidelity ?stream ?partial_images ?quality () =
+  let make ?frame_count ?frame_duration_ms ?complexity ~image ~prompt
+      ?encrypted_edit_state ?mask ?markup ?moderation ?background ~model ?n
+      ?size ?response_format ?output_format ?svg ?output_compression
+      ?safety_identifier ?user ?input_fidelity ?stream ?partial_images ?quality
+      () =
     {
       frame_count;
       frame_duration_ms;
       complexity;
       image;
       prompt;
+      encrypted_edit_state;
       mask;
       markup;
       moderation;

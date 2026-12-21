@@ -145,7 +145,7 @@ module Input_audio_input_audio = Schemas_c58f4be4.Input_audio_input_audio
 module Input_audio_input_audio_format =
   Schemas_c58f4be4.Input_audio_input_audio_format
 
-module Input_text_content_3 = Schemas_9d7f5e59.Input_text_content_3
+module Input_text_content_2 = Schemas_9d7f5e59.Input_text_content_2
 
 module List_fine_tuning_checkpoint_permission_response =
   Schemas_fine_tuning.List_fine_tuning_checkpoint_permission_response
@@ -198,9 +198,13 @@ val run_grader :
   body:Run_grader_request.t -> unit -> Run_grader_response.t Openapi_runtime.op
 (** Run grader.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 Run a grader.
 
-{b Request:} [POST /fine_tuning/alpha/graders/run] *)
+{b Request:} [POST /fine_tuning/alpha/graders/run]
+
+@deprecated *)
 
 val validate_grader :
   body:Validate_grader_request.t ->
@@ -208,9 +212,13 @@ val validate_grader :
   Validate_grader_response.t Openapi_runtime.op
 (** Validate grader.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 Validate a grader.
 
-{b Request:} [POST /fine_tuning/alpha/graders/validate] *)
+{b Request:} [POST /fine_tuning/alpha/graders/validate]
+
+@deprecated *)
 
 val list_checkpoint_permissions :
   fine_tuned_model_checkpoint:string ->
@@ -222,11 +230,15 @@ val list_checkpoint_permissions :
   Fine_tuning_checkpoint_permission.t Openapi_runtime.page Openapi_runtime.op
 (** List checkpoint permissions.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 {b NOTE:} This endpoint requires an {{:https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys} admin API key}.
 
 Organization owners can use this endpoint to view all permissions for a fine-tuned model checkpoint.
 
 {b Request:} [GET /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions]
+
+@deprecated
 
 @param fine_tuned_model_checkpoint The ID of the fine-tuned model checkpoint to get permissions for.
 
@@ -245,11 +257,15 @@ val create_checkpoint_permission :
   List_fine_tuning_checkpoint_permission_response.t Openapi_runtime.op
 (** Create checkpoint permissions.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 {b NOTE:} Calling this endpoint requires an {{:https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys} admin API key}.
 
 This enables organization owners to share fine-tuned models with other projects in their organization.
 
 {b Request:} [POST /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions]
+
+@deprecated
 
 @param fine_tuned_model_checkpoint The ID of the fine-tuned model checkpoint to create a permission for. *)
 
@@ -260,11 +276,15 @@ val delete_checkpoint_permission :
   Delete_fine_tuning_checkpoint_permission_response.t Openapi_runtime.op
 (** Delete checkpoint permission.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 {b NOTE:} This endpoint requires an {{:https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys} admin API key}.
 
 Organization owners can use this endpoint to delete a permission for a fine-tuned model checkpoint.
 
 {b Request:} [DELETE /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions/{permission_id}]
+
+@deprecated
 
 @param fine_tuned_model_checkpoint The ID of the fine-tuned model checkpoint to delete a permission for.
 
@@ -278,9 +298,13 @@ val list_paginated_jobs :
   Fine_tuning_job.t Openapi_runtime.page Openapi_runtime.op
 (** List fine-tuning jobs.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 List your organization's fine-tuning jobs
 
 {b Request:} [GET /fine_tuning/jobs]
+
+@deprecated
 
 @param after Identifier for the last job from the previous pagination request.
 
@@ -294,17 +318,23 @@ val create_job :
   Fine_tuning_job.t Openapi_runtime.op
 (** Create fine-tuning job.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 Creates a fine-tuning job which begins the process of creating a new model from a given dataset.
 
 Response includes details of the enqueued job including job status and the name of the fine-tuned models once complete.
 
 {{:https://developers.openai.com/api/docs/guides/model-optimization} Learn more about fine-tuning}
 
-{b Request:} [POST /fine_tuning/jobs] *)
+{b Request:} [POST /fine_tuning/jobs]
+
+@deprecated *)
 
 val retrieve_job :
   fine_tuning_job_id:string -> unit -> Fine_tuning_job.t Openapi_runtime.op
 (** Retrieve fine-tuning job.
+
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
 
 Get info about a fine-tuning job.
 
@@ -312,15 +342,21 @@ Get info about a fine-tuning job.
 
 {b Request:} [GET /fine_tuning/jobs/{fine_tuning_job_id}]
 
+@deprecated
+
 @param fine_tuning_job_id The ID of the fine-tuning job. *)
 
 val cancel_job :
   fine_tuning_job_id:string -> unit -> Fine_tuning_job.t Openapi_runtime.op
 (** Cancel fine-tuning.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 Immediately cancel a fine-tune job.
 
 {b Request:} [POST /fine_tuning/jobs/{fine_tuning_job_id}/cancel]
+
+@deprecated
 
 @param fine_tuning_job_id The ID of the fine-tuning job to cancel. *)
 
@@ -332,9 +368,13 @@ val list_job_checkpoints :
   Fine_tuning_job_checkpoint.t Openapi_runtime.page Openapi_runtime.op
 (** List fine-tuning checkpoints.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 List checkpoints for a fine-tuning job.
 
 {b Request:} [GET /fine_tuning/jobs/{fine_tuning_job_id}/checkpoints]
+
+@deprecated
 
 @param fine_tuning_job_id The ID of the fine-tuning job to get checkpoints for.
 
@@ -350,9 +390,13 @@ val list_events :
   Fine_tuning_job_event.t Openapi_runtime.page Openapi_runtime.op
 (** List fine-tuning events.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 Get status updates for a fine-tuning job.
 
 {b Request:} [GET /fine_tuning/jobs/{fine_tuning_job_id}/events]
+
+@deprecated
 
 @param fine_tuning_job_id The ID of the fine-tuning job to get events for.
 
@@ -364,9 +408,13 @@ val pause_job :
   fine_tuning_job_id:string -> unit -> Fine_tuning_job.t Openapi_runtime.op
 (** Pause fine-tuning.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 Pause a fine-tune job.
 
 {b Request:} [POST /fine_tuning/jobs/{fine_tuning_job_id}/pause]
+
+@deprecated
 
 @param fine_tuning_job_id The ID of the fine-tuning job to pause. *)
 
@@ -374,8 +422,12 @@ val resume_job :
   fine_tuning_job_id:string -> unit -> Fine_tuning_job.t Openapi_runtime.op
 (** Resume fine-tuning.
 
+This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned models can serve requests until their base model shuts down. See the {{:https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning} fine-tuning deprecation notice}.
+
 Resume a fine-tune job.
 
 {b Request:} [POST /fine_tuning/jobs/{fine_tuning_job_id}/resume]
+
+@deprecated
 
 @param fine_tuning_job_id The ID of the fine-tuning job to resume. *)

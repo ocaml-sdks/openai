@@ -7,11 +7,11 @@ module Webhook_endpoint_body = struct
     id : string;
     object_ : string;
     created_at : int;
-    updated_at : int option;
     name : string;
     url : string;
     event_types : string list;
     signing_secret_hint : string option;
+    updated_at : int option;
   }
 
   let jsont =
@@ -20,21 +20,21 @@ module Webhook_endpoint_body = struct
         id
         object_
         created_at
-        updated_at
         name
         url
         event_types
         signing_secret_hint
+        updated_at
       ->
         {
           id;
           object_;
           created_at;
-          updated_at;
           name;
           url;
           event_types;
           signing_secret_hint;
+          updated_at;
         })
     |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
@@ -42,9 +42,6 @@ module Webhook_endpoint_body = struct
          ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
     |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
          ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "updated_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.updated_at)
     |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
     |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
@@ -56,19 +53,22 @@ module Webhook_endpoint_body = struct
     |> Jsont.Object.mem "signing_secret_hint" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
            r.signing_secret_hint)
+    |> Jsont.Object.mem "updated_at" (Jsont.option Jsont.int)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.updated_at)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ~id ~created_at ?updated_at ~name ~url ~event_types
-      ?signing_secret_hint () =
+  let make ~id ~created_at ~name ~url ~event_types ?signing_secret_hint
+      ?updated_at () =
     {
       id;
       object_ = "webhook_endpoint";
       created_at;
-      updated_at;
       name;
       url;
       event_types;
       signing_secret_hint;
+      updated_at;
     }
 end
 
@@ -97,8 +97,10 @@ module Project_event_type_enum = struct
     | Agent_environment_failed
     | Agent_environment_suspended
     | Agent_environment_expired
+    | Agent_fleet_finished
     | Agent_session_created
     | Agent_session_action_required
+    | Agent_session_async_action_requested
     | Agent_session_in_progress
     | Agent_session_idle
     | Agent_session_failed
@@ -129,8 +131,11 @@ module Project_event_type_enum = struct
     | "agent.environment.failed" -> Agent_environment_failed
     | "agent.environment.suspended" -> Agent_environment_suspended
     | "agent.environment.expired" -> Agent_environment_expired
+    | "agent.fleet.finished" -> Agent_fleet_finished
     | "agent.session.created" -> Agent_session_created
     | "agent.session.action_required" -> Agent_session_action_required
+    | "agent.session.async_action_requested" ->
+        Agent_session_async_action_requested
     | "agent.session.in_progress" -> Agent_session_in_progress
     | "agent.session.idle" -> Agent_session_idle
     | "agent.session.failed" -> Agent_session_failed
@@ -161,8 +166,11 @@ module Project_event_type_enum = struct
     | Agent_environment_failed -> "agent.environment.failed"
     | Agent_environment_suspended -> "agent.environment.suspended"
     | Agent_environment_expired -> "agent.environment.expired"
+    | Agent_fleet_finished -> "agent.fleet.finished"
     | Agent_session_created -> "agent.session.created"
     | Agent_session_action_required -> "agent.session.action_required"
+    | Agent_session_async_action_requested ->
+        "agent.session.async_action_requested"
     | Agent_session_in_progress -> "agent.session.in_progress"
     | Agent_session_idle -> "agent.session.idle"
     | Agent_session_failed -> "agent.session.failed"
@@ -202,11 +210,11 @@ module Webhook_endpoint_with_secret_resource = struct
     id : string;
     object_ : string;
     created_at : int;
-    updated_at : int option;
     name : string;
     url : string;
     event_types : string list;
     signing_secret_hint : string option;
+    updated_at : int option;
     signing_secret : string;
   }
 
@@ -216,22 +224,22 @@ module Webhook_endpoint_with_secret_resource = struct
         id
         object_
         created_at
-        updated_at
         name
         url
         event_types
         signing_secret_hint
+        updated_at
         signing_secret
       ->
         {
           id;
           object_;
           created_at;
-          updated_at;
           name;
           url;
           event_types;
           signing_secret_hint;
+          updated_at;
           signing_secret;
         })
     |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
@@ -240,9 +248,6 @@ module Webhook_endpoint_with_secret_resource = struct
          ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
     |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
          ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "updated_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.updated_at)
     |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
     |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
@@ -254,22 +259,25 @@ module Webhook_endpoint_with_secret_resource = struct
     |> Jsont.Object.mem "signing_secret_hint" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
            r.signing_secret_hint)
+    |> Jsont.Object.mem "updated_at" (Jsont.option Jsont.int)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.updated_at)
     |> Jsont.Object.mem "signing_secret"
          (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
          ~enc:(fun (r : t) -> r.signing_secret)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ~id ~created_at ?updated_at ~name ~url ~event_types
-      ?signing_secret_hint ~signing_secret () =
+  let make ~id ~created_at ~name ~url ~event_types ?signing_secret_hint
+      ?updated_at ~signing_secret () =
     {
       id;
       object_ = "webhook_endpoint";
       created_at;
-      updated_at;
       name;
       url;
       event_types;
       signing_secret_hint;
+      updated_at;
       signing_secret;
     }
 end

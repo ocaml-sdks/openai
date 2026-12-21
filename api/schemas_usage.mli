@@ -144,7 +144,7 @@ module Usage_embeddings_result : sig
     api_key_id : string option;
         (** When [group_by=api_key_id], this field provides the API key ID of the grouped usage result. *)
     model : string option;
-        (** When [group_by=model], this field provides the model name of the grouped usage result. *)
+        (** When grouped by [model], the resolved model identifier for this usage bucket. It can differ from the alias used in the request. Otherwise this field is null. *)
   }
 
   val jsont : t Jsont.t
@@ -176,7 +176,7 @@ module Usage_moderations_result : sig
     api_key_id : string option;
         (** When [group_by=api_key_id], this field provides the API key ID of the grouped usage result. *)
     model : string option;
-        (** When [group_by=model], this field provides the model name of the grouped usage result. *)
+        (** When grouped by [model], the resolved model identifier for this usage bucket. It can differ from the alias used in the request. Otherwise this field is null. *)
   }
 
   val jsont : t Jsont.t
@@ -212,7 +212,7 @@ module Usage_images_result : sig
     api_key_id : string option;
         (** When [group_by=api_key_id], this field provides the API key ID of the grouped usage result. *)
     model : string option;
-        (** When [group_by=model], this field provides the model name of the grouped usage result. *)
+        (** When grouped by [model], the resolved model identifier for this usage bucket. It can differ from the alias used in the request. Otherwise this field is null. *)
   }
 
   val jsont : t Jsont.t
@@ -246,7 +246,7 @@ module Usage_audio_speeches_result : sig
     api_key_id : string option;
         (** When [group_by=api_key_id], this field provides the API key ID of the grouped usage result. *)
     model : string option;
-        (** When [group_by=model], this field provides the model name of the grouped usage result. *)
+        (** When grouped by [model], the resolved model identifier for this usage bucket. It can differ from the alias used in the request. Otherwise this field is null. *)
   }
 
   val jsont : t Jsont.t
@@ -278,7 +278,7 @@ module Usage_audio_transcriptions_result : sig
     api_key_id : string option;
         (** When [group_by=api_key_id], this field provides the API key ID of the grouped usage result. *)
     model : string option;
-        (** When [group_by=model], this field provides the model name of the grouped usage result. *)
+        (** When grouped by [model], the resolved model identifier for this usage bucket. It can differ from the alias used in the request. Otherwise this field is null. *)
   }
 
   val jsont : t Jsont.t
@@ -507,6 +507,23 @@ module Usage_time_bucket : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** @canonical Openai_api.Public_usage_api_source *)
+module Public_usage_api_source : sig
+  type t =
+    | Agents_api
+    | Unlabeled
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
 (** Type of the [completion_window] member of {!Openai_api.Public_organization_cost_result_model.t}.
 
 @canonical Openai_api.Reported_completion_window *)
@@ -553,10 +570,14 @@ module Public_organization_cost_result_model : sig
         (** Always ["organization.costs.result"]: [make] sets it. *)
     amount : Organization_cost_amount_model.t;
     line_item : string option;
+    list_amount : Organization_cost_amount_model.t option;
+        (** Cost at the list prices in effect when the usage occurred, before discounts and incentives. Includes signed adjustments. Null for buckets before December 17, 2026 (UTC). *)
     model : string option;
         (** The model associated with the billed product, including purchased capacity. This may differ from the model ID used in a request, including fine-tuned model IDs. Null when line_item is null or a model association is unavailable or not applicable. *)
     token_type : string option;
         (** The billed token category: [input], [output], [input_cached], [input_cache_write_30m], [input_cache_write_12h], or [total]. For inference charges, [input] excludes separately billed cache reads and writes. For Scale Tier purchases, these categories describe purchased capacity. Null when line_item is null or when the category is unknown or inapplicable. Additional values may be introduced in the future. *)
+    model_family : string option;
+        (** Billing reporting-family label when grouped by model_family. Null for charges without a mapping, or when not grouped by family, even if filtered. New labels may be added, and some labels describe non-model charges. *)
     project_id : string option;
     user_id : string option;
     api_key_id : string option;
@@ -572,8 +593,10 @@ module Public_organization_cost_result_model : sig
     ?api_source:string ->
     amount:Organization_cost_amount_model.t ->
     ?line_item:string ->
+    ?list_amount:Organization_cost_amount_model.t ->
     ?model:string ->
     ?token_type:string ->
+    ?model_family:string ->
     ?project_id:string ->
     ?user_id:string ->
     ?api_key_id:string ->

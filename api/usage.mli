@@ -18,6 +18,7 @@ module Public_organization_cost_bucket_model =
 module Public_organization_cost_result_model =
   Schemas_usage.Public_organization_cost_result_model
 
+module Public_usage_api_source = Schemas_usage.Public_usage_api_source
 module Reported_completion_window = Schemas_usage.Reported_completion_window
 module Usage_audio_speeches_result = Schemas_usage.Usage_audio_speeches_result
 
@@ -52,6 +53,7 @@ module Costs_group_by_item : sig
     | User_id
     | Line_item
     | Api_key_id
+    | Model_family
     | Api_source
     | Completion_window
     | Other of string
@@ -61,6 +63,42 @@ module Costs_group_by_item : sig
   (** The JSON (and query string) representation. *)
 
   val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An alternative of {!Costs_model_families.t}. *)
+module Costs_model_families_2 : sig
+  type t =
+    | Gpt_5_5
+    | Gpt_5_4
+    | Gpt_5_2
+    | Gpt_5_1
+    | Gpt_5
+    | Gpt_4_1
+    | Gpt_4o
+    | O3
+    | O4_mini
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Filter by exact billing reporting-family names. Pass one name or repeat model_families\[\] for multiple names; any listed name may match, and other filters still apply. Unknown nonempty names match no records. Omit for all families. Empty strings, empty arrays, and empty array entries are invalid. Wildcards, aliases, and a selector for the null family are not supported. *)
+module Costs_model_families : sig
+  type t =
+    | String of string
+    | Costs_model_families_2 of Costs_model_families_2.t
+    | List of string list
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -255,6 +293,8 @@ val costs :
   ?api_key_ids:string list ->
   ?line_items:string list ->
   ?group_by:Costs_group_by_item.t list ->
+  ?model_families:Costs_model_families.t ->
+  ?api_source:Public_usage_api_source.t ->
   ?limit:int ->
   ?page:string ->
   unit ->
@@ -276,9 +316,13 @@ Get costs details for the organization.
 
 @param api_key_ids Return only costs for these API keys.
 
-@param line_items Return only costs for these exact line item names. Each value must match the complete [line_item] value, for example [gpt-6.2-astra, input_tokens].
+@param line_items Return only costs for these exact line item names. Each value must match the complete [line_item] value, for example [gpt-6.3-astra, input_tokens].
 
-@param group_by Group the costs by the specified fields. Supported fields include [project_id], [user_id], [line_item], [api_key_id], [api_source], and [completion_window]. Support for combining [user_id] with [project_id] grouping or the [project_ids] filter depends on the organization and requested time range. Unsupported combinations return HTTP 400. When grouped by [api_source], results use [agents_api] for attributed Agents API activity and [unlabeled] for all other activity. Without source grouping, [api_source] is null. When grouped by [completion_window], results use [2h], [8h], or [unlabeled] when no known or applicable window is available. Without window grouping, [completion_window] is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Batch's 24h window and legacy Flex scheduling are not included. Existing line item names and exact-name filters are unchanged. Keep the same grouping and filters when following [next_page].
+@param group_by Group the costs by the specified fields. Supported fields include [project_id], [user_id], [line_item], [api_key_id], [model_family], [api_source], and [completion_window]. Support for combining [user_id] with [project_id] grouping or the [project_ids] filter depends on the organization and requested time range. Unsupported combinations return HTTP 400. When grouped by [api_source], results use [agents_api] for attributed Agents API activity and [unlabeled] for all other activity. Without source grouping, [api_source] is null. When grouped by [model_family], results include the billing reporting-family label. Charges without a mapping remain in the null family group so totals still reconcile. Without family grouping, [model_family] is null, including when a family filter is used. Family names may be added over time; clients should accept names they do not recognize. When grouped by [completion_window], results use [2h], [8h], or [unlabeled] when no known or applicable window is available. Without window grouping, [completion_window] is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Batch's 24h window and legacy Flex scheduling are not included. Existing line item names and exact-name filters are unchanged. Keep the same grouping and filters when following [next_page].
+
+@param model_families Filter by exact billing reporting-family names. Pass one name or repeat model_families\[\] for multiple names; any listed name may match, and other filters still apply. Unknown nonempty names match no records. Omit for all families. Empty strings, empty arrays, and empty array entries are invalid. Wildcards, aliases, and a selector for the null family are not supported.
+
+@param api_source Filter by product attribution. agents_api selects activity attributed to Agents; unlabeled selects all other activity this endpoint reports, including missing or unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit to include all eligible sources.
 
 @param limit A limit on the number of buckets to be returned. Limit can range between 1 and 180, and the default is 7.
 
@@ -416,6 +460,7 @@ val completions :
   ?api_key_ids:string list ->
   ?models:string list ->
   ?batch:bool ->
+  ?api_source:Public_usage_api_source.t ->
   ?group_by:Completions_group_by_item.t list ->
   ?limit:int ->
   ?page:string ->
@@ -442,6 +487,8 @@ Get completions usage details for the organization.
 @param models Return only usage for these models.
 
 @param batch If [true], return batch jobs only. If [false], return non-batch jobs only. By default, return both.
+
+@param api_source Filter by product attribution. agents_api selects activity attributed to Agents; unlabeled selects all other activity this endpoint reports, including missing or unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit to include all eligible sources.
 
 @param group_by Group the usage data by the specified fields. Supported fields include [project_id], [user_id], [api_key_id], [model], [batch], [service_tier], [api_source], [completion_window] or any combination of them. When grouped by [api_source], results use [agents_api] for attributed Agents API activity and [unlabeled] for all other activity. Without source grouping, [api_source] is null. When grouped by [completion_window], results use [2h], [8h], or [unlabeled] when no known or applicable window is available. Without window grouping, [completion_window] is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Completion window is separate from [service_tier]; Batch's 24h window and legacy Flex scheduling are not included. Keep the same grouping and filters when following [next_page].
 

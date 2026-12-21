@@ -396,6 +396,94 @@ module Validate_external_key_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** @canonical Openai_api.Organization_text_watermarking_resource *)
+module Organization_text_watermarking_resource : sig
+  type t = {
+    object_ : string;
+        (** Always ["organization.text_watermarking"]: [make] sets it. *)
+    enabled_model_ids : string list;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : enabled_model_ids:string list -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Update_organization_text_watermarking_body *)
+module Update_organization_text_watermarking_body : sig
+  type t = {
+    enabled_model_ids : string list option;
+        (** Replace the selected model IDs. An empty list disables watermarking. Accepts at most 100 distinct model IDs; duplicates are ignored. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?enabled_model_ids:string list -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [source] member of {!Openai_api.Project_text_watermarking_resource.t}.
+
+@canonical Openai_api.Project_text_watermarking_source *)
+module Project_text_watermarking_source : sig
+  type t =
+    | Organization_default
+    | Project_override
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** @canonical Openai_api.Project_text_watermarking_resource *)
+module Project_text_watermarking_resource : sig
+  type t = {
+    object_ : string;
+        (** Always ["project.text_watermarking"]: [make] sets it. *)
+    source : Project_text_watermarking_source.t;
+    enabled_model_ids : string list;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    source:Project_text_watermarking_source.t ->
+    enabled_model_ids:string list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Update_project_text_watermarking_body *)
+module Update_project_text_watermarking_body : sig
+  type t = {
+    enabled_model_ids : string list option;
+        (** Replace the selected model IDs. An empty list disables watermarking. Accepts at most 100 distinct model IDs; duplicates are ignored. *)
+    source : Project_text_watermarking_source.t option;
+        (** Use organization_default to restore inheritance without enabled_model_ids. Use project_override with enabled_model_ids to create an override. A model list without source also creates an override. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?enabled_model_ids:string list ->
+    ?source:Project_text_watermarking_source.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** @canonical Openai_api.Typed_organization_resource *)
 module Typed_organization_resource : sig
   type t = {
@@ -1762,6 +1850,81 @@ Always ["project.spend_limit.deleted"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
+(** @canonical Openai_api.Organization_api_key_expiry_policy_resource *)
+module Organization_api_key_expiry_policy_resource : sig
+  type t = {
+    object_ : string;
+        (** Always ["organization.api_key_expiry_policy"]: [make] sets it. *)
+    max_expiry_seconds : int option;
+        (** When you create a key or update its expiration, the key must expire within this many seconds. If null, this policy does not require expiration. Changing the limit does not change existing expiration dates. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?max_expiry_seconds:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [source] member of {!Openai_api.Effective_api_key_expiry_limit.t}.
+
+@canonical Openai_api.Api_key_expiry_policy_source *)
+module Api_key_expiry_policy_source : sig
+  type t =
+    | Organization
+    | Project
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Type of the [effective_max_expiry_seconds] member of {!Openai_api.Project_api_key_expiry_policy_resource.t}.
+
+@canonical Openai_api.Effective_api_key_expiry_limit *)
+module Effective_api_key_expiry_limit : sig
+  type t = {
+    value : int;
+        (** A key must expire within this many seconds of creation or its latest expiration update. Changing the limit leaves existing expiration dates unchanged. *)
+    source : Api_key_expiry_policy_source.t;
+        (** The scope that sets the effective limit. If the limits are equal, the source is [project]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : value:int -> source:Api_key_expiry_policy_source.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Project_api_key_expiry_policy_resource *)
+module Project_api_key_expiry_policy_resource : sig
+  type t = {
+    object_ : string;
+        (** Always ["project.api_key_expiry_policy"]: [make] sets it. *)
+    max_expiry_seconds : int option;
+        (** The project's saved limit in seconds, even if the organization sets a shorter limit. This value is null if the project has no limit or expiry policies are disabled. *)
+    effective_max_expiry_seconds : Effective_api_key_expiry_limit.t option;
+        (** The shortest configured limit and its source. Null when expiration is optional. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?max_expiry_seconds:int ->
+    ?effective_max_expiry_seconds:Effective_api_key_expiry_limit.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Type of the [default] member of {!Openai_api.Project_service_tier_settings_resource.t}.
 
 @canonical Openai_api.Project_default_service_tier *)
@@ -2144,195 +2307,5 @@ Always ["fast"]: [make] sets it. *)
 
   val make :
     value:float -> eligible_attempt_count:int -> fallback_count:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [measurement] member of {!Openai_api.Health_alert_resource.t}.
-
-@canonical Openai_api.Health_alert_resource_measurement *)
-module Health_alert_resource_measurement : sig
-  type case =
-    | Error_rate of Error_rate_measurement.t
-    | Prompt_cache_hit_rate of Prompt_cache_hit_rate_measurement.t
-    | Rate_limit_utilization of Rate_limit_utilization_measurement.t
-    | Service_tier_fallback_rate of Service_tier_fallback_rate_measurement.t
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    threshold : float;
-    type_ : case;  (** The member [type] selects the case. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : threshold:float -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** @canonical Openai_api.Health_alert_resource *)
-module Health_alert_resource : sig
-  type t = {
-    id : string;
-    object_ : Health_alert_object.t;
-    created_at : int;  (** Initial notification persistence, in Unix seconds. *)
-    type_ : Transition_type.t;
-    alert_rule_id : string;
-    occurred_at : int;  (** Evaluated transition time, in Unix seconds. *)
-    group_by : string list option;  (** Present only on legacy notifications. *)
-    dimensions : Alert_dimensions.t;
-    window : Alert_window.t;
-    measurement : Health_alert_resource_measurement.t;
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    object_:Health_alert_object.t ->
-    created_at:int ->
-    type_:Transition_type.t ->
-    alert_rule_id:string ->
-    occurred_at:int ->
-    ?group_by:string list ->
-    dimensions:Alert_dimensions.t ->
-    window:Alert_window.t ->
-    measurement:Health_alert_resource_measurement.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** @canonical Openai_api.Rule_type *)
-module Rule_type : sig
-  type t =
-    | Error_rate
-    | Prompt_cache_hit_rate
-    | Rate_limit_utilization
-    | Service_tier_fallback_rate
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Type of the [status_class] member of {!Openai_api.Error_rate_condition.t}.
-
-@canonical Openai_api.Error_status_class *)
-module Error_status_class : sig
-  type t =
-    | All
-    | M4xx
-    | M5xx
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Members specific to [type = "error_rate"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
-
-@canonical Openai_api.Error_rate_condition *)
-module Error_rate_condition : sig
-  type t = {
-    window_seconds : int;
-    status_class : Error_status_class.t;
-    status_codes : int list option;
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    window_seconds:int ->
-    status_class:Error_status_class.t ->
-    ?status_codes:int list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [metric] member of {!Openai_api.Rate_limit_utilization_condition.t}.
-
-@canonical Openai_api.Rate_limit_metric1 *)
-module Rate_limit_metric1 : sig
-  type t =
-    | Rpm
-    | Tpm
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Members specific to [type = "rate_limit_utilization"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
-
-@canonical Openai_api.Rate_limit_utilization_condition *)
-module Rate_limit_utilization_condition : sig
-  type t = { metric : Rate_limit_metric1.t; consecutive_minutes : int }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : metric:Rate_limit_metric1.t -> consecutive_minutes:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "service_tier_fallback_rate"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
-
-@canonical Openai_api.Service_tier_fallback_condition *)
-module Service_tier_fallback_condition : sig
-  type t = { source_tier : string  (** Always ["fast"]: [make] sets it. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [condition] member of {!Openai_api.Health_alert_rule_resource.t}.
-
-@canonical Openai_api.Health_alert_rule_resource_condition *)
-module Health_alert_rule_resource_condition : sig
-  type case =
-    | Error_rate of Error_rate_condition.t
-    | Prompt_cache_hit_rate
-    | Rate_limit_utilization of Rate_limit_utilization_condition.t
-    | Service_tier_fallback_rate of Service_tier_fallback_condition.t
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    threshold : float;
-    type_ : case;  (** The member [type] selects the case. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : threshold:float -> type_:case -> unit -> t
   (** A {!type-t}, from its fields. *)
 end

@@ -2,335 +2,13 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** Constrains the tools available to the model to a pre-defined set.
+(** Type of the [syntax] member of {!Openai_api.Beta_custom_grammar_format_param.t}.
 
-@canonical Openai_api.Beta_tool_choice_allowed *)
-module Beta_tool_choice_allowed : sig
-  type t = {
-    type_ : string;
-        (** Allowed tool configuration type. Always [allowed_tools].
-
-Always ["allowed_tools"]: [make] sets it. *)
-    mode : Schemas_9e5aebac.Tool_choice_allowed_mode.t;
-        (** Constrains the tools available to the model to a pre-defined set.
-
-[auto] allows the model to pick from among the allowed tools and generate a message.
-
-[required] requires the model to call one or more of the allowed tools. *)
-    tools : Jsont.json list;
-        (** A list of tool definitions that the model should be allowed to call.
-
-For the Responses API, the list of tool definitions might look like:
-
-{[
-[
-  { "type": "function", "name": "get_weather" },
-  { "type": "mcp", "server_label": "deepwiki" },
-  { "type": "image_generation" }
-]
-]} *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    mode:Schemas_9e5aebac.Tool_choice_allowed_mode.t ->
-    tools:Jsont.json list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Indicates that the model should use a built-in tool to generate a response. {{:https://developers.openai.com/api/docs/guides/tools} Learn more about built-in tools}.
-
-@canonical Openai_api.Beta_tool_choice_types *)
-module Beta_tool_choice_types : sig
-  type t = {
-    type_ : Schemas_responses.Tool_choice_types_type.t;
-        (** The type of hosted tool the model should to use. Learn more about {{:https://developers.openai.com/api/docs/guides/tools} built-in tools}.
-
-Allowed values are:
-
-{ul
-{- [file_search]}
-{- [web_search_preview]}
-{- [computer]}
-{- [computer_use_preview]}
-{- [computer_use]}
-{- [code_interpreter]}
-{- [image_generation]}} *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : type_:Schemas_responses.Tool_choice_types_type.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Use this option to force the model to call a specific function.
-
-@canonical Openai_api.Beta_tool_choice_function *)
-module Beta_tool_choice_function : sig
-  type t = {
-    type_ : string;
-        (** For function calling, the type is always [function].
-
-Always ["function"]: [make] sets it. *)
-    name : string;  (** The name of the function to call. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : name:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Use this option to force the model to call a specific tool on a remote MCP server.
-
-@canonical Openai_api.Beta_tool_choice_mcp *)
-module Beta_tool_choice_mcp : sig
-  type t = {
-    type_ : string;
-        (** For MCP tools, the type is always [mcp].
-
-Always ["mcp"]: [make] sets it. *)
-    server_label : string;  (** The label of the MCP server to use. *)
-    name : string option option;
-        (** The name of the tool to call on the server.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with name = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : server_label:string -> ?name:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Use this option to force the model to call a specific custom tool.
-
-@canonical Openai_api.Beta_tool_choice_custom *)
-module Beta_tool_choice_custom : sig
-  type t = {
-    type_ : string;
-        (** For custom tool calling, the type is always [custom].
-
-Always ["custom"]: [make] sets it. *)
-    name : string;  (** The name of the custom tool to call. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : name:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An alternative of {!Openai_api.Beta_tool_choice_param.t}.
-
-@canonical Openai_api.Beta_specific_programmatic_tool_calling_param *)
-module Beta_specific_programmatic_tool_calling_param : sig
-  type t = {
-    type_ : string;
-        (** The tool to call. Always [programmatic_tool_calling].
-
-Always ["programmatic_tool_calling"]: [make] sets it. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Forces the model to call the apply_patch tool when executing a tool call.
-
-@canonical Openai_api.Beta_specific_apply_patch_param *)
-module Beta_specific_apply_patch_param : sig
-  type t = {
-    type_ : string;
-        (** The tool to call. Always [apply_patch].
-
-Always ["apply_patch"]: [make] sets it. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Forces the model to call the shell tool when a tool call is required.
-
-@canonical Openai_api.Beta_specific_function_shell_param *)
-module Beta_specific_function_shell_param : sig
-  type t = {
-    type_ : string;
-        (** The tool to call. Always [shell].
-
-Always ["shell"]: [make] sets it. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** How the model should select which tool (or tools) to use when generating a response. See the [tools] parameter to see how to specify which tools the model can call.
-
-@canonical Openai_api.Beta_tool_choice_param *)
-module Beta_tool_choice_param : sig
+@canonical Openai_api.Beta_grammar_syntax1 *)
+module Beta_grammar_syntax1 : sig
   type t =
-    | Beta_tool_choice_options of Schemas_responses_4.Beta_tool_choice_options.t
-        (** Controls which (if any) tool is called by the model.
-
-[none] means the model will not call any tool and instead generates a message.
-
-[auto] means the model can pick between generating a message or calling one or more tools.
-
-[required] means the model must call one or more tools. *)
-    | Beta_tool_choice_allowed of Beta_tool_choice_allowed.t
-        (** Constrains the tools available to the model to a pre-defined set. *)
-    | Beta_tool_choice_types of Beta_tool_choice_types.t
-        (** Indicates that the model should use a built-in tool to generate a response. {{:https://developers.openai.com/api/docs/guides/tools} Learn more about built-in tools}. *)
-    | Beta_tool_choice_function of Beta_tool_choice_function.t
-        (** Use this option to force the model to call a specific function. *)
-    | Beta_tool_choice_mcp of Beta_tool_choice_mcp.t
-        (** Use this option to force the model to call a specific tool on a remote MCP server. *)
-    | Beta_tool_choice_custom of Beta_tool_choice_custom.t
-        (** Use this option to force the model to call a specific custom tool. *)
-    | Beta_specific_programmatic_tool_calling_param of
-        Beta_specific_programmatic_tool_calling_param.t
-    | Beta_specific_apply_patch_param of Beta_specific_apply_patch_param.t
-        (** Forces the model to call the apply_patch tool when executing a tool call. *)
-    | Beta_specific_function_shell_param of Beta_specific_function_shell_param.t
-        (** Forces the model to call the shell tool when a tool call is required. *)
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** @canonical Openai_api.Beta_token_counts_body *)
-module Beta_token_counts_body : sig
-  type t = {
-    model : string option option;
-        (** Model ID used to generate the response, like [gpt-4o] or [o3]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with model = Some None }]. *)
-    access_programs :
-      Schemas_responses_2.Beta_token_count_access_programs_param.t option;
-        (** Access-program settings to use when counting input tokens. *)
-    input : Schemas_responses_4.Beta_token_counts_body_input.t option option;
-        (** Text, image, or file inputs to the model, used to generate a response
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with input = Some None }]. *)
-    previous_response_id : string option option;
-        (** The unique ID of the previous response to the model. Use this to create multi-turn conversations. Learn more about {{:https://developers.openai.com/api/docs/guides/conversation-state} conversation state}. Cannot be used in conjunction with [conversation].
-
-Example: [resp_123].
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with previous_response_id = Some None }]. *)
-    tools : Schemas_responses_4.Beta_tool.t list option option;
-        (** An array of tools the model may call while generating a response. You can specify which tool to use by setting the [tool_choice] parameter.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with tools = Some None }]. *)
-    text : Schemas_responses_4.Beta_response_text_param.t option option;
-        (** Configuration options for a text response from the model. Can be plain text or structured JSON data. Learn more:
-
-{ul
-{- {{:https://developers.openai.com/api/docs/guides/text} Text inputs and outputs}}
-{- {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs}}}
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with text = Some None }]. *)
-    reasoning : Schemas_responses_4.Beta_reasoning.t option option;
-        (** {b gpt-5 and o-series models only} Configuration options for {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning models}.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning = Some None }]. *)
-    truncation : Schemas_responses_4.Beta_truncation_enum.t option;
-        (** The truncation strategy to use for the model response.
-
-{ul
-{- [auto]: If the input to this Response exceeds the model's context window size, the model will truncate the response to fit the context window by dropping items from the beginning of the conversation. On some models, trimming can begin earlier because the API subtracts the model's maximum output allowance from its input limit before counting tokens.}
-{- [disabled] (default): If the input size will exceed the context window size for a model, the request will fail with a 400 error.}}
-
-{b Deprecated.} *)
-    instructions : string option option;
-        (** A system (or developer) message inserted into the model's context. When used along with [previous_response_id], the instructions from a previous response will not be carried over to the next response. This makes it simple to swap out system (or developer) messages in new responses.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with instructions = Some None }]. *)
-    personality : string option;
-        (** A model-owned style preset to apply to this request. Omit this parameter to use the model's default style. Supported values may expand over time. Values must be at most 64 characters. *)
-    conversation : Schemas_responses_4.Beta_conversation_param.t option option;
-        (** The conversation that this response belongs to. Items from this conversation are prepended to [input_items] for this response request. Input items and output items from this response are automatically added to this conversation after this response completes.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with conversation = Some None }]. *)
-    tool_choice : Beta_tool_choice_param.t option option;
-        (** Controls which tool the model should use, if any.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with tool_choice = Some None }]. *)
-    parallel_tool_calls : bool option option;
-        (** Whether to allow the model to run tool calls in parallel.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with parallel_tool_calls = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?model:string ->
-    ?access_programs:
-      Schemas_responses_2.Beta_token_count_access_programs_param.t ->
-    ?input:Schemas_responses_4.Beta_token_counts_body_input.t ->
-    ?previous_response_id:string ->
-    ?tools:Schemas_responses_4.Beta_tool.t list ->
-    ?text:Schemas_responses_4.Beta_response_text_param.t ->
-    ?reasoning:Schemas_responses_4.Beta_reasoning.t ->
-    ?truncation:Schemas_responses_4.Beta_truncation_enum.t ->
-    ?instructions:string ->
-    ?personality:string ->
-    ?conversation:Schemas_responses_4.Beta_conversation_param.t ->
-    ?tool_choice:Beta_tool_choice_param.t ->
-    ?parallel_tool_calls:bool ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Model ID used to generate the response, like [gpt-6.2-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models.
-
-@canonical Openai_api.Beta_model_ids_compaction *)
-module Beta_model_ids_compaction : sig
-  type t =
-    | String of string
-    | Model_ids_responses_2 of Schemas_responses.Model_ids_responses_2.t
-    | Responses_only_model of
-        Schemas_responses.Model_ids_responses_responses_only_model.t
-        (** ResponsesOnlyModel *)
-    | String_2 of string
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Type of the [context_compression] member of {!Openai_api.Beta_image_options_param.t}.
-
-@canonical Openai_api.Beta_image_context_compression *)
-module Beta_image_context_compression : sig
-  type t =
-    | Auto
-    | Enabled
-    | Disabled
+    | Lark
+    | Regex
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -343,596 +21,30 @@ module Beta_image_context_compression : sig
   (** JSON codec. *)
 end
 
-(** Request level image options.
+(** A grammar defined by the user.
 
-@canonical Openai_api.Beta_image_options_param *)
-module Beta_image_options_param : sig
+@canonical Openai_api.Beta_custom_grammar_format_param *)
+module Beta_custom_grammar_format_param : sig
   type t = {
-    context_compression : Beta_image_context_compression.t option;
-        (** Controls image context compression. The default, [auto], depends on the model, transport, and input. WebSocket and HTTP requests can represent the same tool images differently, reducing prompt cache reuse. When replaying history with the same model, pass the [enabled] or [disabled] value from the earlier response's [image.context_compression] field, if present. Models that don't support compression reject [enabled]. *)
+    syntax : Beta_grammar_syntax1.t;
+        (** The syntax of the grammar definition. One of [lark] or [regex]. *)
+    definition : string;  (** The grammar definition. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : ?context_compression:Beta_image_context_compression.t -> unit -> t
+  val make : syntax:Beta_grammar_syntax1.t -> definition:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [prompt_cache_retention] member of {!Openai_api.Beta_compact_response_method_public_body.t}.
+(** The input format for the custom tool. Default is unconstrained text.
 
-@canonical Openai_api.Beta_prompt_cache_retention_enum *)
-module Beta_prompt_cache_retention_enum : sig
-  type t =
-    | In_memory
-    | M24h
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Type of the [mode] member of {!Openai_api.Beta_prompt_cache_options_param.t}.
-
-@canonical Openai_api.Beta_prompt_cache_mode_enum *)
-module Beta_prompt_cache_mode_enum : sig
-  type t =
-    | Implicit
-    | Explicit
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Options for prompt caching. Supported for [gpt-5.6] and later models. By default, OpenAI automatically chooses one implicit cache breakpoint. You can add explicit breakpoints to content blocks with [prompt_cache_breakpoint]. Each request can write up to four breakpoints. For cache matching, OpenAI considers up to the latest 80 breakpoints in the conversation, without a content-block lookback limit. Set [mode] to [explicit] to disable the implicit breakpoint. The [ttl] defaults to [30m]. Supported lifetimes depend on the API. See the {{:https://developers.openai.com/api/docs/guides/prompt-caching} prompt caching guide} for current details.
-
-@canonical Openai_api.Beta_prompt_cache_options_param *)
-module Beta_prompt_cache_options_param : sig
-  type t = {
-    ttl : string option;
-        (** The minimum lifetime applied to every implicit and explicit cache breakpoint written by the request. Defaults to [30m], which is currently the only supported value. The backend may retain cache entries for longer. *)
-    mode : Beta_prompt_cache_mode_enum.t option;
-        (** Controls whether OpenAI automatically creates an implicit cache breakpoint. Defaults to [implicit]. With [implicit], OpenAI creates one implicit breakpoint and writes up to the latest three explicit breakpoints in the request. With [explicit], OpenAI does not create an implicit breakpoint and writes up to the latest four explicit breakpoints. If there are no explicit breakpoints, the request does not use prompt caching. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : ?ttl:string -> ?mode:Beta_prompt_cache_mode_enum.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [service_tier] member of {!Openai_api.Beta_compact_response_method_public_body.t}.
-
-@canonical Openai_api.Beta_service_tier_enum *)
-module Beta_service_tier_enum : sig
-  type t =
-    | Auto
-    | Default
-    | Fast
-    | Flex
-    | Priority
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** @canonical Openai_api.Beta_compact_response_method_public_body *)
-module Beta_compact_response_method_public_body : sig
-  type t = {
-    model : Beta_model_ids_compaction.t option;
-        (** Model ID used to generate the response, like [gpt-6.2-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models. *)
-    input : Schemas_responses_4.Beta_token_counts_body_input.t option option;
-        (** Text, image, or file inputs to the model, used to generate a response
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with input = Some None }]. *)
-    previous_response_id : string option option;
-        (** The unique ID of the previous response to the model. Use this to create multi-turn conversations. Learn more about {{:https://developers.openai.com/api/docs/guides/conversation-state} conversation state}. Cannot be used in conjunction with [conversation].
-
-Example: [resp_123].
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with previous_response_id = Some None }]. *)
-    instructions : string option option;
-        (** A system (or developer) message inserted into the model's context. When used along with [previous_response_id], the instructions from a previous response will not be carried over to the next response. This makes it simple to swap out system (or developer) messages in new responses.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with instructions = Some None }].
-
-{b Deprecated.} *)
-    safety_identifier : string option option;
-        (** A stable identifier used for safety monitoring and abuse detection.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with safety_identifier = Some None }]. *)
-    image : Beta_image_options_param.t option;
-        (** Request level image options. *)
-    prompt_cache_key : string option option;
-        (** A key to use when reading from or writing to the prompt cache.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_key = Some None }]. *)
-    prompt_cache_retention : Beta_prompt_cache_retention_enum.t option option;
-        (** How long to retain a prompt cache entry created by this request.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_retention = Some None }].
-
-{b Deprecated.} *)
-    prompt_cache_options : Beta_prompt_cache_options_param.t option option;
-        (** Options for prompt caching. Supported for [gpt-5.6] and later models. By default, OpenAI automatically chooses one implicit cache breakpoint. You can add explicit breakpoints to content blocks with [prompt_cache_breakpoint]. Each request can write up to four breakpoints. For cache matching, OpenAI considers up to the latest 80 breakpoints in the conversation, without a content-block lookback limit. Set [mode] to [explicit] to disable the implicit breakpoint. The [ttl] defaults to [30m]. Supported lifetimes depend on the API. See the {{:https://developers.openai.com/api/docs/guides/prompt-caching} prompt caching guide} for current details.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_options = Some None }]. *)
-    service_tier : Beta_service_tier_enum.t option option;
-        (** Specifies the processing type used for serving the request.   - If set to 'auto', then the request will be processed with the service tier configured in the Project settings. Unless otherwise configured, the Project will use 'default'.   - If set to 'default', then the request will be processed with the standard pricing and performance for the selected model.   - If set to '{{:https://developers.openai.com/api/docs/guides/flex-processing} flex}', then the request will be processed with the Flex Processing service tier.   - To opt-in to {{:https://developers.openai.com/api/docs/guides/fast-mode} Fast mode} at the request level, include the [service_tier=fast] or [service_tier=priority] parameter for Responses or Chat Completions. For models with a dedicated Fast tier, either value resolves to [service_tier=fast]; for other models, either value resolves to [service_tier=priority].   - When not set, the default behavior is 'auto'. When the [service_tier] parameter is set, the response body will include the [service_tier] value based on the processing mode actually used to serve the request. This response value may be different from the value set in the parameter.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with service_tier = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?model:Beta_model_ids_compaction.t ->
-    ?input:Schemas_responses_4.Beta_token_counts_body_input.t ->
-    ?previous_response_id:string ->
-    ?instructions:string ->
-    ?safety_identifier:string ->
-    ?image:Beta_image_options_param.t ->
-    ?prompt_cache_key:string ->
-    ?prompt_cache_retention:Beta_prompt_cache_retention_enum.t ->
-    ?prompt_cache_options:Beta_prompt_cache_options_param.t ->
-    ?service_tier:Beta_service_tier_enum.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A message input to the model with a role indicating instruction following hierarchy. Instructions given with the [developer] or [system] role take precedence over instructions given with the [user] role.
-
-@canonical Openai_api.Beta_input_message_resource *)
-module Beta_input_message_resource : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the message input. Always set to [message].
-
-Always ["message"]: [make] sets it. *)
-    role : Schemas_a79e7e74.Input_message_role.t;
-        (** The role of the message input. One of [user], [system], or [developer]. *)
-    status : Schemas_a79e7e74.Input_message_status.t option;
-        (** The status of item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-    content : Schemas_responses_2.Beta_input_content.t list;
-        (** A list of one or many input items to the model, containing different content types. *)
-    id : string;  (** The unique ID of the message input. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    role:Schemas_a79e7e74.Input_message_role.t ->
-    ?status:Schemas_a79e7e74.Input_message_status.t ->
-    content:Schemas_responses_2.Beta_input_content.t list ->
-    id:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [status] member of {!Openai_api.Beta_computer_tool_call_output_resource.t}.
-
-@canonical Openai_api.Beta_computer_call_output_status *)
-module Beta_computer_call_output_status : sig
-  type t =
-    | Completed
-    | Incomplete
-    | Failed
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** The output of a computer tool call.
-
-@canonical Openai_api.Beta_computer_tool_call_output_resource *)
-module Beta_computer_tool_call_output_resource : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the computer tool call output. Always [computer_call_output].
-
-Always ["computer_call_output"]: [make] sets it. *)
-    id : string;  (** The ID of the computer tool call output. *)
-    call_id : string;
-        (** The ID of the computer tool call that produced the output. *)
-    acknowledged_safety_checks :
-      Schemas_responses_3.Beta_computer_call_safety_check_param.t list option;
-        (** The safety checks reported by the API that have been acknowledged by the developer. *)
-    output : Schemas_responses_3.Beta_computer_screenshot_image.t;
-        (** A computer screenshot image used with the computer use tool. *)
-    status : Beta_computer_call_output_status.t;
-        (** The status of the message input. One of [in_progress], [completed], or [incomplete]. Populated when input items are returned via API. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?acknowledged_safety_checks:
-      Schemas_responses_3.Beta_computer_call_safety_check_param.t list ->
-    output:Schemas_responses_3.Beta_computer_screenshot_image.t ->
-    status:Beta_computer_call_output_status.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [status] member of {!Openai_api.Beta_function_tool_call_resource.t}.
-
-@canonical Openai_api.Beta_function_call_status *)
-module Beta_function_call_status : sig
-  type t =
-    | In_progress
-    | Completed
-    | Incomplete
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** A tool call to run a function. See the {{:https://developers.openai.com/api/docs/guides/function-calling} function calling guide} for more information.
-
-@canonical Openai_api.Beta_function_tool_call_resource *)
-module Beta_function_tool_call_resource : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the function tool call. *)
-    type_ : string;
-        (** The type of the function tool call. Always [function_call].
-
-Always ["function_call"]: [make] sets it. *)
-    call_id : string;
-        (** The unique ID of the function tool call generated by the model. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    namespace : string option;  (** The namespace of the function to run. *)
-    name : string;  (** The name of the function to run. *)
-    arguments : string;
-        (** A JSON string of the arguments to pass to the function. *)
-    status : Beta_function_call_status.t;
-        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-    async : bool option;
-        (** Whether the function tool call runs asynchronously. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    ?namespace:string ->
-    name:string ->
-    arguments:string ->
-    status:Beta_function_call_status.t ->
-    ?async:bool ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The output from the function call generated by your code. Can be a string or an list of output content.
-
-@canonical Openai_api.Beta_function_tool_call_output_output *)
-module Beta_function_tool_call_output_output : sig
-  type t =
-    | String_output of string
-        (** A string of the output of the function call. *)
-    | Output_content_list of
-        Schemas_responses_4.Beta_function_and_custom_tool_call_output.t list
-        (** Text, image, or file output of the function call. *)
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Type of the [status] member of {!Openai_api.Beta_function_tool_call_output_resource.t}.
-
-@canonical Openai_api.Beta_function_call_output_status_enum *)
-module Beta_function_call_output_status_enum : sig
-  type t =
-    | In_progress
-    | Completed
-    | Incomplete
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** The output of a function tool call.
-
-@canonical Openai_api.Beta_function_tool_call_output_resource *)
-module Beta_function_tool_call_output_resource : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the function call tool output. *)
-    type_ : string;
-        (** The type of the function tool call output. Always [function_call_output].
-
-Always ["function_call_output"]: [make] sets it. *)
-    call_id : string option;
-        (** The unique ID of the function tool call generated by the model. *)
-    name : string option;  (** The name of the tool that produced the output. *)
-    namespace : string option;
-        (** The namespace of the tool that produced the output. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller_param.t option;
-        (** The execution context that produced this tool call. *)
-    output : Beta_function_tool_call_output_output.t;
-        (** The output from the function call generated by your code. Can be a string or an list of output content. *)
-    status : Beta_function_call_output_status_enum.t;
-        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    ?call_id:string ->
-    ?name:string ->
-    ?namespace:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller_param.t ->
-    output:Beta_function_tool_call_output_output.t ->
-    status:Beta_function_call_output_status_enum.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A text input to the model.
-
-@canonical Openai_api.Beta_input_text_content_2 *)
-module Beta_input_text_content_2 : sig
-  type t = {
-    text : string;  (** The text input to the model. *)
-    prompt_cache_breakpoint :
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    text:string ->
-    ?prompt_cache_breakpoint:
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A text content.
-
-@canonical Openai_api.Beta_text_content *)
-module Beta_text_content : sig
-  type t = { text : string }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : text:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A summary text from the model.
-
-@canonical Openai_api.Beta_summary_text_content_2 *)
-module Beta_summary_text_content_2 : sig
-  type t = {
-    text : string;
-        (** A summary of the reasoning output from the model so far. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : text:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Reasoning text from the model.
-
-@canonical Openai_api.Beta_reasoning_text_content_2 *)
-module Beta_reasoning_text_content_2 : sig
-  type t = { text : string  (** The reasoning text from the model. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : text:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}.
-
-@canonical Openai_api.Beta_input_image_content_2 *)
-module Beta_input_image_content_2 : sig
-  type t = {
-    image_url : string option;
-        (** The URL of the image to be sent to the model. A fully qualified URL or base64 encoded image in a data URL. *)
-    file_id : string option;  (** The ID of the file to be sent to the model. *)
-    detail : Schemas_responses_2.Beta_image_detail.t;
-        (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
-    prompt_cache_breakpoint :
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?image_url:string ->
-    ?file_id:string ->
-    detail:Schemas_responses_2.Beta_image_detail.t ->
-    ?prompt_cache_breakpoint:
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A screenshot of a computer.
-
-@canonical Openai_api.Beta_computer_screenshot_content *)
-module Beta_computer_screenshot_content : sig
-  type t = {
-    image_url : string option;  (** The URL of the screenshot image. *)
-    file_id : string option;
-        (** The identifier of an uploaded file that contains the screenshot. *)
-    detail : Schemas_responses_2.Beta_image_detail.t;
-        (** The detail level of the screenshot image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
-    prompt_cache_breakpoint :
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?image_url:string ->
-    ?file_id:string ->
-    detail:Schemas_responses_2.Beta_image_detail.t ->
-    ?prompt_cache_breakpoint:
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A file input to the model.
-
-@canonical Openai_api.Beta_input_file_content_2 *)
-module Beta_input_file_content_2 : sig
-  type t = {
-    file_id : string option;  (** The ID of the file to be sent to the model. *)
-    filename : string option;
-        (** The name of the file to be sent to the model. *)
-    file_data : string option;
-        (** The content of the file to be sent to the model. *)
-    prompt_cache_breakpoint :
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-    file_url : string option;
-        (** The URL of the file to be sent to the model. *)
-    detail : Schemas_responses_2.Beta_file_input_detail.t option;
-        (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?file_id:string ->
-    ?filename:string ->
-    ?file_data:string ->
-    ?prompt_cache_breakpoint:
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t ->
-    ?file_url:string ->
-    ?detail:Schemas_responses_2.Beta_file_input_detail.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Opaque encrypted content that Responses API decrypts inside trusted model execution.
-
-@canonical Openai_api.Beta_encrypted_content *)
-module Beta_encrypted_content : sig
-  type t = { encrypted_content : string  (** Opaque encrypted content. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : encrypted_content:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A content part that makes up an input or output item.
-
-@canonical Openai_api.Beta_message_content_item *)
-module Beta_message_content_item : sig
+@canonical Openai_api.Beta_custom_tool_param_format *)
+module Beta_custom_tool_param_format : sig
   type case =
-    | Input_text of Beta_input_text_content_2.t
-    | Output_text of Schemas_responses_3.Beta_output_text_content.t
-    | Text of Beta_text_content.t
-    | Summary_text of Beta_summary_text_content_2.t
-    | Reasoning_text of Beta_reasoning_text_content_2.t
-    | Refusal of Schemas_responses_3.Beta_refusal_content.t
-    | Input_image of Beta_input_image_content_2.t
-    | Computer_screenshot of Beta_computer_screenshot_content.t
-    | Input_file of Beta_input_file_content_2.t
-    | Encrypted_content of Beta_encrypted_content.t
+    | Text
+    | Grammar of Beta_custom_grammar_format_param.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
             object's members other than the common ones, [type] included. *)
@@ -946,49 +58,258 @@ module Beta_message_content_item : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** An alternative of {!Openai_api.Beta_item_resource.t}.
+(** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools}
 
-@canonical Openai_api.Beta_agent_message *)
-module Beta_agent_message : sig
+@canonical Openai_api.Beta_custom_tool_param *)
+module Beta_custom_tool_param : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
     type_ : string;
-        (** The type of the item. Always [agent_message].
+        (** The type of the custom tool. Always [custom].
 
-Always ["agent_message"]: [make] sets it. *)
-    id : string;  (** The unique ID of the agent message. *)
-    author : string;  (** The sending agent identity. *)
-    recipient : string;  (** The destination agent identity. *)
-    content : Beta_message_content_item.t list;
-        (** Encrypted content sent between agents. *)
+Always ["custom"]: [make] sets it. *)
+    name : string;
+        (** The name of the custom tool, used to identify it in tool calls. *)
+    async : bool option;
+        (** Whether the tool response can be returned asynchronously versus immediately returned on next response creation. *)
+    description : string option;
+        (** Optional description of the custom tool, used to provide more context. *)
+    format : Beta_custom_tool_param_format.t option;
+        (** The input format for the custom tool. Default is unconstrained text. *)
+    defer_loading : bool option;
+        (** Whether this tool should be deferred and discovered via tool search. *)
+    allowed_callers :
+      Schemas_responses_4.Beta_callable_tool_allowed_caller.t list option option;
+        (** The tool invocation context(s).
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    author:string ->
-    recipient:string ->
-    content:Beta_message_content_item.t list ->
+    name:string ->
+    ?async:bool ->
+    ?description:string ->
+    ?format:Beta_custom_tool_param_format.t ->
+    ?defer_loading:bool ->
+    ?allowed_callers:
+      Schemas_responses_4.Beta_callable_tool_allowed_caller.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [action] member of {!Openai_api.Beta_multi_agent_call.t}.
+(** Members specific to [type = "function"] in {!Openai_api.Beta_tool_search_output_namespace_tool_param_tools_item.t}.
 
-@canonical Openai_api.Beta_multi_agent_action *)
-module Beta_multi_agent_action : sig
+@canonical Openai_api.Beta_tool_search_output_function_tool_param *)
+module Beta_tool_search_output_function_tool_param : sig
+  type t = {
+    name : string;  (** The name of the loaded function tool. *)
+    description : string option option;
+        (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with description = Some None }]. *)
+    parameters : Schemas_responses_4.Beta_empty_model_param.t option option;
+        (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with parameters = Some None }]. *)
+    strict : bool option option;
+        (** Whether to enforce strict parameter validation. If omitted, Responses attempts to use strict validation when the schema is compatible, and falls back to non-strict validation otherwise.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with strict = Some None }]. *)
+    output_schema : Jsont.json Openapi_runtime.String_map.t option option;
+        (** A JSON Schema describing the JSON value encoded in string outputs for this function tool. This does not describe content-array outputs.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with output_schema = Some None }]. *)
+    defer_loading : bool option;
+        (** Whether this function should be deferred and discovered via tool search. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    name:string ->
+    ?description:string ->
+    ?parameters:Schemas_responses_4.Beta_empty_model_param.t ->
+    ?strict:bool ->
+    ?output_schema:Jsont.json Openapi_runtime.String_map.t ->
+    ?defer_loading:bool ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools}
+
+@canonical Openai_api.Beta_custom_tool_param_2 *)
+module Beta_custom_tool_param_2 : sig
+  type t = {
+    name : string;
+        (** The name of the custom tool, used to identify it in tool calls. *)
+    description : string option;
+        (** Optional description of the custom tool, used to provide more context. *)
+    format : Beta_custom_tool_param_format.t option;
+        (** The input format for the custom tool. Default is unconstrained text. *)
+    defer_loading : bool option;
+        (** Whether this tool should be deferred and discovered via tool search. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    name:string ->
+    ?description:string ->
+    ?format:Beta_custom_tool_param_format.t ->
+    ?defer_loading:bool ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A function or custom tool loaded into a namespace by tool search.
+
+@canonical Openai_api.Beta_tool_search_output_namespace_tool_param_tools_item *)
+module Beta_tool_search_output_namespace_tool_param_tools_item : sig
+  type case =
+    | Function of Beta_tool_search_output_function_tool_param.t
+    | Custom of Beta_custom_tool_param_2.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = {
+    async : bool option;
+        (** Whether the tool response can be returned asynchronously versus immediately returned on next response creation. *)
+    allowed_callers :
+      Schemas_responses_4.Beta_callable_tool_allowed_caller.t list option option;
+        (** The tool invocation context(s).
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
+    type_ : case;  (** The member [type] selects the case. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?async:bool ->
+    ?allowed_callers:
+      Schemas_responses_4.Beta_callable_tool_allowed_caller.t list ->
+    type_:case ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Groups function/custom tools under a shared namespace.
+
+@canonical Openai_api.Beta_tool_search_output_namespace_tool_param *)
+module Beta_tool_search_output_namespace_tool_param : sig
+  type t = {
+    type_ : string;
+        (** The type of the tool. Always [namespace].
+
+Always ["namespace"]: [make] sets it. *)
+    name : string;
+        (** The namespace name used in tool calls (for example, [crm]). *)
+    description : string;
+        (** A description of the namespace shown to the model. *)
+    tools : Beta_tool_search_output_namespace_tool_param_tools_item.t list;
+        (** The function/custom tools loaded inside this namespace. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    name:string ->
+    description:string ->
+    tools:Beta_tool_search_output_namespace_tool_param_tools_item.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Hosted or BYOT tool search configuration for deferred tools.
+
+@canonical Openai_api.Beta_tool_search_tool_param *)
+module Beta_tool_search_tool_param : sig
+  type t = {
+    type_ : string;
+        (** The type of the tool. Always [tool_search].
+
+Always ["tool_search"]: [make] sets it. *)
+    execution : Schemas_responses_4.Beta_tool_search_execution_type.t option;
+        (** Whether tool search is executed by the server or by the client. *)
+    description : string option option;
+        (** Description shown to the model for a client-executed tool search tool.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with description = Some None }]. *)
+    parameters : Schemas_responses_4.Beta_empty_model_param.t option option;
+        (** Parameter schema for a client-executed tool search tool.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with parameters = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?execution:Schemas_responses_4.Beta_tool_search_execution_type.t ->
+    ?description:string ->
+    ?parameters:Schemas_responses_4.Beta_empty_model_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [user_location] member of {!Openai_api.Beta_web_search_preview_tool.t}.
+
+@canonical Openai_api.Beta_approximate_location *)
+module Beta_approximate_location : sig
+  type t = {
+    type_ : string;
+        (** The type of location approximation. Always [approximate].
+
+Always ["approximate"]: [make] sets it. *)
+    country : string option option;
+        (** The two-letter {{:https://en.wikipedia.org/wiki/ISO_3166-1} ISO country code} of the user, e.g. [US].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with country = Some None }]. *)
+    region : string option option;
+        (** Free text input for the region of the user, e.g. [California].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with region = Some None }]. *)
+    city : string option option;
+        (** Free text input for the city of the user, e.g. [San Francisco].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with city = Some None }]. *)
+    timezone : string option option;
+        (** The {{:https://timeapi.io/documentation/iana-timezones} IANA timezone} of the user, e.g. [America/Los_Angeles].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with timezone = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?country:string ->
+    ?region:string ->
+    ?city:string ->
+    ?timezone:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [search_context_size] member of {!Openai_api.Beta_web_search_preview_tool.t}.
+
+@canonical Openai_api.Beta_search_context_size *)
+module Beta_search_context_size : sig
   type t =
-    | Spawn_agent
-    | Interrupt_agent
-    | List_agents
-    | Send_message
-    | Followup_task
-    | Wait_agent
+    | Low
+    | Medium
+    | High
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -1001,191 +322,393 @@ module Beta_multi_agent_action : sig
   (** JSON codec. *)
 end
 
-(** An alternative of {!Openai_api.Beta_item_resource.t}.
+(** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}.
 
-@canonical Openai_api.Beta_multi_agent_call *)
-module Beta_multi_agent_call : sig
+@canonical Openai_api.Beta_web_search_preview_tool *)
+module Beta_web_search_preview_tool : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the multi-agent call. Always [multi_agent_call].
+    type_ : Schemas_c650895d.Web_search_preview_tool_type.t;
+        (** The type of the web search tool. One of [web_search_preview] or [web_search_preview_2025_03_11].
 
-Always ["multi_agent_call"]: [make] sets it. *)
-    id : string;  (** The unique ID of the multi-agent call item. *)
-    call_id : string;  (** The unique ID linking this call to its output. *)
-    action : Beta_multi_agent_action.t;
-        (** The multi-agent action to execute. *)
-    arguments : string;
-        (** The JSON string of arguments generated for the action. *)
+Default: ["web_search_preview"]. *)
+    user_location : Beta_approximate_location.t option option;
+        (** The approximate location of the user. If omitted or null, defaults to the United States. To avoid this fallback, pass [{"type": "approximate"}] without location fields. To localize results, provide the relevant location fields.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with user_location = Some None }]. *)
+    search_context_size : Beta_search_context_size.t option;
+        (** High level guidance for the amount of context window space to use for the search. One of [low], [medium], or [high]. [medium] is the default. *)
+    search_content_types :
+      Schemas_responses_4.Beta_search_content_type.t list option;
+        (** Response only. Omit this field when using [web_search_preview] or [web_search_preview_2025_03_11]. To choose which content types to search, use [web_search]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    action:Beta_multi_agent_action.t ->
-    arguments:string ->
+    ?type_:Schemas_c650895d.Web_search_preview_tool_type.t ->
+    ?user_location:Beta_approximate_location.t ->
+    ?search_context_size:Beta_search_context_size.t ->
+    ?search_content_types:Schemas_responses_4.Beta_search_content_type.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** A text output from the model.
+(** Allows the assistant to create, delete, or update files using unified diffs.
 
-@canonical Openai_api.Beta_output_text_content_2 *)
-module Beta_output_text_content_2 : sig
+@canonical Openai_api.Beta_apply_patch_tool_param *)
+module Beta_apply_patch_tool_param : sig
   type t = {
     type_ : string;
-        (** The type of the output text. Always [output_text].
+        (** The type of the tool. Always [apply_patch].
 
-Always ["output_text"]: [make] sets it. *)
-    text : string;  (** The text output from the model. *)
-    annotations : Schemas_responses_3.Beta_annotation.t list;
-        (** The annotations of the text output. *)
-    logprobs : Schemas_responses_3.Beta_log_prob.t list;
+Always ["apply_patch"]: [make] sets it. *)
+    allowed_callers :
+      Schemas_responses_4.Beta_callable_tool_allowed_caller.t list option option;
+        (** The tool invocation context(s).
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    text:string ->
-    annotations:Schemas_responses_3.Beta_annotation.t list ->
-    logprobs:Schemas_responses_3.Beta_log_prob.t list ->
+    ?allowed_callers:
+      Schemas_responses_4.Beta_callable_tool_allowed_caller.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** An alternative of {!Openai_api.Beta_item_resource.t}.
+(** A tool definition returned by a tool search output.
 
-@canonical Openai_api.Beta_multi_agent_call_output *)
-module Beta_multi_agent_call_output : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the multi-agent result. Always [multi_agent_call_output].
-
-Always ["multi_agent_call_output"]: [make] sets it. *)
-    id : string;  (** The unique ID of the multi-agent call output item. *)
-    call_id : string;  (** The unique ID of the multi-agent call. *)
-    action : Beta_multi_agent_action.t;
-        (** The multi-agent action that produced this result. *)
-    output : Beta_output_text_content_2.t list;
-        (** Text output returned by the multi-agent action. *)
-  }
+@canonical Openai_api.Beta_tool_search_output_tool *)
+module Beta_tool_search_output_tool : sig
+  type t =
+    | Beta_function_tool of Schemas_responses_4.Beta_function_tool.t
+        (** Defines a function in your own code the model can choose to call. Learn more about {{:https://developers.openai.com/api/docs/guides/function-calling} function calling}. *)
+    | Beta_file_search_tool of Schemas_responses_4.Beta_file_search_tool.t
+        (** A tool that searches for relevant content from uploaded files. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search tool}. *)
+    | Beta_computer_tool of Schemas_responses_4.Beta_computer_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Beta_computer_use_preview_tool of
+        Schemas_responses_4.Beta_computer_use_preview_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Beta_web_search_tool of Schemas_responses_4.Beta_web_search_tool.t
+        (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Beta_mcp_tool of Schemas_responses_4.Beta_mcp_tool.t
+        (** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}. *)
+    | Beta_code_interpreter_tool of
+        Schemas_responses_4.Beta_code_interpreter_tool.t
+        (** A tool that runs Python code to help generate a response to a prompt. *)
+    | Beta_programmatic_tool_calling_param of
+        Schemas_responses_4.Beta_programmatic_tool_calling_param.t
+    | Beta_image_gen_tool of Schemas_responses_4.Beta_image_gen_tool.t
+        (** A tool that generates images using the GPT image models. *)
+    | Beta_function_shell_tool_param of
+        Schemas_responses_4.Beta_function_shell_tool_param.t
+        (** A tool that allows the model to execute shell commands. *)
+    | Beta_custom_tool_param of Beta_custom_tool_param.t
+        (** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools} *)
+    | Beta_tool_search_output_namespace_tool_param of
+        Beta_tool_search_output_namespace_tool_param.t
+        (** Groups function/custom tools under a shared namespace. *)
+    | Beta_tool_search_tool_param of Beta_tool_search_tool_param.t
+        (** Hosted or BYOT tool search configuration for deferred tools. *)
+    | Beta_web_search_preview_tool of Beta_web_search_preview_tool.t
+        (** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Beta_apply_patch_tool_param of Beta_apply_patch_tool_param.t
+        (** Allows the assistant to create, delete, or update files using unified diffs. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    action:Beta_multi_agent_action.t ->
-    output:Beta_output_text_content_2.t list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
 end
 
-(** An alternative of {!Openai_api.Beta_item_resource.t}.
+(** An alternative of {!Openai_api.Beta_token_counts_body_input_2_item.t}.
 
-@canonical Openai_api.Beta_tool_search_call *)
-module Beta_tool_search_call : sig
+@canonical Openai_api.Beta_tool_search_output_item_param *)
+module Beta_tool_search_output_item_param : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
+    agent : Schemas_responses_4.Beta_agent_tag_param.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    id : string option option;
+        (** The unique ID of this tool search output.
+
+Example: [tso_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    call_id : string option option;
+        (** The unique ID of the tool search call generated by the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with call_id = Some None }]. *)
     type_ : string;
-        (** The type of the item. Always [tool_search_call].
-
-Always ["tool_search_call"]: [make] sets it. *)
-    id : string;  (** The unique ID of the tool search call item. *)
-    call_id : string option;
-        (** The unique ID of the tool search call generated by the model. *)
-    execution : Schemas_responses_3.Beta_tool_search_execution_type.t;
-        (** Whether tool search was executed by the server or by the client. *)
-    arguments : Jsont.json;  (** Arguments used for the tool search call. *)
-    status : Beta_function_call_status.t;
-        (** The status of the tool search call item that was recorded. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    ?call_id:string ->
-    execution:Schemas_responses_3.Beta_tool_search_execution_type.t ->
-    arguments:Jsont.json ->
-    status:Beta_function_call_status.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An alternative of {!Openai_api.Beta_item_resource.t}.
-
-@canonical Openai_api.Beta_tool_search_output *)
-module Beta_tool_search_output : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the item. Always [tool_search_output].
+        (** The item type. Always [tool_search_output].
 
 Always ["tool_search_output"]: [make] sets it. *)
-    id : string;  (** The unique ID of the tool search output item. *)
-    call_id : string option;
-        (** The unique ID of the tool search call generated by the model. *)
-    execution : Schemas_responses_3.Beta_tool_search_execution_type.t;
+    execution : Schemas_responses_4.Beta_tool_search_execution_type.t option;
         (** Whether tool search was executed by the server or by the client. *)
-    tools : Schemas_responses_4.Beta_tool.t list;
-        (** The loaded tool definitions returned by tool search. *)
-    status : Beta_function_call_output_status_enum.t;
-        (** The status of the tool search output item that was recorded. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
+    tools : Beta_tool_search_output_tool.t list;
+        (** The loaded tool definitions returned by the tool search output. *)
+    status : Schemas_responses_4.Beta_function_call_item_status.t option option;
+        (** The status of the tool search output.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
+    ?agent:Schemas_responses_4.Beta_agent_tag_param.t ->
+    ?id:string ->
     ?call_id:string ->
-    execution:Schemas_responses_3.Beta_tool_search_execution_type.t ->
-    tools:Schemas_responses_4.Beta_tool.t list ->
-    status:Beta_function_call_output_status_enum.t ->
-    ?created_by:string ->
+    ?execution:Schemas_responses_4.Beta_tool_search_execution_type.t ->
+    tools:Beta_tool_search_output_tool.t list ->
+    ?status:Schemas_responses_4.Beta_function_call_item_status.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [role] member of {!Openai_api.Beta_additional_tools.t}.
+(** Members specific to [type = "function"] in {!Openai_api.Beta_namespace_tool_param_tools_item.t}.
 
-@canonical Openai_api.Beta_message_role *)
-module Beta_message_role : sig
+@canonical Openai_api.Beta_function_tool_param *)
+module Beta_function_tool_param : sig
+  type t = {
+    name : string;
+    description : string option option;
+        (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with description = Some None }]. *)
+    parameters : Schemas_responses_4.Beta_empty_model_param.t option option;
+        (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with parameters = Some None }]. *)
+    strict : bool option option;
+        (** Whether to enforce strict parameter validation. If omitted, Responses attempts to use strict validation when the schema is compatible, and falls back to non-strict validation otherwise.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with strict = Some None }]. *)
+    output_schema : Jsont.json Openapi_runtime.String_map.t option option;
+        (** A JSON Schema describing the JSON value encoded in string outputs for this function tool. This does not describe content-array outputs.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with output_schema = Some None }]. *)
+    defer_loading : bool option;
+        (** Whether this function should be deferred and discovered via tool search. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    name:string ->
+    ?description:string ->
+    ?parameters:Schemas_responses_4.Beta_empty_model_param.t ->
+    ?strict:bool ->
+    ?output_schema:Jsont.json Openapi_runtime.String_map.t ->
+    ?defer_loading:bool ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A function or custom tool that belongs to a namespace.
+
+@canonical Openai_api.Beta_namespace_tool_param_tools_item *)
+module Beta_namespace_tool_param_tools_item : sig
+  type case =
+    | Function of Beta_function_tool_param.t
+    | Custom of Beta_custom_tool_param_2.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = {
+    async : bool option;
+        (** Whether the tool response can be returned asynchronously versus immediately returned on next response creation. *)
+    allowed_callers :
+      Schemas_responses_4.Beta_callable_tool_allowed_caller.t list option option;
+        (** The tool invocation context(s).
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
+    type_ : case;  (** The member [type] selects the case. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?async:bool ->
+    ?allowed_callers:
+      Schemas_responses_4.Beta_callable_tool_allowed_caller.t list ->
+    type_:case ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Groups function/custom tools under a shared namespace.
+
+@canonical Openai_api.Beta_namespace_tool_param *)
+module Beta_namespace_tool_param : sig
+  type t = {
+    type_ : string;
+        (** The type of the tool. Always [namespace].
+
+Always ["namespace"]: [make] sets it. *)
+    name : string;
+        (** The namespace name used in tool calls (for example, [crm]). *)
+    description : string;
+        (** A description of the namespace shown to the model. *)
+    tools : Beta_namespace_tool_param_tools_item.t list;
+        (** The function/custom tools available inside this namespace. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    name:string ->
+    description:string ->
+    tools:Beta_namespace_tool_param_tools_item.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A tool that can be used to generate a response.
+
+@canonical Openai_api.Beta_replay_tool *)
+module Beta_replay_tool : sig
   type t =
-    | Unknown
-    | User
-    | Assistant
-    | System
-    | Critic
-    | Discriminator
-    | Developer
-    | Tool
+    | Beta_function_tool of Schemas_responses_4.Beta_function_tool.t
+        (** Defines a function in your own code the model can choose to call. Learn more about {{:https://developers.openai.com/api/docs/guides/function-calling} function calling}. *)
+    | Beta_file_search_tool of Schemas_responses_4.Beta_file_search_tool.t
+        (** A tool that searches for relevant content from uploaded files. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search tool}. *)
+    | Beta_computer_tool of Schemas_responses_4.Beta_computer_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Beta_computer_use_preview_tool of
+        Schemas_responses_4.Beta_computer_use_preview_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Beta_web_search_tool of Schemas_responses_4.Beta_web_search_tool.t
+        (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Beta_mcp_tool of Schemas_responses_4.Beta_mcp_tool.t
+        (** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}. *)
+    | Beta_code_interpreter_tool of
+        Schemas_responses_4.Beta_code_interpreter_tool.t
+        (** A tool that runs Python code to help generate a response to a prompt. *)
+    | Beta_programmatic_tool_calling_param of
+        Schemas_responses_4.Beta_programmatic_tool_calling_param.t
+    | Beta_image_gen_tool of Schemas_responses_4.Beta_image_gen_tool.t
+        (** A tool that generates images using the GPT image models. *)
+    | Beta_function_shell_tool_param of
+        Schemas_responses_4.Beta_function_shell_tool_param.t
+        (** A tool that allows the model to execute shell commands. *)
+    | Beta_custom_tool_param of Beta_custom_tool_param.t
+        (** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools} *)
+    | Beta_namespace_tool_param of Beta_namespace_tool_param.t
+        (** Groups function/custom tools under a shared namespace. *)
+    | Beta_tool_search_tool_param of Beta_tool_search_tool_param.t
+        (** Hosted or BYOT tool search configuration for deferred tools. *)
+    | Beta_web_search_preview_tool of Beta_web_search_preview_tool.t
+        (** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Beta_apply_patch_tool_param of Beta_apply_patch_tool_param.t
+        (** Allows the assistant to create, delete, or update files using unified diffs. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An alternative of {!Openai_api.Beta_token_counts_body_input_2_item.t}.
+
+@canonical Openai_api.Beta_additional_tools_item_param *)
+module Beta_additional_tools_item_param : sig
+  type t = {
+    agent : Schemas_responses_4.Beta_agent_tag_param.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    id : string option option;
+        (** The unique ID of this additional tools item.
+
+Example: [at_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    type_ : string;
+        (** The item type. Always [additional_tools].
+
+Always ["additional_tools"]: [make] sets it. *)
+    role : string;
+        (** The role that provided the additional tools. Only [developer] is supported.
+
+Always ["developer"]: [make] sets it. *)
+    tools : Beta_replay_tool.t list;
+        (** A list of additional tools made available at this item. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?agent:Schemas_responses_4.Beta_agent_tag_param.t ->
+    ?id:string ->
+    tools:Beta_replay_tool.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** To enable persistent reasoning, set [deadline] to ["24h"], enable the [clock] tool, and omit [reasoning.effort] or set it to null. Tool results and mid-turn instructions keep the existing deadline. A new user turn after a final answer starts another 24 hours.
+
+@canonical Openai_api.Beta_persistent_reasoning_param *)
+module Beta_persistent_reasoning_param : sig
+  type t = {
+    deadline : string;
+        (** Allow up to 24 hours for the turn, including time spent waiting for tools. The [reasoning_deadline] item records the exact UTC cutoff.
+
+Always ["24h"]: [make] sets it. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [experimental] member of {!Openai_api.Beta_response_configuration_update_item_param_reasoning.t}.
+
+@canonical Openai_api.Beta_experimental_reasoning_param *)
+module Beta_experimental_reasoning_param : sig
+  type t = {
+    persistent : Beta_persistent_reasoning_param.t option;
+        (** To enable persistent reasoning, set [deadline] to ["24h"], enable the [clock] tool, and omit [reasoning.effort] or set it to null. Tool results and mid-turn instructions keep the existing deadline. A new user turn after a final answer starts another 24 hours. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?persistent:Beta_persistent_reasoning_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Controls how much the model reasons. Lower effort can reduce latency and reasoning token use. Supported values and defaults depend on the model and API. Values can include [none], [minimal], [low], [medium], [high], [xhigh], and [max].
+
+The schema lists [medium] as the default. If you omit this field, the model's default can be [none]. If you need [medium], set it explicitly when supported. A client that inserts [medium] can enable reasoning and cause the API to reject a custom [temperature] or [top_p].
+
+When creating a response, use [reasoning.effort]. In Chat Completions, use [reasoning_effort]. The same model can accept [max] on Responses and reject it on Chat Completions. Chat Completions can reject an explicit [null]. See the {{:https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort} reasoning effort examples}.
+
+@canonical Openai_api.Beta_reasoning_effort *)
+module Beta_reasoning_effort : sig
+  type t =
+    | None
+    | Minimal
+    | Low
+    | Medium
+    | High
+    | Xhigh
+    | Max
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -1198,104 +721,543 @@ module Beta_message_role : sig
   (** JSON codec. *)
 end
 
-(** An alternative of {!Openai_api.Beta_item_resource.t}.
+(** Update the reasoning settings.
 
-@canonical Openai_api.Beta_additional_tools *)
-module Beta_additional_tools : sig
+@canonical Openai_api.Beta_response_configuration_update_item_param_reasoning *)
+module Beta_response_configuration_update_item_param_reasoning : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the item. Always [additional_tools].
+    experimental : Beta_experimental_reasoning_param.t option;
+    effort : Beta_reasoning_effort.t option option;
+        (** The reasoning effort to use for subsequent responses until another configuration update replaces it.
 
-Always ["additional_tools"]: [make] sets it. *)
-    id : string;  (** The unique ID of the additional tools item. *)
-    role : Beta_message_role.t;
-        (** The role that provided the additional tools. *)
-    tools : Schemas_responses_4.Beta_tool.t list;
-        (** The additional tool definitions made available at this item. *)
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with effort = Some None }]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    role:Beta_message_role.t ->
-    tools:Schemas_responses_4.Beta_tool.t list ->
+    ?experimental:Beta_experimental_reasoning_param.t ->
+    ?effort:Beta_reasoning_effort.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** The reasoning configuration applied by this update.
+(** JSON Schema response format. Used to generate structured JSON responses. Learn more about {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs}.
 
-@canonical Openai_api.Beta_response_configuration_update_reasoning *)
-module Beta_response_configuration_update_reasoning : sig
+@canonical Openai_api.Beta_text_response_format_json_schema *)
+module Beta_text_response_format_json_schema : sig
   type t = {
-    effort : Schemas_responses_4.Beta_reasoning_effort.t option;
-        (** The reasoning effort used for subsequent responses until another configuration update replaces it. *)
+    description : string option;
+        (** A description of what the response format is for, used by the model to determine how to respond in the format. *)
+    name : string;
+        (** The name of the response format. Must be a-z, A-Z, 0-9, or contain underscores and dashes, with a maximum length of 64. *)
+    schema : Jsont.json;
+        (** The schema for the response format, described as a JSON Schema object. Learn how to build JSON schemas {{:https://json-schema.org/} here}. *)
+    strict : bool option option;
+        (** Whether to enable strict schema adherence when generating the output. If set to true, the model will always follow the exact schema defined in the [schema] field. Only a subset of JSON Schema is supported when [strict] is [true]. To learn more, read the {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs guide}.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with strict = Some None }]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : ?effort:Schemas_responses_4.Beta_reasoning_effort.t -> unit -> t
+  val make :
+    ?description:string ->
+    name:string ->
+    schema:Jsont.json ->
+    ?strict:bool ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
-(** A configuration update for subsequent responses. Each setting stays in effect until a later update replaces that setting.
+(** Use a JSON schema for structured output or text to return to plain text.
 
-@canonical Openai_api.Beta_response_configuration_update *)
-module Beta_response_configuration_update : sig
+@canonical Openai_api.Beta_response_configuration_update_text_format *)
+module Beta_response_configuration_update_text_format : sig
+  type case =
+    | Text
+    | Json_schema of Beta_text_response_format_json_schema.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The text output configuration for subsequent responses.
+
+@canonical Openai_api.Beta_response_configuration_update_text *)
+module Beta_response_configuration_update_text : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;
+    format : Beta_response_configuration_update_text_format.t;
+        (** Use a JSON schema for structured output or text to return to plain text. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    format:Beta_response_configuration_update_text_format.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_definition.t}.
+
+@canonical Openai_api.Beta_function_tool_param_2 *)
+module Beta_function_tool_param_2 : sig
+  type t = {
+    name : string;
+    description : string option option;
+        (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with description = Some None }]. *)
+    parameters : Schemas_responses_4.Beta_empty_model_param.t option option;
+        (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with parameters = Some None }]. *)
+    strict : bool option option;
+        (** Whether to enforce strict parameter validation. If omitted, Responses attempts to use strict validation when the schema is compatible, and falls back to non-strict validation otherwise.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with strict = Some None }]. *)
+    type_ : string;  (** Always ["function"]: [make] sets it. *)
+    async : bool option;
+        (** Whether the tool response can be returned asynchronously versus immediately returned on next response creation. *)
+    output_schema : Jsont.json Openapi_runtime.String_map.t option option;
+        (** A JSON Schema describing the JSON value encoded in string outputs for this function tool. This does not describe content-array outputs.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with output_schema = Some None }]. *)
+    defer_loading : bool option;
+        (** Whether this function should be deferred and discovered via tool search. *)
+    allowed_callers :
+      Schemas_responses_4.Beta_callable_tool_allowed_caller.t list option option;
+        (** The tool invocation context(s).
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    name:string ->
+    ?description:string ->
+    ?parameters:Schemas_responses_4.Beta_empty_model_param.t ->
+    ?strict:bool ->
+    ?async:bool ->
+    ?output_schema:Jsont.json Openapi_runtime.String_map.t ->
+    ?defer_loading:bool ->
+    ?allowed_callers:
+      Schemas_responses_4.Beta_callable_tool_allowed_caller.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_definition.t}.
+
+@canonical Openai_api.Beta_clock_tool_param *)
+module Beta_clock_tool_param : sig
+  type t = {
+    type_ : string;
+        (** The tool type. Always [clock].
+
+Always ["clock"]: [make] sets it. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [execution] member of {!Openai_api.Beta_response_video_read_tool.t}.
+
+@canonical Openai_api.Beta_video_execution *)
+module Beta_video_execution : sig
+  type t =
+    | Client
+    | Server
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Reads metadata, frames, and audio from video references in user messages. Supply this tool once. Set [execution] on the tool and each new reference to the same value. With [server], supply a Files API [file_id] on the reference. The service performs reads and includes calls and their outputs in the response. With [client], supply a local [video_id] and fulfill the returned calls. Hosted reads require unrestricted processing and cannot be combined with tools that require a client handoff. In the beta Responses API, hosted reads also cannot be combined with [multi_agent.enabled: true]. Both modes support response creation and compaction. Neither mode supports Conversations, signed assistant history, or input token counting. Background requests require [store: false] and inline history without [previous_response_id]. For client reads with [store: true], send the matching tool outputs with [previous_response_id] set to the response that requested them. With stateless HTTP, replay prior input and response items in order before appending the tool outputs. For hosted replay, include the original video reference and completed calls with their matching results in order. On a WebSocket connection, use [previous_response_id] on that same connection to continue an unstored response. The combined inline image and audio data in [input], including data URL prefixes and encoded bytes, must be less than 512 MiB per request.
+
+@canonical Openai_api.Beta_response_video_read_tool *)
+module Beta_response_video_read_tool : sig
+  type t = {
+    type_ : string;
+        (** The tool type. Always [video_read].
+
+Always ["video_read"]: [make] sets it. *)
+    execution : Beta_video_execution.t;  (** Where to read the video source. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : execution:Beta_video_execution.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A tool that can be used to generate a response.
+
+@canonical Openai_api.Beta_configuration_tool_definition *)
+module Beta_configuration_tool_definition : sig
+  type t =
+    | Beta_function_tool_param_2 of Beta_function_tool_param_2.t
+    | Beta_file_search_tool of Schemas_responses_4.Beta_file_search_tool.t
+        (** A tool that searches for relevant content from uploaded files. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search tool}. *)
+    | Beta_computer_tool of Schemas_responses_4.Beta_computer_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Beta_computer_use_preview_tool of
+        Schemas_responses_4.Beta_computer_use_preview_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Beta_web_search_tool of Schemas_responses_4.Beta_web_search_tool.t
+        (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Beta_mcp_tool of Schemas_responses_4.Beta_mcp_tool.t
+        (** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}. *)
+    | Beta_code_interpreter_tool of
+        Schemas_responses_4.Beta_code_interpreter_tool.t
+        (** A tool that runs Python code to help generate a response to a prompt. *)
+    | Beta_clock_tool_param of Beta_clock_tool_param.t
+    | Beta_programmatic_tool_calling_param of
+        Schemas_responses_4.Beta_programmatic_tool_calling_param.t
+    | Beta_image_gen_tool of Schemas_responses_4.Beta_image_gen_tool.t
+        (** A tool that generates images using the GPT image models. *)
+    | Beta_function_shell_tool_param of
+        Schemas_responses_4.Beta_function_shell_tool_param.t
+        (** A tool that allows the model to execute shell commands. *)
+    | Beta_custom_tool_param of Beta_custom_tool_param.t
+        (** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools} *)
+    | Beta_namespace_tool_param of Beta_namespace_tool_param.t
+        (** Groups function/custom tools under a shared namespace. *)
+    | Beta_tool_search_tool_param of Beta_tool_search_tool_param.t
+        (** Hosted or BYOT tool search configuration for deferred tools. *)
+    | Beta_web_search_preview_tool of Beta_web_search_preview_tool.t
+        (** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Beta_apply_patch_tool_param of Beta_apply_patch_tool_param.t
+        (** Allows the assistant to create, delete, or update files using unified diffs. *)
+    | Beta_response_video_read_tool of Beta_response_video_read_tool.t
+        (** Reads metadata, frames, and audio from video references in user messages. Supply this tool once. Set [execution] on the tool and each new reference to the same value. With [server], supply a Files API [file_id] on the reference. The service performs reads and includes calls and their outputs in the response. With [client], supply a local [video_id] and fulfill the returned calls. Hosted reads require unrestricted processing and cannot be combined with tools that require a client handoff. In the beta Responses API, hosted reads also cannot be combined with [multi_agent.enabled: true]. Both modes support response creation and compaction. Neither mode supports Conversations, signed assistant history, or input token counting. Background requests require [store: false] and inline history without [previous_response_id]. For client reads with [store: true], send the matching tool outputs with [previous_response_id] set to the response that requested them. With stateless HTTP, replay prior input and response items in order before appending the tool outputs. For hosted replay, include the original video reference and completed calls with their matching results in order. On a WebSocket connection, use [previous_response_id] on that same connection to continue an unstored response. The combined inline image and audio data in [input], including data URL prefixes and encoded bytes, must be less than 512 MiB per request. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_entry.t}.
+
+@canonical Openai_api.Beta_tool_definition_entry_param *)
+module Beta_tool_definition_entry_param : sig
+  type t = {
+    definition : Beta_configuration_tool_definition.t;
+        (** A tool that can be used to generate a response. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : definition:Beta_configuration_tool_definition.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_ref.t}.
+
+@canonical Openai_api.Beta_function_tool_ref_param *)
+module Beta_function_tool_ref_param : sig
+  type t = {
+    type_ : string;  (** Always ["function"]: [make] sets it. *)
+    name : string;
+    namespace : string option;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : name:string -> ?namespace:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_ref.t}.
+
+@canonical Openai_api.Beta_custom_tool_ref_param *)
+module Beta_custom_tool_ref_param : sig
+  type t = {
+    type_ : string;  (** Always ["custom"]: [make] sets it. *)
+    name : string;
+    namespace : string option;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : name:string -> ?namespace:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_ref.t}.
+
+@canonical Openai_api.Beta_namespace_tool_ref_param *)
+module Beta_namespace_tool_ref_param : sig
+  type t = {
+    type_ : string;  (** Always ["namespace"]: [make] sets it. *)
+    name : string;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : name:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_ref.t}.
+
+@canonical Openai_api.Beta_mcp_tool_ref_param *)
+module Beta_mcp_tool_ref_param : sig
+  type t = {
+    type_ : string;  (** Always ["mcp"]: [make] sets it. *)
+    server_label : string;
+    name : string option;
+        (** The MCP method name. Omit it to select the entire server. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : server_label:string -> ?name:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_ref.t}.
+
+@canonical Openai_api.Beta_hosted_tool_ref_param *)
+module Beta_hosted_tool_ref_param : sig
+  type t = { type_ : Schemas_a79e7e74.Hosted_tool_ref_param_type.t }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:Schemas_a79e7e74.Hosted_tool_ref_param_type.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [reference] member of {!Openai_api.Beta_tool_reference_entry_param.t}.
+
+@canonical Openai_api.Beta_configuration_tool_ref *)
+module Beta_configuration_tool_ref : sig
+  type t =
+    | Beta_function_tool_ref_param of Beta_function_tool_ref_param.t
+    | Beta_custom_tool_ref_param of Beta_custom_tool_ref_param.t
+    | Beta_namespace_tool_ref_param of Beta_namespace_tool_ref_param.t
+    | Beta_mcp_tool_ref_param of Beta_mcp_tool_ref_param.t
+    | Beta_hosted_tool_ref_param of Beta_hosted_tool_ref_param.t
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_entry.t}.
+
+@canonical Openai_api.Beta_tool_reference_entry_param *)
+module Beta_tool_reference_entry_param : sig
+  type t = { reference : Beta_configuration_tool_ref.t }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : reference:Beta_configuration_tool_ref.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [replace] member of {!Openai_api.Beta_replace_tool_update_param.t}.
+
+@canonical Openai_api.Beta_configuration_tool_entry *)
+module Beta_configuration_tool_entry : sig
+  type t =
+    | Beta_tool_definition_entry_param of Beta_tool_definition_entry_param.t
+    | Beta_tool_reference_entry_param of Beta_tool_reference_entry_param.t
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_update.t}.
+
+@canonical Openai_api.Beta_replace_tool_update_param *)
+module Beta_replace_tool_update_param : sig
+  type t = {
+    replace : Beta_configuration_tool_entry.t list;
+        (** Replace the active tools with these entries. An empty array clears all tools. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : replace:Beta_configuration_tool_entry.t list -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_configuration_tool_update.t}.
+
+@canonical Openai_api.Beta_incremental_tool_update_param *)
+module Beta_incremental_tool_update_param : sig
+  type t = {
+    add : Beta_configuration_tool_entry.t list option;
+        (** Add or update tool definitions, or restore tools by reference. *)
+    remove : Beta_configuration_tool_ref.t list option;
+        (** Disable the tools selected by these references. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?add:Beta_configuration_tool_entry.t list ->
+    ?remove:Beta_configuration_tool_ref.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [tools] member of {!Openai_api.Beta_response_configuration_update_item_param.t}.
+
+@canonical Openai_api.Beta_configuration_tool_update *)
+module Beta_configuration_tool_update : sig
+  type t =
+    | Beta_replace_tool_update_param of Beta_replace_tool_update_param.t
+    | Beta_incremental_tool_update_param of Beta_incremental_tool_update_param.t
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An update to the conversation's response configuration. Supply one or more of [reasoning], [text], and [tools]. Each setting stays in effect until a later update changes it.
+
+@canonical Openai_api.Beta_response_configuration_update_item_param *)
+module Beta_response_configuration_update_item_param : sig
+  type t = {
+    agent : Schemas_responses_4.Beta_agent_tag_param.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    id : string option option;
         (** The unique ID of the configuration update item.
 
-Example: [cnfu_123]. *)
+Example: [cnfu_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
     type_ : string;
         (** The item type. Always [configuration_update].
 
 Always ["configuration_update"]: [make] sets it. *)
-    reasoning : Beta_response_configuration_update_reasoning.t option;
-        (** The reasoning configuration applied by this update. *)
-    text : Schemas_responses_4.Beta_response_configuration_update_text.t option;
+    reasoning :
+      Beta_response_configuration_update_item_param_reasoning.t option;
+        (** Update the reasoning settings. *)
+    text : Beta_response_configuration_update_text.t option;
         (** The text output configuration for subsequent responses. *)
+    tools : Beta_configuration_tool_update.t option;
+        (** On supported models, change which tools are available from this point in the conversation. Use [add] or [remove], or both for different tools. Use [replace] on its own. For an existing MCP server, use references to enable or disable methods. To change the server configuration, declare a new [server_label]. Keep the top-level [tools] and earlier input items unchanged so the API can reuse the cached prompt prefix. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    ?reasoning:Beta_response_configuration_update_reasoning.t ->
-    ?text:Schemas_responses_4.Beta_response_configuration_update_text.t ->
+    ?agent:Schemas_responses_4.Beta_agent_tag_param.t ->
+    ?id:string ->
+    ?reasoning:Beta_response_configuration_update_item_param_reasoning.t ->
+    ?text:Beta_response_configuration_update_text.t ->
+    ?tools:Beta_configuration_tool_update.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** An alternative of {!Openai_api.Beta_item_resource.t}.
+(** A summary text from the model.
 
-@canonical Openai_api.Beta_program *)
-module Beta_program : sig
+@canonical Openai_api.Beta_summary_text_content *)
+module Beta_summary_text_content : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
     type_ : string;
-        (** The type of the item. Always [program].
+        (** The type of the object. Always [summary_text].
 
-Always ["program"]: [make] sets it. *)
-    id : string;  (** The unique ID of the program item. *)
-    call_id : string;  (** The stable call ID of the program item. *)
-    code : string;
-        (** The JavaScript source executed by programmatic tool calling. *)
-    fingerprint : string;
-        (** Opaque program replay fingerprint that must be round-tripped. *)
+Always ["summary_text"]: [make] sets it. *)
+    text : string;
+        (** A summary of the reasoning output from the model so far. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : text:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Reasoning text from the model.
+
+@canonical Openai_api.Beta_reasoning_text_content *)
+module Beta_reasoning_text_content : sig
+  type t = {
+    type_ : string;
+        (** The type of the reasoning text. Always [reasoning_text].
+
+Always ["reasoning_text"]: [make] sets it. *)
+    text : string;  (** The reasoning text from the model. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : text:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A description of the chain of thought used by a reasoning model while generating a response. Be sure to include these items in your [input] to the Responses API for subsequent turns of a conversation if you are manually {{:https://developers.openai.com/api/docs/guides/conversation-state} managing context}.
+
+@canonical Openai_api.Beta_reasoning_item *)
+module Beta_reasoning_item : sig
+  type t = {
+    agent : Schemas_responses_3.Beta_agent_tag.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    type_ : string;
+        (** The type of the object. Always [reasoning].
+
+Always ["reasoning"]: [make] sets it. *)
+    id : string;  (** The unique identifier of the reasoning content. *)
+    encrypted_content : string option option;
+        (** The encrypted content of the reasoning item. This is populated by default for reasoning items returned by [POST /v1/responses] and WebSocket [response.create] requests.
+
+When streaming, use the completed reasoning item and its [encrypted_content] from the [response.output_item.done] event in subsequent requests. The [encrypted_content] in [response.output_item.added] may be incomplete. This is especially important when [store] is [false] or when using Zero Data Retention.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with encrypted_content = Some None }]. *)
+    summary : Beta_summary_text_content.t list;
+        (** Reasoning summary content. *)
+    content : Beta_reasoning_text_content.t list option;
+        (** Reasoning text content. *)
+    status : Schemas_a79e7e74.Reasoning_item_status.t option;
+        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
   }
 
   val jsont : t Jsont.t
@@ -1304,21 +1266,23 @@ Always ["program"]: [make] sets it. *)
   val make :
     ?agent:Schemas_responses_3.Beta_agent_tag.t ->
     id:string ->
-    call_id:string ->
-    code:string ->
-    fingerprint:string ->
+    ?encrypted_content:string ->
+    summary:Beta_summary_text_content.t list ->
+    ?content:Beta_reasoning_text_content.t list ->
+    ?status:Schemas_a79e7e74.Reasoning_item_status.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [status] member of {!Openai_api.Beta_program_output.t}.
+(** Type of the [reason] member of {!Openai_api.Beta_reasoning_deadline_item_param.t}.
 
-@canonical Openai_api.Beta_program_output_status *)
-module Beta_program_output_status : sig
+@canonical Openai_api.Beta_reasoning_deadline_reason *)
+module Beta_reasoning_deadline_reason : sig
   type t =
-    | Completed
-    | Incomplete
+    | Activated
+    | Turn_start
+    | Updated
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -1331,54 +1295,279 @@ module Beta_program_output_status : sig
   (** JSON codec. *)
 end
 
-(** An alternative of {!Openai_api.Beta_item_resource.t}.
+(** An alternative of {!Openai_api.Beta_token_counts_body_input_2_item.t}.
 
-@canonical Openai_api.Beta_program_output *)
-module Beta_program_output : sig
+@canonical Openai_api.Beta_reasoning_deadline_item_param *)
+module Beta_reasoning_deadline_item_param : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the item. Always [program_output].
-
-Always ["program_output"]: [make] sets it. *)
-    id : string;  (** The unique ID of the program output item. *)
-    call_id : string;  (** The call ID of the program item. *)
-    result : string;  (** The result produced by the program item. *)
-    status : Beta_program_output_status.t;
-        (** The terminal status of the program output item. *)
+    type_ : string;  (** Always ["reasoning_deadline"]: [make] sets it. *)
+    id : string;  (** Example: [rd_123]. *)
+    deadline : string;  (** RFC 3339 timestamp in UTC. *)
+    reason : Beta_reasoning_deadline_reason.t;
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
     id:string ->
-    call_id:string ->
-    result:string ->
-    status:Beta_program_output_status.t ->
+    deadline:string ->
+    reason:Beta_reasoning_deadline_reason.t ->
     unit ->
     t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_token_counts_body_input_2_item.t}.
+
+@canonical Openai_api.Beta_current_time_reminder_item_param *)
+module Beta_current_time_reminder_item_param : sig
+  type t = {
+    type_ : string;  (** Always ["current_time_reminder"]: [make] sets it. *)
+    id : string;  (** Example: [ctr_123]. *)
+    current_time : string;  (** RFC 3339 timestamp in UTC. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> current_time:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_token_counts_body_input_2_item.t}.
+
+@canonical Openai_api.Beta_clock_call_item_param *)
+module Beta_clock_call_item_param : sig
+  type t = {
+    type_ : string;  (** Always ["clock_call"]: [make] sets it. *)
+    id : string;  (** Example: [cc_123]. *)
+    call_id : string;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> call_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_token_counts_body_input_2_item.t}.
+
+@canonical Openai_api.Beta_clock_call_output_item_param *)
+module Beta_clock_call_output_item_param : sig
+  type t = {
+    type_ : string;  (** Always ["clock_call_output"]: [make] sets it. *)
+    id : string;  (** Example: [cco_123]. *)
+    call_id : string;
+    output : string;  (** RFC 3339 timestamp in UTC. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> call_id:string -> output:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
 (** A compaction item generated by the {{:https://developers.openai.com/api/reference/resources/responses/methods/compact} [v1/responses/compact] API}.
 
-@canonical Openai_api.Beta_compaction_body *)
-module Beta_compaction_body : sig
+@canonical Openai_api.Beta_compaction_summary_item_param *)
+module Beta_compaction_summary_item_param : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
+    agent : Schemas_responses_4.Beta_agent_tag_param.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    id : string option option;
+        (** The ID of the compaction item.
+
+Example: [cmp_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
     type_ : string;
         (** The type of the item. Always [compaction].
 
 Always ["compaction"]: [make] sets it. *)
-    id : string;  (** The unique ID of the compaction item. *)
     encrypted_content : string;
-        (** The encrypted content that was produced by compaction. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
+        (** The encrypted content of the compaction summary. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?agent:Schemas_responses_4.Beta_agent_tag_param.t ->
+    ?id:string ->
+    encrypted_content:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [moderation_details] member of {!Openai_api.Beta_image_gen_tool_call_error.t}.
+
+@canonical Openai_api.Beta_image_gen_tool_call_moderation_details *)
+module Beta_image_gen_tool_call_moderation_details : sig
+  type t = {
+    moderation_stage :
+      Schemas_a79e7e74.Image_gen_tool_call_moderation_details_moderation_stage.t;
+        (** The stage where moderation blocked the image generation call. *)
+    categories : string list;
+        (** Public moderation categories. New category values may be added over time. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    moderation_stage:
+      Schemas_a79e7e74.Image_gen_tool_call_moderation_details_moderation_stage.t ->
+    categories:string list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [error] member of {!Openai_api.Beta_image_gen_tool_call.t}.
+
+@canonical Openai_api.Beta_image_gen_tool_call_error *)
+module Beta_image_gen_tool_call_error : sig
+  type t = {
+    code : string option;  (** The error code. *)
+    type_ : string;  (** The error type. *)
+    message : string;  (** A description of the error. *)
+    param : string option;  (** The related request parameter. *)
+    moderation_details : Beta_image_gen_tool_call_moderation_details.t option;
+        (** Public details for a [moderation_blocked] error, when available. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?code:string ->
+    type_:string ->
+    message:string ->
+    ?param:string ->
+    ?moderation_details:Beta_image_gen_tool_call_moderation_details.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [background] member of {!Openai_api.Beta_image_gen_tool_call.t}.
+
+@canonical Openai_api.Beta_image_background *)
+module Beta_image_background : sig
+  type t =
+    | Transparent
+    | Opaque
+    | Auto
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Type of the [output_format] member of {!Openai_api.Beta_image_gen_tool_call.t}.
+
+@canonical Openai_api.Beta_image_output_format *)
+module Beta_image_output_format : sig
+  type t =
+    | Png
+    | Webp
+    | Jpeg
+    | Gif
+    | Svg
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Type of the [svg_usage] member of {!Openai_api.Beta_image_gen_tool_call.t}.
+
+@canonical Openai_api.Beta_svg_usage *)
+module Beta_svg_usage : sig
+  type t = {
+    model : string;
+    input_tokens : int;
+    output_tokens : int;
+    total_tokens : int;
+    reasoning_tokens : int;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    model:string ->
+    input_tokens:int ->
+    output_tokens:int ->
+    total_tokens:int ->
+    reasoning_tokens:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An image generation request made by the model.
+
+@canonical Openai_api.Beta_image_gen_tool_call *)
+module Beta_image_gen_tool_call : sig
+  type t = {
+    agent : Schemas_responses_3.Beta_agent_tag.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    type_ : string;
+        (** The type of the image generation call. Always [image_generation_call].
+
+Always ["image_generation_call"]: [make] sets it. *)
+    id : string;  (** The unique ID of the image generation call. *)
+    status : Schemas_a79e7e74.Image_gen_tool_call_status.t;
+        (** The status of the image generation call. *)
+    result : string option;  (** The generated image encoded in base64. *)
+    error : Beta_image_gen_tool_call_error.t option;
+        (** Details of a moderation failure, when available. *)
+    size : string option option;
+        (** The image dimensions as a [WIDTHxHEIGHT] string, for example [1536x864].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with size = Some None }]. *)
+    quality : Schemas_a79e7e74.Image_gen_tool_call_quality.t option option;
+        (** The quality of the image generated by the image generation tool call. One of [low], [medium], [high], [xhigh], [max], or [auto].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with quality = Some None }]. *)
+    action : Schemas_responses_4.Beta_image_gen_action_enum.t option option;
+        (** The action used for image generation.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with action = Some None }]. *)
+    background : Beta_image_background.t option option;
+        (** The background setting used for generation.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with background = Some None }]. *)
+    output_format : Beta_image_output_format.t option option;
+        (** The output format used for generation.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with output_format = Some None }]. *)
+    svg_usage : Beta_svg_usage.t option;
+    revised_prompt : string option option;
+        (** The prompt that was used after any model prompt rewriting.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with revised_prompt = Some None }]. *)
   }
 
   val jsont : t Jsont.t
@@ -1387,23 +1576,121 @@ Always ["compaction"]: [make] sets it. *)
   val make :
     ?agent:Schemas_responses_3.Beta_agent_tag.t ->
     id:string ->
-    encrypted_content:string ->
-    ?created_by:string ->
+    status:Schemas_a79e7e74.Image_gen_tool_call_status.t ->
+    ?result:string ->
+    ?error:Beta_image_gen_tool_call_error.t ->
+    ?size:string ->
+    ?quality:Schemas_a79e7e74.Image_gen_tool_call_quality.t ->
+    ?action:Schemas_responses_4.Beta_image_gen_action_enum.t ->
+    ?background:Beta_image_background.t ->
+    ?output_format:Beta_image_output_format.t ->
+    ?svg_usage:Beta_svg_usage.t ->
+    ?revised_prompt:string ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Execute a shell command.
+(** The logs output from the code interpreter.
 
-@canonical Openai_api.Beta_function_shell_action *)
-module Beta_function_shell_action : sig
+@canonical Openai_api.Beta_code_interpreter_output_logs *)
+module Beta_code_interpreter_output_logs : sig
+  type t = { logs : string  (** The logs output from the code interpreter. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : logs:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The image output from the code interpreter.
+
+@canonical Openai_api.Beta_code_interpreter_output_image *)
+module Beta_code_interpreter_output_image : sig
+  type t = {
+    url : string;  (** The URL of the image output from the code interpreter. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : url:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [outputs] member of {!Openai_api.Beta_code_interpreter_tool_call.t}.
+
+@canonical Openai_api.Beta_code_interpreter_tool_call_outputs_item *)
+module Beta_code_interpreter_tool_call_outputs_item : sig
+  type case =
+    | Logs of Beta_code_interpreter_output_logs.t
+    | Image of Beta_code_interpreter_output_image.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A tool call to run code.
+
+@canonical Openai_api.Beta_code_interpreter_tool_call *)
+module Beta_code_interpreter_tool_call : sig
+  type t = {
+    agent : Schemas_responses_3.Beta_agent_tag.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    type_ : string;
+        (** The type of the code interpreter tool call. Always [code_interpreter_call].
+
+Always ["code_interpreter_call"]: [make] sets it. *)
+    id : string;  (** The unique ID of the code interpreter tool call. *)
+    status : Schemas_a79e7e74.Code_interpreter_tool_call_status.t;
+        (** The status of the code interpreter tool call. Valid values are [in_progress], [completed], [incomplete], [interpreting], and [failed]. *)
+    container_id : string;  (** The ID of the container used to run the code. *)
+    code : string option;  (** The code to run, or null if not available. *)
+    outputs : Beta_code_interpreter_tool_call_outputs_item.t list option;
+        (** The outputs generated by the code interpreter, such as logs or images. Can be null if no outputs are available. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
+    id:string ->
+    status:Schemas_a79e7e74.Code_interpreter_tool_call_status.t ->
+    container_id:string ->
+    ?code:string ->
+    ?outputs:Beta_code_interpreter_tool_call_outputs_item.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Commands and limits describing how to run the shell tool call.
+
+@canonical Openai_api.Beta_function_shell_action_param *)
+module Beta_function_shell_action_param : sig
   type t = {
     commands : string list;
-    timeout_ms : int option;
-        (** Optional timeout in milliseconds for the commands. *)
-    max_output_length : int option;
-        (** Optional maximum number of characters to return from each command. *)
+        (** Ordered shell commands for the execution environment to run. *)
+    timeout_ms : int option option;
+        (** Maximum wall-clock time in milliseconds to allow the shell commands to run.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with timeout_ms = Some None }]. *)
+    max_output_length : int option option;
+        (** Maximum number of UTF-8 characters to capture from combined stdout and stderr output.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_output_length = Some None }]. *)
   }
 
   val jsont : t Jsont.t
@@ -1418,10 +1705,10 @@ module Beta_function_shell_action : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [status] member of {!Openai_api.Beta_function_shell_call.t}.
+(** Status values reported for shell tool calls.
 
-@canonical Openai_api.Beta_function_shell_call_status *)
-module Beta_function_shell_call_status : sig
+@canonical Openai_api.Beta_function_shell_call_item_status *)
+module Beta_function_shell_call_item_status : sig
   type t =
     | In_progress
     | Completed
@@ -1438,26 +1725,14 @@ module Beta_function_shell_call_status : sig
   (** JSON codec. *)
 end
 
-(** Represents a container created with /v1/containers.
+(** The environment to execute the shell commands in.
 
-@canonical Openai_api.Beta_container_reference_resource *)
-module Beta_container_reference_resource : sig
-  type t = { container_id : string }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : container_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [environment] member of {!Openai_api.Beta_function_shell_call.t}.
-
-@canonical Openai_api.Beta_function_shell_call_environment *)
-module Beta_function_shell_call_environment : sig
+@canonical Openai_api.Beta_function_shell_call_item_param_environment *)
+module Beta_function_shell_call_item_param_environment : sig
   type case =
-    | Local
-    | Container_reference of Beta_container_reference_resource.t
+    | Local of Schemas_responses_4.Beta_local_environment_param.t
+    | Container_reference of
+        Schemas_responses_4.Beta_container_reference_param.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
             object's members other than the common ones, [type] included. *)
@@ -1471,74 +1746,67 @@ module Beta_function_shell_call_environment : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** A tool call that executes one or more shell commands in a managed environment.
+(** A tool representing a request to execute one or more shell commands.
 
-@canonical Openai_api.Beta_function_shell_call *)
-module Beta_function_shell_call : sig
+@canonical Openai_api.Beta_function_shell_call_item_param *)
+module Beta_function_shell_call_item_param : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
+    agent : Schemas_responses_4.Beta_agent_tag_param.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    id : string option option;
+        (** The unique ID of the shell tool call. Populated when this item is returned via API.
+
+Example: [sh_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    call_id : string;
+        (** The unique ID of the shell tool call generated by the model. *)
+    caller : Schemas_responses_4.Beta_tool_call_caller_param.t option option;
+        (** The execution context that produced this tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caller = Some None }]. *)
     type_ : string;
         (** The type of the item. Always [shell_call].
 
 Always ["shell_call"]: [make] sets it. *)
-    id : string;
-        (** The unique ID of the shell tool call. Populated when this item is returned via API. *)
-    call_id : string;
-        (** The unique ID of the shell tool call generated by the model. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    action : Beta_function_shell_action.t;
+    action : Beta_function_shell_action_param.t;
         (** The shell commands and limits that describe how to run the tool call. *)
-    status : Beta_function_shell_call_status.t;
-        (** The status of the shell call. One of [in_progress], [completed], or [incomplete]. *)
-    environment : Beta_function_shell_call_environment.t option;
-    created_by : string option;
-        (** The ID of the entity that created this tool call. *)
+    status : Beta_function_shell_call_item_status.t option option;
+        (** The status of the shell call. One of [in_progress], [completed], or [incomplete].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
+    environment :
+      Beta_function_shell_call_item_param_environment.t option option;
+        (** The environment to execute the shell commands in.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with environment = Some None }]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
+    ?agent:Schemas_responses_4.Beta_agent_tag_param.t ->
+    ?id:string ->
     call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    action:Beta_function_shell_action.t ->
-    status:Beta_function_shell_call_status.t ->
-    ?environment:Beta_function_shell_call_environment.t ->
-    ?created_by:string ->
+    ?caller:Schemas_responses_4.Beta_tool_call_caller_param.t ->
+    action:Beta_function_shell_action_param.t ->
+    ?status:Beta_function_shell_call_item_status.t ->
+    ?environment:Beta_function_shell_call_item_param_environment.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [status] member of {!Openai_api.Beta_function_shell_call_output.t}.
-
-@canonical Openai_api.Beta_function_shell_call_output_status_enum *)
-module Beta_function_shell_call_output_status_enum : sig
-  type t =
-    | In_progress
-    | Completed
-    | Incomplete
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
 (** Indicates that the shell commands finished and returned an exit code.
 
-@canonical Openai_api.Beta_function_shell_call_output_exit_outcome *)
-module Beta_function_shell_call_output_exit_outcome : sig
-  type t = { exit_code : int  (** Exit code from the shell process. *) }
+@canonical Openai_api.Beta_function_shell_call_output_exit_outcome_param *)
+module Beta_function_shell_call_output_exit_outcome_param : sig
+  type t = {
+    exit_code : int;  (** The exit code returned by the shell process. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -1547,13 +1815,13 @@ module Beta_function_shell_call_output_exit_outcome : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Represents either an exit outcome (with an exit code) or a timeout outcome for a shell call output chunk.
+(** The exit or timeout outcome associated with this shell call.
 
-@canonical Openai_api.Beta_function_shell_call_output_content_outcome *)
-module Beta_function_shell_call_output_content_outcome : sig
+@canonical Openai_api.Beta_function_shell_call_output_outcome_param *)
+module Beta_function_shell_call_output_outcome_param : sig
   type case =
     | Timeout
-    | Exit of Beta_function_shell_call_output_exit_outcome.t
+    | Exit of Beta_function_shell_call_output_exit_outcome_param.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
             object's members other than the common ones, [type] included. *)
@@ -1567,17 +1835,15 @@ module Beta_function_shell_call_output_content_outcome : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** The content of a shell tool call output that was emitted.
+(** Captured stdout and stderr for a portion of a shell tool call output.
 
-@canonical Openai_api.Beta_function_shell_call_output_content *)
-module Beta_function_shell_call_output_content : sig
+@canonical Openai_api.Beta_function_shell_call_output_content_param *)
+module Beta_function_shell_call_output_content_param : sig
   type t = {
-    stdout : string;  (** The standard output that was captured. *)
-    stderr : string;  (** The standard error output that was captured. *)
-    outcome : Beta_function_shell_call_output_content_outcome.t;
-        (** Represents either an exit outcome (with an exit code) or a timeout outcome for a shell call output chunk. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
+    stdout : string;  (** Captured stdout output for the shell call. *)
+    stderr : string;  (** Captured stderr output for the shell call. *)
+    outcome : Beta_function_shell_call_output_outcome_param.t;
+        (** The exit or timeout outcome associated with this shell call. *)
   }
 
   val jsont : t Jsont.t
@@ -1586,61 +1852,69 @@ module Beta_function_shell_call_output_content : sig
   val make :
     stdout:string ->
     stderr:string ->
-    outcome:Beta_function_shell_call_output_content_outcome.t ->
-    ?created_by:string ->
+    outcome:Beta_function_shell_call_output_outcome_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** The output of a shell tool call that was emitted.
+(** The streamed output items emitted by a shell tool call.
 
-@canonical Openai_api.Beta_function_shell_call_output *)
-module Beta_function_shell_call_output : sig
+@canonical Openai_api.Beta_function_shell_call_output_item_param *)
+module Beta_function_shell_call_output_item_param : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the shell call output. Always [shell_call_output].
+    agent : Schemas_responses_4.Beta_agent_tag_param.t option option;
+        (** The agent that produced this item.
 
-Always ["shell_call_output"]: [make] sets it. *)
-    id : string;
-        (** The unique ID of the shell call output. Populated when this item is returned via API. *)
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    id : string option option;
+        (** The unique ID of the shell tool call output. Populated when this item is returned via API.
+
+Example: [sho_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
     call_id : string;
         (** The unique ID of the shell tool call generated by the model. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    status : Beta_function_shell_call_output_status_enum.t;
-        (** The status of the shell call output. One of [in_progress], [completed], or [incomplete]. *)
-    output : Beta_function_shell_call_output_content.t list;
-        (** An array of shell call output contents *)
-    max_output_length : int option;
-        (** The maximum length of the shell command output. This is generated by the model and should be passed back with the raw output. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
+    caller : Schemas_responses_4.Beta_tool_call_caller_param.t option option;
+        (** The execution context that produced this tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caller = Some None }]. *)
+    type_ : string;
+        (** The type of the item. Always [shell_call_output].
+
+Always ["shell_call_output"]: [make] sets it. *)
+    output : Beta_function_shell_call_output_content_param.t list;
+        (** Captured chunks of stdout and stderr output, along with their associated outcomes. *)
+    status : Beta_function_shell_call_item_status.t option option;
+        (** The status of the shell call output.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
+    max_output_length : int option option;
+        (** The maximum number of UTF-8 characters captured for this shell call's combined output.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_output_length = Some None }]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
+    ?agent:Schemas_responses_4.Beta_agent_tag_param.t ->
+    ?id:string ->
     call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    status:Beta_function_shell_call_output_status_enum.t ->
-    output:Beta_function_shell_call_output_content.t list ->
+    ?caller:Schemas_responses_4.Beta_tool_call_caller_param.t ->
+    output:Beta_function_shell_call_output_content_param.t list ->
+    ?status:Beta_function_shell_call_item_status.t ->
     ?max_output_length:int ->
-    ?created_by:string ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [status] member of {!Openai_api.Beta_apply_patch_tool_call.t}.
+(** Status values reported for apply_patch tool calls.
 
-@canonical Openai_api.Beta_apply_patch_call_status *)
-module Beta_apply_patch_call_status : sig
+@canonical Openai_api.Beta_apply_patch_call_status_param *)
+module Beta_apply_patch_call_status_param : sig
   type t =
     | In_progress
     | Completed
@@ -1656,13 +1930,14 @@ module Beta_apply_patch_call_status : sig
   (** JSON codec. *)
 end
 
-(** Instruction describing how to create a file via the apply_patch tool.
+(** Instruction for creating a new file via the apply_patch tool.
 
-@canonical Openai_api.Beta_apply_patch_create_file_operation *)
-module Beta_apply_patch_create_file_operation : sig
+@canonical Openai_api.Beta_apply_patch_create_file_operation_param *)
+module Beta_apply_patch_create_file_operation_param : sig
   type t = {
-    path : string;  (** Path of the file to create. *)
-    diff : string;  (** Diff to apply. *)
+    path : string;
+        (** Path of the file to create relative to the workspace root. *)
+    diff : string;  (** Unified diff content to apply when creating the file. *)
   }
 
   val jsont : t Jsont.t
@@ -1672,11 +1947,14 @@ module Beta_apply_patch_create_file_operation : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Instruction describing how to delete a file via the apply_patch tool.
+(** Instruction for deleting an existing file via the apply_patch tool.
 
-@canonical Openai_api.Beta_apply_patch_delete_file_operation *)
-module Beta_apply_patch_delete_file_operation : sig
-  type t = { path : string  (** Path of the file to delete. *) }
+@canonical Openai_api.Beta_apply_patch_delete_file_operation_param *)
+module Beta_apply_patch_delete_file_operation_param : sig
+  type t = {
+    path : string;
+        (** Path of the file to delete relative to the workspace root. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -1685,13 +1963,14 @@ module Beta_apply_patch_delete_file_operation : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Instruction describing how to update a file via the apply_patch tool.
+(** Instruction for updating an existing file via the apply_patch tool.
 
-@canonical Openai_api.Beta_apply_patch_update_file_operation *)
-module Beta_apply_patch_update_file_operation : sig
+@canonical Openai_api.Beta_apply_patch_update_file_operation_param *)
+module Beta_apply_patch_update_file_operation_param : sig
   type t = {
-    path : string;  (** Path of the file to update. *)
-    diff : string;  (** Diff to apply. *)
+    path : string;
+        (** Path of the file to update relative to the workspace root. *)
+    diff : string;  (** Unified diff content to apply to the existing file. *)
   }
 
   val jsont : t Jsont.t
@@ -1701,14 +1980,14 @@ module Beta_apply_patch_update_file_operation : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** One of the create_file, delete_file, or update_file operations applied via apply_patch.
+(** One of the create_file, delete_file, or update_file operations supplied to the apply_patch tool.
 
-@canonical Openai_api.Beta_apply_patch_tool_call_operation *)
-module Beta_apply_patch_tool_call_operation : sig
+@canonical Openai_api.Beta_apply_patch_operation_param *)
+module Beta_apply_patch_operation_param : sig
   type case =
-    | Create_file of Beta_apply_patch_create_file_operation.t
-    | Delete_file of Beta_apply_patch_delete_file_operation.t
-    | Update_file of Beta_apply_patch_update_file_operation.t
+    | Create_file of Beta_apply_patch_create_file_operation_param.t
+    | Delete_file of Beta_apply_patch_delete_file_operation_param.t
+    | Update_file of Beta_apply_patch_update_file_operation_param.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
             object's members other than the common ones, [type] included. *)
@@ -1722,51 +2001,56 @@ module Beta_apply_patch_tool_call_operation : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** A tool call that applies file diffs by creating, deleting, or updating files.
+(** A tool call representing a request to create, delete, or update files using diff patches.
 
-@canonical Openai_api.Beta_apply_patch_tool_call *)
-module Beta_apply_patch_tool_call : sig
+@canonical Openai_api.Beta_apply_patch_tool_call_item_param *)
+module Beta_apply_patch_tool_call_item_param : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
+    agent : Schemas_responses_4.Beta_agent_tag_param.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
     type_ : string;
         (** The type of the item. Always [apply_patch_call].
 
 Always ["apply_patch_call"]: [make] sets it. *)
-    id : string;
-        (** The unique ID of the apply patch tool call. Populated when this item is returned via API. *)
+    id : string option option;
+        (** The unique ID of the apply patch tool call. Populated when this item is returned via API.
+
+Example: [apc_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
     call_id : string;
         (** The unique ID of the apply patch tool call generated by the model. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    status : Beta_apply_patch_call_status.t;
+    caller : Schemas_responses_4.Beta_tool_call_caller_param.t option option;
+        (** The execution context that produced this tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caller = Some None }]. *)
+    status : Beta_apply_patch_call_status_param.t;
         (** The status of the apply patch tool call. One of [in_progress] or [completed]. *)
-    operation : Beta_apply_patch_tool_call_operation.t;
-        (** One of the create_file, delete_file, or update_file operations applied via apply_patch. *)
-    created_by : string option;
-        (** The ID of the entity that created this tool call. *)
+    operation : Beta_apply_patch_operation_param.t;
+        (** The specific create, delete, or update instruction for the apply_patch tool call. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
+    ?agent:Schemas_responses_4.Beta_agent_tag_param.t ->
+    ?id:string ->
     call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    status:Beta_apply_patch_call_status.t ->
-    operation:Beta_apply_patch_tool_call_operation.t ->
-    ?created_by:string ->
+    ?caller:Schemas_responses_4.Beta_tool_call_caller_param.t ->
+    status:Beta_apply_patch_call_status_param.t ->
+    operation:Beta_apply_patch_operation_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [status] member of {!Openai_api.Beta_apply_patch_tool_call_output.t}.
+(** Outcome values reported for apply_patch tool call outputs.
 
-@canonical Openai_api.Beta_apply_patch_call_output_status *)
-module Beta_apply_patch_call_output_status : sig
+@canonical Openai_api.Beta_apply_patch_call_output_status_param *)
+module Beta_apply_patch_call_output_status_param : sig
   type t =
     | Completed
     | Failed
@@ -1782,1091 +2066,80 @@ module Beta_apply_patch_call_output_status : sig
   (** JSON codec. *)
 end
 
-(** The output emitted by an apply patch tool call.
+(** The streamed output emitted by an apply patch tool call.
 
-@canonical Openai_api.Beta_apply_patch_tool_call_output *)
-module Beta_apply_patch_tool_call_output : sig
+@canonical Openai_api.Beta_apply_patch_tool_call_output_item_param *)
+module Beta_apply_patch_tool_call_output_item_param : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
+    agent : Schemas_responses_4.Beta_agent_tag_param.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
     type_ : string;
         (** The type of the item. Always [apply_patch_call_output].
 
 Always ["apply_patch_call_output"]: [make] sets it. *)
-    id : string;
-        (** The unique ID of the apply patch tool call output. Populated when this item is returned via API. *)
+    id : string option option;
+        (** The unique ID of the apply patch tool call output. Populated when this item is returned via API.
+
+Example: [apco_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
     call_id : string;
         (** The unique ID of the apply patch tool call generated by the model. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    status : Beta_apply_patch_call_output_status.t;
+    caller : Schemas_responses_4.Beta_tool_call_caller_param.t option option;
+        (** The execution context that produced this tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caller = Some None }]. *)
+    status : Beta_apply_patch_call_output_status_param.t;
         (** The status of the apply patch tool call output. One of [completed] or [failed]. *)
-    output : string option;
-        (** Optional textual output returned by the apply patch tool. *)
-    created_by : string option;
-        (** The ID of the entity that created this tool call output. *)
+    output : string option option;
+        (** Optional human-readable log text from the apply patch tool (e.g., patch results or errors).
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with output = Some None }]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    status:Beta_apply_patch_call_output_status.t ->
-    ?output:string ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A response to an MCP approval request.
-
-@canonical Openai_api.Beta_mcp_approval_response_resource *)
-module Beta_mcp_approval_response_resource : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the item. Always [mcp_approval_response].
-
-Always ["mcp_approval_response"]: [make] sets it. *)
-    id : string;  (** The unique ID of the approval response *)
-    approval_request_id : string;
-        (** The ID of the approval request being answered. *)
-    approve : bool;  (** Whether the request was approved. *)
-    reason : string option;  (** Optional reason for the decision. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    approval_request_id:string ->
-    approve:bool ->
-    ?reason:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A call to a custom tool created by the model.
-
-@canonical Openai_api.Beta_custom_tool_call_resource *)
-module Beta_custom_tool_call_resource : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the custom tool call. Always [custom_tool_call].
-
-Always ["custom_tool_call"]: [make] sets it. *)
-    id : string;  (** The unique ID of the custom tool call item. *)
-    call_id : string;
-        (** An identifier used to map this custom tool call to a tool call output. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    namespace : string option;
-        (** The namespace of the custom tool being called. *)
-    name : string;  (** The name of the custom tool being called. *)
-    input : string;
-        (** The input for the custom tool call generated by the model. *)
-    async : bool option;
-        (** Whether the custom tool call runs asynchronously. *)
-    status : Beta_function_call_status.t;
-        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    ?namespace:string ->
-    name:string ->
-    input:string ->
-    ?async:bool ->
-    status:Beta_function_call_status.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The output of a custom tool call from your code, being sent back to the model.
-
-@canonical Openai_api.Beta_custom_tool_call_output_resource *)
-module Beta_custom_tool_call_output_resource : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    type_ : string;
-        (** The type of the custom tool call output. Always [custom_tool_call_output].
-
-Always ["custom_tool_call_output"]: [make] sets it. *)
-    id : string;  (** The unique ID of the custom tool call output item. *)
-    call_id : string;
-        (** The call ID, used to map this custom tool call output to a custom tool call. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller_param.t option;
-        (** The execution context that produced this tool call. *)
-    output : Schemas_responses_4.Beta_custom_tool_call_output_output.t;
-        (** The output from the custom tool call generated by your code. Can be a string or an list of output content. *)
-    status : Beta_function_call_output_status_enum.t;
-        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller_param.t ->
-    output:Schemas_responses_4.Beta_custom_tool_call_output_output.t ->
-    status:Beta_function_call_output_status_enum.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Content item used to generate a response.
-
-@canonical Openai_api.Beta_item_resource *)
-module Beta_item_resource : sig
-  type t =
-    | Beta_input_message_resource of Beta_input_message_resource.t
-    | Beta_output_message of Schemas_responses_3.Beta_output_message.t
-        (** An output message from the model. *)
-    | Beta_file_search_tool_call of
-        Schemas_responses_3.Beta_file_search_tool_call.t
-        (** The results of a file search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search guide} for more information. *)
-    | Beta_computer_tool_call of Schemas_responses_3.Beta_computer_tool_call.t
-        (** A tool call to a computer use tool. See the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer use guide} for more information. *)
-    | Beta_computer_tool_call_output_resource of
-        Beta_computer_tool_call_output_resource.t
-    | Beta_web_search_tool_call of
-        Schemas_responses_3.Beta_web_search_tool_call.t
-        (** The results of a web search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search guide} for more information. *)
-    | Beta_function_tool_call_resource of Beta_function_tool_call_resource.t
-    | Beta_function_tool_call_output_resource of
-        Beta_function_tool_call_output_resource.t
-    | Beta_agent_message of Beta_agent_message.t
-    | Beta_multi_agent_call of Beta_multi_agent_call.t
-    | Beta_multi_agent_call_output of Beta_multi_agent_call_output.t
-    | Beta_tool_search_call of Beta_tool_search_call.t
-    | Beta_tool_search_output of Beta_tool_search_output.t
-    | Beta_additional_tools of Beta_additional_tools.t
-    | Beta_response_configuration_update of Beta_response_configuration_update.t
-        (** A configuration update for subsequent responses. Each setting stays in effect until a later update replaces that setting. *)
-    | Beta_reasoning_item of Schemas_responses_4.Beta_reasoning_item.t
-        (** A description of the chain of thought used by a reasoning model while generating a response. Be sure to include these items in your [input] to the Responses API for subsequent turns of a conversation if you are manually {{:https://developers.openai.com/api/docs/guides/conversation-state} managing context}. *)
-    | Beta_program of Beta_program.t
-    | Beta_program_output of Beta_program_output.t
-    | Beta_compaction_body of Beta_compaction_body.t
-        (** A compaction item generated by the {{:https://developers.openai.com/api/reference/resources/responses/methods/compact} [v1/responses/compact] API}. *)
-    | Beta_image_gen_tool_call of Schemas_responses_4.Beta_image_gen_tool_call.t
-        (** An image generation request made by the model. *)
-    | Beta_code_interpreter_tool_call of
-        Schemas_responses_4.Beta_code_interpreter_tool_call.t
-        (** A tool call to run code. *)
-    | Beta_function_shell_call of Beta_function_shell_call.t
-        (** A tool call that executes one or more shell commands in a managed environment. *)
-    | Beta_function_shell_call_output of Beta_function_shell_call_output.t
-        (** The output of a shell tool call that was emitted. *)
-    | Beta_apply_patch_tool_call of Beta_apply_patch_tool_call.t
-        (** A tool call that applies file diffs by creating, deleting, or updating files. *)
-    | Beta_apply_patch_tool_call_output of Beta_apply_patch_tool_call_output.t
-        (** The output emitted by an apply patch tool call. *)
-    | Beta_mcp_list_tools of Schemas_responses_4.Beta_mcp_list_tools.t
-        (** A list of tools available on an MCP server. *)
-    | Beta_mcp_approval_request of
-        Schemas_responses_4.Beta_mcp_approval_request.t
-        (** A request for human approval of a tool invocation. *)
-    | Beta_mcp_approval_response_resource of
-        Beta_mcp_approval_response_resource.t
-        (** A response to an MCP approval request. *)
-    | Beta_mcp_tool_call of Schemas_responses_4.Beta_mcp_tool_call.t
-        (** An invocation of a tool on an MCP server. *)
-    | Beta_custom_tool_call_resource of Beta_custom_tool_call_resource.t
-        (** ResponseCustomToolCallItem *)
-    | Beta_custom_tool_call_output_resource of
-        Beta_custom_tool_call_output_resource.t
-        (** ResponseCustomToolCallOutputItem *)
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Type of the [context_compression] member of {!Openai_api.Beta_resolved_image_options.t}.
-
-@canonical Openai_api.Beta_resolved_image_context_compression_enum *)
-module Beta_resolved_image_context_compression_enum : sig
-  type t =
-    | Enabled
-    | Disabled
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Type of the [image] member of {!Openai_api.Beta_compact_resource.t}.
-
-@canonical Openai_api.Beta_resolved_image_options *)
-module Beta_resolved_image_options : sig
-  type t = {
-    context_compression : Beta_resolved_image_context_compression_enum.t;
-        (** Effective image context optimization policy. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    context_compression:Beta_resolved_image_context_compression_enum.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [status] member of {!Openai_api.Beta_message.t}.
-
-@canonical Openai_api.Beta_message_status *)
-module Beta_message_status : sig
-  type t =
-    | In_progress
-    | Completed
-    | Incomplete
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Type of the [phase] member of {!Openai_api.Beta_message.t}.
-
-@canonical Openai_api.Beta_message_phase_2 *)
-module Beta_message_phase_2 : sig
-  type t =
-    | Commentary
-    | Final_answer
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** A message to or from the model.
-
-@canonical Openai_api.Beta_message *)
-module Beta_message : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the message. *)
-    status : Beta_message_status.t;
-        (** The status of item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-    role : Beta_message_role.t;
-        (** The role of the message. One of [unknown], [user], [assistant], [system], [critic], [discriminator], [developer], or [tool]. *)
-    content : Beta_message_content_item.t list;
-        (** The content of the message *)
-    phase : Beta_message_phase_2.t option;
-        (** Labels an [assistant] message as intermediate commentary ([commentary]) or the final answer ([final_answer]). For models like [gpt-5.3-codex] and beyond, when sending follow-up requests, preserve and resend phase on all assistant messages — dropping it can degrade performance. Not used for user messages. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    status:Beta_message_status.t ->
-    role:Beta_message_role.t ->
-    content:Beta_message_content_item.t list ->
-    ?phase:Beta_message_phase_2.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "program"] in {!Openai_api.Beta_item_field.t}.
-
-@canonical Openai_api.Beta_program_2 *)
-module Beta_program_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the program item. *)
-    call_id : string;  (** The stable call ID of the program item. *)
-    code : string;
-        (** The JavaScript source executed by programmatic tool calling. *)
-    fingerprint : string;
-        (** Opaque program replay fingerprint that must be round-tripped. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    code:string ->
-    fingerprint:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "program_output"] in {!Openai_api.Beta_item_field.t}.
-
-@canonical Openai_api.Beta_program_output_2 *)
-module Beta_program_output_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the program output item. *)
-    call_id : string;  (** The call ID of the program item. *)
-    result : string;  (** The result produced by the program item. *)
-    status : Beta_program_output_status.t;
-        (** The terminal status of the program output item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    result:string ->
-    status:Beta_program_output_status.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A tool call to run a function. See the {{:https://developers.openai.com/api/docs/guides/function-calling} function calling guide} for more information.
-
-@canonical Openai_api.Beta_function_tool_call_2 *)
-module Beta_function_tool_call_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string option;  (** The unique ID of the function tool call. *)
-    call_id : string;
-        (** The unique ID of the function tool call generated by the model. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    namespace : string option;  (** The namespace of the function to run. *)
-    name : string;  (** The name of the function to run. *)
-    arguments : string;
-        (** A JSON string of the arguments to pass to the function. *)
-    status : Schemas_a79e7e74.Reasoning_item_status.t option;
-        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-    async : bool option;
-        (** Whether the function tool call runs asynchronously. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
+    ?agent:Schemas_responses_4.Beta_agent_tag_param.t ->
     ?id:string ->
     call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    ?namespace:string ->
-    name:string ->
-    arguments:string ->
-    ?status:Schemas_a79e7e74.Reasoning_item_status.t ->
-    ?async:bool ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "multi_agent_call"] in {!Openai_api.Beta_item_field.t}.
-
-@canonical Openai_api.Beta_multi_agent_call_2 *)
-module Beta_multi_agent_call_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the multi-agent call item. *)
-    call_id : string;  (** The unique ID linking this call to its output. *)
-    action : Beta_multi_agent_action.t;
-        (** The multi-agent action to execute. *)
-    arguments : string;
-        (** The JSON string of arguments generated for the action. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    action:Beta_multi_agent_action.t ->
-    arguments:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "multi_agent_call_output"] in {!Openai_api.Beta_item_field.t}.
-
-@canonical Openai_api.Beta_multi_agent_call_output_2 *)
-module Beta_multi_agent_call_output_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the multi-agent call output item. *)
-    call_id : string;  (** The unique ID of the multi-agent call. *)
-    action : Beta_multi_agent_action.t;
-        (** The multi-agent action that produced this result. *)
-    output : Beta_output_text_content_2.t list;
-        (** Text output returned by the multi-agent action. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    action:Beta_multi_agent_action.t ->
-    output:Beta_output_text_content_2.t list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "tool_search_call"] in {!Openai_api.Beta_item_field.t}.
-
-@canonical Openai_api.Beta_tool_search_call_2 *)
-module Beta_tool_search_call_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the tool search call item. *)
-    call_id : string option;
-        (** The unique ID of the tool search call generated by the model. *)
-    execution : Schemas_responses_3.Beta_tool_search_execution_type.t;
-        (** Whether tool search was executed by the server or by the client. *)
-    arguments : Jsont.json;  (** Arguments used for the tool search call. *)
-    status : Beta_function_call_status.t;
-        (** The status of the tool search call item that was recorded. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    ?call_id:string ->
-    execution:Schemas_responses_3.Beta_tool_search_execution_type.t ->
-    arguments:Jsont.json ->
-    status:Beta_function_call_status.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "tool_search_output"] in {!Openai_api.Beta_item_field.t}.
-
-@canonical Openai_api.Beta_tool_search_output_2 *)
-module Beta_tool_search_output_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the tool search output item. *)
-    call_id : string option;
-        (** The unique ID of the tool search call generated by the model. *)
-    execution : Schemas_responses_3.Beta_tool_search_execution_type.t;
-        (** Whether tool search was executed by the server or by the client. *)
-    tools : Schemas_responses_4.Beta_tool.t list;
-        (** The loaded tool definitions returned by tool search. *)
-    status : Beta_function_call_output_status_enum.t;
-        (** The status of the tool search output item that was recorded. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    ?call_id:string ->
-    execution:Schemas_responses_3.Beta_tool_search_execution_type.t ->
-    tools:Schemas_responses_4.Beta_tool.t list ->
-    status:Beta_function_call_output_status_enum.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "additional_tools"] in {!Openai_api.Beta_item_field.t}.
-
-@canonical Openai_api.Beta_additional_tools_2 *)
-module Beta_additional_tools_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the additional tools item. *)
-    role : Beta_message_role.t;
-        (** The role that provided the additional tools. *)
-    tools : Schemas_responses_4.Beta_tool.t list;
-        (** The additional tool definitions made available at this item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    role:Beta_message_role.t ->
-    tools:Schemas_responses_4.Beta_tool.t list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "agent_message"] in {!Openai_api.Beta_item_field.t}.
-
-@canonical Openai_api.Beta_agent_message_2 *)
-module Beta_agent_message_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the agent message. *)
-    author : string;  (** The sending agent identity. *)
-    recipient : string;  (** The destination agent identity. *)
-    content : Beta_message_content_item.t list;
-        (** Encrypted content sent between agents. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    author:string ->
-    recipient:string ->
-    content:Beta_message_content_item.t list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The output of a function tool call.
-
-@canonical Openai_api.Beta_function_tool_call_output *)
-module Beta_function_tool_call_output : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string option;
-        (** The unique ID of the function tool call output. Populated when this item is returned via API. *)
-    call_id : string option;
-        (** The unique ID of the function tool call generated by the model. *)
-    name : string option;  (** The name of the tool that produced the output. *)
-    namespace : string option;
-        (** The namespace of the tool that produced the output. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller_param.t option;
-        (** The execution context that produced this tool call. *)
-    output : Beta_function_tool_call_output_output.t;
-        (** The output from the function call generated by your code. Can be a string or an list of output content. *)
-    status : Schemas_a79e7e74.Reasoning_item_status.t option;
-        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    ?id:string ->
-    ?call_id:string ->
-    ?name:string ->
-    ?namespace:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller_param.t ->
-    output:Beta_function_tool_call_output_output.t ->
-    ?status:Schemas_a79e7e74.Reasoning_item_status.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The results of a file search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search guide} for more information.
-
-@canonical Openai_api.Beta_file_search_tool_call_2 *)
-module Beta_file_search_tool_call_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the file search tool call. *)
-    status : Schemas_a79e7e74.File_search_tool_call_status.t;
-        (** The status of the file search tool call. One of [in_progress], [searching], [incomplete] or [failed], *)
-    queries : string list;  (** The queries used to search for files. *)
-    results :
-      Schemas_responses_3.Beta_file_search_tool_call_results_item.t list option;
-        (** The results of the file search tool call. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    status:Schemas_a79e7e74.File_search_tool_call_status.t ->
-    queries:string list ->
-    ?results:Schemas_responses_3.Beta_file_search_tool_call_results_item.t list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The results of a web search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search guide} for more information.
-
-@canonical Openai_api.Beta_web_search_tool_call_2 *)
-module Beta_web_search_tool_call_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the web search tool call. *)
-    status : Schemas_responses_3.Beta_web_search_call_status.t;
-        (** The status of the web search tool call. *)
-    action : Schemas_responses_3.Beta_web_search_tool_call_action.t option;
-        (** An object describing the specific action taken in this web search call. Includes details on how the model used the web (search, open_page, find_in_page). *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    status:Schemas_responses_3.Beta_web_search_call_status.t ->
-    ?action:Schemas_responses_3.Beta_web_search_tool_call_action.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An image generation request made by the model.
-
-@canonical Openai_api.Beta_image_gen_tool_call_2 *)
-module Beta_image_gen_tool_call_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the image generation call. *)
-    status : Schemas_a79e7e74.Image_gen_tool_call_status.t;
-        (** The status of the image generation call. *)
-    result : string option;  (** The generated image encoded in base64. *)
-    error : Schemas_responses_4.Beta_image_gen_tool_call_error.t option;
-        (** Details of a moderation failure, when available. *)
-    size : string option;
-        (** The image dimensions as a [WIDTHxHEIGHT] string, for example [1536x864]. *)
-    quality : Schemas_a79e7e74.Image_gen_tool_call_quality.t option;
-        (** The quality of the image generated by the image generation tool call. One of [low], [medium], [high], [xhigh], [max], or [auto]. *)
-    action : Schemas_responses_4.Beta_image_gen_action_enum.t option;
-        (** The action used for image generation. *)
-    background : Schemas_responses_4.Beta_image_background.t option;
-        (** The background setting used for generation. *)
-    output_format : Schemas_responses_4.Beta_image_output_format.t option;
-        (** The output format used for generation. *)
-    svg_usage : Schemas_responses_4.Beta_svg_usage.t option;
-    revised_prompt : string option;
-        (** The prompt that was used after any model prompt rewriting. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    status:Schemas_a79e7e74.Image_gen_tool_call_status.t ->
-    ?result:string ->
-    ?error:Schemas_responses_4.Beta_image_gen_tool_call_error.t ->
-    ?size:string ->
-    ?quality:Schemas_a79e7e74.Image_gen_tool_call_quality.t ->
-    ?action:Schemas_responses_4.Beta_image_gen_action_enum.t ->
-    ?background:Schemas_responses_4.Beta_image_background.t ->
-    ?output_format:Schemas_responses_4.Beta_image_output_format.t ->
-    ?svg_usage:Schemas_responses_4.Beta_svg_usage.t ->
-    ?revised_prompt:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A tool call to a computer use tool. See the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer use guide} for more information.
-
-@canonical Openai_api.Beta_computer_tool_call_2 *)
-module Beta_computer_tool_call_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the computer call. *)
-    call_id : string;
-        (** An identifier used when responding to the tool call with output. *)
-    action : Schemas_responses_3.Beta_computer_action.t option;
-    actions : Schemas_responses_3.Beta_computer_action.t list option;
-        (** Flattened batched actions for [computer_use]. Each action includes an [type] discriminator and action-specific fields. *)
-    pending_safety_checks :
-      Schemas_responses_3.Beta_computer_call_safety_check_param.t list;
-        (** The pending safety checks for the computer call. *)
-    status : Schemas_a79e7e74.Reasoning_item_status.t;
-        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?action:Schemas_responses_3.Beta_computer_action.t ->
-    ?actions:Schemas_responses_3.Beta_computer_action.t list ->
-    pending_safety_checks:
-      Schemas_responses_3.Beta_computer_call_safety_check_param.t list ->
-    status:Schemas_a79e7e74.Reasoning_item_status.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The output of a computer tool call.
-
-@canonical Openai_api.Beta_computer_tool_call_output_resource_2 *)
-module Beta_computer_tool_call_output_resource_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The ID of the computer tool call output. *)
-    call_id : string;
-        (** The ID of the computer tool call that produced the output. *)
-    acknowledged_safety_checks :
-      Schemas_responses_3.Beta_computer_call_safety_check_param.t list option;
-        (** The safety checks reported by the API that have been acknowledged by the developer. *)
-    output : Schemas_responses_3.Beta_computer_screenshot_image.t;
-        (** A computer screenshot image used with the computer use tool. *)
-    status : Beta_computer_call_output_status.t;
-        (** The status of the message input. One of [in_progress], [completed], or [incomplete]. Populated when input items are returned via API. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?acknowledged_safety_checks:
-      Schemas_responses_3.Beta_computer_call_safety_check_param.t list ->
-    output:Schemas_responses_3.Beta_computer_screenshot_image.t ->
-    status:Beta_computer_call_output_status.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A description of the chain of thought used by a reasoning model while generating a response. Be sure to include these items in your [input] to the Responses API for subsequent turns of a conversation if you are manually {{:https://developers.openai.com/api/docs/guides/conversation-state} managing context}.
-
-@canonical Openai_api.Beta_reasoning_item_2 *)
-module Beta_reasoning_item_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique identifier of the reasoning content. *)
-    encrypted_content : string option;
-        (** The encrypted content of the reasoning item. This is populated by default for reasoning items returned by [POST /v1/responses] and WebSocket [response.create] requests.
-
-When streaming, use the completed reasoning item and its [encrypted_content] from the [response.output_item.done] event in subsequent requests. The [encrypted_content] in [response.output_item.added] may be incomplete. This is especially important when [store] is [false] or when using Zero Data Retention. *)
-    summary : Schemas_responses_4.Beta_summary_text_content.t list;
-        (** Reasoning summary content. *)
-    content : Schemas_responses_4.Beta_reasoning_text_content.t list option;
-        (** Reasoning text content. *)
-    status : Schemas_a79e7e74.Reasoning_item_status.t option;
-        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    ?encrypted_content:string ->
-    summary:Schemas_responses_4.Beta_summary_text_content.t list ->
-    ?content:Schemas_responses_4.Beta_reasoning_text_content.t list ->
-    ?status:Schemas_a79e7e74.Reasoning_item_status.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A compaction item generated by the {{:https://developers.openai.com/api/reference/resources/responses/methods/compact} [v1/responses/compact] API}.
-
-@canonical Openai_api.Beta_compaction_body_2 *)
-module Beta_compaction_body_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the compaction item. *)
-    encrypted_content : string;
-        (** The encrypted content that was produced by compaction. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    encrypted_content:string ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A tool call to run code.
-
-@canonical Openai_api.Beta_code_interpreter_tool_call_2 *)
-module Beta_code_interpreter_tool_call_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;  (** The unique ID of the code interpreter tool call. *)
-    status : Schemas_a79e7e74.Code_interpreter_tool_call_status.t;
-        (** The status of the code interpreter tool call. Valid values are [in_progress], [completed], [incomplete], [interpreting], and [failed]. *)
-    container_id : string;  (** The ID of the container used to run the code. *)
-    code : string option;  (** The code to run, or null if not available. *)
-    outputs :
-      Schemas_responses_4.Beta_code_interpreter_tool_call_outputs_item.t list
-      option;
-        (** The outputs generated by the code interpreter, such as logs or images. Can be null if no outputs are available. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    status:Schemas_a79e7e74.Code_interpreter_tool_call_status.t ->
-    container_id:string ->
-    ?code:string ->
-    ?outputs:
-      Schemas_responses_4.Beta_code_interpreter_tool_call_outputs_item.t list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A tool call that executes one or more shell commands in a managed environment.
-
-@canonical Openai_api.Beta_function_shell_call_2 *)
-module Beta_function_shell_call_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;
-        (** The unique ID of the shell tool call. Populated when this item is returned via API. *)
-    call_id : string;
-        (** The unique ID of the shell tool call generated by the model. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    action : Beta_function_shell_action.t;
-        (** The shell commands and limits that describe how to run the tool call. *)
-    status : Beta_function_shell_call_status.t;
-        (** The status of the shell call. One of [in_progress], [completed], or [incomplete]. *)
-    environment : Beta_function_shell_call_environment.t option;
-    created_by : string option;
-        (** The ID of the entity that created this tool call. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    action:Beta_function_shell_action.t ->
-    status:Beta_function_shell_call_status.t ->
-    ?environment:Beta_function_shell_call_environment.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The output of a shell tool call that was emitted.
-
-@canonical Openai_api.Beta_function_shell_call_output_2 *)
-module Beta_function_shell_call_output_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;
-        (** The unique ID of the shell call output. Populated when this item is returned via API. *)
-    call_id : string;
-        (** The unique ID of the shell tool call generated by the model. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    status : Beta_function_shell_call_output_status_enum.t;
-        (** The status of the shell call output. One of [in_progress], [completed], or [incomplete]. *)
-    output : Beta_function_shell_call_output_content.t list;
-        (** An array of shell call output contents *)
-    max_output_length : int option;
-        (** The maximum length of the shell command output. This is generated by the model and should be passed back with the raw output. *)
-    created_by : string option;
-        (** The identifier of the actor that created the item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    status:Beta_function_shell_call_output_status_enum.t ->
-    output:Beta_function_shell_call_output_content.t list ->
-    ?max_output_length:int ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A tool call that applies file diffs by creating, deleting, or updating files.
-
-@canonical Openai_api.Beta_apply_patch_tool_call_2 *)
-module Beta_apply_patch_tool_call_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;
-        (** The unique ID of the apply patch tool call. Populated when this item is returned via API. *)
-    call_id : string;
-        (** The unique ID of the apply patch tool call generated by the model. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    status : Beta_apply_patch_call_status.t;
-        (** The status of the apply patch tool call. One of [in_progress] or [completed]. *)
-    operation : Beta_apply_patch_tool_call_operation.t;
-        (** One of the create_file, delete_file, or update_file operations applied via apply_patch. *)
-    created_by : string option;
-        (** The ID of the entity that created this tool call. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    status:Beta_apply_patch_call_status.t ->
-    operation:Beta_apply_patch_tool_call_operation.t ->
-    ?created_by:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The output emitted by an apply patch tool call.
-
-@canonical Openai_api.Beta_apply_patch_tool_call_output_2 *)
-module Beta_apply_patch_tool_call_output_2 : sig
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
-    id : string;
-        (** The unique ID of the apply patch tool call output. Populated when this item is returned via API. *)
-    call_id : string;
-        (** The unique ID of the apply patch tool call generated by the model. *)
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    status : Beta_apply_patch_call_output_status.t;
-        (** The status of the apply patch tool call output. One of [completed] or [failed]. *)
-    output : string option;
-        (** Optional textual output returned by the apply patch tool. *)
-    created_by : string option;
-        (** The ID of the entity that created this tool call output. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
-    id:string ->
-    call_id:string ->
-    ?caller:Schemas_responses_3.Beta_tool_call_caller.t ->
-    status:Beta_apply_patch_call_output_status.t ->
+    ?caller:Schemas_responses_4.Beta_tool_call_caller_param.t ->
+    status:Beta_apply_patch_call_output_status_param.t ->
     ?output:string ->
-    ?created_by:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A tool available on an MCP server.
+
+@canonical Openai_api.Beta_mcp_list_tools_tool *)
+module Beta_mcp_list_tools_tool : sig
+  type t = {
+    name : string;  (** The name of the tool. *)
+    description : string option option;
+        (** The description of the tool.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with description = Some None }]. *)
+    input_schema : Jsont.json;
+        (** The JSON schema describing the tool's input. *)
+    annotations : Jsont.json option option;
+        (** Additional annotations about the tool.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with annotations = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    name:string ->
+    ?description:string ->
+    input_schema:Jsont.json ->
+    ?annotations:Jsont.json ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -2874,17 +2147,25 @@ end
 
 (** A list of tools available on an MCP server.
 
-@canonical Openai_api.Beta_mcp_list_tools_2 *)
-module Beta_mcp_list_tools_2 : sig
+@canonical Openai_api.Beta_mcp_list_tools *)
+module Beta_mcp_list_tools : sig
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-        (** The agent that produced this item. *)
+    agent : Schemas_responses_3.Beta_agent_tag.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    type_ : string;
+        (** The type of the item. Always [mcp_list_tools].
+
+Always ["mcp_list_tools"]: [make] sets it. *)
     id : string;  (** The unique ID of the list. *)
     server_label : string;  (** The label of the MCP server. *)
-    tools : Schemas_responses_4.Beta_mcp_list_tools_tool.t list;
+    tools : Beta_mcp_list_tools_tool.t list;
         (** The tools available on the server. *)
-    error : string option;
-        (** Error message if the server could not list tools. *)
+    error : string option option;
+        (** Error message if the server could not list tools.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with error = Some None }]. *)
   }
 
   val jsont : t Jsont.t
@@ -2894,9 +2175,509 @@ module Beta_mcp_list_tools_2 : sig
     ?agent:Schemas_responses_3.Beta_agent_tag.t ->
     id:string ->
     server_label:string ->
-    tools:Schemas_responses_4.Beta_mcp_list_tools_tool.t list ->
+    tools:Beta_mcp_list_tools_tool.t list ->
     ?error:string ->
     unit ->
     t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A request for human approval of a tool invocation.
+
+@canonical Openai_api.Beta_mcp_approval_request *)
+module Beta_mcp_approval_request : sig
+  type t = {
+    agent : Schemas_responses_3.Beta_agent_tag.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    type_ : string;
+        (** The type of the item. Always [mcp_approval_request].
+
+Always ["mcp_approval_request"]: [make] sets it. *)
+    id : string;  (** The unique ID of the approval request. *)
+    server_label : string;
+        (** The label of the MCP server making the request. *)
+    name : string;  (** The name of the tool to run. *)
+    arguments : string;  (** A JSON string of arguments for the tool. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
+    id:string ->
+    server_label:string ->
+    name:string ->
+    arguments:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A response to an MCP approval request.
+
+@canonical Openai_api.Beta_mcp_approval_response *)
+module Beta_mcp_approval_response : sig
+  type t = {
+    agent : Schemas_responses_3.Beta_agent_tag.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    type_ : string;
+        (** The type of the item. Always [mcp_approval_response].
+
+Always ["mcp_approval_response"]: [make] sets it. *)
+    id : string option option;
+        (** The unique ID of the approval response
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    approval_request_id : string;
+        (** The ID of the approval request being answered. *)
+    approve : bool;  (** Whether the request was approved. *)
+    reason : string option option;
+        (** Optional reason for the decision.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reason = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
+    ?id:string ->
+    approval_request_id:string ->
+    approve:bool ->
+    ?reason:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "mcp_protocol_error"] in {!Openai_api.Beta_mcp_tool_call_error.t}.
+
+@canonical Openai_api.Beta_mcp_protocol_error *)
+module Beta_mcp_protocol_error : sig
+  type t = { code : int; message : string }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : code:int -> message:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "mcp_tool_execution_error"] in {!Openai_api.Beta_mcp_tool_call_error.t}.
+
+@canonical Openai_api.Beta_mcp_tool_execution_error *)
+module Beta_mcp_tool_execution_error : sig
+  type t = { content : Jsont.json }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : content:Jsont.json -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "http_error"] in {!Openai_api.Beta_mcp_tool_call_error.t}.
+
+@canonical Openai_api.Beta_http_error *)
+module Beta_http_error : sig
+  type t = { code : int; message : string }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : code:int -> message:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [error] member of {!Openai_api.Beta_mcp_tool_call.t}.
+
+@canonical Openai_api.Beta_mcp_tool_call_error *)
+module Beta_mcp_tool_call_error : sig
+  type case =
+    | Mcp_protocol_error of Beta_mcp_protocol_error.t
+    | Mcp_tool_execution_error of Beta_mcp_tool_execution_error.t
+    | Http_error of Beta_http_error.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [status] member of {!Openai_api.Beta_mcp_tool_call.t}.
+
+@canonical Openai_api.Beta_mcp_tool_call_status *)
+module Beta_mcp_tool_call_status : sig
+  type t =
+    | In_progress
+    | Completed
+    | Incomplete
+    | Calling
+    | Failed
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An invocation of a tool on an MCP server.
+
+@canonical Openai_api.Beta_mcp_tool_call *)
+module Beta_mcp_tool_call : sig
+  type t = {
+    agent : Schemas_responses_3.Beta_agent_tag.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    type_ : string;
+        (** The type of the item. Always [mcp_call].
+
+Always ["mcp_call"]: [make] sets it. *)
+    id : string;  (** The unique ID of the tool call. *)
+    server_label : string;  (** The label of the MCP server running the tool. *)
+    name : string;  (** The name of the tool that was run. *)
+    arguments : string;
+        (** A JSON string of the arguments passed to the tool. *)
+    output : string option option;
+        (** The output from the tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with output = Some None }]. *)
+    error : Beta_mcp_tool_call_error.t option option;
+        (** The error from the tool call, if any.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with error = Some None }]. *)
+    status : Beta_mcp_tool_call_status.t option;
+        (** The status of the tool call. One of [in_progress], [completed], [incomplete], [calling], or [failed]. *)
+    approval_request_id : string option option;
+        (** Unique identifier for the MCP tool call approval request. Include this value in a subsequent [mcp_approval_response] input to approve or reject the corresponding tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with approval_request_id = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
+    id:string ->
+    server_label:string ->
+    name:string ->
+    arguments:string ->
+    ?output:string ->
+    ?error:Beta_mcp_tool_call_error.t ->
+    ?status:Beta_mcp_tool_call_status.t ->
+    ?approval_request_id:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A text input to the model.
+
+@canonical Openai_api.Beta_input_text_content_2 *)
+module Beta_input_text_content_2 : sig
+  type t = {
+    text : string;  (** The text input to the model. *)
+    prompt_cache_breakpoint :
+      Schemas_responses_3.Beta_prompt_cache_breakpoint_config.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    text:string ->
+    ?prompt_cache_breakpoint:
+      Schemas_responses_3.Beta_prompt_cache_breakpoint_config.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}.
+
+@canonical Openai_api.Beta_input_image_content_2 *)
+module Beta_input_image_content_2 : sig
+  type t = {
+    image_url : string option option;
+        (** The URL of the image to be sent to the model. A fully qualified URL or base64 encoded image in a data URL.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with image_url = Some None }]. *)
+    file_id : string option option;
+        (** The ID of the file to be sent to the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
+    detail : Schemas_responses_3.Beta_image_detail.t;
+        (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
+    prompt_cache_breakpoint :
+      Schemas_responses_3.Beta_prompt_cache_breakpoint_config.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?image_url:string ->
+    ?file_id:string ->
+    detail:Schemas_responses_3.Beta_image_detail.t ->
+    ?prompt_cache_breakpoint:
+      Schemas_responses_3.Beta_prompt_cache_breakpoint_config.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A file input to the model.
+
+@canonical Openai_api.Beta_input_file_content_2 *)
+module Beta_input_file_content_2 : sig
+  type t = {
+    file_id : string option option;
+        (** The ID of the file to be sent to the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
+    filename : string option;
+        (** The name of the file to be sent to the model. *)
+    file_data : string option;
+        (** The content of the file to be sent to the model. *)
+    prompt_cache_breakpoint :
+      Schemas_responses_3.Beta_prompt_cache_breakpoint_config.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
+    file_url : string option;
+        (** The URL of the file to be sent to the model. *)
+    detail : Schemas_responses_3.Beta_file_input_detail.t option;
+        (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?file_id:string ->
+    ?filename:string ->
+    ?file_data:string ->
+    ?prompt_cache_breakpoint:
+      Schemas_responses_3.Beta_prompt_cache_breakpoint_config.t ->
+    ?file_url:string ->
+    ?detail:Schemas_responses_3.Beta_file_input_detail.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [format] member of {!Openai_api.Beta_tool_audio_content.t}.
+
+@canonical Openai_api.Beta_returned_input_audio_format *)
+module Beta_returned_input_audio_format : sig
+  type t = {
+    type_ : string;  (** The source encoding, such as audio/pcm or audio/wav. *)
+    sample_rate : int option;  (** The source sample rate in Hz for raw audio. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:string -> ?sample_rate:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Each recording has exactly one uploaded file ID or base64 data URL. Submit tool audio when creating a response over HTTP or WebSocket ([response.create]), counting input tokens, or compacting. [response.steer] and direct Conversations writes do not support tool audio.
+
+@canonical Openai_api.Beta_tool_audio_content *)
+module Beta_tool_audio_content : sig
+  type t = {
+    audio_url : string option;  (** The base64-encoded audio data URL. *)
+    file_id : string option;  (** The ID of the uploaded audio file. *)
+    format : Beta_returned_input_audio_format.t option;
+    prompt_cache_breakpoint :
+      Schemas_responses_4.Beta_prompt_cache_breakpoint_param.t option option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_breakpoint = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?audio_url:string ->
+    ?file_id:string ->
+    ?format:Beta_returned_input_audio_format.t ->
+    ?prompt_cache_breakpoint:
+      Schemas_responses_4.Beta_prompt_cache_breakpoint_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Beta_custom_tool_call_output_output.t}.
+
+@canonical Openai_api.Beta_function_and_custom_tool_call_output *)
+module Beta_function_and_custom_tool_call_output : sig
+  type case =
+    | Input_text of Beta_input_text_content_2.t
+    | Input_image of Beta_input_image_content_2.t
+    | Input_file of Beta_input_file_content_2.t
+    | Input_audio of Beta_tool_audio_content.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = { type_ : case  (** The member [type] selects the case. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The output from the custom tool call generated by your code. Can be a string or a list of text, image, file, or audio parts. Each audio part contains exactly one file ID or base64 data URL. Submit audio when creating a response over HTTP or WebSocket, counting input tokens, or compacting. Steering and direct Conversations writes do not support tool audio.
+
+@canonical Openai_api.Beta_custom_tool_call_output_output *)
+module Beta_custom_tool_call_output_output : sig
+  type t =
+    | String_output of string
+        (** A string of the output of the custom tool call. *)
+    | Output_content_list of Beta_function_and_custom_tool_call_output.t list
+        (** Text, image, file, or audio output of the custom tool call. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** The output of a custom tool call from your code, being sent back to the model.
+
+@canonical Openai_api.Beta_custom_tool_call_output *)
+module Beta_custom_tool_call_output : sig
+  type t = {
+    agent : Schemas_responses_3.Beta_agent_tag.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    type_ : string;
+        (** The type of the custom tool call output. Always [custom_tool_call_output].
+
+Always ["custom_tool_call_output"]: [make] sets it. *)
+    id : string option;
+        (** The unique ID of the custom tool call output in the OpenAI platform. *)
+    call_id : string;
+        (** The call ID, used to map this custom tool call output to a custom tool call. *)
+    caller : Schemas_responses_4.Beta_tool_call_caller_param.t option option;
+        (** The execution context that produced this tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caller = Some None }]. *)
+    output : Beta_custom_tool_call_output_output.t;
+        (** The output from the custom tool call generated by your code. Can be a string or a list of text, image, file, or audio parts. Each audio part contains exactly one file ID or base64 data URL. Submit audio when creating a response over HTTP or WebSocket, counting input tokens, or compacting. Steering and direct Conversations writes do not support tool audio. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
+    ?id:string ->
+    call_id:string ->
+    ?caller:Schemas_responses_4.Beta_tool_call_caller_param.t ->
+    output:Beta_custom_tool_call_output_output.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A call to a custom tool created by the model.
+
+@canonical Openai_api.Beta_custom_tool_call *)
+module Beta_custom_tool_call : sig
+  type t = {
+    agent : Schemas_responses_3.Beta_agent_tag.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    type_ : string;
+        (** The type of the custom tool call. Always [custom_tool_call].
+
+Always ["custom_tool_call"]: [make] sets it. *)
+    id : string option;
+        (** The unique ID of the custom tool call in the OpenAI platform. *)
+    call_id : string;
+        (** An identifier used to map this custom tool call to a tool call output. *)
+    caller : Schemas_responses_4.Beta_tool_call_caller.t option option;
+        (** The execution context that produced this tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caller = Some None }]. *)
+    namespace : string option;
+        (** The namespace of the custom tool being called. *)
+    name : string;  (** The name of the custom tool being called. *)
+    input : string;
+        (** The input for the custom tool call generated by the model. *)
+    async : bool option;
+        (** Whether the custom tool call runs asynchronously. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?agent:Schemas_responses_3.Beta_agent_tag.t ->
+    ?id:string ->
+    call_id:string ->
+    ?caller:Schemas_responses_4.Beta_tool_call_caller.t ->
+    ?namespace:string ->
+    name:string ->
+    input:string ->
+    ?async:bool ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Compacts the current context. Must be the final input item.
+
+@canonical Openai_api.Beta_compaction_trigger_item_param *)
+module Beta_compaction_trigger_item_param : sig
+  type t = {
+    agent : Schemas_responses_4.Beta_agent_tag_param.t option option;
+        (** The agent that produced this item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with agent = Some None }]. *)
+    id : string option option;
+        (** The unique ID of this compaction trigger.
+
+Example: [msg_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    type_ : string;
+        (** The type of the item. Always [compaction_trigger].
+
+Always ["compaction_trigger"]: [make] sets it. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?agent:Schemas_responses_4.Beta_agent_tag_param.t -> ?id:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end

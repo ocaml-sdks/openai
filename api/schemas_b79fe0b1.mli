@@ -47,28 +47,6 @@ module Message_role : sig
   (** JSON codec. *)
 end
 
-(** A text input to the model.
-
-@canonical Openai_api.Input_text_content *)
-module Input_text_content : sig
-  type t = {
-    text : string;  (** The text input to the model. *)
-    prompt_cache_breakpoint :
-      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    text:string ->
-    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** A text content.
 
 @canonical Openai_api.Text_content *)
@@ -111,34 +89,6 @@ module Reasoning_text_content : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}.
-
-@canonical Openai_api.Input_image_content *)
-module Input_image_content : sig
-  type t = {
-    image_url : string option;
-        (** The URL of the image to be sent to the model. A fully qualified URL or base64 encoded image in a data URL. *)
-    file_id : string option;  (** The ID of the file to be sent to the model. *)
-    detail : Schemas_967c5751.Image_detail.t;
-        (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
-    prompt_cache_breakpoint :
-      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?image_url:string ->
-    ?file_id:string ->
-    detail:Schemas_967c5751.Image_detail.t ->
-    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** A screenshot of a computer.
 
 @canonical Openai_api.Computer_screenshot_content *)
@@ -167,54 +117,20 @@ module Computer_screenshot_content : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** A file input to the model.
-
-@canonical Openai_api.Input_file_content *)
-module Input_file_content : sig
-  type t = {
-    file_id : string option;  (** The ID of the file to be sent to the model. *)
-    filename : string option;
-        (** The name of the file to be sent to the model. *)
-    file_data : string option;
-        (** The content of the file to be sent to the model. *)
-    prompt_cache_breakpoint :
-      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-    file_url : string option;
-        (** The URL of the file to be sent to the model. *)
-    detail : Schemas_967c5751.File_input_detail.t option;
-        (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?file_id:string ->
-    ?filename:string ->
-    ?file_data:string ->
-    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
-    ?file_url:string ->
-    ?detail:Schemas_967c5751.File_input_detail.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** A content part that makes up an input or output item.
 
 @canonical Openai_api.Message_content_item *)
 module Message_content_item : sig
   type case =
-    | Input_text of Input_text_content.t
+    | Input_text of Schemas_a79e7e74.Input_text_content.t
     | Output_text of Schemas_a79e7e74.Output_text_content.t
     | Text of Text_content.t
     | Summary_text of Summary_text_content.t
     | Reasoning_text of Reasoning_text_content.t
     | Refusal of Schemas_a79e7e74.Refusal_content.t
-    | Input_image of Input_image_content.t
+    | Input_image of Schemas_a79e7e74.Input_image_content.t
     | Computer_screenshot of Computer_screenshot_content.t
-    | Input_file of Input_file_content.t
+    | Input_file of Schemas_a79e7e74.Input_file_content.t
     | Other of Jsont.json
         (** A [type] that was not known when these bindings were generated: the
             object's members other than the common ones, [type] included. *)
@@ -259,7 +175,7 @@ module Message : sig
         (** The role of the message. One of [unknown], [user], [assistant], [system], [critic], [discriminator], [developer], or [tool]. *)
     content : Message_content_item.t list;  (** The content of the message *)
     phase : Message_phase_2.t option;
-        (** Labels an [assistant] message as intermediate commentary ([commentary]) or the final answer ([final_answer]). For models like [gpt-5.3-codex] and beyond, when sending follow-up requests, preserve and resend phase on all assistant messages — dropping it can degrade performance. Not used for user messages. *)
+        (** Labels an [assistant] message as intermediate commentary ([commentary]) or the final answer ([final_answer]). When sending follow-up requests, preserve the phase of each assistant message that includes one. Omit it for user messages. *)
   }
 
   val jsont : t Jsont.t
@@ -296,7 +212,7 @@ module Function_call_status : sig
   (** JSON codec. *)
 end
 
-(** The output from the function call generated by your code. Can be a string or an list of output content.
+(** The output from the function call generated by your code. Can be a string or a list of text, image, file, or audio parts. Each audio part contains exactly one file ID or base64 data URL. Submit audio when creating a response over HTTP or WebSocket, counting input tokens, or compacting. Steering and direct Conversations writes do not support tool audio.
 
 @canonical Openai_api.Function_tool_call_output_output *)
 module Function_tool_call_output_output : sig
@@ -305,7 +221,7 @@ module Function_tool_call_output_output : sig
         (** A string of the output of the function call. *)
     | Output_content_list of
         Schemas_a79e7e74.Function_and_custom_tool_call_output.t list
-        (** Text, image, or file output of the function call. *)
+        (** Text, image, file, or audio output of the function call. *)
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
   val jsont : t Jsont.t
@@ -346,7 +262,7 @@ module Function_tool_call_output_resource : sig
     caller : Schemas_a79e7e74.Tool_call_caller_param.t option;
         (** The execution context that produced this tool call. *)
     output : Function_tool_call_output_output.t;
-        (** The output from the function call generated by your code. Can be a string or an list of output content. *)
+        (** The output from the function call generated by your code. Can be a string or a list of text, image, file, or audio parts. Each audio part contains exactly one file ID or base64 data URL. Submit audio when creating a response over HTTP or WebSocket, counting input tokens, or compacting. Steering and direct Conversations writes do not support tool audio. *)
     status : Function_call_output_status_enum.t;
         (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
     created_by : string option;
@@ -406,6 +322,7 @@ module Web_search_tool_call : sig
         (** The status of the web search tool call. *)
     action : Schemas_a79e7e74.Web_search_tool_call_action.t option;
         (** An object describing the specific action taken in this web search call. Includes details on how the model used the web (search, open_page, find_in_page). *)
+    results : Schemas_a79e7e74.Web_search_result.t list option;
   }
 
   val jsont : t Jsont.t
@@ -415,6 +332,7 @@ module Web_search_tool_call : sig
     id:string ->
     status:Schemas_a79e7e74.Web_search_call_status.t ->
     ?action:Schemas_a79e7e74.Web_search_tool_call_action.t ->
+    ?results:Schemas_a79e7e74.Web_search_result.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -597,7 +515,7 @@ module Tool_search_output : sig
         (** The unique ID of the tool search call generated by the model. *)
     execution : Schemas_c650895d.Tool_search_execution_type.t;
         (** Whether tool search was executed by the server or by the client. *)
-    tools : Schemas_c650895d.Tool.t list;
+    tools : Schemas_a79e7e74.Replay_tool.t list;
         (** The loaded tool definitions returned by tool search. *)
     status : Function_call_output_status_enum.t;
         (** The status of the tool search output item that was recorded. *)
@@ -612,7 +530,7 @@ module Tool_search_output : sig
     id:string ->
     ?call_id:string ->
     execution:Schemas_c650895d.Tool_search_execution_type.t ->
-    tools:Schemas_c650895d.Tool.t list ->
+    tools:Schemas_a79e7e74.Replay_tool.t list ->
     status:Function_call_output_status_enum.t ->
     ?created_by:string ->
     unit ->
@@ -627,7 +545,7 @@ module Additional_tools : sig
   type t = {
     id : string;  (** The unique ID of the additional tools item. *)
     role : Message_role.t;  (** The role that provided the additional tools. *)
-    tools : Schemas_c650895d.Tool.t list;
+    tools : Schemas_a79e7e74.Replay_tool.t list;
         (** The additional tool definitions made available at this item. *)
   }
 
@@ -637,9 +555,38 @@ module Additional_tools : sig
   val make :
     id:string ->
     role:Message_role.t ->
-    tools:Schemas_c650895d.Tool.t list ->
+    tools:Schemas_a79e7e74.Replay_tool.t list ->
     unit ->
     t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [persistent] member of {!Openai_api.Experimental_reasoning.t}.
+
+@canonical Openai_api.Persistent_reasoning *)
+module Persistent_reasoning : sig
+  type t = { deadline : string  (** Always ["24h"]: [make] sets it. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [experimental] member of {!Openai_api.Response_configuration_update_reasoning.t}.
+
+@canonical Openai_api.Experimental_reasoning *)
+module Experimental_reasoning : sig
+  type t = {
+    persistent : Persistent_reasoning.t;
+        (** The active deadline setting is ["24h"]. The latest [reasoning_deadline] item in the conversation gives the exact UTC cutoff. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : persistent:Persistent_reasoning.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -648,6 +595,7 @@ end
 @canonical Openai_api.Response_configuration_update_reasoning *)
 module Response_configuration_update_reasoning : sig
   type t = {
+    experimental : Experimental_reasoning.t option;
     effort : Schemas_4e8922b2.Reasoning_effort.t option;
         (** The reasoning effort used for subsequent responses until another configuration update replaces it. *)
   }
@@ -655,7 +603,41 @@ module Response_configuration_update_reasoning : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : ?effort:Schemas_4e8922b2.Reasoning_effort.t -> unit -> t
+  val make :
+    ?experimental:Experimental_reasoning.t ->
+    ?effort:Schemas_4e8922b2.Reasoning_effort.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A configuration update for subsequent responses. Each setting stays in effect until a later update changes it.
+
+@canonical Openai_api.Response_configuration_update *)
+module Response_configuration_update : sig
+  type t = {
+    id : string;
+        (** The unique ID of the configuration update item.
+
+Example: [cnfu_123]. *)
+    reasoning : Response_configuration_update_reasoning.t option;
+        (** The reasoning configuration applied by this update. *)
+    text : Schemas_a79e7e74.Response_configuration_update_text.t option;
+        (** The text output configuration for subsequent responses. *)
+    tools : Schemas_a79e7e74.Configuration_tool_update.t option;
+        (** The tool changes made by this update. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    ?reasoning:Response_configuration_update_reasoning.t ->
+    ?text:Schemas_a79e7e74.Response_configuration_update_text.t ->
+    ?tools:Schemas_a79e7e74.Configuration_tool_update.t ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1371,7 +1353,7 @@ module Custom_tool_call_output : sig
     caller : Schemas_a79e7e74.Tool_call_caller_param.t option;
         (** The execution context that produced this tool call. *)
     output : Schemas_a79e7e74.Custom_tool_call_output_output.t;
-        (** The output from the custom tool call generated by your code. Can be a string or an list of output content. *)
+        (** The output from the custom tool call generated by your code. Can be a string or a list of text, image, file, or audio parts. Each audio part contains exactly one file ID or base64 data URL. Submit audio when creating a response over HTTP or WebSocket, counting input tokens, or compacting. Steering and direct Conversations writes do not support tool audio. *)
   }
 
   val jsont : t Jsont.t

@@ -178,13 +178,13 @@ The audio file object (not file name) to transcribe, in one of these formats: fl
     model : string;
         (** Text part [model].
 
-ID of the model to use. The options are [gpt-transcribe], [gpt-4o-transcribe], [gpt-4o-mini-transcribe], [gpt-4o-mini-transcribe-2025-12-15], [whisper-1] (which is powered by our open source Whisper V2 model), and [gpt-4o-transcribe-diarize].
+Use [gpt-transcribe] for {{:https://developers.openai.com/api/docs/guides/transcription} file transcription}. For speaker labels, [gpt-4o-transcribe-diarize] requires [diarized_json]. For word or segment timestamps, [whisper-1] requires [verbose_json]. Both legacy models are scheduled to shut down on February 26, 2027.
 
 Example: [gpt-transcribe]. *)
     language : string option;
         (** Text part [language].
 
-The language of the input audio. Supplying the input language in {{:https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes} ISO-639-1} (e.g. [en]) format will improve accuracy and latency. *)
+The language of the input audio in {{:https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes} ISO-639-1} format for models that accept a single language hint. For [gpt-transcribe], use [languages] instead. Do not send both fields. *)
     languages : string list option;
         (** JSON part [languages] ([application/json]).
 
@@ -200,7 +200,7 @@ An optional text to guide the model's style or continue a previous audio segment
     response_format : Audio_response_format.t option;
         (** Text part [response_format].
 
-The format of the output, in one of these options: [json], [text], [srt], [verbose_json], [vtt], or [diarized_json]. For [gpt-4o-transcribe] and [gpt-4o-mini-transcribe], the only supported format is [json]. For [gpt-4o-transcribe-diarize], the supported formats are [json], [text], and [diarized_json], with [diarized_json] required to receive speaker annotations. *)
+Use [json] with [gpt-transcribe]. This model does not support [verbose_json] or [diarized_json]. Legacy [whisper-1] also supports [text], [srt], [verbose_json] and [vtt]. The legacy [gpt-4o-transcribe] and [gpt-4o-mini-transcribe] models support [json]. For [gpt-4o-transcribe-diarize], use [json], [text], or [diarized_json]. Only [diarized_json] returns speaker annotations. *)
     temperature : float option;
         (** Text part [temperature].
 
@@ -208,7 +208,7 @@ The sampling temperature, between 0 and 1. Higher values like 0.8 will make the 
     include_ : string list option;
         (** JSON part [include] ([application/json]).
 
-Additional information to include in the transcription response. [logprobs] will return the log probabilities of the tokens in the response to understand the model's confidence in the transcription. [logprobs] only works with response_format set to [json] and only with the models [gpt-4o-transcribe], [gpt-4o-mini-transcribe], and [gpt-4o-mini-transcribe-2025-12-15]. This field is not supported when using [gpt-4o-transcribe-diarize]. *)
+Include [logprobs] to return token log probabilities with [response_format=json]. Supported by [gpt-transcribe] and the legacy [gpt-4o-transcribe] and [gpt-4o-mini-transcribe] models, including [gpt-4o-mini-transcribe-2025-12-15]. Diarization does not support this option. *)
     timestamp_granularities :
       Create_transcription_body_timestamp_granularities_item.t list option;
         (** JSON part [timestamp_granularities] ([application/json]).
@@ -290,7 +290,7 @@ The audio file object (not file name) translate, in one of these formats: flac, 
     model : string;
         (** Text part [model].
 
-ID of the model to use. Only [whisper-1] (which is powered by our open source Whisper V2 model) is currently available.
+This legacy endpoint accepts only [whisper-1] and is scheduled to shut down on February 26, 2027. For streaming translation, use [gpt-realtime-translate] on [/v1/realtime/translations].
 
 Example: [whisper-1]. *)
     prompt : string option;
@@ -376,7 +376,7 @@ val create_transcription :
   Create_transcription_response.t Openapi_runtime.op
 (** Create transcription.
 
-Transcribes audio into the input language.
+Transcribes audio into the input language. Use [gpt-transcribe] for files. The legacy models used for diarization and timestamp examples are scheduled to {{:https://developers.openai.com/api/docs/deprecations} shut down on February 26, 2027}. These formats require the indicated legacy models.
 
 Returns a transcription object in [json], [diarized_json], or [verbose_json] format, plain text in [text], [srt], or [vtt] format, or a stream of transcript events. Supported formats depend on the model.
 
@@ -388,7 +388,7 @@ val create_transcription_text :
 
 Asks for the response as [text/plain] (the request's [Accept]).
 
-Transcribes audio into the input language.
+Transcribes audio into the input language. Use [gpt-transcribe] for files. The legacy models used for diarization and timestamp examples are scheduled to {{:https://developers.openai.com/api/docs/deprecations} shut down on February 26, 2027}. These formats require the indicated legacy models.
 
 Returns a transcription object in [json], [diarized_json], or [verbose_json] format, plain text in [text], [srt], or [vtt] format, or a stream of transcript events. Supported formats depend on the model.
 
@@ -402,7 +402,7 @@ val create_translation :
 
 Translates audio into English.
 
-This endpoint supports only [whisper-1]. The endpoint and model are deprecated and scheduled to shut down on February 26, 2027. Migrate to [/v1/realtime/translations], which requires a separate integration. See the {{:https://developers.openai.com/api/docs/deprecations} deprecation schedule} for details.
+This endpoint supports only [whisper-1]. The endpoint and model are deprecated and scheduled to shut down on February 26, 2027. Migrate to [/v1/realtime/translations] with [gpt-realtime-translate] for streaming translation. This requires a separate integration. See the {{:https://developers.openai.com/api/docs/deprecations} deprecation schedule} for details.
 
 {b Request:} [POST /audio/translations]
 
@@ -416,7 +416,7 @@ Asks for the response as [text/plain] (the request's [Accept]).
 
 Translates audio into English.
 
-This endpoint supports only [whisper-1]. The endpoint and model are deprecated and scheduled to shut down on February 26, 2027. Migrate to [/v1/realtime/translations], which requires a separate integration. See the {{:https://developers.openai.com/api/docs/deprecations} deprecation schedule} for details.
+This endpoint supports only [whisper-1]. The endpoint and model are deprecated and scheduled to shut down on February 26, 2027. Migrate to [/v1/realtime/translations] with [gpt-realtime-translate] for streaming translation. This requires a separate integration. See the {{:https://developers.openai.com/api/docs/deprecations} deprecation schedule} for details.
 
 {b Request:} [POST /audio/translations]
 

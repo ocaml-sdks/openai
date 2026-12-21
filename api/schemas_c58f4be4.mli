@@ -103,7 +103,7 @@ end
 module Eval_item_content_item : sig
   type t =
     | String of string  (** A text input to the model. *)
-    | Input_text_content_3 of Schemas_9d7f5e59.Input_text_content_3.t
+    | Input_text_content_2 of Schemas_9d7f5e59.Input_text_content_2.t
         (** A text input to the model. *)
     | Eval_item_content_output_text of Eval_item_content_output_text.t
         (** A text output from the model. *)
@@ -122,7 +122,7 @@ end
 module Eval_item_content : sig
   type t =
     | String of string  (** A text input to the model. *)
-    | Input_text_content_3 of Schemas_9d7f5e59.Input_text_content_3.t
+    | Input_text_content_2 of Schemas_9d7f5e59.Input_text_content_2.t
         (** A text input to the model. *)
     | Eval_item_content_output_text of Eval_item_content_output_text.t
         (** A text output from the model. *)
@@ -235,7 +235,11 @@ Example: [1].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_completions_tokens = Some None }]. *)
     reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
-        (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
+        (** Controls how much the model reasons. Lower effort can reduce latency and reasoning token use. Supported values and defaults depend on the model and API. Values can include [none], [minimal], [low], [medium], [high], [xhigh], and [max].
+
+The schema lists [medium] as the default. If you omit this field, the model's default can be [none]. If you need [medium], set it explicitly when supported. A client that inserts [medium] can enable reasoning and cause the API to reject a custom [temperature] or [top_p].
+
+When creating a response, use [reasoning.effort]. In Chat Completions, use [reasoning_effort]. The same model can accept [max] on Responses and reject it on Chat Completions. Chat Completions can reject an explicit [null]. See the {{:https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort} reasoning effort examples}.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning_effort = Some None }]. *)
   }

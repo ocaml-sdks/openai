@@ -2,81 +2,6 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** A text input to the model.
-
-@canonical Openai_api.Input_text_content_2 *)
-module Input_text_content_2 : sig
-  type t = { text : string  (** The text input to the model. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : text:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}.
-
-@canonical Openai_api.Input_image_content_2 *)
-module Input_image_content_2 : sig
-  type t = {
-    image_url : string option option;
-        (** The URL of the image to be sent to the model. A fully qualified URL or base64 encoded image in a data URL.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with image_url = Some None }]. *)
-    file_id : string option option;
-        (** The ID of the file to be sent to the model.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
-    detail : Schemas_967c5751.Image_detail.t;
-        (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?image_url:string ->
-    ?file_id:string ->
-    detail:Schemas_967c5751.Image_detail.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A file input to the model.
-
-@canonical Openai_api.Input_file_content_2 *)
-module Input_file_content_2 : sig
-  type t = {
-    file_id : string option option;
-        (** The ID of the file to be sent to the model.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
-    filename : string option;
-        (** The name of the file to be sent to the model. *)
-    file_data : string option;
-        (** The content of the file to be sent to the model. *)
-    file_url : string option;
-        (** The URL of the file to be sent to the model. *)
-    detail : Schemas_967c5751.File_input_detail.t option;
-        (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?file_id:string ->
-    ?filename:string ->
-    ?file_data:string ->
-    ?file_url:string ->
-    ?detail:Schemas_967c5751.File_input_detail.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Type of the [action] member of {!Openai_api.Image_gen_tool_call.t}.
 
 @canonical Openai_api.Image_gen_action_enum *)
@@ -441,6 +366,47 @@ module Web_search_tool_search_context_size : sig
   (** JSON codec. *)
 end
 
+(** Type of the [search_content_types] member of {!Openai_api.Web_search_tool.t}.
+
+@canonical Openai_api.Search_content_type *)
+module Search_content_type : sig
+  type t =
+    | Text
+    | Image
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Image settings applied to web search.
+
+@canonical Openai_api.Web_search_image_settings_param *)
+module Web_search_image_settings_param : sig
+  type t = {
+    max_results : int option option;
+        (** The maximum number of image results to return.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_results = Some None }]. *)
+    caption : bool option option;
+        (** Whether to include captions for image results.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caption = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?max_results:int -> ?caption:bool -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}.
 
 @canonical Openai_api.Web_search_tool *)
@@ -462,6 +428,10 @@ Default: ["web_search"]. *)
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with user_location = Some None }]. *)
     search_context_size : Web_search_tool_search_context_size.t option;
         (** High level guidance for the amount of context window space to use for the search. One of [low], [medium], or [high]. [medium] is the default. *)
+    search_content_types : Search_content_type.t list option;
+        (** The content types to include in web search results. *)
+    image_settings : Web_search_image_settings_param.t option;
+        (** Image settings applied to web search. *)
   }
 
   val jsont : t Jsont.t
@@ -473,6 +443,8 @@ Default: ["web_search"]. *)
     ?filters:Web_search_tool_filters.t ->
     ?user_location:Web_search_approximate_location.t ->
     ?search_context_size:Web_search_tool_search_context_size.t ->
+    ?search_content_types:Search_content_type.t list ->
+    ?image_settings:Web_search_image_settings_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -671,7 +643,7 @@ Always ["code_interpreter"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** An alternative of {!Openai_api.Tool.t}.
+(** An alternative of {!Openai_api.Replay_tool.t}.
 
 @canonical Openai_api.Programmatic_tool_calling_param *)
 module Programmatic_tool_calling_param : sig
@@ -709,7 +681,7 @@ module Image_gen_tool_complexity : sig
   (** JSON codec. *)
 end
 
-(** The quality of the generated image. The GPT image models support [low], [medium], and [high]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, also support [xhigh] and [max]. Default: [auto].
+(** Output quality defaults to [auto]. Choose [low], [medium], or [high]. GPT Image 2.6 and 2.5 Sunburst and Flare also support [xhigh] and [max].
 
 @canonical Openai_api.Image_gen_tool_quality *)
 module Image_gen_tool_quality : sig
@@ -773,7 +745,7 @@ module Image_gen_tool_moderation : sig
   (** JSON codec. *)
 end
 
-(** Set the background of the generated image. One of [transparent], [opaque], or [auto]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, support [opaque] and [transparent] backgrounds. Transparent backgrounds are available for supported GPT Image models. For [gpt-image-2] and [gpt-image-2-2026-04-21], this support is in preview. When using [transparent], set the output format to [png] or [webp]. Default: [auto].
+(** Choose [auto] (default), [opaque] or [transparent]. For transparent backgrounds, use a supported model such as GPT Image 2.6 Sunburst or Flare and set [output_format] to [png] or [webp].
 
 @canonical Openai_api.Image_gen_tool_background *)
 module Image_gen_tool_background : sig
@@ -822,9 +794,9 @@ Always ["image_generation"]: [make] sets it. *)
     complexity : Image_gen_tool_complexity.t option;
         (** Computation spent planning the image, independently of rendering quality. Overrides the outer response's [reasoning.effort] for image generation. When omitted, inherits a supported outer reasoning effort or uses the image model's configured default. For SVG output, controls the reference image, not the SVG author's reasoning. *)
     quality : Image_gen_tool_quality.t option;
-        (** The quality of the generated image. The GPT image models support [low], [medium], and [high]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, also support [xhigh] and [max]. Default: [auto]. *)
+        (** Output quality defaults to [auto]. Choose [low], [medium], or [high]. GPT Image 2.6 and 2.5 Sunburst and Flare also support [xhigh] and [max]. *)
     size : string option;
-        (** The size of the generated images. For [gpt-image-2], [gpt-image-2-2026-04-21], [gpt-image-2.5-sunburst], [gpt-image-2.5-sunburst-2026-09-08], [gpt-image-2.5-flare], and [gpt-image-2.5-flare-2026-09-08], arbitrary resolutions are supported as [WIDTHxHEIGHT] strings, for example [1536x864]. Width and height must both be divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1. Resolutions above [2560x1440] are experimental, and the maximum supported resolution is [3840x2160]. The requested size must also satisfy the model's current pixel and edge limits. The standard sizes [1024x1024], [1536x1024], and [1024x1536] are supported by the GPT image models; [auto] is supported for models that allow automatic sizing. *)
+        (** Use [auto] (default) or a standard size such as [1024x1024], [1536x1024] or [1024x1536]. Sunburst and Flare also support custom [WIDTHxHEIGHT] sizes such as [1536x864]. The deprecated [gpt-image-2] and [gpt-image-2-2026-04-21] models support custom sizes until their scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image 2.5, resolutions above [2560x1440] are experimental. *)
     output_format : Image_gen_tool_output_format.t option;
         (** The output format of the generated image. One of [png], [webp], [jpeg], [gif], or [svg]. Default: [png]. GIF and SVG output require a model that supports the selected format. GIF output does not support partial image streaming ([partial_images] greater than [0]), [input_image_mask], or custom [output_compression]. Responses lifecycle events can still be streamed for GIF output. *)
     frame_count : int option;
@@ -838,9 +810,9 @@ Always ["image_generation"]: [make] sets it. *)
     moderation : Image_gen_tool_moderation.t option;
         (** Moderation level for the generated image. Default: [auto]. *)
     background : Image_gen_tool_background.t option;
-        (** Set the background of the generated image. One of [transparent], [opaque], or [auto]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, support [opaque] and [transparent] backgrounds. Transparent backgrounds are available for supported GPT Image models. For [gpt-image-2] and [gpt-image-2-2026-04-21], this support is in preview. When using [transparent], set the output format to [png] or [webp]. Default: [auto]. *)
+        (** Choose [auto] (default), [opaque] or [transparent]. For transparent backgrounds, use a supported model such as GPT Image 2.6 Sunburst or Flare and set [output_format] to [png] or [webp]. *)
     input_fidelity : Schemas_c489fd2c.Input_fidelity.t option option;
-        (** Control how much effort the model will exert to match the style and features, especially facial features, of input images. Supports [high] and [low] on [gpt-image-1.5]; [gpt-image-1-mini] supports only [low]. For [gpt-image-2], omit this parameter. Defaults to [low] on supported models.
+        (** Legacy control for matching the style and features of input images. Omit this parameter for GPT Image 2 and later.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with input_fidelity = Some None }]. *)
     input_image_mask : Image_gen_tool_input_image_mask.t option;
@@ -1353,25 +1325,6 @@ module Search_context_size : sig
   (** JSON codec. *)
 end
 
-(** Type of the [search_content_types] member of {!Openai_api.Web_search_preview_tool.t}.
-
-@canonical Openai_api.Search_content_type *)
-module Search_content_type : sig
-  type t =
-    | Text
-    | Image
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
 (** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}.
 
 @canonical Openai_api.Web_search_preview_tool *)
@@ -1388,6 +1341,7 @@ Default: ["web_search_preview"]. *)
     search_context_size : Search_context_size.t option;
         (** High level guidance for the amount of context window space to use for the search. One of [low], [medium], or [high]. [medium] is the default. *)
     search_content_types : Search_content_type.t list option;
+        (** Response only. Omit this field when using [web_search_preview] or [web_search_preview_2025_03_11]. To choose which content types to search, use [web_search]. *)
   }
 
   val jsont : t Jsont.t
@@ -1429,46 +1383,6 @@ Always ["apply_patch"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** A tool that can be used to generate a response.
-
-@canonical Openai_api.Tool *)
-module Tool : sig
-  type t =
-    | Function_tool of Function_tool.t
-        (** Defines a function in your own code the model can choose to call. Learn more about {{:https://developers.openai.com/api/docs/guides/function-calling} function calling}. *)
-    | File_search_tool of File_search_tool.t
-        (** A tool that searches for relevant content from uploaded files. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search tool}. *)
-    | Computer_tool of Computer_tool.t
-        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
-    | Computer_use_preview_tool of Computer_use_preview_tool.t
-        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
-    | Web_search_tool of Web_search_tool.t
-        (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
-    | Mcp_tool of Mcp_tool.t
-        (** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}. *)
-    | Code_interpreter_tool of Code_interpreter_tool.t
-        (** A tool that runs Python code to help generate a response to a prompt. *)
-    | Programmatic_tool_calling_param of Programmatic_tool_calling_param.t
-    | Image_gen_tool of Image_gen_tool.t
-        (** A tool that generates images using the GPT image models. *)
-    | Function_shell_tool_param of Function_shell_tool_param.t
-        (** A tool that allows the model to execute shell commands. *)
-    | Custom_tool_param of Custom_tool_param.t
-        (** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools} *)
-    | Namespace_tool_param of Namespace_tool_param.t
-        (** Groups function/custom tools under a shared namespace. *)
-    | Tool_search_tool_param of Tool_search_tool_param.t
-        (** Hosted or BYOT tool search configuration for deferred tools. *)
-    | Web_search_preview_tool of Web_search_preview_tool.t
-        (** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
-    | Apply_patch_tool_param of Apply_patch_tool_param.t
-        (** Allows the assistant to create, delete, or update files using unified diffs. *)
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
 (** JSON Schema response format. Used to generate structured JSON responses. Learn more about {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs}.
 
 @canonical Openai_api.Text_response_format_json_schema *)
@@ -1499,12 +1413,143 @@ module Text_response_format_json_schema : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** An alternative of {!Openai_api.Configuration_tool_definition.t}.
+
+@canonical Openai_api.Clock_tool_param *)
+module Clock_tool_param : sig
+  type t = {
+    type_ : string;
+        (** The tool type. Always [clock].
+
+Always ["clock"]: [make] sets it. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [execution] member of {!Openai_api.Response_video_read_tool.t}.
+
+@canonical Openai_api.Video_execution *)
+module Video_execution : sig
+  type t =
+    | Client
+    | Server
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Reads metadata, frames, and audio from video references in user messages. Supply this tool once. Set [execution] on the tool and each new reference to the same value. With [server], supply a Files API [file_id] on the reference. The service performs reads and includes calls and their outputs in the response. With [client], supply a local [video_id] and fulfill the returned calls. Hosted reads require unrestricted processing and cannot be combined with tools that require a client handoff. In the beta Responses API, hosted reads also cannot be combined with [multi_agent.enabled: true]. Both modes support response creation and compaction. Neither mode supports Conversations, signed assistant history, or input token counting. Background requests require [store: false] and inline history without [previous_response_id]. For client reads with [store: true], send the matching tool outputs with [previous_response_id] set to the response that requested them. With stateless HTTP, replay prior input and response items in order before appending the tool outputs. For hosted replay, include the original video reference and completed calls with their matching results in order. On a WebSocket connection, use [previous_response_id] on that same connection to continue an unstored response. The combined inline image and audio data in [input], including data URL prefixes and encoded bytes, must be less than 512 MiB per request.
+
+@canonical Openai_api.Response_video_read_tool *)
+module Response_video_read_tool : sig
+  type t = {
+    type_ : string;
+        (** The tool type. Always [video_read].
+
+Always ["video_read"]: [make] sets it. *)
+    execution : Video_execution.t;  (** Where to read the video source. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : execution:Video_execution.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A text input to the model.
+
+@canonical Openai_api.Input_text_content_3 *)
+module Input_text_content_3 : sig
+  type t = { text : string  (** The text input to the model. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : text:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}.
+
+@canonical Openai_api.Input_image_content_2 *)
+module Input_image_content_2 : sig
+  type t = {
+    image_url : string option option;
+        (** The URL of the image to be sent to the model. A fully qualified URL or base64 encoded image in a data URL.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with image_url = Some None }]. *)
+    file_id : string option option;
+        (** The ID of the file to be sent to the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
+    detail : Schemas_967c5751.Image_detail.t;
+        (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?image_url:string ->
+    ?file_id:string ->
+    detail:Schemas_967c5751.Image_detail.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A file input to the model.
+
+@canonical Openai_api.Input_file_content_2 *)
+module Input_file_content_2 : sig
+  type t = {
+    file_id : string option option;
+        (** The ID of the file to be sent to the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
+    filename : string option;
+        (** The name of the file to be sent to the model. *)
+    file_data : string option;
+        (** The content of the file to be sent to the model. *)
+    file_url : string option;
+        (** The URL of the file to be sent to the model. *)
+    detail : Schemas_967c5751.File_input_detail.t option;
+        (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?file_id:string ->
+    ?filename:string ->
+    ?file_data:string ->
+    ?file_url:string ->
+    ?detail:Schemas_967c5751.File_input_detail.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** An alternative of {!Openai_api.Easy_input_message_content.t}.
 
 @canonical Openai_api.Input_content *)
 module Input_content : sig
   type case =
-    | Input_text of Input_text_content_2.t
+    | Input_text of Input_text_content_3.t
     | Input_image of Input_image_content_2.t
     | Input_file of Input_file_content_2.t
     | Other of Jsont.json
@@ -1529,7 +1574,7 @@ module Input_content : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Text, image, or audio input to the model, used to generate a response. Can also contain previous assistant responses.
+(** Text, image, or file input to the model, used to generate a response. Can also contain previous assistant responses.
 
 @canonical Openai_api.Easy_input_message_content *)
 module Easy_input_message_content : sig
@@ -1543,7 +1588,7 @@ module Easy_input_message_content : sig
   (** JSON codec. *)
 end
 
-(** Labels an [assistant] message as intermediate commentary ([commentary]) or the final answer ([final_answer]). For models like [gpt-5.3-codex] and beyond, when sending follow-up requests, preserve and resend phase on all assistant messages — dropping it can degrade performance. Not used for user messages.
+(** Labels an [assistant] message as intermediate commentary ([commentary]) or the final answer ([final_answer]). When sending follow-up requests, preserve the phase of every assistant message that includes it. Dropping the phase can degrade performance. User messages do not use this field.
 
 @canonical Openai_api.Message_phase *)
 module Message_phase : sig
@@ -1570,9 +1615,9 @@ module Easy_input_message : sig
     role : Schemas_7db32bfe.Eval_item_role.t;
         (** The role of the message input. One of [user], [assistant], [system], or [developer]. *)
     content : Easy_input_message_content.t;
-        (** Text, image, or audio input to the model, used to generate a response. Can also contain previous assistant responses. *)
+        (** Text, image, or file input to the model, used to generate a response. Can also contain previous assistant responses. *)
     phase : Message_phase.t option option;
-        (** Labels an [assistant] message as intermediate commentary ([commentary]) or the final answer ([final_answer]). For models like [gpt-5.3-codex] and beyond, when sending follow-up requests, preserve and resend phase on all assistant messages — dropping it can degrade performance. Not used for user messages.
+        (** Labels an [assistant] message as intermediate commentary ([commentary]) or the final answer ([final_answer]). When sending follow-up requests, preserve the phase of every assistant message that includes it. Dropping the phase can degrade performance. User messages do not use this field.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with phase = Some None }]. *)
     type_ : string option;

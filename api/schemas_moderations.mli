@@ -99,9 +99,9 @@ module Create_moderation_request : sig
     input : Create_moderation_request_input.t;
         (** Input (or inputs) to classify. Can be a single string, an array of strings, or an array of multi-modal input objects similar to other models. *)
     model : string option;
-        (** The content moderation model you would like to use. Learn more in {{:https://developers.openai.com/api/docs/guides/moderation} the moderation guide}, and learn about available models {{:https://developers.openai.com/api/docs/guides/moderation} here}. Approved organizations can use [omni-moderation-csam-latest] with a single [image_url] input.
+        (** Use [omni-moderation-latest] for {{:https://developers.openai.com/api/docs/guides/moderation} text and image moderation}. Approved organizations can use [omni-moderation-csam-latest] with a single [image_url] input.
 
-Example: [omni-moderation-2024-09-26]. *)
+Example: [omni-moderation-latest]. *)
   }
 
   val jsont : t Jsont.t

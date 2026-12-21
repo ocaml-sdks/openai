@@ -22,9 +22,6 @@ module Create_image_request_response_format =
 module Create_image_request_style = Schemas_images.Create_image_request_style
 module Edit_image_body_json_param = Schemas_images.Edit_image_body_json_param
 
-module Edit_image_body_json_param_background =
-  Schemas_images.Edit_image_body_json_param_background
-
 module Edit_image_body_json_param_input_fidelity =
   Schemas_images.Edit_image_body_json_param_input_fidelity
 
@@ -109,9 +106,7 @@ module Svg_reasoning = Schemas_images.Svg_reasoning
 module Svg_reasoning_param = Schemas_c489fd2c.Svg_reasoning_param
 module Svg_usage = Schemas_f8064b1a.Svg_usage
 
-(** The image(s) to edit. Must be a supported image file or an array of images.
-
-For the GPT image models ([gpt-image-1-mini], [gpt-image-1.5], [gpt-image-2], [gpt-image-2-2026-04-21], [gpt-image-2.5-sunburst], [gpt-image-2.5-sunburst-2026-09-08], [gpt-image-2.5-flare], and [gpt-image-2.5-flare-2026-09-08]), each image should be a [png], [webp], or [jpg] file less than 50MB. You can provide up to 16 images. [chatgpt-image-latest] follows the same input constraints as GPT image models. *)
+(** Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB. *)
 module Create_edit_multipart_body_image : sig
   type t =
     | String of string
@@ -122,9 +117,7 @@ module Create_edit_multipart_body_image : sig
   (** JSON codec. *)
 end
 
-(** Set the background of the generated image(s). This parameter is only supported for the GPT image models. Must be one of [transparent], [opaque], or [auto] (default value). When [auto] is used, the model will automatically determine the best background for the image.
-
-[gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, support [opaque] and [transparent] backgrounds. Transparent backgrounds are available for supported GPT Image models. For [gpt-image-2] and [gpt-image-2-2026-04-21], this support is in preview. When using [transparent], set the output format to [png] or [webp]. *)
+(** Choose [auto] (default), [opaque] or [transparent]. For transparent backgrounds, use a supported model such as GPT Image 2.6 Sunburst or Flare and set [output_format] to [png] or [webp]. *)
 module Create_edit_multipart_body_background : sig
   type t =
     | Transparent
@@ -159,7 +152,7 @@ module Create_edit_multipart_body_response_format : sig
   (** JSON codec. *)
 end
 
-(** The quality of the image that will be generated for GPT image models. The GPT image models support [low], [medium], and [high]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, also support [xhigh] and [max]. Defaults to [auto]. *)
+(** Output quality defaults to [auto]. Choose [low], [medium], or [high]. GPT Image 2.6 and 2.5 Sunburst and Flare also support [xhigh] and [max]. *)
 module Create_edit_multipart_body_quality : sig
   type t =
     | Low
@@ -201,15 +194,17 @@ Computation spent planning the image, independently of rendering quality. Uses t
     image : Openapi_runtime.Multipart.file;
         (** File part [image].
 
-The image(s) to edit. Must be a supported image file or an array of images.
-
-For the GPT image models ([gpt-image-1-mini], [gpt-image-1.5], [gpt-image-2], [gpt-image-2-2026-04-21], [gpt-image-2.5-sunburst], [gpt-image-2.5-sunburst-2026-09-08], [gpt-image-2.5-flare], and [gpt-image-2.5-flare-2026-09-08]), each image should be a [png], [webp], or [jpg] file less than 50MB. You can provide up to 16 images. [chatgpt-image-latest] follows the same input constraints as GPT image models. *)
+Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB. *)
     prompt : string;
         (** Text part [prompt].
 
 A text description of the desired image(s). The maximum length is 32000 characters for the GPT image models.
 
 Example: [A cute baby sea otter wearing a beret]. *)
+    encrypted_edit_state : string option;
+        (** Text part [encrypted_edit_state].
+
+To help preserve details, send the latest image and its edit state unchanged. Put that image first. *)
     mask : Openapi_runtime.Multipart.file option;
         (** File part [mask].
 
@@ -217,7 +212,7 @@ An additional image whose fully transparent areas (e.g. where alpha is zero) ind
     markup : Openapi_runtime.Multipart.file option;
         (** File part [markup].
 
-A transparent PNG overlaid on the first image to guide the edit. Must match that image's dimensions after orientation and contain transparent pixels. Supports GPT Image 2.5. Cannot be combined with mask. *)
+A transparent PNG overlaid on the first image to guide the edit. Must match that image's dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5 and 2.6. Cannot be combined with [mask]. *)
     moderation : Image_moderation.t option;
         (** Text part [moderation].
 
@@ -225,17 +220,13 @@ Controls content filtering for GPT Image edits. Use [auto] for standard filterin
     background : Create_edit_multipart_body_background.t option;
         (** Text part [background].
 
-Set the background of the generated image(s). This parameter is only supported for the GPT image models. Must be one of [transparent], [opaque], or [auto] (default value). When [auto] is used, the model will automatically determine the best background for the image.
-
-[gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, support [opaque] and [transparent] backgrounds. Transparent backgrounds are available for supported GPT Image models. For [gpt-image-2] and [gpt-image-2-2026-04-21], this support is in preview. When using [transparent], set the output format to [png] or [webp].
+Choose [auto] (default), [opaque] or [transparent]. For transparent backgrounds, use a supported model such as GPT Image 2.6 Sunburst or Flare and set [output_format] to [png] or [webp].
 
 Example: [transparent]. *)
     model : string;
         (** Text part [model].
 
-The GPT image model to use for image editing ([gpt-image-1-mini], [gpt-image-1.5], [gpt-image-2], [gpt-image-2-2026-04-21], [gpt-image-2.5-sunburst], [gpt-image-2.5-sunburst-2026-09-08], [gpt-image-2.5-flare], [gpt-image-2.5-flare-2026-09-08], [gpt-image-2.6-sunburst], [gpt-image-2.6-flare], or [chatgpt-image-latest]).
-
-[gpt-image-1] was shut down on October 23, 2026. Use [gpt-image-2.5-sunburst] or [gpt-image-2.5-flare] instead.
+Use [gpt-image-2.6-flare] for quick iterations or [gpt-image-2.6-sunburst] for fine detail. Specify the model explicitly.
 
 Example: [gpt-image-2.6-flare]. *)
     n : int option;
@@ -247,7 +238,7 @@ Example: [1]. *)
     size : string option;
         (** Text part [size].
 
-The size of the generated images. Defaults to [auto]. For [gpt-image-2], [gpt-image-2-2026-04-21], [gpt-image-2.5-sunburst], [gpt-image-2.5-sunburst-2026-09-08], [gpt-image-2.5-flare], and [gpt-image-2.5-flare-2026-09-08], arbitrary resolutions are supported as [WIDTHxHEIGHT] strings, for example [1536x864]. Width and height must both be divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1. Resolutions above [2560x1440] are experimental, and the maximum supported resolution is [3840x2160]. The requested size must also satisfy the model's current pixel and edge limits. The standard sizes [1024x1024], [1536x1024], and [1024x1536] are supported by the GPT image models; [auto] is supported for models that allow automatic sizing.
+Use [auto] (default) or a standard size such as [1024x1024], [1536x1024] or [1024x1536]. Sunburst and Flare also support custom [WIDTHxHEIGHT] sizes such as [1536x864]. The deprecated [gpt-image-2] and [gpt-image-2-2026-04-21] models support custom sizes until their scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image 2.5, resolutions above [2560x1440] are experimental.
 
 Example: [1024x1024]. *)
     response_format : Create_edit_multipart_body_response_format.t option;
@@ -289,7 +280,7 @@ Example: [user-1234].
     input_fidelity : Input_fidelity.t option;
         (** Text part [input_fidelity].
 
-Control how much effort the model will exert to match the style and features, especially facial features, of input images. Supports [high] and [low] on [gpt-image-1.5]; [gpt-image-1-mini] supports only [low]. For [gpt-image-2], omit this parameter. Defaults to [low] on supported models. *)
+Legacy control for matching the style and features of input images. Omit this parameter for GPT Image 2 and later. *)
     stream : bool option;
         (** Text part [stream].
 
@@ -307,7 +298,7 @@ Example: [1]. *)
     quality : Create_edit_multipart_body_quality.t option;
         (** Text part [quality].
 
-The quality of the image that will be generated for GPT image models. The GPT image models support [low], [medium], and [high]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, also support [xhigh] and [max]. Defaults to [auto].
+Output quality defaults to [auto]. Choose [low], [medium], or [high]. GPT Image 2.6 and 2.5 Sunburst and Flare also support [xhigh] and [max].
 
 Example: [high]. *)
   }
@@ -321,6 +312,7 @@ Example: [high]. *)
     ?complexity:Complexity.t ->
     image:Openapi_runtime.Multipart.file ->
     prompt:string ->
+    ?encrypted_edit_state:string ->
     ?mask:Openapi_runtime.Multipart.file ->
     ?markup:Openapi_runtime.Multipart.file ->
     ?moderation:Image_moderation.t ->
@@ -472,7 +464,7 @@ val create_variation :
   body:Create_variation_body.t -> unit -> Images_response.t Openapi_runtime.op
 (** Create image variation.
 
-This endpoint is retired and no longer available. Use the image edits endpoint with a GPT Image model and a prompt to create a variation of an image. The request and response schemas below describe the legacy contract.
+Image variations retired on May 12, 2026. Requests return HTTP 410. Use {{:https://developers.openai.com/api/reference/resources/images/methods/edit} image edits} with [gpt-image-2.6-flare], a source image and a prompt describing the variation. Decode [data[0].b64_json] to save the image. The schemas below describe the historical contract.
 
 {b Request:} [POST /images/variations]
 

@@ -2,7 +2,7 @@
 
 [@@@warning "-30"]
 
-module Input_text_content_3 = struct
+module Input_text_content_2 = struct
   type t = {
     type_ : string;
     text : string;
@@ -11,7 +11,7 @@ module Input_text_content_3 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Input_text_content_3"
+    Jsont.Object.map ~kind:"Input_text_content_2"
       (fun type_ text prompt_cache_breakpoint ->
         { type_; text; prompt_cache_breakpoint })
     |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
