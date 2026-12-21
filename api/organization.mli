@@ -36,6 +36,9 @@ module Api_key_creation_settings =
 module Api_key_creation_settings_input_param =
   Schemas_organization.Api_key_creation_settings_input_param
 
+module Api_key_expiry_policy_source =
+  Schemas_organization.Api_key_expiry_policy_source
+
 module Api_key_spend_limit_body = Schemas_organization.Api_key_spend_limit_body
 
 module Api_key_spend_limit_enforcement_body =
@@ -96,6 +99,8 @@ module Create_spend_limit_params =
 module Created_custom_endpoint_provider_response =
   Schemas_organization.Created_custom_endpoint_provider_response
 
+module Creation_order = Schemas_organization_2.Creation_order
+
 module Custom_endpoint_provider_params =
   Schemas_organization.Custom_endpoint_provider_params
 
@@ -121,19 +126,22 @@ module Discovery_verification = Schemas_organization.Discovery_verification
 module Discovery_verification_param =
   Schemas_organization.Discovery_verification_param
 
+module Effective_api_key_expiry_limit =
+  Schemas_organization.Effective_api_key_expiry_limit
+
 module Email = Schemas_organization_2.Email
 
 module Email_notification_channel =
   Schemas_organization.Email_notification_channel
 
 module Email_params = Schemas_organization_2.Email_params
-module Error_rate_condition = Schemas_organization.Error_rate_condition
+module Error_rate_condition = Schemas_organization_2.Error_rate_condition
 
 module Error_rate_condition_params =
   Schemas_organization_2.Error_rate_condition_params
 
 module Error_rate_measurement = Schemas_organization.Error_rate_measurement
-module Error_status_class = Schemas_organization.Error_status_class
+module Error_status_class = Schemas_organization_2.Error_status_class
 module External_key_purpose = Schemas_organization.External_key_purpose
 module External_key_resource = Schemas_organization.External_key_resource
 
@@ -164,16 +172,16 @@ module Gcp_external_storage_provider_response =
   Schemas_3922b989.Gcp_external_storage_provider_response
 
 module Health_alert_object = Schemas_organization.Health_alert_object
-module Health_alert_resource = Schemas_organization.Health_alert_resource
+module Health_alert_resource = Schemas_organization_2.Health_alert_resource
 
 module Health_alert_resource_measurement =
-  Schemas_organization.Health_alert_resource_measurement
+  Schemas_organization_2.Health_alert_resource_measurement
 
 module Health_alert_rule_resource =
   Schemas_organization_2.Health_alert_rule_resource
 
 module Health_alert_rule_resource_condition =
-  Schemas_organization.Health_alert_rule_resource_condition
+  Schemas_organization_2.Health_alert_rule_resource_condition
 
 module Oci_external_key_params = Schemas_organization.Oci_external_key_params
 
@@ -185,8 +193,20 @@ module Oci_external_storage_provider_response =
 
 module Order_enum = Schemas_cd0e6969.Order_enum
 
+module Organization_api_key_expiry_policy_resource =
+  Schemas_organization.Organization_api_key_expiry_policy_resource
+
 module Organization_api_key_settings_resource =
   Schemas_organization.Organization_api_key_settings_resource
+
+module Organization_create_endpoint_body =
+  Schemas_organization_2.Organization_create_endpoint_body
+
+module Organization_deleted_webhook_endpoint_resource =
+  Schemas_organization_2.Organization_deleted_webhook_endpoint_resource
+
+module Organization_rotate_secret_body =
+  Schemas_organization_2.Organization_rotate_secret_body
 
 module Organization_service_tier_settings_resource =
   Schemas_organization.Organization_service_tier_settings_resource
@@ -199,6 +219,27 @@ module Organization_spend_limit_deleted_resource =
 
 module Organization_spend_limit_resource =
   Schemas_organization.Organization_spend_limit_resource
+
+module Organization_test_endpoint_body =
+  Schemas_organization_2.Organization_test_endpoint_body
+
+module Organization_text_watermarking_resource =
+  Schemas_organization.Organization_text_watermarking_resource
+
+module Organization_update_endpoint_body =
+  Schemas_organization_2.Organization_update_endpoint_body
+
+module Organization_webhook_endpoint_body =
+  Schemas_organization_2.Organization_webhook_endpoint_body
+
+module Organization_webhook_endpoint_test_result_resource =
+  Schemas_organization_2.Organization_webhook_endpoint_test_result_resource
+
+module Organization_webhook_endpoint_with_secret_resource =
+  Schemas_organization_2.Organization_webhook_endpoint_with_secret_resource
+
+module Organization_webhook_event_type_list_resource =
+  Schemas_organization_2.Organization_webhook_event_type_list_resource
 
 module Platform_federation_rule = Schemas_organization.Platform_federation_rule
 
@@ -219,6 +260,9 @@ module Platform_provider_deleted_resource =
 module Platform_provider_verification =
   Schemas_organization.Platform_provider_verification
 
+module Project_api_key_expiry_policy_resource =
+  Schemas_organization.Project_api_key_expiry_policy_resource
+
 module Project_default_service_tier =
   Schemas_organization.Project_default_service_tier
 
@@ -237,6 +281,12 @@ module Project_spend_limit_deleted_resource =
 module Project_spend_limit_resource =
   Schemas_organization.Project_spend_limit_resource
 
+module Project_text_watermarking_resource =
+  Schemas_organization.Project_text_watermarking_resource
+
+module Project_text_watermarking_source =
+  Schemas_organization.Project_text_watermarking_source
+
 module Prompt_cache_hit_rate_condition_params =
   Schemas_organization_2.Prompt_cache_hit_rate_condition_params
 
@@ -244,10 +294,10 @@ module Prompt_cache_hit_rate_measurement =
   Schemas_organization.Prompt_cache_hit_rate_measurement
 
 module Rate_limit_metric = Schemas_organization.Rate_limit_metric
-module Rate_limit_metric1 = Schemas_organization.Rate_limit_metric1
+module Rate_limit_metric1 = Schemas_organization_2.Rate_limit_metric1
 
 module Rate_limit_utilization_condition =
-  Schemas_organization.Rate_limit_utilization_condition
+  Schemas_organization_2.Rate_limit_utilization_condition
 
 module Rate_limit_utilization_condition_params =
   Schemas_organization_2.Rate_limit_utilization_condition_params
@@ -260,7 +310,7 @@ module Restricted_permissions = Schemas_organization.Restricted_permissions
 module Restricted_permissions_param =
   Schemas_organization.Restricted_permissions_param
 
-module Rule_type = Schemas_organization.Rule_type
+module Rule_type = Schemas_organization_2.Rule_type
 
 module Service_account_api_key_body =
   Schemas_organization.Service_account_api_key_body
@@ -268,7 +318,7 @@ module Service_account_api_key_body =
 module Service_tier_2 = Schemas_organization_2.Service_tier_2
 
 module Service_tier_fallback_condition =
-  Schemas_organization.Service_tier_fallback_condition
+  Schemas_organization_2.Service_tier_fallback_condition
 
 module Service_tier_fallback_condition_params =
   Schemas_organization_2.Service_tier_fallback_condition_params
@@ -310,6 +360,9 @@ module Update_organization_service_tier_settings_body =
 module Update_organization_spend_limit_body =
   Schemas_organization.Update_organization_spend_limit_body
 
+module Update_organization_text_watermarking_body =
+  Schemas_organization.Update_organization_text_watermarking_body
+
 module Update_platform_workload_identity_federation_rule_body =
   Schemas_organization.Update_platform_workload_identity_federation_rule_body
 
@@ -321,6 +374,9 @@ module Update_project_service_tier_settings_body =
 
 module Update_project_spend_limit_body =
   Schemas_organization.Update_project_spend_limit_body
+
+module Update_project_text_watermarking_body =
+  Schemas_organization.Update_project_text_watermarking_body
 
 module Update_webhook_params = Schemas_organization_2.Update_webhook_params
 
@@ -493,6 +549,45 @@ val validate_external_key :
 Validate an external key config for the user's organization
 
 {b Request:} [POST /organization/external_keys/{external_key_id}/validate] *)
+
+val retrieve_text_watermarking :
+  unit -> Organization_text_watermarking_resource.t Openapi_runtime.op
+(** Get organization text watermarking settings.
+
+Get the organization's default text watermarking model selection. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+
+{b Request:} [GET /organization/text_watermarking] *)
+
+val update_text_watermarking :
+  body:Update_organization_text_watermarking_body.t ->
+  unit ->
+  Organization_text_watermarking_resource.t Openapi_runtime.op
+(** Update organization text watermarking settings.
+
+Replace the organization's default text watermarking model selection. The bare model ID covers every [service_tier] except [ultrafast], including [default], [flex], [fast], and [priority]. For [auto], the resolved tier determines the selection. To enable both regular and ultrafast requests where supported, send [{"enabled_model_ids": ["gpt-6.2-sol", "gpt-6.2-sol (ultrafast)"]}]. Use the suffix only in watermarking settings. Keep the bare model ID in generation requests. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+
+{b Request:} [POST /organization/text_watermarking] *)
+
+val retrieve_project_text_watermarking :
+  project_id:string ->
+  unit ->
+  Project_text_watermarking_resource.t Openapi_runtime.op
+(** Get project text watermarking settings.
+
+Get a project's effective text watermarking model selection. If the project cannot see all selected fine-tuned models, the read fails with HTTP 409 and [error.code] set to [text_watermarking_selection_incomplete]. Restore access to read the full list. The saved selection stays intact. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+
+{b Request:} [GET /organization/projects/{project_id}/text_watermarking] *)
+
+val update_project_text_watermarking :
+  project_id:string ->
+  body:Update_project_text_watermarking_body.t ->
+  unit ->
+  Project_text_watermarking_resource.t Openapi_runtime.op
+(** Update project text watermarking settings.
+
+Replace a project's text watermarking selection or restore the organization default. The bare model ID covers every [service_tier] except [ultrafast], including [default], [flex], [fast], and [priority]. For [auto], the resolved tier determines the selection. To enable both regular and ultrafast requests where supported, send [{"enabled_model_ids": ["gpt-6.2-sol", "gpt-6.2-sol (ultrafast)"]}]. Use the suffix only in watermarking settings. Keep the bare model ID in generation requests. An empty object reads the current settings without changing them. If the project cannot see all selected fine-tuned models, the read fails with HTTP 409 and [error.code] set to [text_watermarking_selection_incomplete]. Restore access to read the full list. The saved selection stays intact. A concurrent write can also return HTTP 409 with a null error code. In that case, read the latest settings and retry. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+
+{b Request:} [POST /organization/projects/{project_id}/text_watermarking] *)
 
 val get_profile : unit -> Typed_organization_resource.t Openapi_runtime.op
 (** Get organization.
@@ -826,6 +921,26 @@ Delete a project's hard spend limit.
 
 @param project_id The ID of the project whose hard spend limit is being managed. *)
 
+val api_key_expiry_policy :
+  unit -> Organization_api_key_expiry_policy_resource.t Openapi_runtime.op
+(** Retrieve organization API key expiry policy.
+
+Retrieve the organization's API key expiry policy. A null maximum means the organization does not require expiration. Individual projects can set a stricter limit.
+
+{b Request:} [GET /organization/api_key_expiry_policy] *)
+
+val get_project_api_key_expiry_policy :
+  project_id:string ->
+  unit ->
+  Project_api_key_expiry_policy_resource.t Openapi_runtime.op
+(** Retrieve project API key expiry policy.
+
+Retrieve the project's saved API key expiry limit and the effective limit. The shorter limit applies. If only one limit is set, it applies. When the limits are equal, [effective_max_expiry_seconds.source] is [project]. If [effective_max_expiry_seconds] is null, expiration is optional.
+
+{b Request:} [GET /organization/projects/{project_id}/api_key_expiry_policy]
+
+@param project_id The ID of the project *)
+
 val retrieve_project_service_tier_settings :
   project_id:string ->
   unit ->
@@ -1006,3 +1121,102 @@ val delete_project_health_alert_rule :
 Delete a project-owned health alert rule using its current version.
 
 {b Request:} [DELETE /organization/projects/{project_id}/health/alert_rules/{alert_rule_id}] *)
+
+val list_webhook_endpoints :
+  ?limit:int ->
+  ?after:string ->
+  ?order:Creation_order.t ->
+  unit ->
+  Organization_webhook_endpoint_body.t Openapi_runtime.page Openapi_runtime.op
+(** List Organization Webhook Endpoints.
+
+Returns webhook endpoints for the authenticated organization in creation order.
+
+{b Request:} [GET /organization/webhook_endpoints]
+
+@param limit Maximum number of webhook endpoints to return. Defaults to 20.
+
+@param after ID of the last webhook endpoint from the previous page.
+
+@param order Creation order, with ID as the tie-breaker. *)
+
+val create_webhook_endpoint :
+  body:Organization_create_endpoint_body.t ->
+  unit ->
+  Organization_webhook_endpoint_with_secret_resource.t Openapi_runtime.op
+(** Create Organization Webhook Endpoint.
+
+Creates a webhook endpoint and returns its signing secret once. If a retry reports that the URL already exists after a lost response, list the endpoints and rotate the matching endpoint's secret.
+
+{b Request:} [POST /organization/webhook_endpoints] *)
+
+val retrieve_webhook_endpoint :
+  webhook_endpoint_id:string ->
+  unit ->
+  Organization_webhook_endpoint_body.t Openapi_runtime.op
+(** Retrieve Organization Webhook Endpoint.
+
+Retrieves a webhook endpoint for the authenticated organization.
+
+{b Request:} [GET /organization/webhook_endpoints/{webhook_endpoint_id}]
+
+@param webhook_endpoint_id The ID of the webhook endpoint. *)
+
+val update_webhook_endpoint :
+  webhook_endpoint_id:string ->
+  body:Organization_update_endpoint_body.t ->
+  unit ->
+  Organization_webhook_endpoint_body.t Openapi_runtime.op
+(** Update Organization Webhook Endpoint.
+
+Updates a webhook endpoint for the authenticated organization.
+
+{b Request:} [POST /organization/webhook_endpoints/{webhook_endpoint_id}]
+
+@param webhook_endpoint_id The ID of the webhook endpoint. *)
+
+val delete_webhook_endpoint :
+  webhook_endpoint_id:string ->
+  unit ->
+  Organization_deleted_webhook_endpoint_resource.t Openapi_runtime.op
+(** Delete Organization Webhook Endpoint.
+
+Deletes a webhook endpoint for the authenticated organization.
+
+{b Request:} [DELETE /organization/webhook_endpoints/{webhook_endpoint_id}]
+
+@param webhook_endpoint_id The ID of the webhook endpoint. *)
+
+val rotate_webhook_endpoint_signing_secret :
+  webhook_endpoint_id:string ->
+  body:Organization_rotate_secret_body.t ->
+  unit ->
+  Organization_webhook_endpoint_with_secret_resource.t Openapi_runtime.op
+(** Rotate Organization Webhook Endpoint Signing Secret.
+
+Rotates the signing secret for a webhook endpoint in the authenticated organization.
+
+{b Request:} [POST /organization/webhook_endpoints/{webhook_endpoint_id}/rotate_secret]
+
+@param webhook_endpoint_id The ID of the webhook endpoint. *)
+
+val test_webhook_endpoint :
+  webhook_endpoint_id:string ->
+  body:Organization_test_endpoint_body.t ->
+  unit ->
+  Organization_webhook_endpoint_test_result_resource.t Openapi_runtime.op
+(** Test Organization Webhook Endpoint.
+
+Sends a sample event to a webhook endpoint for the authenticated organization.
+
+{b Request:} [POST /organization/webhook_endpoints/{webhook_endpoint_id}/test]
+
+@param webhook_endpoint_id The ID of the webhook endpoint. *)
+
+val list_webhook_event_types :
+  unit -> Organization_webhook_event_type_list_resource.t Openapi_runtime.op
+(** List Organization Webhook Event Types.
+
+Returns webhook event types visible to the authenticated organization.
+
+{b Request:} [GET /organization/webhook_event_types] *)

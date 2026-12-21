@@ -1016,6 +1016,66 @@ module Deleted_history_store_resource = struct
   let make ~id ~deleted () = { id; deleted }
 end
 
+module Outcome_input_resource = struct
+  type t =
+    | String of string
+    | List of Schemas_agents.Input_content_resource.t list
+    | Other of Jsont.json
+
+  let jsont =
+    let dec =
+      Openapi_runtime.Untagged.decode
+        ~other:(fun j -> Other j)
+        [
+          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+            Jsont.string (fun x -> String x);
+          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+            (Jsont.list Schemas_agents.Input_content_resource.jsont) (fun x ->
+              List x);
+        ]
+    in
+    let enc = function
+      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+      | List x ->
+          Openapi_runtime.Untagged.encode
+            (Jsont.list Schemas_agents.Input_content_resource.jsont)
+            x
+      | Other j -> j
+    in
+    Jsont.map ~kind:"Outcome_input_resource" ~dec ~enc Jsont.json
+end
+
+module Session_outcome_resource = struct
+  type t = {
+    id : string;
+    model : string;
+    input : Outcome_input_resource.t;
+    max_iterations : int64;
+    remaining_iterations : int64;
+  }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Session_outcome_resource"
+      (fun id model input max_iterations remaining_iterations ->
+        { id; model; input; max_iterations; remaining_iterations })
+    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+    |> Jsont.Object.mem "input" Outcome_input_resource.jsont
+         ~enc:(fun (r : t) -> r.input)
+    |> Jsont.Object.mem "max_iterations"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.max_iterations)
+    |> Jsont.Object.mem "remaining_iterations"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.remaining_iterations)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~id ~model ~input ~max_iterations ~remaining_iterations () =
+    { id; model; input; max_iterations; remaining_iterations }
+end
+
 module Cyber_access_program_resource = struct
   type t = Standard | Daybreak_blue | Daybreak_red | Other of string
 
@@ -1102,6 +1162,22 @@ module Session_budget_control_resource = struct
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
   let make ?limit ?consumed () = { limit; consumed }
+end
+
+module Session_expiration_resource = struct
+  type t = { anchor : string; minutes : int64 }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Session_expiration_resource" (fun anchor minutes ->
+        { anchor; minutes })
+    |> Jsont.Object.mem "anchor" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.anchor)
+    |> Jsont.Object.mem "minutes"
+         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+         ~enc:(fun (r : t) -> r.minutes)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~minutes () = { anchor = "last_active_at"; minutes }
 end
 
 module Session_status_resource = struct
@@ -1849,6 +1925,7 @@ end
 
 module Session_resource = struct
   type t = {
+    outcome : Session_outcome_resource.t option;
     access_programs : Access_programs_resource.t option;
     prompt_cache_options : Prompt_cache_options_resource.t option;
     review : Session_review_resource.t option;
@@ -1858,6 +1935,7 @@ module Session_resource = struct
     object_ : string;
     created_at : int64;
     last_active_at : int64;
+    expires_after : Session_expiration_resource.t option;
     status : Session_status_resource.t;
     required_actions : Session_required_action_resource.t list;
     error : string option;
@@ -1870,6 +1948,7 @@ module Session_resource = struct
   let jsont =
     Jsont.Object.map ~kind:"Session_resource"
       (fun
+        outcome
         access_programs
         prompt_cache_options
         review
@@ -1879,6 +1958,7 @@ module Session_resource = struct
         object_
         created_at
         last_active_at
+        expires_after
         status
         required_actions
         error
@@ -1888,6 +1968,7 @@ module Session_resource = struct
         usage
       ->
         {
+          outcome;
           access_programs;
           prompt_cache_options;
           review;
@@ -1897,6 +1978,7 @@ module Session_resource = struct
           object_;
           created_at;
           last_active_at;
+          expires_after;
           status;
           required_actions;
           error;
@@ -1905,6 +1987,9 @@ module Session_resource = struct
           vault_ids;
           usage;
         })
+    |> Jsont.Object.mem "outcome" (Jsont.option Session_outcome_resource.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.outcome)
     |> Jsont.Object.mem "access_programs"
          (Jsont.option Access_programs_resource.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
@@ -1933,6 +2018,10 @@ module Session_resource = struct
     |> Jsont.Object.mem "last_active_at"
          (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
          ~enc:(fun (r : t) -> r.last_active_at)
+    |> Jsont.Object.mem "expires_after"
+         (Jsont.option Session_expiration_resource.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.expires_after)
     |> Jsont.Object.mem "status" Session_status_resource.jsont
          ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.mem "required_actions"
@@ -1954,10 +2043,12 @@ module Session_resource = struct
          ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.usage)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ?access_programs ?prompt_cache_options ?review ~spend_control
-      ~metadata ~id ~created_at ~last_active_at ~status ~required_actions ?error
-      ~agent ~environment ~vault_ids ?usage () =
+  let make ?outcome ?access_programs ?prompt_cache_options ?review
+      ~spend_control ~metadata ~id ~created_at ~last_active_at ?expires_after
+      ~status ~required_actions ?error ~agent ~environment ~vault_ids ?usage ()
+      =
     {
+      outcome;
       access_programs;
       prompt_cache_options;
       review;
@@ -1967,6 +2058,7 @@ module Session_resource = struct
       object_ = "agent.session";
       created_at;
       last_active_at;
+      expires_after;
       status;
       required_actions;
       error;
@@ -3149,104 +3241,4 @@ module Create_subagent_call_item_resource = struct
 
   let make ~id ~turn_id ~status ~agent_id ~content ?model ?reasoning_effort () =
     { id; turn_id; status; agent_id; content; model; reasoning_effort }
-end
-
-module Send_subagent_input_call_item_resource = struct
-  type t = {
-    id : string;
-    turn_id : string;
-    status : Function_call_status_resource.t;
-    sender_agent_id : string;
-    recipient_agent_id : string;
-    content : Agent_content_resource.t list;
-  }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Send_subagent_input_call_item_resource"
-      (fun id turn_id status sender_agent_id recipient_agent_id content ->
-        { id; turn_id; status; sender_agent_id; recipient_agent_id; content })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "turn_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.turn_id)
-    |> Jsont.Object.mem "status" Function_call_status_resource.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "sender_agent_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.sender_agent_id)
-    |> Jsont.Object.mem "recipient_agent_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.recipient_agent_id)
-    |> Jsont.Object.mem "content"
-         (Openapi_runtime.lenient [] (Jsont.list Agent_content_resource.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.content)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make ~id ~turn_id ~status ~sender_agent_id ~recipient_agent_id ~content ()
-      =
-    { id; turn_id; status; sender_agent_id; recipient_agent_id; content }
-end
-
-module Resume_subagent_call_item_resource = struct
-  type t = {
-    id : string;
-    turn_id : string;
-    status : Function_call_status_resource.t;
-    sender_agent_id : string;
-    recipient_agent_id : string;
-  }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Resume_subagent_call_item_resource"
-      (fun id turn_id status sender_agent_id recipient_agent_id ->
-        { id; turn_id; status; sender_agent_id; recipient_agent_id })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "turn_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.turn_id)
-    |> Jsont.Object.mem "status" Function_call_status_resource.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "sender_agent_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.sender_agent_id)
-    |> Jsont.Object.mem "recipient_agent_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.recipient_agent_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make ~id ~turn_id ~status ~sender_agent_id ~recipient_agent_id () =
-    { id; turn_id; status; sender_agent_id; recipient_agent_id }
-end
-
-module Wait_for_subagents_call_item_resource = struct
-  type t = {
-    id : string;
-    turn_id : string;
-    status : Function_call_status_resource.t;
-    sender_agent_id : string;
-    recipient_agent_ids : string list;
-  }
-
-  let jsont =
-    Jsont.Object.map ~kind:"Wait_for_subagents_call_item_resource"
-      (fun id turn_id status sender_agent_id recipient_agent_ids ->
-        { id; turn_id; status; sender_agent_id; recipient_agent_ids })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "turn_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.turn_id)
-    |> Jsont.Object.mem "status" Function_call_status_resource.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "sender_agent_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.sender_agent_id)
-    |> Jsont.Object.mem "recipient_agent_ids"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.recipient_agent_ids)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
-
-  let make ~id ~turn_id ~status ~sender_agent_id ~recipient_agent_ids () =
-    { id; turn_id; status; sender_agent_id; recipient_agent_ids }
 end

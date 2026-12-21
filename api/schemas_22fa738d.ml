@@ -176,7 +176,7 @@ end
 module Response_prompt_variables_value = struct
   type t =
     | String of string
-    | Input_text_content_3 of Schemas_9d7f5e59.Input_text_content_3.t
+    | Input_text_content_2 of Schemas_9d7f5e59.Input_text_content_2.t
     | Input_image_content_3 of Input_image_content_3.t
     | Input_file_content_3 of Input_file_content_3.t
     | Other of Jsont.json
@@ -192,8 +192,8 @@ module Response_prompt_variables_value = struct
             (Openapi_runtime.Untagged.Object
                ( [ "type"; "text"; "prompt_cache_breakpoint" ],
                  [ "type"; "text" ] ))
-            Schemas_9d7f5e59.Input_text_content_3.jsont
-            (fun x -> Input_text_content_3 x);
+            Schemas_9d7f5e59.Input_text_content_2.jsont
+            (fun x -> Input_text_content_2 x);
           Openapi_runtime.Untagged.case
             (Openapi_runtime.Untagged.Object
                ( [
@@ -224,9 +224,9 @@ module Response_prompt_variables_value = struct
     in
     let enc = function
       | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | Input_text_content_3 x ->
+      | Input_text_content_2 x ->
           Openapi_runtime.Untagged.encode
-            Schemas_9d7f5e59.Input_text_content_3.jsont x
+            Schemas_9d7f5e59.Input_text_content_2.jsont x
       | Input_image_content_3 x ->
           Openapi_runtime.Untagged.encode Input_image_content_3.jsont x
       | Input_file_content_3 x ->

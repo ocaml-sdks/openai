@@ -934,7 +934,7 @@ module Audit_log_project_created : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** The payload used to update the project.
+(** The payload used to update the project. For Daybreak access changes made in the dashboard, [daybreak_blue_enabled] and [daybreak_red_enabled] are the new boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each value with the same field in the event's [previous] object to see what changed.
 
 @canonical Openai_api.Audit_log_project_updated_changes_requested *)
 module Audit_log_project_updated_changes_requested : sig
@@ -957,7 +957,7 @@ module Audit_log_project_updated : sig
   type t = {
     id : string option;  (** The project ID. *)
     changes_requested : Audit_log_project_updated_changes_requested.t option;
-        (** The payload used to update the project. *)
+        (** The payload used to update the project. For Daybreak access changes made in the dashboard, [daybreak_blue_enabled] and [daybreak_red_enabled] are the new boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each value with the same field in the event's [previous] object to see what changed. *)
   }
 
   val jsont : t Jsont.t

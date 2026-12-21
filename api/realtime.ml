@@ -15,7 +15,7 @@ module File_input_detail = Schemas_967c5751.File_input_detail
 module Image_detail = Schemas_967c5751.Image_detail
 module Input_file_content_3 = Schemas_22fa738d.Input_file_content_3
 module Input_image_content_3 = Schemas_22fa738d.Input_image_content_3
-module Input_text_content_3 = Schemas_9d7f5e59.Input_text_content_3
+module Input_text_content_2 = Schemas_9d7f5e59.Input_text_content_2
 module Log_prob_properties = Schemas_realtime.Log_prob_properties
 module Mcp_list_tools_tool = Schemas_6e311004.Mcp_list_tools_tool
 module Mcp_tool_2 = Schemas_realtime.Mcp_tool_2
@@ -549,6 +549,10 @@ module
   Realtime_transcription_session_create_response_ga_audio_input_turn_detection =
   Schemas_realtime
   .Realtime_transcription_session_create_response_ga_audio_input_turn_detection
+
+module Realtime_transcription_session_create_response_turn_detection =
+  Schemas_realtime_2
+  .Realtime_transcription_session_create_response_turn_detection
 
 module Realtime_translation_client_secret_create_request =
   Schemas_realtime_2.Realtime_translation_client_secret_create_request

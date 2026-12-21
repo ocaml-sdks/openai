@@ -4,8 +4,8 @@
 
 (** A text input to the model.
 
-@canonical Openai_api.Input_text_content_3 *)
-module Input_text_content_3 : sig
+@canonical Openai_api.Input_text_content_2 *)
+module Input_text_content_2 : sig
   type t = {
     type_ : string;
         (** The type of the input item. Always [input_text].

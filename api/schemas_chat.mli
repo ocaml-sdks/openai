@@ -61,7 +61,7 @@ module Chat_completion_request_developer_message_content : sig
   (** JSON codec. *)
 end
 
-(** Developer-provided instructions that the model should follow, regardless of messages sent by the user. With o1 models and newer, [developer] messages replace the previous [system] messages.
+(** Developer-provided instructions that the model should follow, regardless of messages sent by the user. On current reasoning models, [developer] messages replace [system] messages.
 
 @canonical Openai_api.Chat_completion_request_developer_message *)
 module Chat_completion_request_developer_message : sig
@@ -128,7 +128,7 @@ module Chat_completion_request_system_message_content : sig
   (** JSON codec. *)
 end
 
-(** Developer-provided instructions that the model should follow, regardless of messages sent by the user. With o1 models and newer, use [developer] messages for this purpose instead.
+(** Developer-provided instructions that the model should follow, regardless of messages sent by the user. Use [developer] messages for instructions on current reasoning models.
 
 @canonical Openai_api.Chat_completion_request_system_message *)
 module Chat_completion_request_system_message : sig
@@ -190,7 +190,7 @@ end
 module Chat_completion_request_message_content_part_image_image_url : sig
   type t = {
     url : string;
-        (** Either a URL of the image or the base64 encoded image data. *)
+        (** A fully qualified image URL or a Base64 data URL with the image's media type. For a PNG, prefix the Base64 data with [data:image/png;base64,]. *)
     detail :
       Chat_completion_request_message_content_part_image_image_url_detail.t
       option;
@@ -1381,7 +1381,7 @@ Keys are strings with a maximum length of 64 characters. Values are strings with
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with top_logprobs = Some None }]. *)
     temperature : float option option;
-        (** What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or [top_p] but not both.
+        (** What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or [top_p] but not both. When creating a response or chat completion, omit [temperature] if your model and reasoning effort require the default of [1].
 
 Example: [1].
 
@@ -1389,7 +1389,7 @@ Example: [1].
     top_p : float option option;
         (** An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered.
 
-We generally recommend altering this or [temperature] but not both.
+We generally recommend altering this or [temperature] but not both. The schema lists [1] as the default. When creating a response or chat completion, omit [top_p] to use the default for your model and API. Responses can reject an explicit [1] with reasoning enabled. Chat Completions can reject [0] even with reasoning disabled. See the {{:https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort} reasoning effort examples}.
 
 Example: [1].
 
@@ -1434,9 +1434,11 @@ For older models that support both [in_memory] and [24h], the default depends on
     messages : Chat_completion_request_message.t list;
         (** A list of messages comprising the conversation so far. Depending on the {{:https://developers.openai.com/api/docs/models} model} you use, different message types (modalities) are supported, like {{:https://developers.openai.com/api/docs/guides/text} text}, {{:https://developers.openai.com/api/docs/guides/images-vision} images}, and {{:https://developers.openai.com/api/docs/guides/audio} audio}. *)
     model : string;
-        (** Model ID used to generate the response, like [gpt-6.2-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models.
+        (** Model ID used to generate the response, like [gpt-6.3-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models.
 
-Example: [gpt-6.2-astra]. *)
+For {{:https://developers.openai.com/api/docs/guides/audio} audio input or output}, use [gpt-audio-1.5] with Chat Completions.
+
+Example: [gpt-6.3-astra]. *)
     service_tier : Service_tier.t option option;
         (** Specifies the processing type used for serving the request.
 
@@ -1455,7 +1457,7 @@ When the [service_tier] parameter is set, the response body will include the [se
 
 [["text"]]
 
-The [gpt-4o-audio-preview] model can also be used to {{:https://developers.openai.com/api/docs/guides/audio} generate audio}. To request that this model generate both text and audio responses, you can use:
+The [gpt-audio-1.5] model can also be used to {{:https://developers.openai.com/api/docs/guides/audio} generate audio}. To request that this model generate both text and audio responses, you can use:
 
 [["text", "audio"]]
 
@@ -1465,7 +1467,11 @@ The [gpt-4o-audio-preview] model can also be used to {{:https://developers.opena
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with verbosity = Some None }]. *)
     reasoning_effort : Schemas_4e8922b2.Reasoning_effort.t option option;
-        (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
+        (** Controls how much the model reasons. Lower effort can reduce latency and reasoning token use. Supported values and defaults depend on the model and API. Values can include [none], [minimal], [low], [medium], [high], [xhigh], and [max].
+
+The schema lists [medium] as the default. If you omit this field, the model's default can be [none]. If you need [medium], set it explicitly when supported. A client that inserts [medium] can enable reasoning and cause the API to reject a custom [temperature] or [top_p].
+
+When creating a response, use [reasoning.effort]. In Chat Completions, use [reasoning_effort]. The same model can accept [max] on Responses and reject it on Chat Completions. Chat Completions can reject an explicit [null]. See the {{:https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort} reasoning effort examples}.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning_effort = Some None }]. *)
     max_completion_tokens : int option option;
@@ -1494,7 +1500,9 @@ Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensure
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with audio = Some None }]. *)
     store : bool option option;
-        (** Whether or not to store the output of this chat completion request for use in our {{:https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model} model distillation} or {{:https://developers.openai.com/api/docs/guides/evals} evals} products.
+        (** Whether to store this chat completion for later retrieval, {{:https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model} model distillation}, or {{:https://developers.openai.com/api/docs/guides/evals} evals}.
+
+If you omit [store], the API uses your project's {{:https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions} API call logging setting}. New organizations start with {b Enabled per call}, so omitting [store] has the same effect as setting it to [false]. If logging is enabled by default for your project, omitting [store] has the same effect as setting it to [true]. Set [store] to [false] to opt out for this request.
 
 Supports text and image inputs. Note: image inputs over 8MB will be dropped.
 
@@ -1508,7 +1516,7 @@ Supports text and image inputs. Note: image inputs over 8MB will be dropped.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with stream = Some None }]. *)
     stop : Schemas_981af91c.Stop_configuration.t option option;
-        (** Not supported with reasoning models [o3] and [o4-mini].
+        (** Omit [stop] for models that do not support stop sequences, including [gpt-6.3-astra] and [gpt-6-luna].
 
 Up to 4 sequences where the API will stop generating further tokens. The returned text will not contain the stop sequence.
 
@@ -1526,7 +1534,7 @@ Accepts a JSON object that maps tokens (specified by their token ID in the token
     max_tokens : int option option;
         (** The maximum number of {{:https://platform.openai.com/tokenizer} tokens} that can be generated in the chat completion. This value can be used to control {{:https://openai.com/api/pricing/} costs} for text generated via API.
 
-This value is now deprecated in favor of [max_completion_tokens], and is not compatible with {{:https://developers.openai.com/api/docs/guides/reasoning} o-series models}.
+[max_tokens] is deprecated. {{:https://developers.openai.com/api/docs/guides/reasoning} O-series models} and some other reasoning models reject it. To set a limit, remove [max_tokens] and set [max_completion_tokens] to a positive integer. The limit includes both visible output and reasoning tokens.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_tokens = Some None }].
 

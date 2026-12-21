@@ -60,12 +60,7 @@ module Svg : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** The quality of the image that will be generated.
-
-{ul
-{- [auto] (default value) will automatically select the best quality for the given model.}
-{- [high], [medium] and [low] are supported for the GPT image models.}
-{- [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, also support [xhigh] and [max].}}
+(** Output quality defaults to [auto]. Choose [low], [medium], or [high]. GPT Image 2.6 and 2.5 Sunburst and Flare also support [xhigh] and [max].
 
 @canonical Openai_api.Create_image_request_quality *)
 module Create_image_request_quality : sig
@@ -150,9 +145,7 @@ module Create_image_request_moderation : sig
   (** JSON codec. *)
 end
 
-(** Set the background of the generated image(s). This parameter is only supported for the GPT image models. Must be one of [transparent], [opaque], or [auto] (default value). When [auto] is used, the model will automatically determine the best background for the image.
-
-[gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, support [opaque] and [transparent] backgrounds. Transparent backgrounds are available for supported GPT Image models. For [gpt-image-2] and [gpt-image-2-2026-04-21], this support is in preview. When using [transparent], set the output format to [png] or [webp].
+(** Choose [auto] (default), [opaque] or [transparent]. For transparent backgrounds, use a supported model such as GPT Image 2.6 Sunburst or Flare and set [output_format] to [png] or [webp].
 
 @canonical Openai_api.Create_image_request_background *)
 module Create_image_request_background : sig
@@ -215,9 +208,7 @@ module Create_image_request : sig
 
 Example: [A cute baby sea otter]. *)
     model : string;
-        (** The GPT image model to use for image generation. Specify a model explicitly. Supported models include [gpt-image-1-mini], [gpt-image-1.5], [gpt-image-2], [gpt-image-2-2026-04-21], [gpt-image-2.5-sunburst], [gpt-image-2.5-sunburst-2026-09-08], [gpt-image-2.5-flare], [gpt-image-2.5-flare-2026-09-08], [gpt-image-2.6-sunburst], [gpt-image-2.6-flare], and [chatgpt-image-latest].
-
-[gpt-image-1] was shut down on October 23, 2026. Use [gpt-image-2.5-sunburst] or [gpt-image-2.5-flare] instead.
+        (** Use [gpt-image-2.6-flare] for quick iterations or [gpt-image-2.6-sunburst] for fine detail. Specify the model explicitly.
 
 Example: [gpt-image-2.6-flare]. *)
     n : int option option;
@@ -227,12 +218,7 @@ Example: [1].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with n = Some None }]. *)
     quality : Create_image_request_quality.t option option;
-        (** The quality of the image that will be generated.
-
-{ul
-{- [auto] (default value) will automatically select the best quality for the given model.}
-{- [high], [medium] and [low] are supported for the GPT image models.}
-{- [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, also support [xhigh] and [max].}}
+        (** Output quality defaults to [auto]. Choose [low], [medium], or [high]. GPT Image 2.6 and 2.5 Sunburst and Flare also support [xhigh] and [max].
 
 Example: [medium].
 
@@ -270,7 +256,7 @@ Example: [1].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with partial_images = Some None }]. *)
     size : string option option;
-        (** The size of the generated images. For [gpt-image-2], [gpt-image-2-2026-04-21], [gpt-image-2.5-sunburst], [gpt-image-2.5-sunburst-2026-09-08], [gpt-image-2.5-flare], and [gpt-image-2.5-flare-2026-09-08], arbitrary resolutions are supported as [WIDTHxHEIGHT] strings, for example [1536x864]. Width and height must both be divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1. Resolutions above [2560x1440] are experimental, and the maximum supported resolution is [3840x2160]. The requested size must also satisfy the model's current pixel and edge limits. The standard sizes [1024x1024], [1536x1024], and [1024x1536] are supported by the GPT image models; [auto] is supported for models that allow automatic sizing.
+        (** Use [auto] (default) or a standard size such as [1024x1024], [1536x1024] or [1024x1536]. Sunburst and Flare also support custom [WIDTHxHEIGHT] sizes such as [1536x864]. The deprecated [gpt-image-2] and [gpt-image-2-2026-04-21] models support custom sizes until their scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image 2.5, resolutions above [2560x1440] are experimental.
 
 Example: [1024x1024].
 
@@ -282,9 +268,7 @@ Example: [low].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with moderation = Some None }]. *)
     background : Create_image_request_background.t option option;
-        (** Set the background of the generated image(s). This parameter is only supported for the GPT image models. Must be one of [transparent], [opaque], or [auto] (default value). When [auto] is used, the model will automatically determine the best background for the image.
-
-[gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, support [opaque] and [transparent] backgrounds. Transparent backgrounds are available for supported GPT Image models. For [gpt-image-2] and [gpt-image-2-2026-04-21], this support is in preview. When using [transparent], set the output format to [png] or [webp].
+        (** Choose [auto] (default), [opaque] or [transparent]. For transparent backgrounds, use a supported model such as GPT Image 2.6 Sunburst or Flare and set [output_format] to [png] or [webp].
 
 Example: [transparent].
 
@@ -361,7 +345,7 @@ Example: [file-abc123]. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Output quality for GPT image models. The GPT image models support [low], [medium], and [high]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, also support [xhigh] and [max]. Defaults to [auto].
+(** Output quality defaults to [auto]. Choose [low], [medium], or [high]. GPT Image 2.6 and 2.5 Sunburst and Flare also support [xhigh] and [max].
 
 @canonical Openai_api.Edit_image_body_json_param_quality *)
 module Edit_image_body_json_param_quality : sig
@@ -384,7 +368,7 @@ module Edit_image_body_json_param_quality : sig
   (** JSON codec. *)
 end
 
-(** Control how much effort the model will exert to match the style and features, especially facial features, of input images. Supports [high] and [low] on [gpt-image-1.5]; [gpt-image-1-mini] supports only [low]. For [gpt-image-2], omit this parameter. Defaults to [low] on supported models.
+(** Legacy control for matching the style and features of input images. Omit it for GPT Image 2 and later.
 
 @canonical Openai_api.Edit_image_body_json_param_input_fidelity *)
 module Edit_image_body_json_param_input_fidelity : sig
@@ -422,29 +406,9 @@ module Edit_image_body_json_param_moderation : sig
   (** JSON codec. *)
 end
 
-(** Set the background of the generated image output. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, support [opaque] and [transparent] backgrounds. Transparent backgrounds are available for supported GPT Image models. For [gpt-image-2] and [gpt-image-2-2026-04-21], this support is in preview. When using [transparent], set the output format to [png] or [webp].
-
-@canonical Openai_api.Edit_image_body_json_param_background *)
-module Edit_image_body_json_param_background : sig
-  type t =
-    | Transparent
-    | Opaque
-    | Auto
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
 (** JSON request body for image edits.
 
-Use [images] (array of [ImageRefParam]) instead of multipart [image] uploads. You can reference images via external URLs, data URLs, or uploaded file IDs. JSON edits support GPT image models.
+Send a [prompt] with [images] or use [previous_request_id] to continue a stored edit. JSON edits support GPT image models.
 
 @canonical Openai_api.Edit_image_body_json_param *)
 module Edit_image_body_json_param : sig
@@ -462,17 +426,27 @@ module Edit_image_body_json_param : sig
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with complexity = Some None }]. *)
     model : string option option;
-        (** The GPT image model to use for image editing, including [gpt-image-2], its dated snapshot [gpt-image-2-2026-04-21], [gpt-image-2.5-sunburst], [gpt-image-2.5-sunburst-2026-09-08], [gpt-image-2.5-flare], [gpt-image-2.5-flare-2026-09-08], [gpt-image-2.6-sunburst], and [gpt-image-2.6-flare]. Defaults to [gpt-image-2.6-sunburst].
+        (** Use [gpt-image-2.6-flare] for quick iterations or [gpt-image-2.6-sunburst] for fine detail. The default for a new edit is [gpt-image-2.6-sunburst]. With [previous_request_id], the default is the model from the stored edit.
 
-[gpt-image-1] was shut down on October 23, 2026. Use [gpt-image-2.5-sunburst] or [gpt-image-2.5-flare] instead.
+Example: [gpt-image-2.6-flare].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with model = Some None }]. *)
-    images : Image_ref_param.t list;
-        (** Input image references to edit. For GPT image models, you can provide up to 16 images. *)
+    images : Image_ref_param.t list option;
+        (** The images to edit. This field is required unless you continue a stored edit with [previous_request_id]. For a standard edit, you can provide up to 16 images as URLs, base64 data URLs, or file IDs. *)
+    previous_request_id : string option;
+        (** To continue a stored edit in the same project, use the value of its [x-request-id] response header. Send a new [prompt] in a JSON request. Omit [images] to reuse the stored images. Your organization must have access to stored edits. If Zero Data Retention (ZDR) applies to your organization or project, the API ignores [previous_request_id] and requires [images]. *)
+    store : bool option;
+        (** Set [store] to [true] to save this JSON edit for use with [previous_request_id].
+
+When stored edits are enabled, the API saves eligible first edits on [gpt-image-2.6-sunburst] and edits with [previous_request_id] by default. Set [store] to [false] to skip saving this edit. Request IDs in a sequence expire 30 days after the first saved edit.
+
+If Zero Data Retention (ZDR) applies to your organization or project, the API ignores [store] and does not save the edit. *)
+    encrypted_edit_state : string option;
+        (** To help preserve details, send the latest image and its edit state unchanged. Put that image first. *)
     mask : Image_ref_param.t option;
         (** Reference an input image by either URL or uploaded file ID. Provide exactly one of [image_url] or [file_id]. *)
     markup : Image_ref_param.t option;
-        (** A transparent PNG overlaid on the first image, referenced by file ID, HTTPS URL, or base64 data URL. Must match that image's dimensions after orientation and contain transparent pixels. Supports GPT Image 2.5. Cannot be combined with mask. *)
+        (** A transparent PNG overlaid on the first image, referenced by file ID, HTTPS URL, or base64 data URL. Must match that image's dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5 and 2.6. Cannot be combined with [mask]. *)
     prompt : string;
         (** A text description of the desired image edit.
 
@@ -484,17 +458,17 @@ Example: [1].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with n = Some None }]. *)
     quality : Edit_image_body_json_param_quality.t option option;
-        (** Output quality for GPT image models. The GPT image models support [low], [medium], and [high]. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, also support [xhigh] and [max]. Defaults to [auto].
+        (** Output quality defaults to [auto]. Choose [low], [medium], or [high]. GPT Image 2.6 and 2.5 Sunburst and Flare also support [xhigh] and [max].
 
 Example: [high].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with quality = Some None }]. *)
     input_fidelity : Edit_image_body_json_param_input_fidelity.t option option;
-        (** Control how much effort the model will exert to match the style and features, especially facial features, of input images. Supports [high] and [low] on [gpt-image-1.5]; [gpt-image-1-mini] supports only [low]. For [gpt-image-2], omit this parameter. Defaults to [low] on supported models.
+        (** Legacy control for matching the style and features of input images. Omit it for GPT Image 2 and later.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with input_fidelity = Some None }]. *)
     size : string option option;
-        (** The size of the generated images. For [gpt-image-2], [gpt-image-2-2026-04-21], [gpt-image-2.5-sunburst], [gpt-image-2.5-sunburst-2026-09-08], [gpt-image-2.5-flare], and [gpt-image-2.5-flare-2026-09-08], arbitrary resolutions are supported as [WIDTHxHEIGHT] strings, for example [1536x864]. Width and height must both be divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1. Resolutions above [2560x1440] are experimental, and the maximum supported resolution is [3840x2160]. The requested size must also satisfy the model's current pixel and edge limits. The standard sizes [1024x1024], [1536x1024], and [1024x1536] are supported by the GPT image models; [auto] is supported for models that allow automatic sizing.
+        (** Use [auto] (default) or a standard size such as [1024x1024], [1536x1024] or [1024x1536]. Sunburst and Flare also support custom [WIDTHxHEIGHT] sizes such as [1536x864]. The deprecated [gpt-image-2] and [gpt-image-2-2026-04-21] models support custom sizes until their scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image 2.5, resolutions above [2560x1440] are experimental.
 
 Example: [1024x1024].
 
@@ -533,8 +507,8 @@ Example: [100].
 Example: [auto].
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with moderation = Some None }]. *)
-    background : Edit_image_body_json_param_background.t option option;
-        (** Set the background of the generated image output. [gpt-image-2.5-sunburst] and [gpt-image-2.5-flare], including their [2026-09-08] snapshots, support [opaque] and [transparent] backgrounds. Transparent backgrounds are available for supported GPT Image models. For [gpt-image-2] and [gpt-image-2-2026-04-21], this support is in preview. When using [transparent], set the output format to [png] or [webp].
+    background : Create_image_request_background.t option option;
+        (** Choose [auto] (default), [opaque] or [transparent]. For transparent backgrounds, use a supported model such as GPT Image 2.6 Sunburst or Flare and set [output_format] to [png] or [webp].
 
 Example: [transparent].
 
@@ -563,7 +537,10 @@ Example: [1].
     ?frame_duration_ms:int ->
     ?complexity:Complexity.t ->
     ?model:string ->
-    images:Image_ref_param.t list ->
+    ?images:Image_ref_param.t list ->
+    ?previous_request_id:string ->
+    ?store:bool ->
+    ?encrypted_edit_state:string ->
     ?mask:Image_ref_param.t ->
     ?markup:Image_ref_param.t ->
     prompt:string ->
@@ -577,7 +554,7 @@ Example: [1].
     ?svg:Schemas_c489fd2c.Svg_param.t ->
     ?output_compression:int ->
     ?moderation:Edit_image_body_json_param_moderation.t ->
-    ?background:Edit_image_body_json_param_background.t ->
+    ?background:Create_image_request_background.t ->
     ?stream:bool ->
     ?partial_images:int ->
     unit ->
@@ -791,7 +768,7 @@ end
 module Image_edit_completed_event : sig
   type t = {
     model : string option;
-        (** The image model ID for this request. For some model names, the API returns a dated version. For example, requesting [gpt-image-2] returns [gpt-image-2-2026-04-21]. Otherwise, the API returns the requested model ID or the endpoint’s default model ID. *)
+        (** The model used to generate the image. The API may return a dated snapshot in place of the requested alias or the endpoint’s default model ID. *)
     safety_identifier : string option;
         (** The effective safety identifier used for safety monitoring and abuse detection. This is the non-empty [safety_identifier] from the request, or the deprecated [user] value when [safety_identifier] is omitted, null, or empty. *)
     b64_json : string;
@@ -1008,7 +985,7 @@ end
 module Image_gen_completed_event : sig
   type t = {
     model : string option;
-        (** The image model ID for this request. For some model names, the API returns a dated version. For example, requesting [gpt-image-2] returns [gpt-image-2-2026-04-21]. Otherwise, the API returns the requested model ID or the endpoint’s default model ID. *)
+        (** The model used to generate the image. The API may return a dated snapshot in place of the requested alias or the endpoint’s default model ID. *)
     safety_identifier : string option;
         (** The effective safety identifier used for safety monitoring and abuse detection. This is the non-empty [safety_identifier] from the request, or the deprecated [user] value when [safety_identifier] is omitted, null, or empty. *)
     b64_json : string;
@@ -1069,6 +1046,8 @@ module Image : sig
   type t = {
     b64_json : string option;
         (** The base64-encoded JSON of the generated image. Returned by default for GPT image models, or when [response_format] is set to [b64_json] for models that support that parameter. *)
+    encrypted_edit_state : string option;
+        (** Eligible generations and edits can return encrypted edit state. To continue editing, send the image and its edit state unchanged to [POST /v1/images/edits]. *)
     url : string option;
         (** The URL of the generated image when [response_format] is set to [url] for models that support that parameter. Unsupported for GPT image models. *)
     revised_prompt : string option;
@@ -1079,7 +1058,12 @@ module Image : sig
   (** JSON codec. *)
 
   val make :
-    ?b64_json:string -> ?url:string -> ?revised_prompt:string -> unit -> t
+    ?b64_json:string ->
+    ?encrypted_edit_state:string ->
+    ?url:string ->
+    ?revised_prompt:string ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1162,7 +1146,7 @@ end
 module Images_response : sig
   type t = {
     model : string option;
-        (** The image model ID for this request. For some model names, the API returns a dated version. For example, requesting [gpt-image-2] returns [gpt-image-2-2026-04-21]. Otherwise, the API returns the requested model ID or the endpoint’s default model ID. *)
+        (** The model used to generate the image. The API may return a dated snapshot in place of the requested alias or the endpoint’s default model ID. *)
     safety_identifier : string option;
         (** The effective safety identifier used for safety monitoring and abuse detection. This is the non-empty [safety_identifier] from the request, or the deprecated [user] value when [safety_identifier] is omitted, null, or empty. *)
     created : int;

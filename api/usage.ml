@@ -16,6 +16,7 @@ module Public_organization_cost_bucket_model =
 module Public_organization_cost_result_model =
   Schemas_usage.Public_organization_cost_result_model
 
+module Public_usage_api_source = Schemas_usage.Public_usage_api_source
 module Reported_completion_window = Schemas_usage.Reported_completion_window
 module Usage_audio_speeches_result = Schemas_usage.Usage_audio_speeches_result
 
@@ -49,6 +50,7 @@ module Costs_group_by_item = struct
     | User_id
     | Line_item
     | Api_key_id
+    | Model_family
     | Api_source
     | Completion_window
     | Other of string
@@ -58,6 +60,7 @@ module Costs_group_by_item = struct
     | "user_id" -> User_id
     | "line_item" -> Line_item
     | "api_key_id" -> Api_key_id
+    | "model_family" -> Model_family
     | "api_source" -> Api_source
     | "completion_window" -> Completion_window
     | s -> Other s
@@ -67,6 +70,7 @@ module Costs_group_by_item = struct
     | User_id -> "user_id"
     | Line_item -> "line_item"
     | Api_key_id -> "api_key_id"
+    | Model_family -> "model_family"
     | Api_source -> "api_source"
     | Completion_window -> "completion_window"
     | Other s -> s
@@ -74,6 +78,91 @@ module Costs_group_by_item = struct
   let jsont =
     Jsont.map ~kind:"Costs_group_by_item" ~dec:of_string ~enc:to_string
       Jsont.string
+end
+
+module Costs_model_families_2 = struct
+  type t =
+    | Gpt_5_5
+    | Gpt_5_4
+    | Gpt_5_2
+    | Gpt_5_1
+    | Gpt_5
+    | Gpt_4_1
+    | Gpt_4o
+    | O3
+    | O4_mini
+    | Other of string
+
+  let of_string = function
+    | "gpt-5.5" -> Gpt_5_5
+    | "gpt-5.4" -> Gpt_5_4
+    | "gpt-5.2" -> Gpt_5_2
+    | "gpt-5.1" -> Gpt_5_1
+    | "gpt-5" -> Gpt_5
+    | "gpt-4.1" -> Gpt_4_1
+    | "gpt-4o" -> Gpt_4o
+    | "o3" -> O3
+    | "o4-mini" -> O4_mini
+    | s -> Other s
+
+  let to_string = function
+    | Gpt_5_5 -> "gpt-5.5"
+    | Gpt_5_4 -> "gpt-5.4"
+    | Gpt_5_2 -> "gpt-5.2"
+    | Gpt_5_1 -> "gpt-5.1"
+    | Gpt_5 -> "gpt-5"
+    | Gpt_4_1 -> "gpt-4.1"
+    | Gpt_4o -> "gpt-4o"
+    | O3 -> "o3"
+    | O4_mini -> "o4-mini"
+    | Other s -> s
+
+  let jsont =
+    Jsont.map ~kind:"Costs_model_families_2" ~dec:of_string ~enc:to_string
+      Jsont.string
+end
+
+module Costs_model_families = struct
+  type t =
+    | String of string
+    | Costs_model_families_2 of Costs_model_families_2.t
+    | List of string list
+    | Other of Jsont.json
+
+  let jsont =
+    let dec =
+      Openapi_runtime.Untagged.decode
+        ~other:(fun j -> Other j)
+        [
+          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+            Jsont.string (fun x -> String x);
+          Openapi_runtime.Untagged.case
+            (Openapi_runtime.Untagged.Enum
+               [
+                 "gpt-5.5";
+                 "gpt-5.4";
+                 "gpt-5.2";
+                 "gpt-5.1";
+                 "gpt-5";
+                 "gpt-4.1";
+                 "gpt-4o";
+                 "o3";
+                 "o4-mini";
+               ])
+            Costs_model_families_2.jsont
+            (fun x -> Costs_model_families_2 x);
+          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+            (Jsont.list Jsont.string) (fun x -> List x);
+        ]
+    in
+    let enc = function
+      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+      | Costs_model_families_2 x ->
+          Openapi_runtime.Untagged.encode Costs_model_families_2.jsont x
+      | List x -> Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
+      | Other j -> j
+    in
+    Jsont.map ~kind:"Costs_model_families" ~dec ~enc Jsont.json
 end
 
 module Bucket_width = struct
@@ -320,7 +409,7 @@ module Web_search_calls_group_by_item = struct
 end
 
 let costs ~start_time ?end_time ?bucket_width ?project_ids ?api_key_ids
-    ?line_items ?group_by ?limit ?page () =
+    ?line_items ?group_by ?model_families ?api_source ?limit ?page () =
   Openapi_runtime.make ~meth:`GET
     ~path:(Stdlib.String.concat "" [ "/organization/costs" ])
     ~query:
@@ -336,6 +425,11 @@ let costs ~start_time ?end_time ?bucket_width ?project_ids ?api_key_ids
            Openapi_runtime.Query.opt_list "line_items" Stdlib.Fun.id line_items;
            Openapi_runtime.Query.opt_list "group_by"
              Costs_group_by_item.to_string group_by;
+           Openapi_runtime.Query.opt "model_families"
+             (Openapi_runtime.Query.json Costs_model_families.jsont)
+             model_families;
+           Openapi_runtime.Query.opt "api_source"
+             Public_usage_api_source.to_string api_source;
            Openapi_runtime.Query.opt "limit" Stdlib.string_of_int limit;
            Openapi_runtime.Query.opt "page" Stdlib.Fun.id page;
          ])
@@ -460,7 +554,7 @@ let code_interpreter_sessions ~start_time ?end_time ?bucket_width ?project_ids
     ()
 
 let completions ~start_time ?end_time ?bucket_width ?project_ids ?user_ids
-    ?api_key_ids ?models ?batch ?group_by ?limit ?page () =
+    ?api_key_ids ?models ?batch ?api_source ?group_by ?limit ?page () =
   Openapi_runtime.make ~meth:`GET
     ~path:(Stdlib.String.concat "" [ "/organization/usage/completions" ])
     ~query:
@@ -477,6 +571,8 @@ let completions ~start_time ?end_time ?bucket_width ?project_ids ?user_ids
              api_key_ids;
            Openapi_runtime.Query.opt_list "models" Stdlib.Fun.id models;
            Openapi_runtime.Query.opt "batch" Stdlib.string_of_bool batch;
+           Openapi_runtime.Query.opt "api_source"
+             Public_usage_api_source.to_string api_source;
            Openapi_runtime.Query.opt_list "group_by"
              Completions_group_by_item.to_string group_by;
            Openapi_runtime.Query.opt "limit" Stdlib.string_of_int limit;

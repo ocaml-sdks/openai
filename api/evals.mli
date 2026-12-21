@@ -14,6 +14,7 @@ module Callable_tool_allowed_caller =
   Schemas_967c5751.Callable_tool_allowed_caller
 
 module Chat_completion_tool_2 = Schemas_evals.Chat_completion_tool_2
+module Clock_tool_param = Schemas_c650895d.Clock_tool_param
 module Code_interpreter_tool = Schemas_c650895d.Code_interpreter_tool
 
 module Code_interpreter_tool_container =
@@ -269,8 +270,8 @@ module Input_content = Schemas_c650895d.Input_content
 module Input_fidelity = Schemas_c489fd2c.Input_fidelity
 module Input_file_content_2 = Schemas_c650895d.Input_file_content_2
 module Input_image_content_2 = Schemas_c650895d.Input_image_content_2
-module Input_text_content_2 = Schemas_c650895d.Input_text_content_2
-module Input_text_content_3 = Schemas_9d7f5e59.Input_text_content_3
+module Input_text_content_2 = Schemas_9d7f5e59.Input_text_content_2
+module Input_text_content_3 = Schemas_c650895d.Input_text_content_3
 module Local_environment_param = Schemas_c650895d.Local_environment_param
 module Local_skill_param = Schemas_c650895d.Local_skill_param
 module Mcp_tool = Schemas_c650895d.Mcp_tool
@@ -311,6 +312,7 @@ module Response_format_json_schema =
 module Response_format_json_schema_json_schema =
   Schemas_d1cc2fff.Response_format_json_schema_json_schema
 
+module Response_video_read_tool = Schemas_c650895d.Response_video_read_tool
 module Search_content_type = Schemas_c650895d.Search_content_type
 module Search_context_size = Schemas_c650895d.Search_context_size
 module Skill_reference_param = Schemas_40eb34e3.Skill_reference_param
@@ -323,12 +325,16 @@ module Text_response_format_configuration =
 module Text_response_format_json_schema =
   Schemas_c650895d.Text_response_format_json_schema
 
-module Tool = Schemas_c650895d.Tool
+module Tool = Schemas_b8f7ed2e.Tool
 module Tool_search_execution_type = Schemas_c650895d.Tool_search_execution_type
 module Tool_search_tool_param = Schemas_c650895d.Tool_search_tool_param
+module Video_execution = Schemas_c650895d.Video_execution
 
 module Web_search_approximate_location =
   Schemas_c650895d.Web_search_approximate_location
+
+module Web_search_image_settings_param =
+  Schemas_c650895d.Web_search_image_settings_param
 
 module Web_search_preview_tool = Schemas_c650895d.Web_search_preview_tool
 
@@ -480,7 +486,7 @@ val list :
 
 List evaluations for a project.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [GET /evals]
 
@@ -499,7 +505,7 @@ val create : body:Create_eval_request.t -> unit -> Eval.t Openapi_runtime.op
 
 Create the structure of an evaluation that can be used to test a model's performance. An evaluation is a set of testing criteria and the config for a data source, which dictates the schema of the data used in the evaluation. After creating an evaluation, you can run it on different models and model parameters. We support several types of graders and datasources. For more information, see the {{:https://developers.openai.com/api/docs/guides/evals} Evals guide}.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [POST /evals]
 
@@ -510,7 +516,7 @@ val get : eval_id:string -> unit -> Eval.t Openapi_runtime.op
 
 Get an evaluation by ID.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [GET /evals/{eval_id}]
 
@@ -524,7 +530,7 @@ val update :
 
 Update certain properties of an evaluation.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [POST /evals/{eval_id}]
 
@@ -539,7 +545,7 @@ val delete : eval_id:string -> unit -> Delete_response.t Openapi_runtime.op
 
 Delete an evaluation.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [DELETE /evals/{eval_id}]
 
@@ -559,7 +565,7 @@ val get_runs :
 
 Get a list of runs for an evaluation.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [GET /evals/{eval_id}/runs]
 
@@ -584,7 +590,7 @@ val create_run :
 
 Kicks off a new run for a given evaluation, specifying the data source, and what model configuration to use to test. The datasource will be validated against the schema specified in the config of the evaluation.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [POST /evals/{eval_id}/runs]
 
@@ -598,7 +604,7 @@ val get_run :
 
 Get an evaluation run by ID.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [GET /evals/{eval_id}/runs/{run_id}]
 
@@ -617,7 +623,7 @@ val delete_run :
 
 Delete an eval run.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [DELETE /evals/{eval_id}/runs/{run_id}]
 
@@ -633,7 +639,7 @@ val cancel_run :
 
 Cancel an ongoing evaluation run.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [POST /evals/{eval_id}/runs/{run_id}/cancel]
 
@@ -656,7 +662,7 @@ val get_run_output_items :
 
 Get a list of output items for an evaluation run.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [GET /evals/{eval_id}/runs/{run_id}/output_items]
 
@@ -684,7 +690,7 @@ val get_run_output_item :
 
 Get an evaluation run output item by ID.
 
-Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
+The Evals API shut down on November 30, 2026. {{:https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo} Migrate to Promptfoo}.
 
 {b Request:} [GET /evals/{eval_id}/runs/{run_id}/output_items/{output_item_id}]
 

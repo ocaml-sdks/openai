@@ -407,33 +407,16 @@ module Edit_image_body_json_param_moderation = struct
       ~enc:to_string Jsont.string
 end
 
-module Edit_image_body_json_param_background = struct
-  type t = Transparent | Opaque | Auto | Other of string
-
-  let of_string = function
-    | "transparent" -> Transparent
-    | "opaque" -> Opaque
-    | "auto" -> Auto
-    | s -> Other s
-
-  let to_string = function
-    | Transparent -> "transparent"
-    | Opaque -> "opaque"
-    | Auto -> "auto"
-    | Other s -> s
-
-  let jsont =
-    Jsont.map ~kind:"Edit_image_body_json_param_background" ~dec:of_string
-      ~enc:to_string Jsont.string
-end
-
 module Edit_image_body_json_param = struct
   type t = {
     frame_count : int option option;
     frame_duration_ms : int option option;
     complexity : Complexity.t option option;
     model : string option option;
-    images : Image_ref_param.t list;
+    images : Image_ref_param.t list option;
+    previous_request_id : string option;
+    store : bool option;
+    encrypted_edit_state : string option;
     mask : Image_ref_param.t option;
     markup : Image_ref_param.t option;
     prompt : string;
@@ -447,7 +430,7 @@ module Edit_image_body_json_param = struct
     svg : Schemas_c489fd2c.Svg_param.t option option;
     output_compression : int option option;
     moderation : Edit_image_body_json_param_moderation.t option option;
-    background : Edit_image_body_json_param_background.t option option;
+    background : Create_image_request_background.t option option;
     stream : bool option option;
     partial_images : int option option;
   }
@@ -460,6 +443,9 @@ module Edit_image_body_json_param = struct
         complexity
         model
         images
+        previous_request_id
+        store
+        encrypted_edit_state
         mask
         markup
         prompt
@@ -483,6 +469,9 @@ module Edit_image_body_json_param = struct
           complexity;
           model;
           images;
+          previous_request_id;
+          store;
+          encrypted_edit_state;
           mask;
           markup;
           prompt;
@@ -513,9 +502,18 @@ module Edit_image_body_json_param = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.model)
     |> Jsont.Object.mem "images"
-         (Openapi_runtime.lenient [] (Jsont.list Image_ref_param.jsont))
-         ~dec_absent:[]
+         (Jsont.option (Jsont.list Image_ref_param.jsont))
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.images)
+    |> Jsont.Object.mem "previous_request_id" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.previous_request_id)
+    |> Jsont.Object.mem "store" (Jsont.option Jsont.bool)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.store)
+    |> Jsont.Object.mem "encrypted_edit_state" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.encrypted_edit_state)
     |> Jsont.Object.mem "mask" (Jsont.option Image_ref_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.mask)
@@ -563,7 +561,7 @@ module Edit_image_body_json_param = struct
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.moderation)
     |> Jsont.Object.mem "background"
-         (Openapi_runtime.nullable Edit_image_body_json_param_background.jsont)
+         (Openapi_runtime.nullable Create_image_request_background.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.background)
     |> Jsont.Object.mem "stream" (Openapi_runtime.nullable Jsont.bool)
@@ -574,16 +572,20 @@ module Edit_image_body_json_param = struct
          ~enc:(fun (r : t) -> r.partial_images)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ?frame_count ?frame_duration_ms ?complexity ?model ~images ?mask
-      ?markup ~prompt ?n ?quality ?input_fidelity ?size ?safety_identifier ?user
-      ?output_format ?svg ?output_compression ?moderation ?background ?stream
-      ?partial_images () =
+  let make ?frame_count ?frame_duration_ms ?complexity ?model ?images
+      ?previous_request_id ?store ?encrypted_edit_state ?mask ?markup ~prompt ?n
+      ?quality ?input_fidelity ?size ?safety_identifier ?user ?output_format
+      ?svg ?output_compression ?moderation ?background ?stream ?partial_images
+      () =
     {
       frame_count = Stdlib.Option.map Stdlib.Option.some frame_count;
       frame_duration_ms = Stdlib.Option.map Stdlib.Option.some frame_duration_ms;
       complexity = Stdlib.Option.map Stdlib.Option.some complexity;
       model = Stdlib.Option.map Stdlib.Option.some model;
       images;
+      previous_request_id;
+      store;
+      encrypted_edit_state;
       mask;
       markup;
       prompt;
@@ -1221,16 +1223,21 @@ end
 module Image = struct
   type t = {
     b64_json : string option;
+    encrypted_edit_state : string option;
     url : string option;
     revised_prompt : string option;
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image" (fun b64_json url revised_prompt ->
-        { b64_json; url; revised_prompt })
+    Jsont.Object.map ~kind:"Image"
+      (fun b64_json encrypted_edit_state url revised_prompt ->
+        { b64_json; encrypted_edit_state; url; revised_prompt })
     |> Jsont.Object.mem "b64_json" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.b64_json)
+    |> Jsont.Object.mem "encrypted_edit_state" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.encrypted_edit_state)
     |> Jsont.Object.mem "url" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.url)
@@ -1239,7 +1246,8 @@ module Image = struct
          ~enc:(fun (r : t) -> r.revised_prompt)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ?b64_json ?url ?revised_prompt () = { b64_json; url; revised_prompt }
+  let make ?b64_json ?encrypted_edit_state ?url ?revised_prompt () =
+    { b64_json; encrypted_edit_state; url; revised_prompt }
 end
 
 module Images_response_background = struct

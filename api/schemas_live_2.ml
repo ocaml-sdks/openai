@@ -2,11 +2,114 @@
 
 [@@@warning "-30"]
 
+module Live_responses_delegation_settings_update_input_param = struct
+  type t = {
+    model : string option;
+    instructions : string option option;
+    max_output_tokens : int option option;
+    service_tier : Schemas_live.Live_responses_service_tier.t option option;
+    reasoning :
+      Schemas_live.Live_delegation_reasoning_input_param.t option option;
+    text : Schemas_live.Live_delegation_text_input_param.t option option;
+    tools :
+      Schemas_live.Live_responses_delegation_settings_input_param_tools_item.t
+      list
+      option;
+    tool_choice :
+      Schemas_live.Live_responses_delegation_settings_input_param_tool_choice.t
+      option;
+    parallel_tool_calls : bool option option;
+  }
+
+  let jsont =
+    Jsont.Object.map
+      ~kind:"Live_responses_delegation_settings_update_input_param"
+      (fun
+        model
+        instructions
+        max_output_tokens
+        service_tier
+        reasoning
+        text
+        tools
+        tool_choice
+        parallel_tool_calls
+      ->
+        {
+          model;
+          instructions;
+          max_output_tokens;
+          service_tier;
+          reasoning;
+          text;
+          tools;
+          tool_choice;
+          parallel_tool_calls;
+        })
+    |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.model)
+    |> Jsont.Object.mem "instructions" (Openapi_runtime.nullable Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.instructions)
+    |> Jsont.Object.mem "max_output_tokens" (Openapi_runtime.nullable Jsont.int)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.max_output_tokens)
+    |> Jsont.Object.mem "service_tier"
+         (Openapi_runtime.nullable
+            Schemas_live.Live_responses_service_tier.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.service_tier)
+    |> Jsont.Object.mem "reasoning"
+         (Openapi_runtime.nullable
+            Schemas_live.Live_delegation_reasoning_input_param.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.reasoning)
+    |> Jsont.Object.mem "text"
+         (Openapi_runtime.nullable
+            Schemas_live.Live_delegation_text_input_param.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.text)
+    |> Jsont.Object.mem "tools"
+         (Jsont.option
+            (Jsont.list
+               Schemas_live
+               .Live_responses_delegation_settings_input_param_tools_item
+               .jsont))
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.tools)
+    |> Jsont.Object.mem "tool_choice"
+         (Jsont.option
+            Schemas_live
+            .Live_responses_delegation_settings_input_param_tool_choice
+            .jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.tool_choice)
+    |> Jsont.Object.mem "parallel_tool_calls"
+         (Openapi_runtime.nullable Jsont.bool)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.parallel_tool_calls)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ?model ?instructions ?max_output_tokens ?service_tier ?reasoning
+      ?text ?tools ?tool_choice ?parallel_tool_calls () =
+    {
+      model;
+      instructions = Stdlib.Option.map Stdlib.Option.some instructions;
+      max_output_tokens = Stdlib.Option.map Stdlib.Option.some max_output_tokens;
+      service_tier = Stdlib.Option.map Stdlib.Option.some service_tier;
+      reasoning = Stdlib.Option.map Stdlib.Option.some reasoning;
+      text = Stdlib.Option.map Stdlib.Option.some text;
+      tools;
+      tool_choice;
+      parallel_tool_calls =
+        Stdlib.Option.map Stdlib.Option.some parallel_tool_calls;
+    }
+end
+
 module Live_responses_delegation_update_param = struct
   type t = {
-    responses :
-      Schemas_live.Live_responses_delegation_settings_update_input_param.t
-      option;
+    responses : Live_responses_delegation_settings_update_input_param.t option;
   }
 
   let jsont =
@@ -14,8 +117,7 @@ module Live_responses_delegation_update_param = struct
       (fun responses -> { responses })
     |> Jsont.Object.mem "responses"
          (Jsont.option
-            Schemas_live.Live_responses_delegation_settings_update_input_param
-            .jsont)
+            Live_responses_delegation_settings_update_input_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.responses)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -656,7 +758,7 @@ module Live_decision_item_delete_param = struct
 end
 
 module Live_response_item_create_param = struct
-  type t = { event_id : string option; item : Schemas_a79e7e74_2.Input_item.t }
+  type t = { event_id : string option; item : Schemas_fb06e288.Input_item.t }
 
   let jsont =
     Jsont.Object.map ~kind:"Live_response_item_create_param"
@@ -664,7 +766,7 @@ module Live_response_item_create_param = struct
     |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "item" Schemas_a79e7e74_2.Input_item.jsont
+    |> Jsont.Object.mem "item" Schemas_fb06e288.Input_item.jsont
          ~enc:(fun (r : t) -> r.item)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
@@ -943,9 +1045,7 @@ module Live_responses_delegation_update_param_2 = struct
   type t = {
     acknowledgement_delay_ms : int option;
     type_ : string;
-    responses :
-      Schemas_live.Live_responses_delegation_settings_update_input_param.t
-      option;
+    responses : Live_responses_delegation_settings_update_input_param.t option;
   }
 
   let jsont =
@@ -959,8 +1059,7 @@ module Live_responses_delegation_update_param_2 = struct
          ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
     |> Jsont.Object.mem "responses"
          (Jsont.option
-            Schemas_live.Live_responses_delegation_settings_update_input_param
-            .jsont)
+            Live_responses_delegation_settings_update_input_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.responses)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
@@ -1251,6 +1350,7 @@ module Live_session_resource_param = struct
     model : string;
     safety_identifier : string option;
     instructions : string option;
+    speech_eagerness : Schemas_live.Live_speech_eagerness.t;
     input : Schemas_live.Live_initial_item.t list option;
     audio : Schemas_live.Live_initial_session_audio_param.t option;
     delegation : Schemas_live.Live_session_create_params_delegation.t option;
@@ -1268,6 +1368,7 @@ module Live_session_resource_param = struct
         model
         safety_identifier
         instructions
+        speech_eagerness
         input
         audio
         delegation
@@ -1282,6 +1383,7 @@ module Live_session_resource_param = struct
           model;
           safety_identifier;
           instructions;
+          speech_eagerness;
           input;
           audio;
           delegation;
@@ -1300,6 +1402,9 @@ module Live_session_resource_param = struct
     |> Jsont.Object.mem "instructions" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.instructions)
+    |> Jsont.Object.mem "speech_eagerness"
+         Schemas_live.Live_speech_eagerness.jsont ~enc:(fun (r : t) ->
+           r.speech_eagerness)
     |> Jsont.Object.mem "input"
          (Jsont.option (Jsont.list Schemas_live.Live_initial_item.jsont))
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
@@ -1332,12 +1437,13 @@ module Live_session_resource_param = struct
          ~dec_absent:"" ~enc:(fun (r : t) -> r.status)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ~model ?safety_identifier ?instructions ?input ?audio ?delegation
-      ?triggers ?store ?client ~id ~expires_at () =
+  let make ~model ?safety_identifier ?instructions ~speech_eagerness ?input
+      ?audio ?delegation ?triggers ?store ?client ~id ~expires_at () =
     {
       model;
       safety_identifier;
       instructions;
+      speech_eagerness;
       input;
       audio;
       delegation;
@@ -1672,11 +1778,13 @@ module Live_delegation_item = struct
     type_ : string;
     target : string;
     response_id : string option;
+    video_frame_count : int option;
   }
 
   let jsont =
     Jsont.Object.map ~kind:"Live_delegation_item"
-      (fun id type_ target response_id -> { id; type_; target; response_id })
+      (fun id type_ target response_id video_frame_count ->
+        { id; type_; target; response_id; video_frame_count })
     |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
          ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
     |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
@@ -1686,10 +1794,13 @@ module Live_delegation_item = struct
     |> Jsont.Object.mem "response_id" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.response_id)
+    |> Jsont.Object.mem "video_frame_count" (Jsont.option Jsont.int)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.video_frame_count)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ~id ~target ?response_id () =
-    { id; type_ = "delegation"; target; response_id }
+  let make ~id ~target ?response_id ?video_frame_count () =
+    { id; type_ = "delegation"; target; response_id; video_frame_count }
 end
 
 module Live_delegation_created = struct
@@ -1717,6 +1828,80 @@ module Live_delegation_created = struct
 
   let make ~event_id ?client_event_id ~offset_ms ~delegation () =
     { event_id; client_event_id; offset_ms; delegation }
+end
+
+module Live_delegation_video_delta = struct
+  type t = {
+    event_id : string;
+    client_event_id : string option;
+    delegation_id : string;
+    frame_index : int;
+    offset_ms : int;
+    mime_type : string;
+    chunk_index : int;
+    chunk_count : int;
+    delta : string;
+  }
+
+  let jsont =
+    Jsont.Object.map ~kind:"Live_delegation_video_delta"
+      (fun
+        event_id
+        client_event_id
+        delegation_id
+        frame_index
+        offset_ms
+        mime_type
+        chunk_index
+        chunk_count
+        delta
+      ->
+        {
+          event_id;
+          client_event_id;
+          delegation_id;
+          frame_index;
+          offset_ms;
+          mime_type;
+          chunk_index;
+          chunk_count;
+          delta;
+        })
+    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.client_event_id)
+    |> Jsont.Object.mem "delegation_id"
+         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+         ~enc:(fun (r : t) -> r.delegation_id)
+    |> Jsont.Object.mem "frame_index" (Openapi_runtime.lenient 0 Jsont.int)
+         ~dec_absent:0 ~enc:(fun (r : t) -> r.frame_index)
+    |> Jsont.Object.mem "offset_ms" (Openapi_runtime.lenient 0 Jsont.int)
+         ~dec_absent:0 ~enc:(fun (r : t) -> r.offset_ms)
+    |> Jsont.Object.mem "mime_type" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.mime_type)
+    |> Jsont.Object.mem "chunk_index" (Openapi_runtime.lenient 0 Jsont.int)
+         ~dec_absent:0 ~enc:(fun (r : t) -> r.chunk_index)
+    |> Jsont.Object.mem "chunk_count" (Openapi_runtime.lenient 0 Jsont.int)
+         ~dec_absent:0 ~enc:(fun (r : t) -> r.chunk_count)
+    |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
+         ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
+    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+
+  let make ~event_id ?client_event_id ~delegation_id ~frame_index ~offset_ms
+      ~mime_type ~chunk_index ~chunk_count ~delta () =
+    {
+      event_id;
+      client_event_id;
+      delegation_id;
+      frame_index;
+      offset_ms;
+      mime_type;
+      chunk_index;
+      chunk_count;
+      delta;
+    }
 end
 
 module Live_decision_completed = struct
@@ -2394,6 +2579,7 @@ module Live_server_event = struct
     | Session_input_transcript_delta of Live_input_transcript_delta.t
     | Session_output_transcript_delta of Live_output_transcript_delta.t
     | Session_delegation_created of Live_delegation_created.t
+    | Session_delegation_video_delta of Live_delegation_video_delta.t
     | Decision_event of Live_decision_event.t
     | Decision_item_created of Live_decision_item_created.t
     | Decision_item_deleted of Live_decision_item_deleted.t
@@ -2431,6 +2617,7 @@ module Live_server_event = struct
         "session.input_transcript.delta";
         "session.output_transcript.delta";
         "session.delegation.created";
+        "session.delegation.video.delta";
         "decision.event";
         "decision.item.created";
         "decision.item.deleted";
@@ -2524,6 +2711,12 @@ module Live_server_event = struct
       Jsont.Object.Case.map (Stdlib.Option.Some "session.delegation.created")
         Live_delegation_created.jsont ~dec:(fun x ->
           Session_delegation_created x)
+    in
+    let case_Session_delegation_video_delta =
+      Jsont.Object.Case.map
+        (Stdlib.Option.Some "session.delegation.video.delta")
+        Live_delegation_video_delta.jsont ~dec:(fun x ->
+          Session_delegation_video_delta x)
     in
     let case_Decision_event =
       Jsont.Object.Case.map (Stdlib.Option.Some "decision.event")
@@ -2621,6 +2814,8 @@ module Live_server_event = struct
                Jsont.Object.Case.value case_Session_output_transcript_delta x
            | Session_delegation_created x ->
                Jsont.Object.Case.value case_Session_delegation_created x
+           | Session_delegation_video_delta x ->
+               Jsont.Object.Case.value case_Session_delegation_video_delta x
            | Decision_event x -> Jsont.Object.Case.value case_Decision_event x
            | Decision_item_created x ->
                Jsont.Object.Case.value case_Decision_item_created x
@@ -2663,6 +2858,7 @@ module Live_server_event = struct
              make case_Session_input_transcript_delta;
              make case_Session_output_transcript_delta;
              make case_Session_delegation_created;
+             make case_Session_delegation_video_delta;
              make case_Decision_event;
              make case_Decision_item_created;
              make case_Decision_item_deleted;
@@ -2704,6 +2900,7 @@ module Live_media_session_create_params = struct
     model : string;
     safety_identifier : string option option;
     instructions : string option option;
+    speech_eagerness : Schemas_live.Live_speech_eagerness.t option;
     audio : Schemas_live.Live_media_session_audio_param.t option;
     delegation : Schemas_live.Delegation.t option option;
     triggers : Schemas_live.Live_decision_trigger_input_param.t list option;
@@ -2720,6 +2917,7 @@ module Live_media_session_create_params = struct
         model
         safety_identifier
         instructions
+        speech_eagerness
         audio
         delegation
         triggers
@@ -2733,6 +2931,7 @@ module Live_media_session_create_params = struct
           model;
           safety_identifier;
           instructions;
+          speech_eagerness;
           audio;
           delegation;
           triggers;
@@ -2751,6 +2950,10 @@ module Live_media_session_create_params = struct
     |> Jsont.Object.mem "instructions" (Openapi_runtime.nullable Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.instructions)
+    |> Jsont.Object.mem "speech_eagerness"
+         (Jsont.option Schemas_live.Live_speech_eagerness.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.speech_eagerness)
     |> Jsont.Object.mem "audio"
          (Jsont.option Schemas_live.Live_media_session_audio_param.jsont)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
@@ -2784,12 +2987,14 @@ module Live_media_session_create_params = struct
          ~enc:(fun (r : t) -> r.idle_timeout_s)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ~model ?safety_identifier ?instructions ?audio ?delegation ?triggers
-      ?store ?input ?client ?wake_policy ?idle_timeout_s () =
+  let make ~model ?safety_identifier ?instructions ?speech_eagerness ?audio
+      ?delegation ?triggers ?store ?input ?client ?wake_policy ?idle_timeout_s
+      () =
     {
       model;
       safety_identifier = Stdlib.Option.map Stdlib.Option.some safety_identifier;
       instructions = Stdlib.Option.map Stdlib.Option.some instructions;
+      speech_eagerness;
       audio;
       delegation = Stdlib.Option.map Stdlib.Option.some delegation;
       triggers;

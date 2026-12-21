@@ -2,6 +2,199 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
+(** Type of the [measurement] member of {!Openai_api.Health_alert_resource.t}.
+
+@canonical Openai_api.Health_alert_resource_measurement *)
+module Health_alert_resource_measurement : sig
+  type case =
+    | Error_rate of Schemas_organization.Error_rate_measurement.t
+    | Prompt_cache_hit_rate of
+        Schemas_organization.Prompt_cache_hit_rate_measurement.t
+    | Rate_limit_utilization of
+        Schemas_organization.Rate_limit_utilization_measurement.t
+    | Service_tier_fallback_rate of
+        Schemas_organization.Service_tier_fallback_rate_measurement.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = {
+    threshold : float;
+    type_ : case;  (** The member [type] selects the case. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : threshold:float -> type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Health_alert_resource *)
+module Health_alert_resource : sig
+  type t = {
+    id : string;
+    object_ : Schemas_organization.Health_alert_object.t;
+    created_at : int;  (** Initial notification persistence, in Unix seconds. *)
+    type_ : Schemas_organization.Transition_type.t;
+    alert_rule_id : string;
+    occurred_at : int;  (** Evaluated transition time, in Unix seconds. *)
+    group_by : string list option;  (** Present only on legacy notifications. *)
+    dimensions : Schemas_organization.Alert_dimensions.t;
+    window : Schemas_organization.Alert_window.t;
+    measurement : Health_alert_resource_measurement.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    object_:Schemas_organization.Health_alert_object.t ->
+    created_at:int ->
+    type_:Schemas_organization.Transition_type.t ->
+    alert_rule_id:string ->
+    occurred_at:int ->
+    ?group_by:string list ->
+    dimensions:Schemas_organization.Alert_dimensions.t ->
+    window:Schemas_organization.Alert_window.t ->
+    measurement:Health_alert_resource_measurement.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Rule_type *)
+module Rule_type : sig
+  type t =
+    | Error_rate
+    | Prompt_cache_hit_rate
+    | Rate_limit_utilization
+    | Service_tier_fallback_rate
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Type of the [status_class] member of {!Openai_api.Error_rate_condition.t}.
+
+@canonical Openai_api.Error_status_class *)
+module Error_status_class : sig
+  type t =
+    | All
+    | M4xx
+    | M5xx
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Members specific to [type = "error_rate"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
+
+@canonical Openai_api.Error_rate_condition *)
+module Error_rate_condition : sig
+  type t = {
+    window_seconds : int;
+    status_class : Error_status_class.t;
+    status_codes : int list option;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    window_seconds:int ->
+    status_class:Error_status_class.t ->
+    ?status_codes:int list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [metric] member of {!Openai_api.Rate_limit_utilization_condition.t}.
+
+@canonical Openai_api.Rate_limit_metric1 *)
+module Rate_limit_metric1 : sig
+  type t =
+    | Rpm
+    | Tpm
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Members specific to [type = "rate_limit_utilization"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
+
+@canonical Openai_api.Rate_limit_utilization_condition *)
+module Rate_limit_utilization_condition : sig
+  type t = { metric : Rate_limit_metric1.t; consecutive_minutes : int }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : metric:Rate_limit_metric1.t -> consecutive_minutes:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Members specific to [type = "service_tier_fallback_rate"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
+
+@canonical Openai_api.Service_tier_fallback_condition *)
+module Service_tier_fallback_condition : sig
+  type t = { source_tier : string  (** Always ["fast"]: [make] sets it. *) }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [condition] member of {!Openai_api.Health_alert_rule_resource.t}.
+
+@canonical Openai_api.Health_alert_rule_resource_condition *)
+module Health_alert_rule_resource_condition : sig
+  type case =
+    | Error_rate of Error_rate_condition.t
+    | Prompt_cache_hit_rate
+    | Rate_limit_utilization of Rate_limit_utilization_condition.t
+    | Service_tier_fallback_rate of Service_tier_fallback_condition.t
+    | Other of Jsont.json
+        (** A [type] that was not known when these bindings were generated: the
+            object's members other than the common ones, [type] included. *)
+
+  type t = {
+    threshold : float;
+    type_ : case;  (** The member [type] selects the case. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : threshold:float -> type_:case -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Type of the [service_tiers] member of {!Openai_api.Alert_rule_filters.t}.
 
 @canonical Openai_api.Service_tier_2 *)
@@ -105,7 +298,7 @@ module Health_alert_rule_resource : sig
     organization_id : string;
     name : string;
     enabled : bool;
-    condition : Schemas_organization.Health_alert_rule_resource_condition.t;
+    condition : Health_alert_rule_resource_condition.t;
     filters : Alert_rule_filters.t;
     notifications : Alert_rule_notifications.t;
     version : int;
@@ -121,7 +314,7 @@ module Health_alert_rule_resource : sig
     organization_id:string ->
     name:string ->
     enabled:bool ->
-    condition:Schemas_organization.Health_alert_rule_resource_condition.t ->
+    condition:Health_alert_rule_resource_condition.t ->
     filters:Alert_rule_filters.t ->
     notifications:Alert_rule_notifications.t ->
     version:int ->
@@ -140,7 +333,7 @@ module Error_rate_condition_params : sig
     threshold : float;
     window_seconds : int;
         (** Evaluation window in seconds. Must be 300, 900, or 1800 (5, 15, or 30 minutes). *)
-    status_class : Schemas_organization.Error_status_class.t option;
+    status_class : Error_status_class.t option;
     status_codes : int list option option;
         (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status_codes = Some None }]. *)
   }
@@ -151,7 +344,7 @@ module Error_rate_condition_params : sig
   val make :
     threshold:float ->
     window_seconds:int ->
-    ?status_class:Schemas_organization.Error_status_class.t ->
+    ?status_class:Error_status_class.t ->
     ?status_codes:int list ->
     unit ->
     t
@@ -176,7 +369,7 @@ end
 @canonical Openai_api.Rate_limit_utilization_condition_params *)
 module Rate_limit_utilization_condition_params : sig
   type t = {
-    metric : Schemas_organization.Rate_limit_metric1.t;
+    metric : Rate_limit_metric1.t;
     threshold : float option option;
         (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with threshold = Some None }]. *)
     consecutive_minutes : int option option;
@@ -187,7 +380,7 @@ module Rate_limit_utilization_condition_params : sig
   (** JSON codec. *)
 
   val make :
-    metric:Schemas_organization.Rate_limit_metric1.t ->
+    metric:Rate_limit_metric1.t ->
     ?threshold:float ->
     ?consecutive_minutes:int ->
     unit ->
@@ -458,5 +651,231 @@ module Deleted_health_alert_rule_resource : sig
   (** JSON codec. *)
 
   val make : id:string -> deleted:bool -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Creation_order *)
+module Creation_order : sig
+  type t =
+    | Asc
+    | Desc
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** @canonical Openai_api.Organization_webhook_endpoint_body *)
+module Organization_webhook_endpoint_body : sig
+  type t = {
+    id : string;  (** The unique ID of the webhook endpoint. *)
+    object_ : string;
+        (** The object type, which is always webhook_endpoint.
+
+Always ["webhook_endpoint"]: [make] sets it. *)
+    created_at : int;  (** The Unix timestamp when the endpoint was created. *)
+    name : string;  (** The human-readable name of the endpoint. *)
+    url : string;  (** The HTTPS URL that receives webhook deliveries. *)
+    event_types : string list;
+        (** The event types that trigger deliveries to this endpoint. *)
+    signing_secret_hint : string option;
+        (** A masked hint for the endpoint's signing secret. *)
+    updated_at : int option;
+        (** Last configuration or signing-secret change. Null for legacy endpoints without a timestamp. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    created_at:int ->
+    name:string ->
+    url:string ->
+    event_types:string list ->
+    ?signing_secret_hint:string ->
+    ?updated_at:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Organization_create_endpoint_body *)
+module Organization_create_endpoint_body : sig
+  type t = {
+    name : string;  (** A human-readable name for the webhook endpoint. *)
+    url : string;  (** The HTTPS URL that receives webhook deliveries. *)
+    event_types : string list;
+        (** The event types that trigger deliveries to this endpoint. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : name:string -> url:string -> event_types:string list -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Organization_webhook_endpoint_with_secret_resource *)
+module Organization_webhook_endpoint_with_secret_resource : sig
+  type t = {
+    id : string;  (** The unique ID of the webhook endpoint. *)
+    object_ : string;
+        (** The object type, which is always webhook_endpoint.
+
+Always ["webhook_endpoint"]: [make] sets it. *)
+    created_at : int;  (** The Unix timestamp when the endpoint was created. *)
+    name : string;  (** The human-readable name of the endpoint. *)
+    url : string;  (** The HTTPS URL that receives webhook deliveries. *)
+    event_types : string list;
+        (** The event types that trigger deliveries to this endpoint. *)
+    signing_secret_hint : string option;
+        (** A masked hint for the endpoint's signing secret. *)
+    updated_at : int option;
+        (** Last configuration or signing-secret change. Null for legacy endpoints without a timestamp. *)
+    signing_secret : string;
+        (** The endpoint's signing secret. This is returned only when the endpoint is created or the secret is rotated. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    created_at:int ->
+    name:string ->
+    url:string ->
+    event_types:string list ->
+    ?signing_secret_hint:string ->
+    ?updated_at:int ->
+    signing_secret:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Organization_update_endpoint_body *)
+module Organization_update_endpoint_body : sig
+  type t = {
+    name : string option;
+        (** A new human-readable name for the webhook endpoint. *)
+    url : string option;
+        (** A new HTTPS URL that receives webhook deliveries. *)
+    event_types : string list option;
+        (** The complete set of event types that should trigger deliveries. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?name:string -> ?url:string -> ?event_types:string list -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Confirmation that the organization webhook endpoint was deleted.
+
+@canonical Openai_api.Organization_deleted_webhook_endpoint_resource *)
+module Organization_deleted_webhook_endpoint_resource : sig
+  type t = {
+    id : string;  (** The ID of the deleted webhook endpoint. *)
+    object_ : string;
+        (** The object type, which is always webhook_endpoint.deleted.
+
+Always ["webhook_endpoint.deleted"]: [make] sets it. *)
+    deleted : bool;  (** Always true after deletion.
+
+Default: [true]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> ?deleted:bool -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Organization_rotate_secret_body *)
+module Organization_rotate_secret_body : sig
+  type t = {
+    keep_old_secret_active_for_24_hours : bool option;
+        (** Whether to keep the previous signing secret valid for 24 hours after rotation. Defaults to true for workspace safety alerts and false for other organization webhooks. Set to false to invalidate the previous secret immediately. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?keep_old_secret_active_for_24_hours:bool -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Organization_test_endpoint_body *)
+module Organization_test_endpoint_body : sig
+  type t = {
+    event_type : string;  (** The event type to send as a sample delivery. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : event_type:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The destination response for an organization webhook test delivery.
+
+@canonical Openai_api.Organization_webhook_endpoint_test_result_resource *)
+module Organization_webhook_endpoint_test_result_resource : sig
+  type t = {
+    object_ : string;
+        (** The object type, which is always webhook_endpoint.test.
+
+Always ["webhook_endpoint.test"]: [make] sets it. *)
+    webhook_endpoint_id : string;
+        (** The ID of the webhook endpoint that received the test. *)
+    event_type : string;  (** The event type sent in the test. *)
+    status_code : int;  (** The HTTP status code returned by the endpoint. *)
+    success : bool;
+        (** Whether the test request completed. Always true for returned results; use status_code to determine the endpoint response.
+
+Default: [true]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    webhook_endpoint_id:string ->
+    event_type:string ->
+    status_code:int ->
+    ?success:bool ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Webhook event types available to the authenticated organization.
+
+@canonical Openai_api.Organization_webhook_event_type_list_resource *)
+module Organization_webhook_event_type_list_resource : sig
+  type t = {
+    object_ : string;
+        (** The object type, which is always list.
+
+Always ["list"]: [make] sets it. *)
+    data : string list;
+        (** The webhook event types available to the authenticated organization. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : data:string list -> unit -> t
   (** A {!type-t}, from its fields. *)
 end

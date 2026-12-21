@@ -143,7 +143,7 @@ module Input_audio_input_audio = Schemas_c58f4be4.Input_audio_input_audio
 module Input_audio_input_audio_format =
   Schemas_c58f4be4.Input_audio_input_audio_format
 
-module Input_text_content_3 = Schemas_9d7f5e59.Input_text_content_3
+module Input_text_content_2 = Schemas_9d7f5e59.Input_text_content_2
 
 module List_fine_tuning_checkpoint_permission_response =
   Schemas_fine_tuning.List_fine_tuning_checkpoint_permission_response

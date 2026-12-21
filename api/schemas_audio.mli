@@ -2,7 +2,7 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** The format of the output, in one of these options: [json], [text], [srt], [verbose_json], [vtt], or [diarized_json]. For [gpt-4o-transcribe] and [gpt-4o-mini-transcribe], the only supported format is [json]. For [gpt-4o-transcribe-diarize], the supported formats are [json], [text], and [diarized_json], with [diarized_json] required to receive speaker annotations.
+(** Use [json] with [gpt-transcribe]. This model does not support [verbose_json] or [diarized_json]. Legacy [whisper-1] also supports [text], [srt], [verbose_json] and [vtt]. The legacy [gpt-4o-transcribe] and [gpt-4o-mini-transcribe] models support [json]. For [gpt-4o-transcribe-diarize], use [json], [text], or [diarized_json]. Only [diarized_json] returns speaker annotations.
 
 @canonical Openai_api.Audio_response_format *)
 module Audio_response_format : sig
@@ -108,7 +108,9 @@ end
 module Create_speech_request : sig
   type t = {
     model : string;
-        (** One of the available {{:https://developers.openai.com/api/docs/guides/text-to-speech} TTS models}: [tts-1], [tts-1-hd], [gpt-4o-mini-tts], or [gpt-4o-mini-tts-2025-12-15]. *)
+        (** All Speech API models are deprecated and scheduled to shut down on January 6, 2027. Use [gpt-4o-mini-tts] only for existing integrations. For new integrations, use [gpt-realtime-2.1-mini] on the {{:https://developers.openai.com/api/docs/guides/realtime} Realtime API}.
+
+Example: [gpt-4o-mini-tts]. *)
     input : string;
         (** The text to generate audio for. The maximum length is 4096 characters. *)
     instructions : string option;
@@ -332,7 +334,7 @@ module Create_transcription_response_json : sig
     languages : Schemas_67981508.Transcription_language.t list option;
         (** The languages detected in the audio. Returned by [gpt-transcribe]. An empty array indicates that no language could be reliably detected. *)
     logprobs : Create_transcription_response_json_logprobs_item.t list option;
-        (** The log probabilities of the tokens in the transcription. Only returned with the models [gpt-4o-transcribe] and [gpt-4o-mini-transcribe] if [logprobs] is added to the [include] array. *)
+        (** Token log probabilities for the transcription. Returned when [include] contains [logprobs] with [response_format=json] on [gpt-transcribe] or a supported legacy transcription model. *)
     usage : Create_transcription_response_json_usage.t option;
         (** Token usage statistics for the request. *)
   }

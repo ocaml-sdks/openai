@@ -919,6 +919,24 @@ module Usage_time_bucket = struct
     { object_ = "bucket"; start_time; end_time; results }
 end
 
+module Public_usage_api_source = struct
+  type t = Agents_api | Unlabeled | Other of string
+
+  let of_string = function
+    | "agents_api" -> Agents_api
+    | "unlabeled" -> Unlabeled
+    | s -> Other s
+
+  let to_string = function
+    | Agents_api -> "agents_api"
+    | Unlabeled -> "unlabeled"
+    | Other s -> s
+
+  let jsont =
+    Jsont.map ~kind:"Public_usage_api_source" ~dec:of_string ~enc:to_string
+      Jsont.string
+end
+
 module Reported_completion_window = struct
   type t = M2h | M8h | Unlabeled | Other of string
 
@@ -961,8 +979,10 @@ module Public_organization_cost_result_model = struct
     object_ : string;
     amount : Organization_cost_amount_model.t;
     line_item : string option;
+    list_amount : Organization_cost_amount_model.t option;
     model : string option;
     token_type : string option;
+    model_family : string option;
     project_id : string option;
     user_id : string option;
     api_key_id : string option;
@@ -978,8 +998,10 @@ module Public_organization_cost_result_model = struct
         object_
         amount
         line_item
+        list_amount
         model
         token_type
+        model_family
         project_id
         user_id
         api_key_id
@@ -992,8 +1014,10 @@ module Public_organization_cost_result_model = struct
           object_;
           amount;
           line_item;
+          list_amount;
           model;
           token_type;
+          model_family;
           project_id;
           user_id;
           api_key_id;
@@ -1013,12 +1037,19 @@ module Public_organization_cost_result_model = struct
          ~enc:(fun (r : t) -> r.amount)
     |> Jsont.Object.mem "line_item" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.line_item)
+    |> Jsont.Object.mem "list_amount"
+         (Jsont.option Organization_cost_amount_model.jsont)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.list_amount)
     |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.model)
     |> Jsont.Object.mem "token_type" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
          ~enc:(fun (r : t) -> r.token_type)
+    |> Jsont.Object.mem "model_family" (Jsont.option Jsont.string)
+         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+         ~enc:(fun (r : t) -> r.model_family)
     |> Jsont.Object.mem "project_id" (Jsont.option Jsont.string)
          ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.project_id)
     |> Jsont.Object.mem "user_id" (Jsont.option Jsont.string)
@@ -1035,16 +1066,19 @@ module Public_organization_cost_result_model = struct
          ~enc:(fun (r : t) -> r.quantity_unit)
     |> Jsont.Object.skip_unknown |> Jsont.Object.finish
 
-  let make ?completion_window ?api_source ~amount ?line_item ?model ?token_type
-      ?project_id ?user_id ?api_key_id ?quantity ?quantity_unit () =
+  let make ?completion_window ?api_source ~amount ?line_item ?list_amount ?model
+      ?token_type ?model_family ?project_id ?user_id ?api_key_id ?quantity
+      ?quantity_unit () =
     {
       completion_window;
       api_source;
       object_ = "organization.costs.result";
       amount;
       line_item;
+      list_amount;
       model;
       token_type;
+      model_family;
       project_id;
       user_id;
       api_key_id;

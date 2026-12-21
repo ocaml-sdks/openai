@@ -2,13 +2,35 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
+(** Type of the [speech_eagerness] member of {!Openai_api.Live_call_accept_session.t}.
+
+@canonical Openai_api.Live_speech_eagerness *)
+module Live_speech_eagerness : sig
+  type t =
+    | Low
+    | Medium
+    | High
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
 (** An alternative of {!Openai_api.Live_initial_session_audio_output_param_voice.t}.
 
 @canonical Openai_api.Live_initial_session_audio_output_param_voice_2 *)
 module Live_initial_session_audio_output_param_voice_2 : sig
   type t =
+    | Aabha
     | Alloy
     | Ash
+    | Bailin
     | Ballad
     | Beacon
     | Bossa
@@ -27,24 +49,32 @@ module Live_initial_session_audio_output_param_voice_2 : sig
     | Harema
     | Hornero
     | Juni
+    | Lino
     | Luciernaga
     | Marin
     | Meridian
+    | Nader
     | Nira
     | Noeul
     | Nuri
+    | Orkun
     | Pearl
     | Quartz
     | Ripple
     | Sage
+    | Sandeul
+    | Senda
     | Shida
     | Shimmer
     | Sillage
     | Stone
+    | Tanyang
     | Tempo
     | Verse
     | Vesper
     | Willow
+    | Yaz
+    | Yomna
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -1212,6 +1242,8 @@ module Live_responses_delegation_settings_input_param : sig
         (** Whether the delegated Responses model may request multiple tool calls in a single response.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with parallel_tool_calls = Some None }]. *)
+    include_input_audio : bool option;
+        (** Whether to include audio from the most recent user turn alongside the transcript in each delegated request. Requires a Responses model that supports audio input. Set only at session creation. Defaults to false. *)
   }
 
   val jsont : t Jsont.t
@@ -1227,6 +1259,7 @@ module Live_responses_delegation_settings_input_param : sig
     ?tools:Live_responses_delegation_settings_input_param_tools_item.t list ->
     ?tool_choice:Live_responses_delegation_settings_input_param_tool_choice.t ->
     ?parallel_tool_calls:bool ->
+    ?include_input_audio:bool ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1741,7 +1774,7 @@ module Live_call_accept_session : sig
     model : string;
         (** The Live model to use for the accepted call.
 
-Example: [gpt-live-1.1]. *)
+Example: [gpt-live-1.2]. *)
     safety_identifier : string option option;
         (** A stable identifier for your end user, used for safety monitoring and abuse detection.
 
@@ -1750,6 +1783,8 @@ Example: [gpt-live-1.1]. *)
         (** Frontend instructions for voice, conversation, interruptions, and when to delegate. Start with the {{:https://developers.openai.com/api/docs/guides/live-prompting} Live prompting guide}; put business rules and tool workflows in a separate {{:https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt} backend prompt}. Limited to 16,384 client-supplied tokens. Omitted or blank instructions use server defaults. Immutable after startup.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with instructions = Some None }]. *)
+    speech_eagerness : Live_speech_eagerness.t option;
+        (** How readily the model starts speaking during a pause. Defaults to [medium]. With [low], the model gives the caller more time to continue speaking. With [high], the model may reply sooner or interrupt a caller who pauses to think. Immutable after startup. *)
     audio : Live_media_session_audio_param.t option;
         (** Startup audio output configuration. SIP negotiates the media format; audio.format is only accepted for primary WebSockets. Voice cannot change after startup. *)
     delegation : Delegation.t option option;
@@ -1775,6 +1810,7 @@ Always ["live"]: [make] sets it. *)
     model:string ->
     ?safety_identifier:string ->
     ?instructions:string ->
+    ?speech_eagerness:Live_speech_eagerness.t ->
     ?audio:Live_media_session_audio_param.t ->
     ?delegation:Delegation.t ->
     ?triggers:Live_decision_trigger_input_param.t list ->
@@ -2041,11 +2077,13 @@ module Live_session_create_params : sig
     model : string;
         (** The Live model. Required in the session configuration for every transport; do not pass it as a URL query parameter.
 
-Example: [gpt-live-1.1]. *)
+Example: [gpt-live-1.2]. *)
     safety_identifier : string option;
         (** A stable identifier for your end user, used for safety monitoring and abuse detection. *)
     instructions : string option;
         (** Frontend instructions for voice, conversation, interruptions, and when to delegate. Start with the {{:https://developers.openai.com/api/docs/guides/live-prompting} Live prompting guide}; put business rules and tool workflows in a separate {{:https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt} backend prompt}. Limited to 16,384 client-supplied tokens. Omitted or blank instructions use server defaults. Immutable after startup. *)
+    speech_eagerness : Live_speech_eagerness.t option;
+        (** How readily the model starts speaking during a pause. Defaults to [medium]. With [low], the model gives the caller more time to continue speaking. With [high], the model may reply sooner or interrupt a caller who pauses to think. Immutable after startup. *)
     input : Live_initial_item.t list option;
         (** Ordered text-only history supplied before startup. Supports developer, user, and assistant messages with one text part each; at most 128 messages and a configured rendered-token limit (8,192 by default). *)
     audio : Live_initial_session_audio_param.t option;
@@ -2067,6 +2105,7 @@ Example: [gpt-live-1.1]. *)
     model:string ->
     ?safety_identifier:string ->
     ?instructions:string ->
+    ?speech_eagerness:Live_speech_eagerness.t ->
     ?input:Live_initial_item.t list ->
     ?audio:Live_initial_session_audio_param.t ->
     ?delegation:Live_session_create_params_delegation.t ->
@@ -2094,62 +2133,5 @@ module Live_session_start_event : sig
 
   val make :
     ?event_id:string -> session:Live_session_create_params.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Updates to the Responses backend of an existing Live session. Omitted settings retain their current values.
-
-@canonical Openai_api.Live_responses_delegation_settings_update_input_param *)
-module Live_responses_delegation_settings_update_input_param : sig
-  type t = {
-    model : string option;
-        (** The Responses backend model to use for subsequent delegated requests. Omit to keep the current backend model. *)
-    instructions : string option option;
-        (** Instructions for the delegated Responses model, separate from Live instructions. See {{:https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt} backend prompting}.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with instructions = Some None }]. *)
-    max_output_tokens : int option option;
-        (** Maximum number of output tokens for each delegated response.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_output_tokens = Some None }]. *)
-    service_tier : Live_responses_service_tier.t option option;
-        (** Service tier for delegated Responses requests.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with service_tier = Some None }]. *)
-    reasoning : Live_delegation_reasoning_input_param.t option option;
-        (** Reasoning settings passed to each delegated Responses request.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning = Some None }]. *)
-    text : Live_delegation_text_input_param.t option option;
-        (** Text generation settings passed to each delegated Responses request.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with text = Some None }]. *)
-    tools :
-      Live_responses_delegation_settings_input_param_tools_item.t list option;
-        (** Tools available to the Responses backend while it handles tasks delegated by the Live model. *)
-    tool_choice :
-      Live_responses_delegation_settings_input_param_tool_choice.t option;
-        (** Controls which tool the Responses backend uses when handling a task delegated by the Live model. *)
-    parallel_tool_calls : bool option option;
-        (** Whether the delegated Responses model may request multiple tool calls in a single response.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with parallel_tool_calls = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?model:string ->
-    ?instructions:string ->
-    ?max_output_tokens:int ->
-    ?service_tier:Live_responses_service_tier.t ->
-    ?reasoning:Live_delegation_reasoning_input_param.t ->
-    ?text:Live_delegation_text_input_param.t ->
-    ?tools:Live_responses_delegation_settings_input_param_tools_item.t list ->
-    ?tool_choice:Live_responses_delegation_settings_input_param_tool_choice.t ->
-    ?parallel_tool_calls:bool ->
-    unit ->
-    t
   (** A {!type-t}, from its fields. *)
 end

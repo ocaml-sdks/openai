@@ -34,6 +34,9 @@ module Api_key_creation_settings =
 module Api_key_creation_settings_input_param =
   Schemas_organization.Api_key_creation_settings_input_param
 
+module Api_key_expiry_policy_source =
+  Schemas_organization.Api_key_expiry_policy_source
+
 module Api_key_spend_limit_body = Schemas_organization.Api_key_spend_limit_body
 
 module Api_key_spend_limit_enforcement_body =
@@ -94,6 +97,8 @@ module Create_spend_limit_params =
 module Created_custom_endpoint_provider_response =
   Schemas_organization.Created_custom_endpoint_provider_response
 
+module Creation_order = Schemas_organization_2.Creation_order
+
 module Custom_endpoint_provider_params =
   Schemas_organization.Custom_endpoint_provider_params
 
@@ -119,19 +124,22 @@ module Discovery_verification = Schemas_organization.Discovery_verification
 module Discovery_verification_param =
   Schemas_organization.Discovery_verification_param
 
+module Effective_api_key_expiry_limit =
+  Schemas_organization.Effective_api_key_expiry_limit
+
 module Email = Schemas_organization_2.Email
 
 module Email_notification_channel =
   Schemas_organization.Email_notification_channel
 
 module Email_params = Schemas_organization_2.Email_params
-module Error_rate_condition = Schemas_organization.Error_rate_condition
+module Error_rate_condition = Schemas_organization_2.Error_rate_condition
 
 module Error_rate_condition_params =
   Schemas_organization_2.Error_rate_condition_params
 
 module Error_rate_measurement = Schemas_organization.Error_rate_measurement
-module Error_status_class = Schemas_organization.Error_status_class
+module Error_status_class = Schemas_organization_2.Error_status_class
 module External_key_purpose = Schemas_organization.External_key_purpose
 module External_key_resource = Schemas_organization.External_key_resource
 
@@ -162,16 +170,16 @@ module Gcp_external_storage_provider_response =
   Schemas_3922b989.Gcp_external_storage_provider_response
 
 module Health_alert_object = Schemas_organization.Health_alert_object
-module Health_alert_resource = Schemas_organization.Health_alert_resource
+module Health_alert_resource = Schemas_organization_2.Health_alert_resource
 
 module Health_alert_resource_measurement =
-  Schemas_organization.Health_alert_resource_measurement
+  Schemas_organization_2.Health_alert_resource_measurement
 
 module Health_alert_rule_resource =
   Schemas_organization_2.Health_alert_rule_resource
 
 module Health_alert_rule_resource_condition =
-  Schemas_organization.Health_alert_rule_resource_condition
+  Schemas_organization_2.Health_alert_rule_resource_condition
 
 module Oci_external_key_params = Schemas_organization.Oci_external_key_params
 
@@ -183,8 +191,20 @@ module Oci_external_storage_provider_response =
 
 module Order_enum = Schemas_cd0e6969.Order_enum
 
+module Organization_api_key_expiry_policy_resource =
+  Schemas_organization.Organization_api_key_expiry_policy_resource
+
 module Organization_api_key_settings_resource =
   Schemas_organization.Organization_api_key_settings_resource
+
+module Organization_create_endpoint_body =
+  Schemas_organization_2.Organization_create_endpoint_body
+
+module Organization_deleted_webhook_endpoint_resource =
+  Schemas_organization_2.Organization_deleted_webhook_endpoint_resource
+
+module Organization_rotate_secret_body =
+  Schemas_organization_2.Organization_rotate_secret_body
 
 module Organization_service_tier_settings_resource =
   Schemas_organization.Organization_service_tier_settings_resource
@@ -197,6 +217,27 @@ module Organization_spend_limit_deleted_resource =
 
 module Organization_spend_limit_resource =
   Schemas_organization.Organization_spend_limit_resource
+
+module Organization_test_endpoint_body =
+  Schemas_organization_2.Organization_test_endpoint_body
+
+module Organization_text_watermarking_resource =
+  Schemas_organization.Organization_text_watermarking_resource
+
+module Organization_update_endpoint_body =
+  Schemas_organization_2.Organization_update_endpoint_body
+
+module Organization_webhook_endpoint_body =
+  Schemas_organization_2.Organization_webhook_endpoint_body
+
+module Organization_webhook_endpoint_test_result_resource =
+  Schemas_organization_2.Organization_webhook_endpoint_test_result_resource
+
+module Organization_webhook_endpoint_with_secret_resource =
+  Schemas_organization_2.Organization_webhook_endpoint_with_secret_resource
+
+module Organization_webhook_event_type_list_resource =
+  Schemas_organization_2.Organization_webhook_event_type_list_resource
 
 module Platform_federation_rule = Schemas_organization.Platform_federation_rule
 
@@ -217,6 +258,9 @@ module Platform_provider_deleted_resource =
 module Platform_provider_verification =
   Schemas_organization.Platform_provider_verification
 
+module Project_api_key_expiry_policy_resource =
+  Schemas_organization.Project_api_key_expiry_policy_resource
+
 module Project_default_service_tier =
   Schemas_organization.Project_default_service_tier
 
@@ -235,6 +279,12 @@ module Project_spend_limit_deleted_resource =
 module Project_spend_limit_resource =
   Schemas_organization.Project_spend_limit_resource
 
+module Project_text_watermarking_resource =
+  Schemas_organization.Project_text_watermarking_resource
+
+module Project_text_watermarking_source =
+  Schemas_organization.Project_text_watermarking_source
+
 module Prompt_cache_hit_rate_condition_params =
   Schemas_organization_2.Prompt_cache_hit_rate_condition_params
 
@@ -242,10 +292,10 @@ module Prompt_cache_hit_rate_measurement =
   Schemas_organization.Prompt_cache_hit_rate_measurement
 
 module Rate_limit_metric = Schemas_organization.Rate_limit_metric
-module Rate_limit_metric1 = Schemas_organization.Rate_limit_metric1
+module Rate_limit_metric1 = Schemas_organization_2.Rate_limit_metric1
 
 module Rate_limit_utilization_condition =
-  Schemas_organization.Rate_limit_utilization_condition
+  Schemas_organization_2.Rate_limit_utilization_condition
 
 module Rate_limit_utilization_condition_params =
   Schemas_organization_2.Rate_limit_utilization_condition_params
@@ -258,7 +308,7 @@ module Restricted_permissions = Schemas_organization.Restricted_permissions
 module Restricted_permissions_param =
   Schemas_organization.Restricted_permissions_param
 
-module Rule_type = Schemas_organization.Rule_type
+module Rule_type = Schemas_organization_2.Rule_type
 
 module Service_account_api_key_body =
   Schemas_organization.Service_account_api_key_body
@@ -266,7 +316,7 @@ module Service_account_api_key_body =
 module Service_tier_2 = Schemas_organization_2.Service_tier_2
 
 module Service_tier_fallback_condition =
-  Schemas_organization.Service_tier_fallback_condition
+  Schemas_organization_2.Service_tier_fallback_condition
 
 module Service_tier_fallback_condition_params =
   Schemas_organization_2.Service_tier_fallback_condition_params
@@ -308,6 +358,9 @@ module Update_organization_service_tier_settings_body =
 module Update_organization_spend_limit_body =
   Schemas_organization.Update_organization_spend_limit_body
 
+module Update_organization_text_watermarking_body =
+  Schemas_organization.Update_organization_text_watermarking_body
+
 module Update_platform_workload_identity_federation_rule_body =
   Schemas_organization.Update_platform_workload_identity_federation_rule_body
 
@@ -319,6 +372,9 @@ module Update_project_service_tier_settings_body =
 
 module Update_project_spend_limit_body =
   Schemas_organization.Update_project_spend_limit_body
+
+module Update_project_text_watermarking_body =
+  Schemas_organization.Update_project_text_watermarking_body
 
 module Update_webhook_params = Schemas_organization_2.Update_webhook_params
 
@@ -497,6 +553,46 @@ let validate_external_key ~external_key_id () =
            "/validate";
          ])
     ~response:(Openapi_runtime.Json Validate_external_key_resource.jsont) ()
+
+let retrieve_text_watermarking () =
+  Openapi_runtime.make ~meth:`GET
+    ~path:(Stdlib.String.concat "" [ "/organization/text_watermarking" ])
+    ~response:
+      (Openapi_runtime.Json Organization_text_watermarking_resource.jsont) ()
+
+let update_text_watermarking ~body () =
+  Openapi_runtime.make ~meth:`POST
+    ~path:(Stdlib.String.concat "" [ "/organization/text_watermarking" ])
+    ~body:
+      (Openapi_runtime.Json_body
+         (Update_organization_text_watermarking_body.jsont, body))
+    ~response:
+      (Openapi_runtime.Json Organization_text_watermarking_resource.jsont) ()
+
+let retrieve_project_text_watermarking ~project_id () =
+  Openapi_runtime.make ~meth:`GET
+    ~path:
+      (Stdlib.String.concat ""
+         [
+           "/organization/projects/";
+           Openapi_runtime.path_segment (Stdlib.Fun.id project_id);
+           "/text_watermarking";
+         ])
+    ~response:(Openapi_runtime.Json Project_text_watermarking_resource.jsont) ()
+
+let update_project_text_watermarking ~project_id ~body () =
+  Openapi_runtime.make ~meth:`POST
+    ~path:
+      (Stdlib.String.concat ""
+         [
+           "/organization/projects/";
+           Openapi_runtime.path_segment (Stdlib.Fun.id project_id);
+           "/text_watermarking";
+         ])
+    ~body:
+      (Openapi_runtime.Json_body
+         (Update_project_text_watermarking_body.jsont, body))
+    ~response:(Openapi_runtime.Json Project_text_watermarking_resource.jsont) ()
 
 let get_profile () =
   Openapi_runtime.make ~meth:`GET
@@ -867,6 +963,25 @@ let delete_project_spend_limit ~project_id () =
     ~response:(Openapi_runtime.Json Project_spend_limit_deleted_resource.jsont)
     ()
 
+let api_key_expiry_policy () =
+  Openapi_runtime.make ~meth:`GET
+    ~path:(Stdlib.String.concat "" [ "/organization/api_key_expiry_policy" ])
+    ~response:
+      (Openapi_runtime.Json Organization_api_key_expiry_policy_resource.jsont)
+    ()
+
+let get_project_api_key_expiry_policy ~project_id () =
+  Openapi_runtime.make ~meth:`GET
+    ~path:
+      (Stdlib.String.concat ""
+         [
+           "/organization/projects/";
+           Openapi_runtime.path_segment (Stdlib.Fun.id project_id);
+           "/api_key_expiry_policy";
+         ])
+    ~response:
+      (Openapi_runtime.Json Project_api_key_expiry_policy_resource.jsont) ()
+
 let retrieve_project_service_tier_settings ~project_id () =
   Openapi_runtime.make ~meth:`GET
     ~path:
@@ -1086,3 +1201,110 @@ let delete_project_health_alert_rule ~project_id ~alert_rule_id
       (Stdlib.List.concat
          [ [ ("expected_version", Stdlib.string_of_int expected_version) ] ])
     ~response:(Openapi_runtime.Json Deleted_health_alert_rule_resource.jsont) ()
+
+let list_webhook_endpoints ?limit ?after ?order () =
+  Openapi_runtime.make ~meth:`GET
+    ~path:(Stdlib.String.concat "" [ "/organization/webhook_endpoints" ])
+    ~query:
+      (Stdlib.List.concat
+         [
+           Openapi_runtime.Query.opt "limit" Stdlib.string_of_int limit;
+           Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
+           Openapi_runtime.Query.opt "order" Creation_order.to_string order;
+         ])
+    ~paging:
+      {
+        Openapi_runtime.default_paging with
+        cursor_param = Stdlib.Option.Some "after";
+        page_param = Stdlib.Option.None;
+        offset_param = Stdlib.Option.None;
+        backward = Stdlib.Option.None;
+      }
+    ~response:
+      (Openapi_runtime.Json
+         (Openapi_runtime.list_page_jsont ~items:"data" ~next:"last_id"
+            ~more:"has_more" Organization_webhook_endpoint_body.jsont))
+    ()
+
+let create_webhook_endpoint ~body () =
+  Openapi_runtime.make ~meth:`POST
+    ~path:(Stdlib.String.concat "" [ "/organization/webhook_endpoints" ])
+    ~body:
+      (Openapi_runtime.Json_body (Organization_create_endpoint_body.jsont, body))
+    ~response:
+      (Openapi_runtime.Json
+         Organization_webhook_endpoint_with_secret_resource.jsont)
+    ()
+
+let retrieve_webhook_endpoint ~webhook_endpoint_id () =
+  Openapi_runtime.make ~meth:`GET
+    ~path:
+      (Stdlib.String.concat ""
+         [
+           "/organization/webhook_endpoints/";
+           Openapi_runtime.path_segment (Stdlib.Fun.id webhook_endpoint_id);
+         ])
+    ~response:(Openapi_runtime.Json Organization_webhook_endpoint_body.jsont) ()
+
+let update_webhook_endpoint ~webhook_endpoint_id ~body () =
+  Openapi_runtime.make ~meth:`POST
+    ~path:
+      (Stdlib.String.concat ""
+         [
+           "/organization/webhook_endpoints/";
+           Openapi_runtime.path_segment (Stdlib.Fun.id webhook_endpoint_id);
+         ])
+    ~body:
+      (Openapi_runtime.Json_body (Organization_update_endpoint_body.jsont, body))
+    ~response:(Openapi_runtime.Json Organization_webhook_endpoint_body.jsont) ()
+
+let delete_webhook_endpoint ~webhook_endpoint_id () =
+  Openapi_runtime.make ~meth:`DELETE
+    ~path:
+      (Stdlib.String.concat ""
+         [
+           "/organization/webhook_endpoints/";
+           Openapi_runtime.path_segment (Stdlib.Fun.id webhook_endpoint_id);
+         ])
+    ~response:
+      (Openapi_runtime.Json Organization_deleted_webhook_endpoint_resource.jsont)
+    ()
+
+let rotate_webhook_endpoint_signing_secret ~webhook_endpoint_id ~body () =
+  Openapi_runtime.make ~meth:`POST
+    ~path:
+      (Stdlib.String.concat ""
+         [
+           "/organization/webhook_endpoints/";
+           Openapi_runtime.path_segment (Stdlib.Fun.id webhook_endpoint_id);
+           "/rotate_secret";
+         ])
+    ~body:
+      (Openapi_runtime.Json_body (Organization_rotate_secret_body.jsont, body))
+    ~response:
+      (Openapi_runtime.Json
+         Organization_webhook_endpoint_with_secret_resource.jsont)
+    ()
+
+let test_webhook_endpoint ~webhook_endpoint_id ~body () =
+  Openapi_runtime.make ~meth:`POST
+    ~path:
+      (Stdlib.String.concat ""
+         [
+           "/organization/webhook_endpoints/";
+           Openapi_runtime.path_segment (Stdlib.Fun.id webhook_endpoint_id);
+           "/test";
+         ])
+    ~body:
+      (Openapi_runtime.Json_body (Organization_test_endpoint_body.jsont, body))
+    ~response:
+      (Openapi_runtime.Json
+         Organization_webhook_endpoint_test_result_resource.jsont)
+    ()
+
+let list_webhook_event_types () =
+  Openapi_runtime.make ~meth:`GET
+    ~path:(Stdlib.String.concat "" [ "/organization/webhook_event_types" ])
+    ~response:
+      (Openapi_runtime.Json Organization_webhook_event_type_list_resource.jsont)
+    ()
