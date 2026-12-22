@@ -33,25 +33,29 @@ module Create_multipart_body_input_reference = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object ([ "image_url"; "file_id" ], []))
-            Image_ref_param_2.jsont
-            (fun x -> Image_ref_param_2 x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | Image_ref_param_2 x ->
-          Openapi_runtime.Untagged.encode Image_ref_param_2.jsont x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_multipart_body_input_reference" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ([ "image_url"; "file_id" ], []))
+                 Image_ref_param_2.jsont
+                 (fun x -> Image_ref_param_2 x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | Image_ref_param_2 x ->
+               Openapi_runtime.Untagged.encode Image_ref_param_2.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Create_multipart_body_input_reference" ~dec ~enc
+           Jsont.json))
 end
 
 module Create_multipart_body = struct
@@ -109,25 +113,28 @@ module Create_edit_multipart_body_video = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object ([ "id" ], [ "id" ]))
-            Video_reference_input_param.jsont
-            (fun x -> Video_reference_input_param x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | Video_reference_input_param x ->
-          Openapi_runtime.Untagged.encode Video_reference_input_param.jsont x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_edit_multipart_body_video" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object ([ "id" ], [ "id" ]))
+                 Video_reference_input_param.jsont
+                 (fun x -> Video_reference_input_param x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | Video_reference_input_param x ->
+               Openapi_runtime.Untagged.encode Video_reference_input_param.jsont
+                 x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Create_edit_multipart_body_video" ~dec ~enc Jsont.json))
 end
 
 module Create_edit_multipart_body = struct
@@ -150,25 +157,29 @@ module Create_extend_multipart_body_video = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object ([ "id" ], [ "id" ]))
-            Video_reference_input_param.jsont
-            (fun x -> Video_reference_input_param x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-        ]
-    in
-    let enc = function
-      | Video_reference_input_param x ->
-          Openapi_runtime.Untagged.encode Video_reference_input_param.jsont x
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_extend_multipart_body_video" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object ([ "id" ], [ "id" ]))
+                 Video_reference_input_param.jsont
+                 (fun x -> Video_reference_input_param x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+             ]
+         in
+         let enc = function
+           | Video_reference_input_param x ->
+               Openapi_runtime.Untagged.encode Video_reference_input_param.jsont
+                 x
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Create_extend_multipart_body_video" ~dec ~enc
+           Jsont.json))
 end
 
 module Create_extend_multipart_body = struct

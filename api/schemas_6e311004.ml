@@ -11,20 +11,23 @@ module Mcp_list_tools_tool = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Mcp_list_tools_tool"
-      (fun name description input_schema annotations ->
-        { name; description; input_schema; annotations })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "input_schema" Jsont.json ~enc:(fun (r : t) ->
-        r.input_schema)
-    |> Jsont.Object.mem "annotations" (Openapi_runtime.nullable Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.annotations)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Mcp_list_tools_tool"
+           (fun name description input_schema annotations ->
+             { name; description; input_schema; annotations })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "input_schema" Jsont.json ~enc:(fun (r : t) ->
+            r.input_schema)
+        |> Jsont.Object.mem "annotations" (Openapi_runtime.nullable Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.annotations)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ?description ~input_schema ?annotations () =
     {

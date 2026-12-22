@@ -21,7 +21,11 @@ module Order = struct
 
   let of_string = function "asc" -> Asc | "desc" -> Desc | s -> Other s
   let to_string = function Asc -> "asc" | Desc -> "desc" | Other s -> s
-  let jsont = Jsont.map ~kind:"Order" ~dec:of_string ~enc:to_string Jsont.string
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Order" ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 let list_project ~project_id ?limit ?order ?after ?before () =

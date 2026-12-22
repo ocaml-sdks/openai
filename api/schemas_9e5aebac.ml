@@ -16,8 +16,10 @@ module Response_prompt_cache_retention = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Response_prompt_cache_retention" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Response_prompt_cache_retention" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Prompt_cache_mode_enum = struct
@@ -34,23 +36,27 @@ module Prompt_cache_mode_enum = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Prompt_cache_mode_enum" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Prompt_cache_mode_enum" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Prompt_cache_options_param = struct
   type t = { ttl : string option; mode : Prompt_cache_mode_enum.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Prompt_cache_options_param" (fun ttl mode ->
-        { ttl; mode })
-    |> Jsont.Object.mem "ttl" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ttl)
-    |> Jsont.Object.mem "mode" (Jsont.option Prompt_cache_mode_enum.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.mode)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Prompt_cache_options_param" (fun ttl mode ->
+             { ttl; mode })
+        |> Jsont.Object.mem "ttl" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ttl)
+        |> Jsont.Object.mem "mode" (Jsont.option Prompt_cache_mode_enum.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.mode)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?ttl ?mode () = { ttl; mode }
 end
@@ -71,7 +77,9 @@ module Verbosity = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Verbosity" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Verbosity" ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Moderation_mode = struct
@@ -81,17 +89,22 @@ module Moderation_mode = struct
   let to_string = function Score -> "score" | Block -> "block" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Moderation_mode" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Moderation_mode" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Moderation_config_param = struct
   type t = { mode : Moderation_mode.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Moderation_config_param" (fun mode -> { mode })
-    |> Jsont.Object.mem "mode" Moderation_mode.jsont ~enc:(fun (r : t) ->
-        r.mode)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Moderation_config_param" (fun mode -> { mode })
+        |> Jsont.Object.mem "mode" Moderation_mode.jsont ~enc:(fun (r : t) ->
+            r.mode)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~mode () = { mode }
 end
@@ -103,17 +116,19 @@ module Moderation_policy_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Moderation_policy_param" (fun input output ->
-        { input; output })
-    |> Jsont.Object.mem "input"
-         (Openapi_runtime.nullable Moderation_config_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "output"
-         (Openapi_runtime.nullable Moderation_config_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Moderation_policy_param" (fun input output ->
+             { input; output })
+        |> Jsont.Object.mem "input"
+             (Openapi_runtime.nullable Moderation_config_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "output"
+             (Openapi_runtime.nullable Moderation_config_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?input ?output () =
     {
@@ -126,15 +141,17 @@ module Moderation_param = struct
   type t = { model : string; policy : Moderation_policy_param.t option option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Moderation_param" (fun model policy ->
-        { model; policy })
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "policy"
-         (Openapi_runtime.nullable Moderation_policy_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.policy)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Moderation_param" (fun model policy ->
+             { model; policy })
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "policy"
+             (Openapi_runtime.nullable Moderation_policy_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.policy)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~model ?policy () =
     { model; policy = Stdlib.Option.map Stdlib.Option.some policy }
@@ -154,8 +171,10 @@ module Tool_choice_allowed_mode = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Tool_choice_allowed_mode" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Tool_choice_allowed_mode" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Moderation_input_type = struct
@@ -165,6 +184,8 @@ module Moderation_input_type = struct
   let to_string = function Text -> "text" | Image -> "image" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Moderation_input_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Moderation_input_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end

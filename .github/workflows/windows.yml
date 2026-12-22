@@ -11,7 +11,10 @@ on:
 
 # openapi-gen is not released yet: pinned at the commit of ci.yml.
 env:
-  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#4e6a3d3066574eacb1d70ce56273b2f5d0ae33c1
+  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#951d0c0a4acb628be089f53a879d8fe93b10cf80
+  # navette-kit, which openapi-runtime depends on, is not on opam
+  # either: pinned at a commit, as the version 0.1 that it asks for.
+  NAVETTE_KIT: git+https://github.com/ocaml-sdks/navette.git#8d679b129b5ed3a31637a7dc789bb6cb89d4b86b
 
 jobs:
   package:
@@ -41,6 +44,7 @@ jobs:
       - run: Remove-Item C:\Strawberry\perl\bin\pkg-config* -Force
         shell: pwsh
       - run: opam pin add -n "$env:OPENAPI_GEN"
+      - run: opam pin add -n --yes navette-kit.0.1 "$env:NAVETTE_KIT"
       - run: opam install --deps-only --with-test ./${{ matrix.package }}.opam
       # Quoted: in PowerShell, @name is a splat, and expands to nothing.
       - run: opam exec -- dune build -p ${{ matrix.package }} '@install'

@@ -20,7 +20,10 @@ module Image_detail = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_detail" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_detail" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module File_input_detail = struct
@@ -39,8 +42,10 @@ module File_input_detail = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"File_input_detail" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"File_input_detail" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Callable_tool_allowed_caller = struct
@@ -57,8 +62,10 @@ module Callable_tool_allowed_caller = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Callable_tool_allowed_caller" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Callable_tool_allowed_caller" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Mcp_tool_connector_id = struct
@@ -96,24 +103,28 @@ module Mcp_tool_connector_id = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Mcp_tool_connector_id" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Mcp_tool_connector_id" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Mcp_tool_filter = struct
   type t = { tool_names : string list option; read_only : bool option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Mcp_tool_filter" (fun tool_names read_only ->
-        { tool_names; read_only })
-    |> Jsont.Object.mem "tool_names"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.tool_names)
-    |> Jsont.Object.mem "read_only" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.read_only)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Mcp_tool_filter" (fun tool_names read_only ->
+             { tool_names; read_only })
+        |> Jsont.Object.mem "tool_names"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.tool_names)
+        |> Jsont.Object.mem "read_only" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.read_only)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?tool_names ?read_only () = { tool_names; read_only }
 end
@@ -125,26 +136,29 @@ module Mcp_tool_allowed_tools = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Jsont.string) (fun x -> Mcp_allowed_tools x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object ([ "tool_names"; "read_only" ], []))
-            Mcp_tool_filter.jsont
-            (fun x -> Mcp_tool_filter x);
-        ]
-    in
-    let enc = function
-      | Mcp_allowed_tools x ->
-          Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
-      | Mcp_tool_filter x ->
-          Openapi_runtime.Untagged.encode Mcp_tool_filter.jsont x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Mcp_tool_allowed_tools" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list Jsont.string) (fun x -> Mcp_allowed_tools x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ([ "tool_names"; "read_only" ], []))
+                 Mcp_tool_filter.jsont
+                 (fun x -> Mcp_tool_filter x);
+             ]
+         in
+         let enc = function
+           | Mcp_allowed_tools x ->
+               Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
+           | Mcp_tool_filter x ->
+               Openapi_runtime.Untagged.encode Mcp_tool_filter.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Mcp_tool_allowed_tools" ~dec ~enc Jsont.json))
 end
 
 module Mcp_tool_require_approval_mcp_tool_approval_filter = struct
@@ -154,15 +168,18 @@ module Mcp_tool_require_approval_mcp_tool_approval_filter = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Mcp_tool_require_approval_mcp_tool_approval_filter"
-      (fun always never -> { always; never })
-    |> Jsont.Object.mem "always" (Jsont.option Mcp_tool_filter.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.always)
-    |> Jsont.Object.mem "never" (Jsont.option Mcp_tool_filter.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.never)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Mcp_tool_require_approval_mcp_tool_approval_filter"
+           (fun always never -> { always; never })
+        |> Jsont.Object.mem "always" (Jsont.option Mcp_tool_filter.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.always)
+        |> Jsont.Object.mem "never" (Jsont.option Mcp_tool_filter.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.never)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?always ?never () = { always; never }
 end
@@ -181,8 +198,10 @@ module Mcp_tool_require_approval_mcp_tool_approval_setting = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Mcp_tool_require_approval_mcp_tool_approval_setting"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Mcp_tool_require_approval_mcp_tool_approval_setting"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Mcp_tool_require_approval = struct
@@ -194,28 +213,30 @@ module Mcp_tool_require_approval = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object ([ "always"; "never" ], []))
-            Mcp_tool_require_approval_mcp_tool_approval_filter.jsont
-            (fun x -> Mcp_tool_approval_filter x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "always"; "never" ])
-            Mcp_tool_require_approval_mcp_tool_approval_setting.jsont
-            (fun x -> Mcp_tool_approval_setting x);
-        ]
-    in
-    let enc = function
-      | Mcp_tool_approval_filter x ->
-          Openapi_runtime.Untagged.encode
-            Mcp_tool_require_approval_mcp_tool_approval_filter.jsont x
-      | Mcp_tool_approval_setting x ->
-          Openapi_runtime.Untagged.encode
-            Mcp_tool_require_approval_mcp_tool_approval_setting.jsont x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Mcp_tool_require_approval" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object ([ "always"; "never" ], []))
+                 Mcp_tool_require_approval_mcp_tool_approval_filter.jsont
+                 (fun x -> Mcp_tool_approval_filter x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "always"; "never" ])
+                 Mcp_tool_require_approval_mcp_tool_approval_setting.jsont
+                 (fun x -> Mcp_tool_approval_setting x);
+             ]
+         in
+         let enc = function
+           | Mcp_tool_approval_filter x ->
+               Openapi_runtime.Untagged.encode
+                 Mcp_tool_require_approval_mcp_tool_approval_filter.jsont x
+           | Mcp_tool_approval_setting x ->
+               Openapi_runtime.Untagged.encode
+                 Mcp_tool_require_approval_mcp_tool_approval_setting.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Mcp_tool_require_approval" ~dec ~enc Jsont.json))
 end

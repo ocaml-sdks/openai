@@ -6,10 +6,13 @@ module Create_group_user_body = struct
   type t = { user_id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_group_user_body" (fun user_id -> { user_id })
-    |> Jsont.Object.mem "user_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.user_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_group_user_body" (fun user_id ->
+             { user_id })
+        |> Jsont.Object.mem "user_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.user_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~user_id () = { user_id }
 end
@@ -28,8 +31,10 @@ module Group_member_user_user_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Group_member_user_user_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Group_member_user_user_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Group_member_user = struct
@@ -43,23 +48,25 @@ module Group_member_user = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Group_member_user"
-      (fun id name email picture is_service_account user_type ->
-        { id; name; email; picture; is_service_account; user_type })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "email" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.mem "picture" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.picture)
-    |> Jsont.Object.mem "is_service_account" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-           r.is_service_account)
-    |> Jsont.Object.mem "user_type" Group_member_user_user_type.jsont
-         ~enc:(fun (r : t) -> r.user_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Group_member_user"
+           (fun id name email picture is_service_account user_type ->
+             { id; name; email; picture; is_service_account; user_type })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "email" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.mem "picture" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.picture)
+        |> Jsont.Object.mem "is_service_account" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.is_service_account)
+        |> Jsont.Object.mem "user_type" Group_member_user_user_type.jsont
+             ~enc:(fun (r : t) -> r.user_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ?email ?picture ?is_service_account ~user_type () =
     { id; name; email; picture; is_service_account; user_type }
@@ -69,15 +76,17 @@ module Group_user = struct
   type t = { id : string; name : string; email : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Group_user" (fun id name email ->
-        { id; name; email })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "email" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Group_user" (fun id name email ->
+             { id; name; email })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "email" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ?email () = { id; name; email }
 end
@@ -86,15 +95,17 @@ module Group_user_assignment = struct
   type t = { object_ : string; user_id : string; group_id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Group_user_assignment"
-      (fun object_ user_id group_id -> { object_; user_id; group_id })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "user_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.user_id)
-    |> Jsont.Object.mem "group_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.group_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Group_user_assignment"
+           (fun object_ user_id group_id -> { object_; user_id; group_id })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "user_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.user_id)
+        |> Jsont.Object.mem "group_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.group_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~user_id ~group_id () = { object_ = "group.user"; user_id; group_id }
 end
@@ -103,13 +114,15 @@ module Group_user_deleted_resource = struct
   type t = { object_ : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Group_user_deleted_resource" (fun object_ deleted ->
-        { object_; deleted })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Group_user_deleted_resource"
+           (fun object_ deleted -> { object_; deleted })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~deleted () = { object_ = "group.user.deleted"; deleted }
 end

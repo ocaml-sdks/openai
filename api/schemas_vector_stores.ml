@@ -6,16 +6,18 @@ module Static_chunking_strategy = struct
   type t = { max_chunk_size_tokens : int; chunk_overlap_tokens : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Static_chunking_strategy"
-      (fun max_chunk_size_tokens chunk_overlap_tokens ->
-        { max_chunk_size_tokens; chunk_overlap_tokens })
-    |> Jsont.Object.mem "max_chunk_size_tokens"
-         (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-         ~enc:(fun (r : t) -> r.max_chunk_size_tokens)
-    |> Jsont.Object.mem "chunk_overlap_tokens"
-         (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-         ~enc:(fun (r : t) -> r.chunk_overlap_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Static_chunking_strategy"
+           (fun max_chunk_size_tokens chunk_overlap_tokens ->
+             { max_chunk_size_tokens; chunk_overlap_tokens })
+        |> Jsont.Object.mem "max_chunk_size_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.max_chunk_size_tokens)
+        |> Jsont.Object.mem "chunk_overlap_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.chunk_overlap_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~max_chunk_size_tokens ~chunk_overlap_tokens () =
     { max_chunk_size_tokens; chunk_overlap_tokens }
@@ -25,11 +27,13 @@ module Static_chunking_strategy_request_param = struct
   type t = { static : Static_chunking_strategy.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Static_chunking_strategy_request_param"
-      (fun static -> { static })
-    |> Jsont.Object.mem "static" Static_chunking_strategy.jsont
-         ~enc:(fun (r : t) -> r.static)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Static_chunking_strategy_request_param"
+           (fun static -> { static })
+        |> Jsont.Object.mem "static" Static_chunking_strategy.jsont
+             ~enc:(fun (r : t) -> r.static)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~static () = { static }
 end
@@ -43,40 +47,51 @@ module Chunking_strategy_request_param = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "auto"; "static" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Auto =
-      Jsont.Object.Case.map (Stdlib.Option.Some "auto")
-        (Jsont.Object.map ~kind:"auto" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Auto)
-    in
-    let case_Static =
-      Jsont.Object.Case.map (Stdlib.Option.Some "static")
-        Static_chunking_strategy_request_param.jsont ~dec:(fun x -> Static x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Chunking_strategy_request_param" (fun type_ ->
-        { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Auto -> Jsont.Object.Case.value case_Auto ()
-           | Static x -> Jsont.Object.Case.value case_Static x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.[ make case_Auto; make case_Static; make case_other ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "auto"; "static" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Auto =
+           Jsont.Object.Case.map (Stdlib.Option.Some "auto")
+             (Jsont.Object.map ~kind:"auto" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Auto)
+         in
+         let case_Static =
+           Jsont.Object.Case.map (Stdlib.Option.Some "static")
+             (object_codec Static_chunking_strategy_request_param.jsont)
+             ~dec:(fun x -> Static x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Chunking_strategy_request_param" (fun type_ ->
+             { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Auto -> Jsont.Object.Case.value case_Auto ()
+                | Static x -> Jsont.Object.Case.value case_Static x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [ make case_Auto; make case_Static; make case_other ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -93,22 +108,24 @@ module Create_vector_store_file_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_vector_store_file_request"
-      (fun file_id chunking_strategy attributes ->
-        { file_id; chunking_strategy; attributes })
-    |> Jsont.Object.mem "file_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.file_id)
-    |> Jsont.Object.mem "chunking_strategy"
-         (Jsont.option Chunking_strategy_request_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.chunking_strategy)
-    |> Jsont.Object.mem "attributes"
-         (Openapi_runtime.nullable
-            (Jsont.Object.as_string_map
-               Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.attributes)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_vector_store_file_request"
+           (fun file_id chunking_strategy attributes ->
+             { file_id; chunking_strategy; attributes })
+        |> Jsont.Object.mem "file_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.file_id)
+        |> Jsont.Object.mem "chunking_strategy"
+             (Jsont.option Chunking_strategy_request_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.chunking_strategy)
+        |> Jsont.Object.mem "attributes"
+             (Openapi_runtime.nullable
+                (Jsont.Object.as_string_map
+                   Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.attributes)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~file_id ?chunking_strategy ?attributes () =
     {
@@ -131,28 +148,30 @@ module Create_vector_store_file_batch_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_vector_store_file_batch_request"
-      (fun file_ids files chunking_strategy attributes ->
-        { file_ids; files; chunking_strategy; attributes })
-    |> Jsont.Object.mem "file_ids"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_ids)
-    |> Jsont.Object.mem "files"
-         (Jsont.option (Jsont.list Create_vector_store_file_request.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.files)
-    |> Jsont.Object.mem "chunking_strategy"
-         (Jsont.option Chunking_strategy_request_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.chunking_strategy)
-    |> Jsont.Object.mem "attributes"
-         (Openapi_runtime.nullable
-            (Jsont.Object.as_string_map
-               Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.attributes)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_vector_store_file_batch_request"
+           (fun file_ids files chunking_strategy attributes ->
+             { file_ids; files; chunking_strategy; attributes })
+        |> Jsont.Object.mem "file_ids"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_ids)
+        |> Jsont.Object.mem "files"
+             (Jsont.option (Jsont.list Create_vector_store_file_request.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.files)
+        |> Jsont.Object.mem "chunking_strategy"
+             (Jsont.option Chunking_strategy_request_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.chunking_strategy)
+        |> Jsont.Object.mem "attributes"
+             (Openapi_runtime.nullable
+                (Jsont.Object.as_string_map
+                   Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.attributes)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?file_ids ?files ?chunking_strategy ?attributes () =
     {
@@ -167,13 +186,15 @@ module Vector_store_expiration_after = struct
   type t = { anchor : string; days : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_expiration_after" (fun anchor days ->
-        { anchor; days })
-    |> Jsont.Object.mem "anchor" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.anchor)
-    |> Jsont.Object.mem "days" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.days)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_expiration_after"
+           (fun anchor days -> { anchor; days })
+        |> Jsont.Object.mem "anchor" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.anchor)
+        |> Jsont.Object.mem "days" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.days)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~days () = { anchor = "last_active_at"; days }
 end
@@ -187,40 +208,51 @@ module Create_vector_store_request_chunking_strategy = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "auto"; "static" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Auto =
-      Jsont.Object.Case.map (Stdlib.Option.Some "auto")
-        (Jsont.Object.map ~kind:"auto" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Auto)
-    in
-    let case_Static =
-      Jsont.Object.Case.map (Stdlib.Option.Some "static")
-        Static_chunking_strategy_request_param.jsont ~dec:(fun x -> Static x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Create_vector_store_request_chunking_strategy"
-      (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Auto -> Jsont.Object.Case.value case_Auto ()
-           | Static x -> Jsont.Object.Case.value case_Static x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.[ make case_Auto; make case_Static; make case_other ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "auto"; "static" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Auto =
+           Jsont.Object.Case.map (Stdlib.Option.Some "auto")
+             (Jsont.Object.map ~kind:"auto" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Auto)
+         in
+         let case_Static =
+           Jsont.Object.Case.map (Stdlib.Option.Some "static")
+             (object_codec Static_chunking_strategy_request_param.jsont)
+             ~dec:(fun x -> Static x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Create_vector_store_request_chunking_strategy"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Auto -> Jsont.Object.Case.value case_Auto ()
+                | Static x -> Jsont.Object.Case.value case_Static x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [ make case_Auto; make case_Static; make case_other ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -236,39 +268,49 @@ module Create_vector_store_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_vector_store_request"
-      (fun file_ids name description expires_after chunking_strategy metadata ->
-        {
-          file_ids;
-          name;
-          description;
-          expires_after;
-          chunking_strategy;
-          metadata;
-        })
-    |> Jsont.Object.mem "file_ids"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_ids)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "expires_after"
-         (Jsont.option Vector_store_expiration_after.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_after)
-    |> Jsont.Object.mem "chunking_strategy"
-         (Jsont.option Create_vector_store_request_chunking_strategy.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.chunking_strategy)
-    |> Jsont.Object.mem "metadata"
-         (Openapi_runtime.nullable (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.metadata)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_vector_store_request"
+           (fun
+             file_ids
+             name
+             description
+             expires_after
+             chunking_strategy
+             metadata
+           ->
+             {
+               file_ids;
+               name;
+               description;
+               expires_after;
+               chunking_strategy;
+               metadata;
+             })
+        |> Jsont.Object.mem "file_ids"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_ids)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "expires_after"
+             (Jsont.option Vector_store_expiration_after.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_after)
+        |> Jsont.Object.mem "chunking_strategy"
+             (Jsont.option Create_vector_store_request_chunking_strategy.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.chunking_strategy)
+        |> Jsont.Object.mem "metadata"
+             (Openapi_runtime.nullable
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.metadata)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?file_ids ?name ?description ?expires_after ?chunking_strategy
       ?metadata () =
@@ -286,15 +328,17 @@ module Delete_vector_store_file_response = struct
   type t = { id : string; deleted : bool; object_ : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Delete_vector_store_file_response"
-      (fun id deleted object_ -> { id; deleted; object_ })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Delete_vector_store_file_response"
+           (fun id deleted object_ -> { id; deleted; object_ })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () =
     { id; deleted; object_ = "vector_store.file.deleted" }
@@ -304,15 +348,17 @@ module Delete_vector_store_response = struct
   type t = { id : string; deleted : bool; object_ : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Delete_vector_store_response"
-      (fun id deleted object_ -> { id; deleted; object_ })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Delete_vector_store_response"
+           (fun id deleted object_ -> { id; deleted; object_ })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () = { id; deleted; object_ = "vector_store.deleted" }
 end
@@ -326,15 +372,17 @@ module Update_vector_store_file_attributes_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_vector_store_file_attributes_request"
-      (fun attributes -> { attributes })
-    |> Jsont.Object.mem "attributes"
-         (Jsont.option
-            (Jsont.Object.as_string_map
-               Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
-         ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.attributes)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_vector_store_file_attributes_request"
+           (fun attributes -> { attributes })
+        |> Jsont.Object.mem "attributes"
+             (Jsont.option
+                (Jsont.Object.as_string_map
+                   Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
+             ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.attributes)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?attributes () = { attributes }
 end
@@ -343,13 +391,15 @@ module Update_vector_store_request_expires_after = struct
   type t = { anchor : string; days : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_vector_store_request_expires_after"
-      (fun anchor days -> { anchor; days })
-    |> Jsont.Object.mem "anchor" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.anchor)
-    |> Jsont.Object.mem "days" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.days)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_vector_store_request_expires_after"
+           (fun anchor days -> { anchor; days })
+        |> Jsont.Object.mem "anchor" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.anchor)
+        |> Jsont.Object.mem "days" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.days)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~days () = { anchor = "last_active_at"; days }
 end
@@ -362,20 +412,24 @@ module Update_vector_store_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_vector_store_request"
-      (fun name expires_after metadata -> { name; expires_after; metadata })
-    |> Jsont.Object.mem "name" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "expires_after"
-         (Jsont.option Update_vector_store_request_expires_after.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_after)
-    |> Jsont.Object.mem "metadata"
-         (Openapi_runtime.nullable (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.metadata)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_vector_store_request"
+           (fun name expires_after metadata ->
+             { name; expires_after; metadata })
+        |> Jsont.Object.mem "name" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "expires_after"
+             (Jsont.option Update_vector_store_request_expires_after.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_after)
+        |> Jsont.Object.mem "metadata"
+             (Openapi_runtime.nullable
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.metadata)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name ?expires_after ?metadata () =
     {
@@ -403,8 +457,10 @@ module Vector_store_file_batch_object_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Vector_store_file_batch_object_status" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Vector_store_file_batch_object_status" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Vector_store_file_batch_object_file_counts = struct
@@ -417,20 +473,22 @@ module Vector_store_file_batch_object_file_counts = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_file_batch_object_file_counts"
-      (fun in_progress completed failed cancelled total ->
-        { in_progress; completed; failed; cancelled; total })
-    |> Jsont.Object.mem "in_progress" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.in_progress)
-    |> Jsont.Object.mem "completed" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.completed)
-    |> Jsont.Object.mem "failed" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.failed)
-    |> Jsont.Object.mem "cancelled" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.cancelled)
-    |> Jsont.Object.mem "total" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.total)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_file_batch_object_file_counts"
+           (fun in_progress completed failed cancelled total ->
+             { in_progress; completed; failed; cancelled; total })
+        |> Jsont.Object.mem "in_progress" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.in_progress)
+        |> Jsont.Object.mem "completed" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.completed)
+        |> Jsont.Object.mem "failed" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.failed)
+        |> Jsont.Object.mem "cancelled" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.cancelled)
+        |> Jsont.Object.mem "total" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.total)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~in_progress ~completed ~failed ~cancelled ~total () =
     { in_progress; completed; failed; cancelled; total }
@@ -447,24 +505,26 @@ module Vector_store_file_batch_object = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_file_batch_object"
-      (fun id object_ created_at vector_store_id status file_counts ->
-        { id; object_; created_at; vector_store_id; status; file_counts })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "vector_store_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.vector_store_id)
-    |> Jsont.Object.mem "status" Vector_store_file_batch_object_status.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "file_counts"
-         Vector_store_file_batch_object_file_counts.jsont ~enc:(fun (r : t) ->
-           r.file_counts)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_file_batch_object"
+           (fun id object_ created_at vector_store_id status file_counts ->
+             { id; object_; created_at; vector_store_id; status; file_counts })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "vector_store_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.vector_store_id)
+        |> Jsont.Object.mem "status" Vector_store_file_batch_object_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "file_counts"
+             Vector_store_file_batch_object_file_counts.jsont
+             ~enc:(fun (r : t) -> r.file_counts)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ~vector_store_id ~status ~file_counts () =
     {
@@ -481,15 +541,17 @@ module Vector_store_file_content_response_data_item = struct
   type t = { type_ : string option; text : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_file_content_response_data_item"
-      (fun type_ text -> { type_; text })
-    |> Jsont.Object.mem "type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "text" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.text)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_file_content_response_data_item"
+           (fun type_ text -> { type_; text })
+        |> Jsont.Object.mem "type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "text" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.text)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?type_ ?text () = { type_; text }
 end
@@ -503,21 +565,24 @@ module Vector_store_file_content_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_file_content_response"
-      (fun object_ data has_more next_page ->
-        { object_; data; has_more; next_page })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "data"
-         (Openapi_runtime.lenient []
-            (Jsont.list Vector_store_file_content_response_data_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.mem "has_more" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.has_more)
-    |> Jsont.Object.mem "next_page" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.next_page)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_file_content_response"
+           (fun object_ data has_more next_page ->
+             { object_; data; has_more; next_page })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "data"
+             (Openapi_runtime.lenient []
+                (Jsont.list Vector_store_file_content_response_data_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.mem "has_more"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.has_more)
+        |> Jsont.Object.mem "next_page" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.next_page)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~data ~has_more ?next_page () =
     { object_ = "vector_store.file_content.page"; data; has_more; next_page }
@@ -541,8 +606,10 @@ module Vector_store_file_object_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Vector_store_file_object_status" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Vector_store_file_object_status" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Vector_store_file_object_last_error_code = struct
@@ -561,8 +628,10 @@ module Vector_store_file_object_last_error_code = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Vector_store_file_object_last_error_code" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Vector_store_file_object_last_error_code"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Vector_store_file_object_last_error = struct
@@ -572,13 +641,16 @@ module Vector_store_file_object_last_error = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_file_object_last_error"
-      (fun code message -> { code; message })
-    |> Jsont.Object.mem "code" Vector_store_file_object_last_error_code.jsont
-         ~enc:(fun (r : t) -> r.code)
-    |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_file_object_last_error"
+           (fun code message -> { code; message })
+        |> Jsont.Object.mem "code"
+             Vector_store_file_object_last_error_code.jsont ~enc:(fun (r : t) ->
+               r.code)
+        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~code ~message () = { code; message }
 end
@@ -587,11 +659,13 @@ module Static_chunking_strategy_response_param = struct
   type t = { static : Static_chunking_strategy.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Static_chunking_strategy_response_param"
-      (fun static -> { static })
-    |> Jsont.Object.mem "static" Static_chunking_strategy.jsont
-         ~enc:(fun (r : t) -> r.static)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Static_chunking_strategy_response_param"
+           (fun static -> { static })
+        |> Jsont.Object.mem "static" Static_chunking_strategy.jsont
+             ~enc:(fun (r : t) -> r.static)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~static () = { static }
 end
@@ -605,41 +679,51 @@ module Vector_store_file_object_chunking_strategy = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "static"; "other" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Static =
-      Jsont.Object.Case.map (Stdlib.Option.Some "static")
-        Static_chunking_strategy_response_param.jsont ~dec:(fun x -> Static x)
-    in
-    let case_Other_2 =
-      Jsont.Object.Case.map (Stdlib.Option.Some "other")
-        (Jsont.Object.map ~kind:"other" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Other_2)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Vector_store_file_object_chunking_strategy"
-      (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Static x -> Jsont.Object.Case.value case_Static x
-           | Other_2 -> Jsont.Object.Case.value case_Other_2 ()
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [ make case_Static; make case_Other_2; make case_other ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "static"; "other" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Static =
+           Jsont.Object.Case.map (Stdlib.Option.Some "static")
+             (object_codec Static_chunking_strategy_response_param.jsont)
+             ~dec:(fun x -> Static x)
+         in
+         let case_Other_2 =
+           Jsont.Object.Case.map (Stdlib.Option.Some "other")
+             (Jsont.Object.map ~kind:"other" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Other_2)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Vector_store_file_object_chunking_strategy"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Static x -> Jsont.Object.Case.value case_Static x
+                | Other_2 -> Jsont.Object.Case.value case_Other_2 ()
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [ make case_Static; make case_Other_2; make case_other ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -661,56 +745,58 @@ module Vector_store_file_object = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_file_object"
-      (fun
-        id
-        object_
-        usage_bytes
-        created_at
-        vector_store_id
-        status
-        last_error
-        chunking_strategy
-        attributes
-      ->
-        {
-          id;
-          object_;
-          usage_bytes;
-          created_at;
-          vector_store_id;
-          status;
-          last_error;
-          chunking_strategy;
-          attributes;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "usage_bytes" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.usage_bytes)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "vector_store_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.vector_store_id)
-    |> Jsont.Object.mem "status" Vector_store_file_object_status.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "last_error"
-         (Jsont.option Vector_store_file_object_last_error.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.last_error)
-    |> Jsont.Object.mem "chunking_strategy"
-         (Jsont.option Vector_store_file_object_chunking_strategy.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.chunking_strategy)
-    |> Jsont.Object.mem "attributes"
-         (Jsont.option
-            (Jsont.Object.as_string_map
-               Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.attributes)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_file_object"
+           (fun
+             id
+             object_
+             usage_bytes
+             created_at
+             vector_store_id
+             status
+             last_error
+             chunking_strategy
+             attributes
+           ->
+             {
+               id;
+               object_;
+               usage_bytes;
+               created_at;
+               vector_store_id;
+               status;
+               last_error;
+               chunking_strategy;
+               attributes;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "usage_bytes" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.usage_bytes)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "vector_store_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.vector_store_id)
+        |> Jsont.Object.mem "status" Vector_store_file_object_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "last_error"
+             (Jsont.option Vector_store_file_object_last_error.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.last_error)
+        |> Jsont.Object.mem "chunking_strategy"
+             (Jsont.option Vector_store_file_object_chunking_strategy.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.chunking_strategy)
+        |> Jsont.Object.mem "attributes"
+             (Jsont.option
+                (Jsont.Object.as_string_map
+                   Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.attributes)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~usage_bytes ~created_at ~vector_store_id ~status ?last_error
       ?chunking_strategy ?attributes () =
@@ -737,20 +823,22 @@ module Vector_store_object_file_counts = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_object_file_counts"
-      (fun in_progress completed failed cancelled total ->
-        { in_progress; completed; failed; cancelled; total })
-    |> Jsont.Object.mem "in_progress" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.in_progress)
-    |> Jsont.Object.mem "completed" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.completed)
-    |> Jsont.Object.mem "failed" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.failed)
-    |> Jsont.Object.mem "cancelled" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.cancelled)
-    |> Jsont.Object.mem "total" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.total)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_object_file_counts"
+           (fun in_progress completed failed cancelled total ->
+             { in_progress; completed; failed; cancelled; total })
+        |> Jsont.Object.mem "in_progress" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.in_progress)
+        |> Jsont.Object.mem "completed" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.completed)
+        |> Jsont.Object.mem "failed" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.failed)
+        |> Jsont.Object.mem "cancelled" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.cancelled)
+        |> Jsont.Object.mem "total" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.total)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~in_progress ~completed ~failed ~cancelled ~total () =
     { in_progress; completed; failed; cancelled; total }
@@ -772,8 +860,10 @@ module Vector_store_object_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Vector_store_object_status" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Vector_store_object_status" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Vector_store_object = struct
@@ -792,61 +882,64 @@ module Vector_store_object = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_object"
-      (fun
-        id
-        object_
-        created_at
-        name
-        usage_bytes
-        file_counts
-        status
-        expires_after
-        expires_at
-        last_active_at
-        metadata
-      ->
-        {
-          id;
-          object_;
-          created_at;
-          name;
-          usage_bytes;
-          file_counts;
-          status;
-          expires_after;
-          expires_at;
-          last_active_at;
-          metadata;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "usage_bytes" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.usage_bytes)
-    |> Jsont.Object.mem "file_counts" Vector_store_object_file_counts.jsont
-         ~enc:(fun (r : t) -> r.file_counts)
-    |> Jsont.Object.mem "status" Vector_store_object_status.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "expires_after"
-         (Jsont.option Vector_store_expiration_after.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_after)
-    |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.mem "last_active_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.last_active_at)
-    |> Jsont.Object.mem "metadata"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.metadata)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_object"
+           (fun
+             id
+             object_
+             created_at
+             name
+             usage_bytes
+             file_counts
+             status
+             expires_after
+             expires_at
+             last_active_at
+             metadata
+           ->
+             {
+               id;
+               object_;
+               created_at;
+               name;
+               usage_bytes;
+               file_counts;
+               status;
+               expires_after;
+               expires_at;
+               last_active_at;
+               metadata;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "usage_bytes" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.usage_bytes)
+        |> Jsont.Object.mem "file_counts" Vector_store_object_file_counts.jsont
+             ~enc:(fun (r : t) -> r.file_counts)
+        |> Jsont.Object.mem "status" Vector_store_object_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "expires_after"
+             (Jsont.option Vector_store_expiration_after.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_after)
+        |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.mem "last_active_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.last_active_at)
+        |> Jsont.Object.mem "metadata"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.metadata)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ~name ~usage_bytes ~file_counts ~status
       ?expires_after ?expires_at ?last_active_at ?metadata () =
@@ -869,22 +962,26 @@ module Vector_store_search_request_query = struct
   type t = String of string | List of string list | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Jsont.string) (fun x -> List x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | List x -> Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Vector_store_search_request_query" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list Jsont.string) (fun x -> List x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | List x ->
+               Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Vector_store_search_request_query" ~dec ~enc
+           Jsont.json))
 end
 
 module Vector_store_search_request_filters = struct
@@ -894,32 +991,35 @@ module Vector_store_search_request_filters = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "type"; "key"; "value" ], [ "type"; "key"; "value" ]))
-            Schemas_fa8a5370.Comparison_filter.jsont
-            (fun x -> Comparison_filter x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "type"; "filters" ], [ "type"; "filters" ]))
-            Schemas_fa8a5370.Compound_filter.jsont
-            (fun x -> Compound_filter x);
-        ]
-    in
-    let enc = function
-      | Comparison_filter x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_fa8a5370.Comparison_filter.jsont x
-      | Compound_filter x ->
-          Openapi_runtime.Untagged.encode Schemas_fa8a5370.Compound_filter.jsont
-            x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Vector_store_search_request_filters" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ([ "type"; "key"; "value" ], [ "type"; "key"; "value" ]))
+                 Schemas_fa8a5370.Comparison_filter.jsont
+                 (fun x -> Comparison_filter x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ([ "type"; "filters" ], [ "type"; "filters" ]))
+                 Schemas_fa8a5370.Compound_filter.jsont
+                 (fun x -> Compound_filter x);
+             ]
+         in
+         let enc = function
+           | Comparison_filter x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_fa8a5370.Comparison_filter.jsont x
+           | Compound_filter x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_fa8a5370.Compound_filter.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Vector_store_search_request_filters" ~dec ~enc
+           Jsont.json))
 end
 
 module Vector_store_search_request_ranking_options_ranker = struct
@@ -938,8 +1038,10 @@ module Vector_store_search_request_ranking_options_ranker = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Vector_store_search_request_ranking_options_ranker"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Vector_store_search_request_ranking_options_ranker"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Vector_store_search_request_ranking_options = struct
@@ -949,16 +1051,19 @@ module Vector_store_search_request_ranking_options = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_search_request_ranking_options"
-      (fun ranker score_threshold -> { ranker; score_threshold })
-    |> Jsont.Object.mem "ranker"
-         (Jsont.option Vector_store_search_request_ranking_options_ranker.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ranker)
-    |> Jsont.Object.mem "score_threshold" (Jsont.option Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.score_threshold)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_search_request_ranking_options"
+           (fun ranker score_threshold -> { ranker; score_threshold })
+        |> Jsont.Object.mem "ranker"
+             (Jsont.option
+                Vector_store_search_request_ranking_options_ranker.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ranker)
+        |> Jsont.Object.mem "score_threshold" (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.score_threshold)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?ranker ?score_threshold () = { ranker; score_threshold }
 end
@@ -973,26 +1078,28 @@ module Vector_store_search_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_search_request"
-      (fun query rewrite_query max_num_results filters ranking_options ->
-        { query; rewrite_query; max_num_results; filters; ranking_options })
-    |> Jsont.Object.mem "query" Vector_store_search_request_query.jsont
-         ~enc:(fun (r : t) -> r.query)
-    |> Jsont.Object.mem "rewrite_query" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.rewrite_query)
-    |> Jsont.Object.mem "max_num_results" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_num_results)
-    |> Jsont.Object.mem "filters"
-         (Jsont.option Vector_store_search_request_filters.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.filters)
-    |> Jsont.Object.mem "ranking_options"
-         (Jsont.option Vector_store_search_request_ranking_options.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ranking_options)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_search_request"
+           (fun query rewrite_query max_num_results filters ranking_options ->
+             { query; rewrite_query; max_num_results; filters; ranking_options })
+        |> Jsont.Object.mem "query" Vector_store_search_request_query.jsont
+             ~enc:(fun (r : t) -> r.query)
+        |> Jsont.Object.mem "rewrite_query" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.rewrite_query)
+        |> Jsont.Object.mem "max_num_results" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_num_results)
+        |> Jsont.Object.mem "filters"
+             (Jsont.option Vector_store_search_request_filters.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.filters)
+        |> Jsont.Object.mem "ranking_options"
+             (Jsont.option Vector_store_search_request_ranking_options.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ranking_options)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~query ?rewrite_query ?max_num_results ?filters ?ranking_options () =
     { query; rewrite_query; max_num_results; filters; ranking_options }
@@ -1002,13 +1109,15 @@ module Vector_store_search_result_content_object = struct
   type t = { type_ : string; text : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_search_result_content_object"
-      (fun type_ text -> { type_; text })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_search_result_content_object"
+           (fun type_ text -> { type_; text })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~text () = { type_ = "text"; text }
 end
@@ -1026,27 +1135,29 @@ module Vector_store_search_result_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_search_result_item"
-      (fun file_id filename score attributes content ->
-        { file_id; filename; score; attributes; content })
-    |> Jsont.Object.mem "file_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.file_id)
-    |> Jsont.Object.mem "filename" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.filename)
-    |> Jsont.Object.mem "score" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.score)
-    |> Jsont.Object.mem "attributes"
-         (Jsont.option
-            (Jsont.Object.as_string_map
-               Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
-         ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.attributes)
-    |> Jsont.Object.mem "content"
-         (Openapi_runtime.lenient []
-            (Jsont.list Vector_store_search_result_content_object.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.content)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_search_result_item"
+           (fun file_id filename score attributes content ->
+             { file_id; filename; score; attributes; content })
+        |> Jsont.Object.mem "file_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.file_id)
+        |> Jsont.Object.mem "filename" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.filename)
+        |> Jsont.Object.mem "score" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.score)
+        |> Jsont.Object.mem "attributes"
+             (Jsont.option
+                (Jsont.Object.as_string_map
+                   Schemas_d641cdf6.Vector_store_file_attributes_value.jsont))
+             ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.attributes)
+        |> Jsont.Object.mem "content"
+             (Openapi_runtime.lenient []
+                (Jsont.list Vector_store_search_result_content_object.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.content)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~file_id ~filename ~score ?attributes ~content () =
     { file_id; filename; score; attributes; content }
@@ -1062,25 +1173,28 @@ module Vector_store_search_results_page = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Vector_store_search_results_page"
-      (fun object_ search_query data has_more next_page ->
-        { object_; search_query; data; has_more; next_page })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "search_query"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.search_query)
-    |> Jsont.Object.mem "data"
-         (Openapi_runtime.lenient []
-            (Jsont.list Vector_store_search_result_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.mem "has_more" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.has_more)
-    |> Jsont.Object.mem "next_page" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.next_page)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Vector_store_search_results_page"
+           (fun object_ search_query data has_more next_page ->
+             { object_; search_query; data; has_more; next_page })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "search_query"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.search_query)
+        |> Jsont.Object.mem "data"
+             (Openapi_runtime.lenient []
+                (Jsont.list Vector_store_search_result_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.mem "has_more"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.has_more)
+        |> Jsont.Object.mem "next_page" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.next_page)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~search_query ~data ~has_more ?next_page () =
     {

@@ -18,21 +18,25 @@ module Tool_choice_options = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Tool_choice_options" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Tool_choice_options" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Tool_choice_function = struct
   type t = { type_ : string; name : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Tool_choice_function" (fun type_ name ->
-        { type_; name })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Tool_choice_function" (fun type_ name ->
+             { type_; name })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name () = { type_ = "function"; name }
 end
@@ -45,16 +49,19 @@ module Tool_choice_mcp = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Tool_choice_mcp" (fun type_ server_label name ->
-        { type_; server_label; name })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "server_label" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.server_label)
-    |> Jsont.Object.mem "name" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Tool_choice_mcp"
+           (fun type_ server_label name -> { type_; server_label; name })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "server_label"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.server_label)
+        |> Jsont.Object.mem "name" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~server_label ?name () =
     {
@@ -75,24 +82,26 @@ module Input_image_content_3 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Input_image_content_3"
-      (fun type_ image_url file_id detail prompt_cache_breakpoint ->
-        { type_; image_url; file_id; detail; prompt_cache_breakpoint })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "image_url" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.image_url)
-    |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_id)
-    |> Jsont.Object.mem "detail" Schemas_967c5751.Image_detail.jsont
-         ~enc:(fun (r : t) -> r.detail)
-    |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Input_image_content_3"
+           (fun type_ image_url file_id detail prompt_cache_breakpoint ->
+             { type_; image_url; file_id; detail; prompt_cache_breakpoint })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "image_url" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.image_url)
+        |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_id)
+        |> Jsont.Object.mem "detail" Schemas_967c5751.Image_detail.jsont
+             ~enc:(fun (r : t) -> r.detail)
+        |> Jsont.Object.mem "prompt_cache_breakpoint"
+             (Jsont.option Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?image_url ?file_id ~detail ?prompt_cache_breakpoint () =
     {
@@ -117,48 +126,50 @@ module Input_file_content_3 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Input_file_content_3"
-      (fun
-        type_
-        file_id
-        filename
-        file_data
-        prompt_cache_breakpoint
-        file_url
-        detail
-      ->
-        {
-          type_;
-          file_id;
-          filename;
-          file_data;
-          prompt_cache_breakpoint;
-          file_url;
-          detail;
-        })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_id)
-    |> Jsont.Object.mem "filename" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.filename)
-    |> Jsont.Object.mem "file_data" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_data)
-    |> Jsont.Object.mem "prompt_cache_breakpoint"
-         (Jsont.option Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
-    |> Jsont.Object.mem "file_url" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_url)
-    |> Jsont.Object.mem "detail"
-         (Jsont.option Schemas_967c5751.File_input_detail.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.detail)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Input_file_content_3"
+           (fun
+             type_
+             file_id
+             filename
+             file_data
+             prompt_cache_breakpoint
+             file_url
+             detail
+           ->
+             {
+               type_;
+               file_id;
+               filename;
+               file_data;
+               prompt_cache_breakpoint;
+               file_url;
+               detail;
+             })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_id)
+        |> Jsont.Object.mem "filename" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.filename)
+        |> Jsont.Object.mem "file_data" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_data)
+        |> Jsont.Object.mem "prompt_cache_breakpoint"
+             (Jsont.option Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
+        |> Jsont.Object.mem "file_url" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_url)
+        |> Jsont.Object.mem "detail"
+             (Jsont.option Schemas_967c5751.File_input_detail.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.detail)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?file_id ?filename ?file_data ?prompt_cache_breakpoint ?file_url
       ?detail () =
@@ -182,58 +193,60 @@ module Response_prompt_variables_value = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "type"; "text"; "prompt_cache_breakpoint" ],
-                 [ "type"; "text" ] ))
-            Schemas_9d7f5e59.Input_text_content_3.jsont
-            (fun x -> Input_text_content_3 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "type";
-                   "image_url";
-                   "file_id";
-                   "detail";
-                   "prompt_cache_breakpoint";
-                 ],
-                 [ "type"; "detail" ] ))
-            Input_image_content_3.jsont
-            (fun x -> Input_image_content_3 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "type";
-                   "file_id";
-                   "filename";
-                   "file_data";
-                   "prompt_cache_breakpoint";
-                   "file_url";
-                   "detail";
-                 ],
-                 [ "type" ] ))
-            Input_file_content_3.jsont
-            (fun x -> Input_file_content_3 x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | Input_text_content_3 x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_9d7f5e59.Input_text_content_3.jsont x
-      | Input_image_content_3 x ->
-          Openapi_runtime.Untagged.encode Input_image_content_3.jsont x
-      | Input_file_content_3 x ->
-          Openapi_runtime.Untagged.encode Input_file_content_3.jsont x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Response_prompt_variables_value" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "type"; "text"; "prompt_cache_breakpoint" ],
+                      [ "type"; "text" ] ))
+                 Schemas_9d7f5e59.Input_text_content_3.jsont
+                 (fun x -> Input_text_content_3 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type";
+                        "image_url";
+                        "file_id";
+                        "detail";
+                        "prompt_cache_breakpoint";
+                      ],
+                      [ "type"; "detail" ] ))
+                 Input_image_content_3.jsont
+                 (fun x -> Input_image_content_3 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type";
+                        "file_id";
+                        "filename";
+                        "file_data";
+                        "prompt_cache_breakpoint";
+                        "file_url";
+                        "detail";
+                      ],
+                      [ "type" ] ))
+                 Input_file_content_3.jsont
+                 (fun x -> Input_file_content_3 x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | Input_text_content_3 x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_9d7f5e59.Input_text_content_3.jsont x
+           | Input_image_content_3 x ->
+               Openapi_runtime.Untagged.encode Input_image_content_3.jsont x
+           | Input_file_content_3 x ->
+               Openapi_runtime.Untagged.encode Input_file_content_3.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Response_prompt_variables_value" ~dec ~enc Jsont.json))
 end
 
 module Prompt = struct
@@ -246,19 +259,22 @@ module Prompt = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Prompt" (fun id version variables ->
-        { id; version; variables })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "version" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.version)
-    |> Jsont.Object.mem "variables"
-         (Openapi_runtime.nullable
-            (Jsont.Object.as_string_map Response_prompt_variables_value.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.variables)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Prompt" (fun id version variables ->
+             { id; version; variables })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "version" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.version)
+        |> Jsont.Object.mem "variables"
+             (Openapi_runtime.nullable
+                (Jsont.Object.as_string_map
+                   Response_prompt_variables_value.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.variables)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?version ?variables () =
     {

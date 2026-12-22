@@ -12,20 +12,24 @@ module Aws_external_storage_provider_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Aws_external_storage_provider_response"
-      (fun account_id region bucket role_arn external_id ->
-        { account_id; region; bucket; role_arn; external_id })
-    |> Jsont.Object.mem "account_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.account_id)
-    |> Jsont.Object.mem "region" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.region)
-    |> Jsont.Object.mem "bucket" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.bucket)
-    |> Jsont.Object.mem "role_arn" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.role_arn)
-    |> Jsont.Object.mem "external_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.external_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Aws_external_storage_provider_response"
+           (fun account_id region bucket role_arn external_id ->
+             { account_id; region; bucket; role_arn; external_id })
+        |> Jsont.Object.mem "account_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.account_id)
+        |> Jsont.Object.mem "region" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.region)
+        |> Jsont.Object.mem "bucket" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.bucket)
+        |> Jsont.Object.mem "role_arn" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role_arn)
+        |> Jsont.Object.mem "external_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.external_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~account_id ~region ~bucket ~role_arn ~external_id () =
     { account_id; region; bucket; role_arn; external_id }
@@ -42,38 +46,43 @@ module Azure_external_storage_provider_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Azure_external_storage_provider_response"
-      (fun
-        tenant_id
-        subscription_id
-        resource_group
-        account_name
-        container
-        region
-      ->
-        {
-          tenant_id;
-          subscription_id;
-          resource_group;
-          account_name;
-          container;
-          region;
-        })
-    |> Jsont.Object.mem "tenant_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.tenant_id)
-    |> Jsont.Object.mem "subscription_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.subscription_id)
-    |> Jsont.Object.mem "resource_group"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.resource_group)
-    |> Jsont.Object.mem "account_name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.account_name)
-    |> Jsont.Object.mem "container" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.container)
-    |> Jsont.Object.mem "region" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.region)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Azure_external_storage_provider_response"
+           (fun
+             tenant_id
+             subscription_id
+             resource_group
+             account_name
+             container
+             region
+           ->
+             {
+               tenant_id;
+               subscription_id;
+               resource_group;
+               account_name;
+               container;
+               region;
+             })
+        |> Jsont.Object.mem "tenant_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.tenant_id)
+        |> Jsont.Object.mem "subscription_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.subscription_id)
+        |> Jsont.Object.mem "resource_group"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.resource_group)
+        |> Jsont.Object.mem "account_name"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.account_name)
+        |> Jsont.Object.mem "container"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.container)
+        |> Jsont.Object.mem "region" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.region)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~tenant_id ~subscription_id ~resource_group ~account_name ~container
       ~region () =
@@ -98,39 +107,41 @@ module Gcp_external_storage_provider_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Gcp_external_storage_provider_response"
-      (fun
-        bucket
-        workload_identity_project_number
-        workload_identity_pool_id
-        workload_identity_provider_id
-        region
-        audience
-      ->
-        {
-          bucket;
-          workload_identity_project_number;
-          workload_identity_pool_id;
-          workload_identity_provider_id;
-          region;
-          audience;
-        })
-    |> Jsont.Object.mem "bucket" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.bucket)
-    |> Jsont.Object.mem "workload_identity_project_number"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.workload_identity_project_number)
-    |> Jsont.Object.mem "workload_identity_pool_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.workload_identity_pool_id)
-    |> Jsont.Object.mem "workload_identity_provider_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.workload_identity_provider_id)
-    |> Jsont.Object.mem "region" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.region)
-    |> Jsont.Object.mem "audience" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.audience)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Gcp_external_storage_provider_response"
+           (fun
+             bucket
+             workload_identity_project_number
+             workload_identity_pool_id
+             workload_identity_provider_id
+             region
+             audience
+           ->
+             {
+               bucket;
+               workload_identity_project_number;
+               workload_identity_pool_id;
+               workload_identity_provider_id;
+               region;
+               audience;
+             })
+        |> Jsont.Object.mem "bucket" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.bucket)
+        |> Jsont.Object.mem "workload_identity_project_number"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.workload_identity_project_number)
+        |> Jsont.Object.mem "workload_identity_pool_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.workload_identity_pool_id)
+        |> Jsont.Object.mem "workload_identity_provider_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.workload_identity_provider_id)
+        |> Jsont.Object.mem "region" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.region)
+        |> Jsont.Object.mem "audience" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.audience)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~bucket ~workload_identity_project_number ~workload_identity_pool_id
       ~workload_identity_provider_id ~region ~audience () =
@@ -148,15 +159,18 @@ module Oci_external_storage_provider_response = struct
   type t = { tenancy_ocid : string; region : string; bucket : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Oci_external_storage_provider_response"
-      (fun tenancy_ocid region bucket -> { tenancy_ocid; region; bucket })
-    |> Jsont.Object.mem "tenancy_ocid" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.tenancy_ocid)
-    |> Jsont.Object.mem "region" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.region)
-    |> Jsont.Object.mem "bucket" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.bucket)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Oci_external_storage_provider_response"
+           (fun tenancy_ocid region bucket -> { tenancy_ocid; region; bucket })
+        |> Jsont.Object.mem "tenancy_ocid"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.tenancy_ocid)
+        |> Jsont.Object.mem "region" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.region)
+        |> Jsont.Object.mem "bucket" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.bucket)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~tenancy_ocid ~region ~bucket () = { tenancy_ocid; region; bucket }
 end

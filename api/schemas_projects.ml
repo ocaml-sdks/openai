@@ -58,8 +58,10 @@ module Public_project_residency = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Public_project_residency" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Public_project_residency" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Project = struct
@@ -75,50 +77,52 @@ module Project = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project"
-      (fun
-        id
-        object_
-        name
-        created_at
-        archived_at
-        status
-        external_key_id
-        residency
-      ->
-        {
-          id;
-          object_;
-          name;
-          created_at;
-          archived_at;
-          status;
-          external_key_id;
-          residency;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "archived_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.archived_at)
-    |> Jsont.Object.mem "status" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "external_key_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.external_key_id)
-    |> Jsont.Object.mem "residency"
-         (Jsont.option Public_project_residency.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.residency)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project"
+           (fun
+             id
+             object_
+             name
+             created_at
+             archived_at
+             status
+             external_key_id
+             residency
+           ->
+             {
+               id;
+               object_;
+               name;
+               created_at;
+               archived_at;
+               status;
+               external_key_id;
+               residency;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "archived_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.archived_at)
+        |> Jsont.Object.mem "status" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "external_key_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.external_key_id)
+        |> Jsont.Object.mem "residency"
+             (Jsont.option Public_project_residency.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.residency)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?name ~created_at ?archived_at ?status ?external_key_id
       ?residency () =
@@ -143,19 +147,22 @@ module Spend_limit = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Spend_limit"
-      (fun threshold_amount currency interval enforcement ->
-        { threshold_amount; currency; interval; enforcement })
-    |> Jsont.Object.mem "threshold_amount" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.threshold_amount)
-    |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
-    |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
-    |> Jsont.Object.mem "enforcement"
-         Schemas_b6c23b80.Api_key_spend_limit_enforcement_body.jsont
-         ~enc:(fun (r : t) -> r.enforcement)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Spend_limit"
+           (fun threshold_amount currency interval enforcement ->
+             { threshold_amount; currency; interval; enforcement })
+        |> Jsont.Object.mem "threshold_amount"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.threshold_amount)
+        |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
+        |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
+        |> Jsont.Object.mem "enforcement"
+             Schemas_b6c23b80.Api_key_spend_limit_enforcement_body.jsont
+             ~enc:(fun (r : t) -> r.enforcement)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~threshold_amount ~enforcement () =
     { threshold_amount; currency = "USD"; interval = "month"; enforcement }
@@ -175,8 +182,10 @@ module Project_api_key_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_api_key_status" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_api_key_status" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Project_api_key_owner_project_access = struct
@@ -193,8 +202,10 @@ module Project_api_key_owner_project_access = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_api_key_owner_project_access" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_api_key_owner_project_access" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Project_api_key_owner_type = struct
@@ -211,8 +222,10 @@ module Project_api_key_owner_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_api_key_owner_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_api_key_owner_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Project_api_key_owner_user = struct
@@ -225,20 +238,22 @@ module Project_api_key_owner_user = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_api_key_owner_user"
-      (fun id email name created_at role ->
-        { id; email; name; created_at; role })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "email" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_api_key_owner_user"
+           (fun id email name created_at role ->
+             { id; email; name; created_at; role })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "email" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~email ~name ~created_at ~role () =
     { id; email; name; created_at; role }
@@ -248,17 +263,19 @@ module Project_api_key_owner_service_account = struct
   type t = { id : string; name : string; created_at : int; role : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_api_key_owner_service_account"
-      (fun id name created_at role -> { id; name; created_at; role })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_api_key_owner_service_account"
+           (fun id name created_at role -> { id; name; created_at; role })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~created_at ~role () = { id; name; created_at; role }
 end
@@ -271,19 +288,23 @@ module Project_api_key_owner = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_api_key_owner"
-      (fun type_ user service_account -> { type_; user; service_account })
-    |> Jsont.Object.mem "type" (Jsont.option Project_api_key_owner_type.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "user" (Jsont.option Project_api_key_owner_user.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.user)
-    |> Jsont.Object.mem "service_account"
-         (Jsont.option Project_api_key_owner_service_account.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.service_account)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_api_key_owner"
+           (fun type_ user service_account -> { type_; user; service_account })
+        |> Jsont.Object.mem "type"
+             (Jsont.option Project_api_key_owner_type.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "user"
+             (Jsont.option Project_api_key_owner_user.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.user)
+        |> Jsont.Object.mem "service_account"
+             (Jsont.option Project_api_key_owner_service_account.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.service_account)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?type_ ?user ?service_account () = { type_; user; service_account }
 end
@@ -305,65 +326,67 @@ module Project_api_key = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_api_key"
-      (fun
-        spend_limit
-        object_
-        redacted_value
-        name
-        created_at
-        status
-        deleted_at
-        expires_at
-        last_used_at
-        id
-        owner_project_access
-        owner
-      ->
-        {
-          spend_limit;
-          object_;
-          redacted_value;
-          name;
-          created_at;
-          status;
-          deleted_at;
-          expires_at;
-          last_used_at;
-          id;
-          owner_project_access;
-          owner;
-        })
-    |> Jsont.Object.mem "spend_limit" (Jsont.option Spend_limit.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.spend_limit)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "redacted_value"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.redacted_value)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "status" Project_api_key_status.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "deleted_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.deleted_at)
-    |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.mem "last_used_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.last_used_at)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "owner_project_access"
-         Project_api_key_owner_project_access.jsont ~enc:(fun (r : t) ->
-           r.owner_project_access)
-    |> Jsont.Object.mem "owner" Project_api_key_owner.jsont ~enc:(fun (r : t) ->
-        r.owner)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_api_key"
+           (fun
+             spend_limit
+             object_
+             redacted_value
+             name
+             created_at
+             status
+             deleted_at
+             expires_at
+             last_used_at
+             id
+             owner_project_access
+             owner
+           ->
+             {
+               spend_limit;
+               object_;
+               redacted_value;
+               name;
+               created_at;
+               status;
+               deleted_at;
+               expires_at;
+               last_used_at;
+               id;
+               owner_project_access;
+               owner;
+             })
+        |> Jsont.Object.mem "spend_limit" (Jsont.option Spend_limit.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.spend_limit)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "redacted_value"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.redacted_value)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "status" Project_api_key_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "deleted_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.deleted_at)
+        |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.mem "last_used_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.last_used_at)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "owner_project_access"
+             Project_api_key_owner_project_access.jsont ~enc:(fun (r : t) ->
+               r.owner_project_access)
+        |> Jsont.Object.mem "owner" Project_api_key_owner.jsont
+             ~enc:(fun (r : t) -> r.owner)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?spend_limit ~redacted_value ~name ~created_at ~status ?deleted_at
       ?expires_at ?last_used_at ~id ~owner_project_access ~owner () =
@@ -387,15 +410,17 @@ module Project_api_key_delete_response = struct
   type t = { object_ : string; id : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_api_key_delete_response"
-      (fun object_ id deleted -> { object_; id; deleted })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_api_key_delete_response"
+           (fun object_ id deleted -> { object_; id; deleted })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () =
     { object_ = "organization.project.api_key.deleted"; id; deleted }
@@ -410,23 +435,25 @@ module Project_create_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_create_request"
-      (fun name geography residency external_key_id ->
-        { name; geography; residency; external_key_id })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "geography" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.geography)
-    |> Jsont.Object.mem "residency"
-         (Openapi_runtime.nullable Public_project_residency.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.residency)
-    |> Jsont.Object.mem "external_key_id"
-         (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.external_key_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_create_request"
+           (fun name geography residency external_key_id ->
+             { name; geography; residency; external_key_id })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "geography" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.geography)
+        |> Jsont.Object.mem "residency"
+             (Openapi_runtime.nullable Public_project_residency.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.residency)
+        |> Jsont.Object.mem "external_key_id"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.external_key_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ?geography ?residency ?external_key_id () =
     {
@@ -451,8 +478,10 @@ module Project_model_permissions_mode = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_model_permissions_mode" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_model_permissions_mode" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Project_model_permissions = struct
@@ -463,17 +492,19 @@ module Project_model_permissions = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_model_permissions"
-      (fun object_ mode model_ids -> { object_; mode; model_ids })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "mode" Project_model_permissions_mode.jsont
-         ~enc:(fun (r : t) -> r.mode)
-    |> Jsont.Object.mem "model_ids"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.model_ids)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_model_permissions"
+           (fun object_ mode model_ids -> { object_; mode; model_ids })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "mode" Project_model_permissions_mode.jsont
+             ~enc:(fun (r : t) -> r.mode)
+        |> Jsont.Object.mem "model_ids"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.model_ids)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~mode ~model_ids () =
     { object_ = "project.model_permissions"; mode; model_ids }
@@ -483,13 +514,15 @@ module Project_model_permissions_delete_response = struct
   type t = { object_ : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_model_permissions_delete_response"
-      (fun object_ deleted -> { object_; deleted })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_model_permissions_delete_response"
+           (fun object_ deleted -> { object_; deleted })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~deleted () =
     { object_ = "project.model_permissions.deleted"; deleted }
@@ -509,8 +542,10 @@ module Project_model_permissions_update_request_mode = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_model_permissions_update_request_mode"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_model_permissions_update_request_mode"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Project_model_permissions_update_request = struct
@@ -520,16 +555,18 @@ module Project_model_permissions_update_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_model_permissions_update_request"
-      (fun mode model_ids -> { mode; model_ids })
-    |> Jsont.Object.mem "mode"
-         Project_model_permissions_update_request_mode.jsont
-         ~enc:(fun (r : t) -> r.mode)
-    |> Jsont.Object.mem "model_ids"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.model_ids)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_model_permissions_update_request"
+           (fun mode model_ids -> { mode; model_ids })
+        |> Jsont.Object.mem "mode"
+             Project_model_permissions_update_request_mode.jsont
+             ~enc:(fun (r : t) -> r.mode)
+        |> Jsont.Object.mem "model_ids"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.model_ids)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~mode ~model_ids () = { mode; model_ids }
 end
@@ -548,55 +585,58 @@ module Project_rate_limit = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_rate_limit"
-      (fun
-        object_
-        id
-        model
-        max_requests_per_1_minute
-        max_tokens_per_1_minute
-        max_images_per_1_minute
-        max_audio_megabytes_per_1_minute
-        max_requests_per_1_day
-        batch_1_day_max_input_tokens
-      ->
-        {
-          object_;
-          id;
-          model;
-          max_requests_per_1_minute;
-          max_tokens_per_1_minute;
-          max_images_per_1_minute;
-          max_audio_megabytes_per_1_minute;
-          max_requests_per_1_day;
-          batch_1_day_max_input_tokens;
-        })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "max_requests_per_1_minute"
-         (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-         ~enc:(fun (r : t) -> r.max_requests_per_1_minute)
-    |> Jsont.Object.mem "max_tokens_per_1_minute"
-         (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-         ~enc:(fun (r : t) -> r.max_tokens_per_1_minute)
-    |> Jsont.Object.mem "max_images_per_1_minute" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_images_per_1_minute)
-    |> Jsont.Object.mem "max_audio_megabytes_per_1_minute"
-         (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
-         ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
-           r.max_audio_megabytes_per_1_minute)
-    |> Jsont.Object.mem "max_requests_per_1_day" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_requests_per_1_day)
-    |> Jsont.Object.mem "batch_1_day_max_input_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.batch_1_day_max_input_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_rate_limit"
+           (fun
+             object_
+             id
+             model
+             max_requests_per_1_minute
+             max_tokens_per_1_minute
+             max_images_per_1_minute
+             max_audio_megabytes_per_1_minute
+             max_requests_per_1_day
+             batch_1_day_max_input_tokens
+           ->
+             {
+               object_;
+               id;
+               model;
+               max_requests_per_1_minute;
+               max_tokens_per_1_minute;
+               max_images_per_1_minute;
+               max_audio_megabytes_per_1_minute;
+               max_requests_per_1_day;
+               batch_1_day_max_input_tokens;
+             })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "max_requests_per_1_minute"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.max_requests_per_1_minute)
+        |> Jsont.Object.mem "max_tokens_per_1_minute"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.max_tokens_per_1_minute)
+        |> Jsont.Object.mem "max_images_per_1_minute" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_images_per_1_minute)
+        |> Jsont.Object.mem "max_audio_megabytes_per_1_minute"
+             (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
+             ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
+               r.max_audio_megabytes_per_1_minute)
+        |> Jsont.Object.mem "max_requests_per_1_day" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_requests_per_1_day)
+        |> Jsont.Object.mem "batch_1_day_max_input_tokens"
+             (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
+             ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
+               r.batch_1_day_max_input_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~model ~max_requests_per_1_minute ~max_tokens_per_1_minute
       ?max_images_per_1_minute ?max_audio_megabytes_per_1_minute
@@ -625,43 +665,46 @@ module Project_rate_limit_update_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_rate_limit_update_request"
-      (fun
-        max_requests_per_1_minute
-        max_tokens_per_1_minute
-        max_images_per_1_minute
-        max_audio_megabytes_per_1_minute
-        max_requests_per_1_day
-        batch_1_day_max_input_tokens
-      ->
-        {
-          max_requests_per_1_minute;
-          max_tokens_per_1_minute;
-          max_images_per_1_minute;
-          max_audio_megabytes_per_1_minute;
-          max_requests_per_1_day;
-          batch_1_day_max_input_tokens;
-        })
-    |> Jsont.Object.mem "max_requests_per_1_minute" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_requests_per_1_minute)
-    |> Jsont.Object.mem "max_tokens_per_1_minute" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_tokens_per_1_minute)
-    |> Jsont.Object.mem "max_images_per_1_minute" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_images_per_1_minute)
-    |> Jsont.Object.mem "max_audio_megabytes_per_1_minute"
-         (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
-         ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
-           r.max_audio_megabytes_per_1_minute)
-    |> Jsont.Object.mem "max_requests_per_1_day" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_requests_per_1_day)
-    |> Jsont.Object.mem "batch_1_day_max_input_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.batch_1_day_max_input_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_rate_limit_update_request"
+           (fun
+             max_requests_per_1_minute
+             max_tokens_per_1_minute
+             max_images_per_1_minute
+             max_audio_megabytes_per_1_minute
+             max_requests_per_1_day
+             batch_1_day_max_input_tokens
+           ->
+             {
+               max_requests_per_1_minute;
+               max_tokens_per_1_minute;
+               max_images_per_1_minute;
+               max_audio_megabytes_per_1_minute;
+               max_requests_per_1_day;
+               batch_1_day_max_input_tokens;
+             })
+        |> Jsont.Object.mem "max_requests_per_1_minute" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_requests_per_1_minute)
+        |> Jsont.Object.mem "max_tokens_per_1_minute" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_tokens_per_1_minute)
+        |> Jsont.Object.mem "max_images_per_1_minute" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_images_per_1_minute)
+        |> Jsont.Object.mem "max_audio_megabytes_per_1_minute"
+             (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
+             ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
+               r.max_audio_megabytes_per_1_minute)
+        |> Jsont.Object.mem "max_requests_per_1_day" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_requests_per_1_day)
+        |> Jsont.Object.mem "batch_1_day_max_input_tokens"
+             (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
+             ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
+               r.batch_1_day_max_input_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?max_requests_per_1_minute ?max_tokens_per_1_minute
       ?max_images_per_1_minute ?max_audio_megabytes_per_1_minute
@@ -692,8 +735,10 @@ module Project_service_account_role = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_service_account_role" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_service_account_role" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Project_service_account = struct
@@ -706,20 +751,22 @@ module Project_service_account = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_service_account"
-      (fun object_ id name role created_at ->
-        { object_; id; name; role; created_at })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "role" Project_service_account_role.jsont
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_service_account"
+           (fun object_ id name role created_at ->
+             { object_; id; name; role; created_at })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "role" Project_service_account_role.jsont
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~role ~created_at () =
     {
@@ -735,16 +782,19 @@ module Properties_spend_limit = struct
   type t = { threshold_amount : int; currency : string; interval : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Properties_spend_limit"
-      (fun threshold_amount currency interval ->
-        { threshold_amount; currency; interval })
-    |> Jsont.Object.mem "threshold_amount" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.threshold_amount)
-    |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
-    |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Properties_spend_limit"
+           (fun threshold_amount currency interval ->
+             { threshold_amount; currency; interval })
+        |> Jsont.Object.mem "threshold_amount"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.threshold_amount)
+        |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
+        |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~threshold_amount () =
     { threshold_amount; currency = "USD"; interval = "month" }
@@ -759,24 +809,32 @@ module Project_service_account_create_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_service_account_create_request"
-      (fun spend_limit name create_service_account_only expires_in_seconds ->
-        { spend_limit; name; create_service_account_only; expires_in_seconds })
-    |> Jsont.Object.mem "spend_limit"
-         (Jsont.option Properties_spend_limit.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.spend_limit)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "create_service_account_only"
-         (Openapi_runtime.nullable Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.create_service_account_only)
-    |> Jsont.Object.mem "expires_in_seconds"
-         (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_in_seconds)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_service_account_create_request"
+           (fun
+             spend_limit name create_service_account_only expires_in_seconds ->
+             {
+               spend_limit;
+               name;
+               create_service_account_only;
+               expires_in_seconds;
+             })
+        |> Jsont.Object.mem "spend_limit"
+             (Jsont.option Properties_spend_limit.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.spend_limit)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "create_service_account_only"
+             (Openapi_runtime.nullable Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.create_service_account_only)
+        |> Jsont.Object.mem "expires_in_seconds"
+             (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_in_seconds)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?spend_limit ~name ?create_service_account_only ?expires_in_seconds
       () =
@@ -797,8 +855,10 @@ module Project_service_account_create_response_role = struct
   let to_string = function Member -> "member" | None -> "none" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_service_account_create_response_role"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_service_account_create_response_role"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Project_service_account_api_key = struct
@@ -813,26 +873,28 @@ module Project_service_account_api_key = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_service_account_api_key"
-      (fun spend_limit object_ value name created_at expires_at id ->
-        { spend_limit; object_; value; name; created_at; expires_at; id })
-    |> Jsont.Object.mem "spend_limit" (Jsont.option Spend_limit.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.spend_limit)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "value" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.value)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_service_account_api_key"
+           (fun spend_limit object_ value name created_at expires_at id ->
+             { spend_limit; object_; value; name; created_at; expires_at; id })
+        |> Jsont.Object.mem "spend_limit" (Jsont.option Spend_limit.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.spend_limit)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "value" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.value)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?spend_limit ~value ~name ~created_at ?expires_at ~id () =
     {
@@ -857,24 +919,26 @@ module Project_service_account_create_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_service_account_create_response"
-      (fun object_ id name role created_at api_key ->
-        { object_; id; name; role; created_at; api_key })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "role"
-         Project_service_account_create_response_role.jsont ~enc:(fun (r : t) ->
-           r.role)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "api_key"
-         (Jsont.option Project_service_account_api_key.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.api_key)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_service_account_create_response"
+           (fun object_ id name role created_at api_key ->
+             { object_; id; name; role; created_at; api_key })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "role"
+             Project_service_account_create_response_role.jsont
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "api_key"
+             (Jsont.option Project_service_account_api_key.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.api_key)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~role ~created_at ?api_key () =
     {
@@ -891,15 +955,17 @@ module Project_service_account_delete_response = struct
   type t = { object_ : string; id : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_service_account_delete_response"
-      (fun object_ id deleted -> { object_; id; deleted })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_service_account_delete_response"
+           (fun object_ id deleted -> { object_; id; deleted })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () =
     { object_ = "organization.project.service_account.deleted"; id; deleted }
@@ -913,20 +979,22 @@ module Project_update_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_update_request"
-      (fun name external_key_id geography ->
-        { name; external_key_id; geography })
-    |> Jsont.Object.mem "name" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "external_key_id"
-         (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.external_key_id)
-    |> Jsont.Object.mem "geography" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.geography)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_update_request"
+           (fun name external_key_id geography ->
+             { name; external_key_id; geography })
+        |> Jsont.Object.mem "name" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "external_key_id"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.external_key_id)
+        |> Jsont.Object.mem "geography" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.geography)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name ?external_key_id ?geography () =
     {
@@ -947,24 +1015,26 @@ module Project_user = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_user"
-      (fun object_ id name email role added_at ->
-        { object_; id; name; email; role; added_at })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "email" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.mem "added_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.added_at)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_user"
+           (fun object_ id name email role added_at ->
+             { object_; id; name; email; role; added_at })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "email" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.mem "added_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.added_at)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?name ?email ~role ~added_at () =
     { object_ = "organization.project.user"; id; name; email; role; added_at }
@@ -978,17 +1048,19 @@ module Project_user_create_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_user_create_request"
-      (fun user_id email role -> { user_id; email; role })
-    |> Jsont.Object.mem "user_id" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.user_id)
-    |> Jsont.Object.mem "email" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_user_create_request"
+           (fun user_id email role -> { user_id; email; role })
+        |> Jsont.Object.mem "user_id" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.user_id)
+        |> Jsont.Object.mem "email" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?user_id ?email ~role () =
     {
@@ -1002,15 +1074,17 @@ module Project_user_delete_response = struct
   type t = { object_ : string; id : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_user_delete_response"
-      (fun object_ id deleted -> { object_; id; deleted })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_user_delete_response"
+           (fun object_ id deleted -> { object_; id; deleted })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () =
     { object_ = "organization.project.user.deleted"; id; deleted }
@@ -1020,11 +1094,14 @@ module Project_user_update_request = struct
   type t = { role : string option option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_user_update_request" (fun role -> { role })
-    |> Jsont.Object.mem "role" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_user_update_request" (fun role ->
+             { role })
+        |> Jsont.Object.mem "role" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?role () = { role = Stdlib.Option.map Stdlib.Option.some role }
 end
@@ -1043,8 +1120,10 @@ module Update_project_service_account_body_role = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Update_project_service_account_body_role" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Update_project_service_account_body_role"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Update_project_service_account_body = struct
@@ -1054,16 +1133,18 @@ module Update_project_service_account_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_project_service_account_body"
-      (fun name role -> { name; role })
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "role"
-         (Jsont.option Update_project_service_account_body_role.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_project_service_account_body"
+           (fun name role -> { name; role })
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "role"
+             (Jsont.option Update_project_service_account_body_role.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name ?role () = { name; role }
 end
@@ -1084,24 +1165,29 @@ module Project_api_key_status_filter = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_api_key_status_filter" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_api_key_status_filter" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Update_project_key_spend_limit_params = struct
   type t = { threshold_amount : int; currency : string; interval : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_project_key_spend_limit_params"
-      (fun threshold_amount currency interval ->
-        { threshold_amount; currency; interval })
-    |> Jsont.Object.mem "threshold_amount" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.threshold_amount)
-    |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
-    |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_project_key_spend_limit_params"
+           (fun threshold_amount currency interval ->
+             { threshold_amount; currency; interval })
+        |> Jsont.Object.mem "threshold_amount"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.threshold_amount)
+        |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
+        |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~threshold_amount () =
     { threshold_amount; currency = "USD"; interval = "month" }
@@ -1115,21 +1201,24 @@ module Update_project_api_key_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_project_api_key_body"
-      (fun spend_limit expires_in_seconds scopes ->
-        { spend_limit; expires_in_seconds; scopes })
-    |> Jsont.Object.mem "spend_limit"
-         (Openapi_runtime.nullable Update_project_key_spend_limit_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.spend_limit)
-    |> Jsont.Object.mem "expires_in_seconds" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_in_seconds)
-    |> Jsont.Object.mem "scopes"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.scopes)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_project_api_key_body"
+           (fun spend_limit expires_in_seconds scopes ->
+             { spend_limit; expires_in_seconds; scopes })
+        |> Jsont.Object.mem "spend_limit"
+             (Openapi_runtime.nullable
+                Update_project_key_spend_limit_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.spend_limit)
+        |> Jsont.Object.mem "expires_in_seconds" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_in_seconds)
+        |> Jsont.Object.mem "scopes"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.scopes)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?spend_limit ?expires_in_seconds ?scopes () =
     {

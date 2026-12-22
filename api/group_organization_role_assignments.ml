@@ -25,8 +25,10 @@ module List_group_role_assignments_order = struct
   let to_string = function Asc -> "asc" | Desc -> "desc" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_group_role_assignments_order" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_group_role_assignments_order" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 let list_group_role_assignments ~group_id ?limit ?after ?order () =

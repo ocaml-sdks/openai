@@ -6,14 +6,16 @@ module File_expiration_after = struct
   type t = { anchor : string; seconds : int64 }
 
   let jsont =
-    Jsont.Object.map ~kind:"File_expiration_after" (fun anchor seconds ->
-        { anchor; seconds })
-    |> Jsont.Object.mem "anchor" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.anchor)
-    |> Jsont.Object.mem "seconds"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.seconds)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"File_expiration_after" (fun anchor seconds ->
+             { anchor; seconds })
+        |> Jsont.Object.mem "anchor" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.anchor)
+        |> Jsont.Object.mem "seconds"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.seconds)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~seconds () = { anchor = "created_at"; seconds }
 end
@@ -53,8 +55,10 @@ module Open_ai_file_purpose = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Open_ai_file_purpose" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Open_ai_file_purpose" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Open_ai_file_status = struct
@@ -73,8 +77,10 @@ module Open_ai_file_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Open_ai_file_status" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Open_ai_file_status" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Open_ai_file = struct
@@ -91,50 +97,52 @@ module Open_ai_file = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Open_ai_file"
-      (fun
-        id
-        bytes
-        created_at
-        expires_at
-        filename
-        object_
-        purpose
-        status
-        status_details
-      ->
-        {
-          id;
-          bytes;
-          created_at;
-          expires_at;
-          filename;
-          object_;
-          purpose;
-          status;
-          status_details;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "bytes" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.bytes)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.mem "filename" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.filename)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "purpose" Open_ai_file_purpose.jsont
-         ~enc:(fun (r : t) -> r.purpose)
-    |> Jsont.Object.mem "status" Open_ai_file_status.jsont ~enc:(fun (r : t) ->
-        r.status)
-    |> Jsont.Object.mem "status_details" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status_details)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Open_ai_file"
+           (fun
+             id
+             bytes
+             created_at
+             expires_at
+             filename
+             object_
+             purpose
+             status
+             status_details
+           ->
+             {
+               id;
+               bytes;
+               created_at;
+               expires_at;
+               filename;
+               object_;
+               purpose;
+               status;
+               status_details;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "bytes" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.bytes)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.mem "filename" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.filename)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "purpose" Open_ai_file_purpose.jsont
+             ~enc:(fun (r : t) -> r.purpose)
+        |> Jsont.Object.mem "status" Open_ai_file_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "status_details" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status_details)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?bytes ~created_at ?expires_at ~filename ~purpose ~status
       ?status_details () =

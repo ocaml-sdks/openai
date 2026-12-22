@@ -6,10 +6,12 @@ module Create_group_body = struct
   type t = { name : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_group_body" (fun name -> { name })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_group_body" (fun name -> { name })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name () = { name }
 end
@@ -18,15 +20,17 @@ module Group_deleted_resource = struct
   type t = { object_ : string; id : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Group_deleted_resource" (fun object_ id deleted ->
-        { object_; id; deleted })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Group_deleted_resource"
+           (fun object_ id deleted -> { object_; id; deleted })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () = { object_ = "group.deleted"; id; deleted }
 end
@@ -40,19 +44,21 @@ module Group_resource_with_success = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Group_resource_with_success"
-      (fun id name created_at is_scim_managed ->
-        { id; name; created_at; is_scim_managed })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "is_scim_managed"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.is_scim_managed)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Group_resource_with_success"
+           (fun id name created_at is_scim_managed ->
+             { id; name; created_at; is_scim_managed })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "is_scim_managed"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.is_scim_managed)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~created_at ~is_scim_managed () =
     { id; name; created_at; is_scim_managed }
@@ -68,22 +74,24 @@ module Group_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Group_response"
-      (fun id name created_at is_scim_managed group_type ->
-        { id; name; created_at; is_scim_managed; group_type })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "is_scim_managed"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.is_scim_managed)
-    |> Jsont.Object.mem "group_type"
-         Schemas_a9e8810f.Project_group_group_type.jsont ~enc:(fun (r : t) ->
-           r.group_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Group_response"
+           (fun id name created_at is_scim_managed group_type ->
+             { id; name; created_at; is_scim_managed; group_type })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "is_scim_managed"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.is_scim_managed)
+        |> Jsont.Object.mem "group_type"
+             Schemas_a9e8810f.Project_group_group_type.jsont
+             ~enc:(fun (r : t) -> r.group_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~created_at ~is_scim_managed ~group_type () =
     { id; name; created_at; is_scim_managed; group_type }
@@ -93,10 +101,12 @@ module Update_group_body = struct
   type t = { name : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_group_body" (fun name -> { name })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_group_body" (fun name -> { name })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name () = { name }
 end

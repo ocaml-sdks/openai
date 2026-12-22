@@ -57,31 +57,34 @@ module Create_response = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "id"; "model"; "results" ], [ "id"; "model"; "results" ]))
-            Create_moderation_response.jsont
-            (fun x -> Create_moderation_response x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "id"; "model"; "results" ], [ "id"; "model"; "results" ]))
-            Create_csam_moderation_response.jsont
-            (fun x -> Create_csam_moderation_response x);
-        ]
-    in
-    let enc = function
-      | Create_moderation_response x ->
-          Openapi_runtime.Untagged.encode Create_moderation_response.jsont x
-      | Create_csam_moderation_response x ->
-          Openapi_runtime.Untagged.encode Create_csam_moderation_response.jsont
-            x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_response" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ([ "id"; "model"; "results" ], [ "id"; "model"; "results" ]))
+                 Create_moderation_response.jsont
+                 (fun x -> Create_moderation_response x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ([ "id"; "model"; "results" ], [ "id"; "model"; "results" ]))
+                 Create_csam_moderation_response.jsont
+                 (fun x -> Create_csam_moderation_response x);
+             ]
+         in
+         let enc = function
+           | Create_moderation_response x ->
+               Openapi_runtime.Untagged.encode Create_moderation_response.jsont
+                 x
+           | Create_csam_moderation_response x ->
+               Openapi_runtime.Untagged.encode
+                 Create_csam_moderation_response.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Create_response" ~dec ~enc Jsont.json))
 end
 
 let create ~body () =

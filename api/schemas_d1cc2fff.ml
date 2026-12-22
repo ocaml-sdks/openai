@@ -11,21 +11,23 @@ module Response_format_json_schema_json_schema = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Response_format_json_schema_json_schema"
-      (fun description name schema strict ->
-        { description; name; schema; strict })
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "schema" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.schema)
-    |> Jsont.Object.mem "strict" (Openapi_runtime.nullable Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.strict)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Response_format_json_schema_json_schema"
+           (fun description name schema strict ->
+             { description; name; schema; strict })
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "schema" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.schema)
+        |> Jsont.Object.mem "strict" (Openapi_runtime.nullable Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.strict)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?description ~name ?schema ?strict () =
     {
@@ -40,12 +42,14 @@ module Response_format_json_schema = struct
   type t = { json_schema : Response_format_json_schema_json_schema.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Response_format_json_schema" (fun json_schema ->
-        { json_schema })
-    |> Jsont.Object.mem "json_schema"
-         Response_format_json_schema_json_schema.jsont ~enc:(fun (r : t) ->
-           r.json_schema)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Response_format_json_schema"
+           (fun json_schema -> { json_schema })
+        |> Jsont.Object.mem "json_schema"
+             Response_format_json_schema_json_schema.jsont ~enc:(fun (r : t) ->
+               r.json_schema)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~json_schema () = { json_schema }
 end
@@ -59,21 +63,23 @@ module Function_object = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Function_object"
-      (fun description name parameters strict ->
-        { description; name; parameters; strict })
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "parameters" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.parameters)
-    |> Jsont.Object.mem "strict" (Openapi_runtime.nullable Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.strict)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Function_object"
+           (fun description name parameters strict ->
+             { description; name; parameters; strict })
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "parameters" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.parameters)
+        |> Jsont.Object.mem "strict" (Openapi_runtime.nullable Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.strict)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?description ~name ?parameters ?strict () =
     {

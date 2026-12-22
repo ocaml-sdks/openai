@@ -534,20 +534,24 @@ module List_items_order = struct
   let to_string = function Asc -> "asc" | Desc -> "desc" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_items_order" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_items_order" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Create_items_body = struct
   type t = { items : Input_item.t list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_items_body" (fun items -> { items })
-    |> Jsont.Object.mem "items"
-         (Openapi_runtime.lenient [] (Jsont.list Input_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.items)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_items_body" (fun items -> { items })
+        |> Jsont.Object.mem "items"
+             (Openapi_runtime.lenient [] (Jsont.list Input_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.items)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~items () = { items }
 end

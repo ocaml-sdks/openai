@@ -6,10 +6,13 @@ module Hosted_tool_permission = struct
   type t = { enabled : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Hosted_tool_permission" (fun enabled -> { enabled })
-    |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Hosted_tool_permission" (fun enabled ->
+             { enabled })
+        |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~enabled () = { enabled }
 end
@@ -24,20 +27,28 @@ module Project_hosted_tool_permissions = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_hosted_tool_permissions"
-      (fun file_search web_search image_generation mcp code_interpreter ->
-        { file_search; web_search; image_generation; mcp; code_interpreter })
-    |> Jsont.Object.mem "file_search" Hosted_tool_permission.jsont
-         ~enc:(fun (r : t) -> r.file_search)
-    |> Jsont.Object.mem "web_search" Hosted_tool_permission.jsont
-         ~enc:(fun (r : t) -> r.web_search)
-    |> Jsont.Object.mem "image_generation" Hosted_tool_permission.jsont
-         ~enc:(fun (r : t) -> r.image_generation)
-    |> Jsont.Object.mem "mcp" Hosted_tool_permission.jsont ~enc:(fun (r : t) ->
-        r.mcp)
-    |> Jsont.Object.mem "code_interpreter" Hosted_tool_permission.jsont
-         ~enc:(fun (r : t) -> r.code_interpreter)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_hosted_tool_permissions"
+           (fun file_search web_search image_generation mcp code_interpreter ->
+             {
+               file_search;
+               web_search;
+               image_generation;
+               mcp;
+               code_interpreter;
+             })
+        |> Jsont.Object.mem "file_search" Hosted_tool_permission.jsont
+             ~enc:(fun (r : t) -> r.file_search)
+        |> Jsont.Object.mem "web_search" Hosted_tool_permission.jsont
+             ~enc:(fun (r : t) -> r.web_search)
+        |> Jsont.Object.mem "image_generation" Hosted_tool_permission.jsont
+             ~enc:(fun (r : t) -> r.image_generation)
+        |> Jsont.Object.mem "mcp" Hosted_tool_permission.jsont
+             ~enc:(fun (r : t) -> r.mcp)
+        |> Jsont.Object.mem "code_interpreter" Hosted_tool_permission.jsont
+             ~enc:(fun (r : t) -> r.code_interpreter)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~file_search ~web_search ~image_generation ~mcp ~code_interpreter ()
       =
@@ -48,11 +59,13 @@ module Hosted_tool_permission_update = struct
   type t = { enabled : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Hosted_tool_permission_update" (fun enabled ->
-        { enabled })
-    |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Hosted_tool_permission_update" (fun enabled ->
+             { enabled })
+        |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~enabled () = { enabled }
 end
@@ -67,30 +80,38 @@ module Project_hosted_tool_permissions_update_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_hosted_tool_permissions_update_request"
-      (fun file_search web_search image_generation mcp code_interpreter ->
-        { file_search; web_search; image_generation; mcp; code_interpreter })
-    |> Jsont.Object.mem "file_search"
-         (Openapi_runtime.nullable Hosted_tool_permission_update.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_search)
-    |> Jsont.Object.mem "web_search"
-         (Openapi_runtime.nullable Hosted_tool_permission_update.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.web_search)
-    |> Jsont.Object.mem "image_generation"
-         (Openapi_runtime.nullable Hosted_tool_permission_update.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.image_generation)
-    |> Jsont.Object.mem "mcp"
-         (Openapi_runtime.nullable Hosted_tool_permission_update.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.mcp)
-    |> Jsont.Object.mem "code_interpreter"
-         (Openapi_runtime.nullable Hosted_tool_permission_update.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.code_interpreter)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_hosted_tool_permissions_update_request"
+           (fun file_search web_search image_generation mcp code_interpreter ->
+             {
+               file_search;
+               web_search;
+               image_generation;
+               mcp;
+               code_interpreter;
+             })
+        |> Jsont.Object.mem "file_search"
+             (Openapi_runtime.nullable Hosted_tool_permission_update.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_search)
+        |> Jsont.Object.mem "web_search"
+             (Openapi_runtime.nullable Hosted_tool_permission_update.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.web_search)
+        |> Jsont.Object.mem "image_generation"
+             (Openapi_runtime.nullable Hosted_tool_permission_update.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.image_generation)
+        |> Jsont.Object.mem "mcp"
+             (Openapi_runtime.nullable Hosted_tool_permission_update.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.mcp)
+        |> Jsont.Object.mem "code_interpreter"
+             (Openapi_runtime.nullable Hosted_tool_permission_update.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.code_interpreter)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?file_search ?web_search ?image_generation ?mcp ?code_interpreter ()
       =

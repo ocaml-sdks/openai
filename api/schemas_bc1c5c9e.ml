@@ -10,15 +10,17 @@ module User_role_assignment = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"User_role_assignment" (fun object_ user role ->
-        { object_; user; role })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "user" Schemas_54976161.User.jsont ~enc:(fun (r : t) ->
-        r.user)
-    |> Jsont.Object.mem "role" Schemas_ce5e3587.Role.jsont ~enc:(fun (r : t) ->
-        r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"User_role_assignment" (fun object_ user role ->
+             { object_; user; role })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "user" Schemas_54976161.User.jsont
+             ~enc:(fun (r : t) -> r.user)
+        |> Jsont.Object.mem "role" Schemas_ce5e3587.Role.jsont
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~user ~role () = { object_ = "user.role"; user; role }
 end

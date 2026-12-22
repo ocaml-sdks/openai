@@ -18,19 +18,24 @@ module Complexity = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Complexity" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Complexity" ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Svg_reasoning = struct
   type t = { effort : Schemas_c489fd2c.Reasoning_effort_enum.t option option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Svg_reasoning" (fun effort -> { effort })
-    |> Jsont.Object.mem "effort"
-         (Openapi_runtime.nullable Schemas_c489fd2c.Reasoning_effort_enum.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.effort)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Svg_reasoning" (fun effort -> { effort })
+        |> Jsont.Object.mem "effort"
+             (Openapi_runtime.nullable
+                Schemas_c489fd2c.Reasoning_effort_enum.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.effort)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?effort () = { effort = Stdlib.Option.map Stdlib.Option.some effort }
 end
@@ -39,14 +44,17 @@ module Svg = struct
   type t = { model : string; reasoning : Svg_reasoning.t option option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Svg" (fun model reasoning -> { model; reasoning })
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "reasoning"
-         (Openapi_runtime.nullable Svg_reasoning.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.reasoning)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Svg" (fun model reasoning ->
+             { model; reasoning })
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "reasoning"
+             (Openapi_runtime.nullable Svg_reasoning.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.reasoning)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~model ?reasoning () =
     { model; reasoning = Stdlib.Option.map Stdlib.Option.some reasoning }
@@ -87,8 +95,10 @@ module Create_image_request_quality = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_image_request_quality" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_image_request_quality" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_image_request_response_format = struct
@@ -105,8 +115,10 @@ module Create_image_request_response_format = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_image_request_response_format" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_image_request_response_format" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Images_api_output_format = struct
@@ -129,8 +141,10 @@ module Images_api_output_format = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Images_api_output_format" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Images_api_output_format" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_image_request_moderation = struct
@@ -140,8 +154,10 @@ module Create_image_request_moderation = struct
   let to_string = function Low -> "low" | Auto -> "auto" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_image_request_moderation" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_image_request_moderation" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_image_request_background = struct
@@ -160,8 +176,10 @@ module Create_image_request_background = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_image_request_background" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_image_request_background" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_image_request_style = struct
@@ -178,8 +196,10 @@ module Create_image_request_style = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_image_request_style" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_image_request_style" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_image_request = struct
@@ -206,113 +226,119 @@ module Create_image_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_image_request"
-      (fun
-        frame_count
-        frame_duration_ms
-        complexity
-        svg
-        prompt
-        model
-        n
-        quality
-        response_format
-        output_format
-        output_compression
-        stream
-        partial_images
-        size
-        moderation
-        background
-        style
-        safety_identifier
-        user
-      ->
-        {
-          frame_count;
-          frame_duration_ms;
-          complexity;
-          svg;
-          prompt;
-          model;
-          n;
-          quality;
-          response_format;
-          output_format;
-          output_compression;
-          stream;
-          partial_images;
-          size;
-          moderation;
-          background;
-          style;
-          safety_identifier;
-          user;
-        })
-    |> Jsont.Object.mem "frame_count" (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.frame_count)
-    |> Jsont.Object.mem "frame_duration_ms" (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.frame_duration_ms)
-    |> Jsont.Object.mem "complexity" (Openapi_runtime.nullable Complexity.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.complexity)
-    |> Jsont.Object.mem "svg" (Openapi_runtime.nullable Svg.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.svg)
-    |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "n" (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.n)
-    |> Jsont.Object.mem "quality"
-         (Openapi_runtime.nullable Create_image_request_quality.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.quality)
-    |> Jsont.Object.mem "response_format"
-         (Openapi_runtime.nullable Create_image_request_response_format.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.response_format)
-    |> Jsont.Object.mem "output_format"
-         (Openapi_runtime.nullable Images_api_output_format.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output_format)
-    |> Jsont.Object.mem "output_compression"
-         (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output_compression)
-    |> Jsont.Object.mem "stream" (Openapi_runtime.nullable Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.stream)
-    |> Jsont.Object.mem "partial_images" (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.partial_images)
-    |> Jsont.Object.mem "size" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.size)
-    |> Jsont.Object.mem "moderation"
-         (Openapi_runtime.nullable Create_image_request_moderation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.moderation)
-    |> Jsont.Object.mem "background"
-         (Openapi_runtime.nullable Create_image_request_background.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.background)
-    |> Jsont.Object.mem "style"
-         (Openapi_runtime.nullable Create_image_request_style.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.style)
-    |> Jsont.Object.mem "safety_identifier"
-         (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.safety_identifier)
-    |> Jsont.Object.mem "user" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.user)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_image_request"
+           (fun
+             frame_count
+             frame_duration_ms
+             complexity
+             svg
+             prompt
+             model
+             n
+             quality
+             response_format
+             output_format
+             output_compression
+             stream
+             partial_images
+             size
+             moderation
+             background
+             style
+             safety_identifier
+             user
+           ->
+             {
+               frame_count;
+               frame_duration_ms;
+               complexity;
+               svg;
+               prompt;
+               model;
+               n;
+               quality;
+               response_format;
+               output_format;
+               output_compression;
+               stream;
+               partial_images;
+               size;
+               moderation;
+               background;
+               style;
+               safety_identifier;
+               user;
+             })
+        |> Jsont.Object.mem "frame_count" (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.frame_count)
+        |> Jsont.Object.mem "frame_duration_ms"
+             (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.frame_duration_ms)
+        |> Jsont.Object.mem "complexity"
+             (Openapi_runtime.nullable Complexity.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.complexity)
+        |> Jsont.Object.mem "svg" (Openapi_runtime.nullable Svg.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.svg)
+        |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "n" (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.n)
+        |> Jsont.Object.mem "quality"
+             (Openapi_runtime.nullable Create_image_request_quality.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.quality)
+        |> Jsont.Object.mem "response_format"
+             (Openapi_runtime.nullable
+                Create_image_request_response_format.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.response_format)
+        |> Jsont.Object.mem "output_format"
+             (Openapi_runtime.nullable Images_api_output_format.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output_format)
+        |> Jsont.Object.mem "output_compression"
+             (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output_compression)
+        |> Jsont.Object.mem "stream" (Openapi_runtime.nullable Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.stream)
+        |> Jsont.Object.mem "partial_images"
+             (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.partial_images)
+        |> Jsont.Object.mem "size" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.size)
+        |> Jsont.Object.mem "moderation"
+             (Openapi_runtime.nullable Create_image_request_moderation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.moderation)
+        |> Jsont.Object.mem "background"
+             (Openapi_runtime.nullable Create_image_request_background.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.background)
+        |> Jsont.Object.mem "style"
+             (Openapi_runtime.nullable Create_image_request_style.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.style)
+        |> Jsont.Object.mem "safety_identifier"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.safety_identifier)
+        |> Jsont.Object.mem "user" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.user)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?frame_count ?frame_duration_ms ?complexity ?svg ~prompt ~model ?n
       ?quality ?response_format ?output_format ?output_compression ?stream
@@ -346,15 +372,17 @@ module Image_ref_param = struct
   type t = { image_url : string option; file_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image_ref_param" (fun image_url file_id ->
-        { image_url; file_id })
-    |> Jsont.Object.mem "image_url" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.image_url)
-    |> Jsont.Object.mem "file_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image_ref_param" (fun image_url file_id ->
+             { image_url; file_id })
+        |> Jsont.Object.mem "image_url" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.image_url)
+        |> Jsont.Object.mem "file_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?image_url ?file_id () = { image_url; file_id }
 end
@@ -381,8 +409,10 @@ module Edit_image_body_json_param_quality = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Edit_image_body_json_param_quality" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Edit_image_body_json_param_quality" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Edit_image_body_json_param_input_fidelity = struct
@@ -392,8 +422,10 @@ module Edit_image_body_json_param_input_fidelity = struct
   let to_string = function High -> "high" | Low -> "low" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Edit_image_body_json_param_input_fidelity" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Edit_image_body_json_param_input_fidelity"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Edit_image_body_json_param_moderation = struct
@@ -403,8 +435,10 @@ module Edit_image_body_json_param_moderation = struct
   let to_string = function Low -> "low" | Auto -> "auto" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Edit_image_body_json_param_moderation" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Edit_image_body_json_param_moderation" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Edit_image_body_json_param_background = struct
@@ -423,8 +457,10 @@ module Edit_image_body_json_param_background = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Edit_image_body_json_param_background" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Edit_image_body_json_param_background" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Edit_image_body_json_param = struct
@@ -453,126 +489,133 @@ module Edit_image_body_json_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Edit_image_body_json_param"
-      (fun
-        frame_count
-        frame_duration_ms
-        complexity
-        model
-        images
-        mask
-        markup
-        prompt
-        n
-        quality
-        input_fidelity
-        size
-        safety_identifier
-        user
-        output_format
-        svg
-        output_compression
-        moderation
-        background
-        stream
-        partial_images
-      ->
-        {
-          frame_count;
-          frame_duration_ms;
-          complexity;
-          model;
-          images;
-          mask;
-          markup;
-          prompt;
-          n;
-          quality;
-          input_fidelity;
-          size;
-          safety_identifier;
-          user;
-          output_format;
-          svg;
-          output_compression;
-          moderation;
-          background;
-          stream;
-          partial_images;
-        })
-    |> Jsont.Object.mem "frame_count" (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.frame_count)
-    |> Jsont.Object.mem "frame_duration_ms" (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.frame_duration_ms)
-    |> Jsont.Object.mem "complexity" (Openapi_runtime.nullable Complexity.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.complexity)
-    |> Jsont.Object.mem "model" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "images"
-         (Openapi_runtime.lenient [] (Jsont.list Image_ref_param.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.images)
-    |> Jsont.Object.mem "mask" (Jsont.option Image_ref_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.mask)
-    |> Jsont.Object.mem "markup" (Jsont.option Image_ref_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.markup)
-    |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
-    |> Jsont.Object.mem "n" (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.n)
-    |> Jsont.Object.mem "quality"
-         (Openapi_runtime.nullable Edit_image_body_json_param_quality.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.quality)
-    |> Jsont.Object.mem "input_fidelity"
-         (Openapi_runtime.nullable
-            Edit_image_body_json_param_input_fidelity.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.input_fidelity)
-    |> Jsont.Object.mem "size" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.size)
-    |> Jsont.Object.mem "safety_identifier"
-         (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.safety_identifier)
-    |> Jsont.Object.mem "user" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.user)
-    |> Jsont.Object.mem "output_format"
-         (Openapi_runtime.nullable Images_api_output_format.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output_format)
-    |> Jsont.Object.mem "svg"
-         (Openapi_runtime.nullable Schemas_c489fd2c.Svg_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.svg)
-    |> Jsont.Object.mem "output_compression"
-         (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output_compression)
-    |> Jsont.Object.mem "moderation"
-         (Openapi_runtime.nullable Edit_image_body_json_param_moderation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.moderation)
-    |> Jsont.Object.mem "background"
-         (Openapi_runtime.nullable Edit_image_body_json_param_background.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.background)
-    |> Jsont.Object.mem "stream" (Openapi_runtime.nullable Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.stream)
-    |> Jsont.Object.mem "partial_images" (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.partial_images)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Edit_image_body_json_param"
+           (fun
+             frame_count
+             frame_duration_ms
+             complexity
+             model
+             images
+             mask
+             markup
+             prompt
+             n
+             quality
+             input_fidelity
+             size
+             safety_identifier
+             user
+             output_format
+             svg
+             output_compression
+             moderation
+             background
+             stream
+             partial_images
+           ->
+             {
+               frame_count;
+               frame_duration_ms;
+               complexity;
+               model;
+               images;
+               mask;
+               markup;
+               prompt;
+               n;
+               quality;
+               input_fidelity;
+               size;
+               safety_identifier;
+               user;
+               output_format;
+               svg;
+               output_compression;
+               moderation;
+               background;
+               stream;
+               partial_images;
+             })
+        |> Jsont.Object.mem "frame_count" (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.frame_count)
+        |> Jsont.Object.mem "frame_duration_ms"
+             (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.frame_duration_ms)
+        |> Jsont.Object.mem "complexity"
+             (Openapi_runtime.nullable Complexity.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.complexity)
+        |> Jsont.Object.mem "model" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "images"
+             (Openapi_runtime.lenient [] (Jsont.list Image_ref_param.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.images)
+        |> Jsont.Object.mem "mask" (Jsont.option Image_ref_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.mask)
+        |> Jsont.Object.mem "markup" (Jsont.option Image_ref_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.markup)
+        |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
+        |> Jsont.Object.mem "n" (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.n)
+        |> Jsont.Object.mem "quality"
+             (Openapi_runtime.nullable Edit_image_body_json_param_quality.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.quality)
+        |> Jsont.Object.mem "input_fidelity"
+             (Openapi_runtime.nullable
+                Edit_image_body_json_param_input_fidelity.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.input_fidelity)
+        |> Jsont.Object.mem "size" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.size)
+        |> Jsont.Object.mem "safety_identifier"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.safety_identifier)
+        |> Jsont.Object.mem "user" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.user)
+        |> Jsont.Object.mem "output_format"
+             (Openapi_runtime.nullable Images_api_output_format.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output_format)
+        |> Jsont.Object.mem "svg"
+             (Openapi_runtime.nullable Schemas_c489fd2c.Svg_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.svg)
+        |> Jsont.Object.mem "output_compression"
+             (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output_compression)
+        |> Jsont.Object.mem "moderation"
+             (Openapi_runtime.nullable
+                Edit_image_body_json_param_moderation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.moderation)
+        |> Jsont.Object.mem "background"
+             (Openapi_runtime.nullable
+                Edit_image_body_json_param_background.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.background)
+        |> Jsont.Object.mem "stream" (Openapi_runtime.nullable Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.stream)
+        |> Jsont.Object.mem "partial_images"
+             (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.partial_images)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?frame_count ?frame_duration_ms ?complexity ?model ~images ?mask
       ?markup ~prompt ?n ?quality ?input_fidelity ?size ?safety_identifier ?user
@@ -626,8 +669,10 @@ module Image_edit_partial_image_event_quality = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_edit_partial_image_event_quality" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_edit_partial_image_event_quality" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Image_edit_partial_image_event_background = struct
@@ -646,8 +691,10 @@ module Image_edit_partial_image_event_background = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_edit_partial_image_event_background" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_edit_partial_image_event_background"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Image_edit_partial_image_event_output_format = struct
@@ -666,8 +713,10 @@ module Image_edit_partial_image_event_output_format = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_edit_partial_image_event_output_format"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_edit_partial_image_event_output_format"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Image_edit_partial_image_event = struct
@@ -680,23 +729,32 @@ module Image_edit_partial_image_event = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image_edit_partial_image_event"
-      (fun b64_json quality background output_format partial_image_index ->
-        { b64_json; quality; background; output_format; partial_image_index })
-    |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
-    |> Jsont.Object.mem "quality" Image_edit_partial_image_event_quality.jsont
-         ~enc:(fun (r : t) -> r.quality)
-    |> Jsont.Object.mem "background"
-         Image_edit_partial_image_event_background.jsont ~enc:(fun (r : t) ->
-           r.background)
-    |> Jsont.Object.mem "output_format"
-         Image_edit_partial_image_event_output_format.jsont ~enc:(fun (r : t) ->
-           r.output_format)
-    |> Jsont.Object.mem "partial_image_index"
-         (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-         ~enc:(fun (r : t) -> r.partial_image_index)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image_edit_partial_image_event"
+           (fun b64_json quality background output_format partial_image_index ->
+             {
+               b64_json;
+               quality;
+               background;
+               output_format;
+               partial_image_index;
+             })
+        |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
+        |> Jsont.Object.mem "quality"
+             Image_edit_partial_image_event_quality.jsont ~enc:(fun (r : t) ->
+               r.quality)
+        |> Jsont.Object.mem "background"
+             Image_edit_partial_image_event_background.jsont
+             ~enc:(fun (r : t) -> r.background)
+        |> Jsont.Object.mem "output_format"
+             Image_edit_partial_image_event_output_format.jsont
+             ~enc:(fun (r : t) -> r.output_format)
+        |> Jsont.Object.mem "partial_image_index"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.partial_image_index)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~b64_json ~quality ~background ~output_format ~partial_image_index ()
       =
@@ -725,8 +783,10 @@ module Image_edit_completed_event_quality = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_edit_completed_event_quality" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_edit_completed_event_quality" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Image_edit_completed_event_background = struct
@@ -745,8 +805,10 @@ module Image_edit_completed_event_background = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_edit_completed_event_background" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_edit_completed_event_background" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Image_edit_completed_event_output_format = struct
@@ -765,21 +827,25 @@ module Image_edit_completed_event_output_format = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_edit_completed_event_output_format" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_edit_completed_event_output_format"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Images_usage_input_tokens_details = struct
   type t = { text_tokens : int; image_tokens : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Images_usage_input_tokens_details"
-      (fun text_tokens image_tokens -> { text_tokens; image_tokens })
-    |> Jsont.Object.mem "text_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.text_tokens)
-    |> Jsont.Object.mem "image_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.image_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Images_usage_input_tokens_details"
+           (fun text_tokens image_tokens -> { text_tokens; image_tokens })
+        |> Jsont.Object.mem "text_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.text_tokens)
+        |> Jsont.Object.mem "image_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.image_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~text_tokens ~image_tokens () = { text_tokens; image_tokens }
 end
@@ -793,19 +859,22 @@ module Images_usage = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Images_usage"
-      (fun total_tokens input_tokens output_tokens input_tokens_details ->
-        { total_tokens; input_tokens; output_tokens; input_tokens_details })
-    |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
-    |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
-    |> Jsont.Object.mem "output_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.output_tokens)
-    |> Jsont.Object.mem "input_tokens_details"
-         Images_usage_input_tokens_details.jsont ~enc:(fun (r : t) ->
-           r.input_tokens_details)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Images_usage"
+           (fun total_tokens input_tokens output_tokens input_tokens_details ->
+             { total_tokens; input_tokens; output_tokens; input_tokens_details })
+        |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
+        |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
+        |> Jsont.Object.mem "output_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.output_tokens)
+        |> Jsont.Object.mem "input_tokens_details"
+             Images_usage_input_tokens_details.jsont ~enc:(fun (r : t) ->
+               r.input_tokens_details)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~total_tokens ~input_tokens ~output_tokens ~input_tokens_details () =
     { total_tokens; input_tokens; output_tokens; input_tokens_details }
@@ -823,42 +892,46 @@ module Image_edit_completed_event = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image_edit_completed_event"
-      (fun
-        model
-        safety_identifier
-        b64_json
-        quality
-        background
-        output_format
-        usage
-      ->
-        {
-          model;
-          safety_identifier;
-          b64_json;
-          quality;
-          background;
-          output_format;
-          usage;
-        })
-    |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.safety_identifier)
-    |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
-    |> Jsont.Object.mem "quality" Image_edit_completed_event_quality.jsont
-         ~enc:(fun (r : t) -> r.quality)
-    |> Jsont.Object.mem "background" Image_edit_completed_event_background.jsont
-         ~enc:(fun (r : t) -> r.background)
-    |> Jsont.Object.mem "output_format"
-         Image_edit_completed_event_output_format.jsont ~enc:(fun (r : t) ->
-           r.output_format)
-    |> Jsont.Object.mem "usage" Images_usage.jsont ~enc:(fun (r : t) -> r.usage)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image_edit_completed_event"
+           (fun
+             model
+             safety_identifier
+             b64_json
+             quality
+             background
+             output_format
+             usage
+           ->
+             {
+               model;
+               safety_identifier;
+               b64_json;
+               quality;
+               background;
+               output_format;
+               usage;
+             })
+        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.safety_identifier)
+        |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
+        |> Jsont.Object.mem "quality" Image_edit_completed_event_quality.jsont
+             ~enc:(fun (r : t) -> r.quality)
+        |> Jsont.Object.mem "background"
+             Image_edit_completed_event_background.jsont ~enc:(fun (r : t) ->
+               r.background)
+        |> Jsont.Object.mem "output_format"
+             Image_edit_completed_event_output_format.jsont ~enc:(fun (r : t) ->
+               r.output_format)
+        |> Jsont.Object.mem "usage" Images_usage.jsont ~enc:(fun (r : t) ->
+            r.usage)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?model ?safety_identifier ~b64_json ~quality ~background
       ~output_format ~usage () =
@@ -882,50 +955,60 @@ module Image_edit_stream_event = struct
   type t = { created_at : int; size : string; type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "image_edit.partial_image"; "image_edit.completed" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Image_edit_partial_image =
-      Jsont.Object.Case.map (Stdlib.Option.Some "image_edit.partial_image")
-        Image_edit_partial_image_event.jsont ~dec:(fun x ->
-          Image_edit_partial_image x)
-    in
-    let case_Image_edit_completed =
-      Jsont.Object.Case.map (Stdlib.Option.Some "image_edit.completed")
-        Image_edit_completed_event.jsont ~dec:(fun x -> Image_edit_completed x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Image_edit_stream_event"
-      (fun created_at size type_ -> { created_at; size; type_ })
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "size" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.size)
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Image_edit_partial_image x ->
-               Jsont.Object.Case.value case_Image_edit_partial_image x
-           | Image_edit_completed x ->
-               Jsont.Object.Case.value case_Image_edit_completed x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [
-             make case_Image_edit_partial_image;
-             make case_Image_edit_completed;
-             make case_other;
-           ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "image_edit.partial_image"; "image_edit.completed" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Image_edit_partial_image =
+           Jsont.Object.Case.map (Stdlib.Option.Some "image_edit.partial_image")
+             (object_codec Image_edit_partial_image_event.jsont) ~dec:(fun x ->
+               Image_edit_partial_image x)
+         in
+         let case_Image_edit_completed =
+           Jsont.Object.Case.map (Stdlib.Option.Some "image_edit.completed")
+             (object_codec Image_edit_completed_event.jsont) ~dec:(fun x ->
+               Image_edit_completed x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Image_edit_stream_event"
+           (fun created_at size type_ -> { created_at; size; type_ })
+         |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+              ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+         |> Jsont.Object.mem "size" (Openapi_runtime.lenient "" Jsont.string)
+              ~dec_absent:"" ~enc:(fun (r : t) -> r.size)
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Image_edit_partial_image x ->
+                    Jsont.Object.Case.value case_Image_edit_partial_image x
+                | Image_edit_completed x ->
+                    Jsont.Object.Case.value case_Image_edit_completed x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Image_edit_partial_image;
+                  make case_Image_edit_completed;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~created_at ~size ~type_ () = { created_at; size; type_ }
 end
@@ -952,8 +1035,10 @@ module Image_gen_partial_image_event_quality = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_gen_partial_image_event_quality" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_gen_partial_image_event_quality" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Image_gen_partial_image_event_background = struct
@@ -972,8 +1057,10 @@ module Image_gen_partial_image_event_background = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_gen_partial_image_event_background" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_gen_partial_image_event_background"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Image_gen_partial_image_event_output_format = struct
@@ -992,8 +1079,10 @@ module Image_gen_partial_image_event_output_format = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_gen_partial_image_event_output_format" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_gen_partial_image_event_output_format"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Image_gen_partial_image_event = struct
@@ -1006,23 +1095,32 @@ module Image_gen_partial_image_event = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image_gen_partial_image_event"
-      (fun b64_json quality background output_format partial_image_index ->
-        { b64_json; quality; background; output_format; partial_image_index })
-    |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
-    |> Jsont.Object.mem "quality" Image_gen_partial_image_event_quality.jsont
-         ~enc:(fun (r : t) -> r.quality)
-    |> Jsont.Object.mem "background"
-         Image_gen_partial_image_event_background.jsont ~enc:(fun (r : t) ->
-           r.background)
-    |> Jsont.Object.mem "output_format"
-         Image_gen_partial_image_event_output_format.jsont ~enc:(fun (r : t) ->
-           r.output_format)
-    |> Jsont.Object.mem "partial_image_index"
-         (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-         ~enc:(fun (r : t) -> r.partial_image_index)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image_gen_partial_image_event"
+           (fun b64_json quality background output_format partial_image_index ->
+             {
+               b64_json;
+               quality;
+               background;
+               output_format;
+               partial_image_index;
+             })
+        |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
+        |> Jsont.Object.mem "quality"
+             Image_gen_partial_image_event_quality.jsont ~enc:(fun (r : t) ->
+               r.quality)
+        |> Jsont.Object.mem "background"
+             Image_gen_partial_image_event_background.jsont ~enc:(fun (r : t) ->
+               r.background)
+        |> Jsont.Object.mem "output_format"
+             Image_gen_partial_image_event_output_format.jsont
+             ~enc:(fun (r : t) -> r.output_format)
+        |> Jsont.Object.mem "partial_image_index"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.partial_image_index)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~b64_json ~quality ~background ~output_format ~partial_image_index ()
       =
@@ -1051,8 +1149,10 @@ module Image_gen_completed_event_quality = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_gen_completed_event_quality" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_gen_completed_event_quality" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Image_gen_completed_event_background = struct
@@ -1071,8 +1171,10 @@ module Image_gen_completed_event_background = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_gen_completed_event_background" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_gen_completed_event_background" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Image_gen_completed_event_output_format = struct
@@ -1091,8 +1193,10 @@ module Image_gen_completed_event_output_format = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_gen_completed_event_output_format" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_gen_completed_event_output_format"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Image_gen_completed_event = struct
@@ -1107,42 +1211,46 @@ module Image_gen_completed_event = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image_gen_completed_event"
-      (fun
-        model
-        safety_identifier
-        b64_json
-        quality
-        background
-        output_format
-        usage
-      ->
-        {
-          model;
-          safety_identifier;
-          b64_json;
-          quality;
-          background;
-          output_format;
-          usage;
-        })
-    |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.safety_identifier)
-    |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
-    |> Jsont.Object.mem "quality" Image_gen_completed_event_quality.jsont
-         ~enc:(fun (r : t) -> r.quality)
-    |> Jsont.Object.mem "background" Image_gen_completed_event_background.jsont
-         ~enc:(fun (r : t) -> r.background)
-    |> Jsont.Object.mem "output_format"
-         Image_gen_completed_event_output_format.jsont ~enc:(fun (r : t) ->
-           r.output_format)
-    |> Jsont.Object.mem "usage" Images_usage.jsont ~enc:(fun (r : t) -> r.usage)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image_gen_completed_event"
+           (fun
+             model
+             safety_identifier
+             b64_json
+             quality
+             background
+             output_format
+             usage
+           ->
+             {
+               model;
+               safety_identifier;
+               b64_json;
+               quality;
+               background;
+               output_format;
+               usage;
+             })
+        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.safety_identifier)
+        |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
+        |> Jsont.Object.mem "quality" Image_gen_completed_event_quality.jsont
+             ~enc:(fun (r : t) -> r.quality)
+        |> Jsont.Object.mem "background"
+             Image_gen_completed_event_background.jsont ~enc:(fun (r : t) ->
+               r.background)
+        |> Jsont.Object.mem "output_format"
+             Image_gen_completed_event_output_format.jsont ~enc:(fun (r : t) ->
+               r.output_format)
+        |> Jsont.Object.mem "usage" Images_usage.jsont ~enc:(fun (r : t) ->
+            r.usage)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?model ?safety_identifier ~b64_json ~quality ~background
       ~output_format ~usage () =
@@ -1166,54 +1274,65 @@ module Image_gen_stream_event = struct
   type t = { created_at : int; size : string; type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [ "image_generation.partial_image"; "image_generation.completed" ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Image_generation_partial_image =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "image_generation.partial_image")
-        Image_gen_partial_image_event.jsont ~dec:(fun x ->
-          Image_generation_partial_image x)
-    in
-    let case_Image_generation_completed =
-      Jsont.Object.Case.map (Stdlib.Option.Some "image_generation.completed")
-        Image_gen_completed_event.jsont ~dec:(fun x ->
-          Image_generation_completed x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Image_gen_stream_event"
-      (fun created_at size type_ -> { created_at; size; type_ })
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "size" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.size)
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Image_generation_partial_image x ->
-               Jsont.Object.Case.value case_Image_generation_partial_image x
-           | Image_generation_completed x ->
-               Jsont.Object.Case.value case_Image_generation_completed x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [
-             make case_Image_generation_partial_image;
-             make case_Image_generation_completed;
-             make case_other;
-           ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
+           [ "image_generation.partial_image"; "image_generation.completed" ]
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Image_generation_partial_image =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "image_generation.partial_image")
+             (object_codec Image_gen_partial_image_event.jsont) ~dec:(fun x ->
+               Image_generation_partial_image x)
+         in
+         let case_Image_generation_completed =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "image_generation.completed")
+             (object_codec Image_gen_completed_event.jsont) ~dec:(fun x ->
+               Image_generation_completed x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Image_gen_stream_event"
+           (fun created_at size type_ -> { created_at; size; type_ })
+         |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+              ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+         |> Jsont.Object.mem "size" (Openapi_runtime.lenient "" Jsont.string)
+              ~dec_absent:"" ~enc:(fun (r : t) -> r.size)
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Image_generation_partial_image x ->
+                    Jsont.Object.Case.value case_Image_generation_partial_image
+                      x
+                | Image_generation_completed x ->
+                    Jsont.Object.Case.value case_Image_generation_completed x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Image_generation_partial_image;
+                  make case_Image_generation_completed;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~created_at ~size ~type_ () = { created_at; size; type_ }
 end
@@ -1226,18 +1345,20 @@ module Image = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image" (fun b64_json url revised_prompt ->
-        { b64_json; url; revised_prompt })
-    |> Jsont.Object.mem "b64_json" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.b64_json)
-    |> Jsont.Object.mem "url" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.url)
-    |> Jsont.Object.mem "revised_prompt" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.revised_prompt)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image" (fun b64_json url revised_prompt ->
+             { b64_json; url; revised_prompt })
+        |> Jsont.Object.mem "b64_json" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.b64_json)
+        |> Jsont.Object.mem "url" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.url)
+        |> Jsont.Object.mem "revised_prompt" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.revised_prompt)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?b64_json ?url ?revised_prompt () = { b64_json; url; revised_prompt }
 end
@@ -1256,8 +1377,10 @@ module Images_response_background = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Images_response_background" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Images_response_background" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Images_response_quality = struct
@@ -1280,8 +1403,10 @@ module Images_response_quality = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Images_response_quality" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Images_response_quality" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Image_gen_usage = struct
@@ -1295,35 +1420,39 @@ module Image_gen_usage = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image_gen_usage"
-      (fun
-        input_tokens
-        total_tokens
-        output_tokens
-        output_tokens_details
-        input_tokens_details
-      ->
-        {
-          input_tokens;
-          total_tokens;
-          output_tokens;
-          output_tokens_details;
-          input_tokens_details;
-        })
-    |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
-    |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
-    |> Jsont.Object.mem "output_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.output_tokens)
-    |> Jsont.Object.mem "output_tokens_details"
-         (Jsont.option Schemas_7cf87f94.Image_gen_output_tokens_details.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output_tokens_details)
-    |> Jsont.Object.mem "input_tokens_details"
-         Schemas_7cf87f94.Image_gen_input_usage_details.jsont
-         ~enc:(fun (r : t) -> r.input_tokens_details)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image_gen_usage"
+           (fun
+             input_tokens
+             total_tokens
+             output_tokens
+             output_tokens_details
+             input_tokens_details
+           ->
+             {
+               input_tokens;
+               total_tokens;
+               output_tokens;
+               output_tokens_details;
+               input_tokens_details;
+             })
+        |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
+        |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
+        |> Jsont.Object.mem "output_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.output_tokens)
+        |> Jsont.Object.mem "output_tokens_details"
+             (Jsont.option
+                Schemas_7cf87f94.Image_gen_output_tokens_details.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output_tokens_details)
+        |> Jsont.Object.mem "input_tokens_details"
+             Schemas_7cf87f94.Image_gen_input_usage_details.jsont
+             ~enc:(fun (r : t) -> r.input_tokens_details)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~input_tokens ~total_tokens ~output_tokens ?output_tokens_details
       ~input_tokens_details () =
@@ -1351,65 +1480,68 @@ module Images_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Images_response"
-      (fun
-        model
-        safety_identifier
-        created
-        data
-        background
-        output_format
-        size
-        quality
-        usage
-        svg_usage
-      ->
-        {
-          model;
-          safety_identifier;
-          created;
-          data;
-          background;
-          output_format;
-          size;
-          quality;
-          usage;
-          svg_usage;
-        })
-    |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.safety_identifier)
-    |> Jsont.Object.mem "created" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created)
-    |> Jsont.Object.mem "data"
-         (Jsont.option (Jsont.list Image.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.mem "background"
-         (Jsont.option Images_response_background.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.background)
-    |> Jsont.Object.mem "output_format"
-         (Jsont.option Images_api_output_format.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output_format)
-    |> Jsont.Object.mem "size" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.size)
-    |> Jsont.Object.mem "quality" (Jsont.option Images_response_quality.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.quality)
-    |> Jsont.Object.mem "usage" (Jsont.option Image_gen_usage.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.usage)
-    |> Jsont.Object.mem "svg_usage"
-         (Jsont.option Schemas_f8064b1a.Svg_usage.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.svg_usage)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Images_response"
+           (fun
+             model
+             safety_identifier
+             created
+             data
+             background
+             output_format
+             size
+             quality
+             usage
+             svg_usage
+           ->
+             {
+               model;
+               safety_identifier;
+               created;
+               data;
+               background;
+               output_format;
+               size;
+               quality;
+               usage;
+               svg_usage;
+             })
+        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.safety_identifier)
+        |> Jsont.Object.mem "created" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.mem "data"
+             (Jsont.option (Jsont.list Image.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.mem "background"
+             (Jsont.option Images_response_background.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.background)
+        |> Jsont.Object.mem "output_format"
+             (Jsont.option Images_api_output_format.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output_format)
+        |> Jsont.Object.mem "size" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.size)
+        |> Jsont.Object.mem "quality"
+             (Jsont.option Images_response_quality.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.quality)
+        |> Jsont.Object.mem "usage" (Jsont.option Image_gen_usage.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.usage)
+        |> Jsont.Object.mem "svg_usage"
+             (Jsont.option Schemas_f8064b1a.Svg_usage.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.svg_usage)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?model ?safety_identifier ~created ?data ?background ?output_format
       ?size ?quality ?usage ?svg_usage () =
@@ -1434,6 +1566,8 @@ module Image_moderation = struct
   let to_string = function Auto -> "auto" | Low -> "low" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_moderation" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_moderation" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end

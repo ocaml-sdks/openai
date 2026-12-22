@@ -6,15 +6,17 @@ module User_delete_response = struct
   type t = { object_ : string; id : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"User_delete_response" (fun object_ id deleted ->
-        { object_; id; deleted })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"User_delete_response"
+           (fun object_ id deleted -> { object_; id; deleted })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () =
     { object_ = "organization.user.deleted"; id; deleted }
@@ -29,24 +31,26 @@ module User_role_update_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"User_role_update_request"
-      (fun role role_id technical_level developer_persona ->
-        { role; role_id; technical_level; developer_persona })
-    |> Jsont.Object.mem "role" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.mem "role_id" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_id)
-    |> Jsont.Object.mem "technical_level"
-         (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.technical_level)
-    |> Jsont.Object.mem "developer_persona"
-         (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.developer_persona)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"User_role_update_request"
+           (fun role role_id technical_level developer_persona ->
+             { role; role_id; technical_level; developer_persona })
+        |> Jsont.Object.mem "role" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.mem "role_id" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_id)
+        |> Jsont.Object.mem "technical_level"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.technical_level)
+        |> Jsont.Object.mem "developer_persona"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.developer_persona)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?role ?role_id ?technical_level ?developer_persona () =
     {

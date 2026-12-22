@@ -113,8 +113,10 @@ module List_api_keys_owner_project_access = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_api_keys_owner_project_access" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_api_keys_owner_project_access" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 let list ?limit ?after ?include_archived () =

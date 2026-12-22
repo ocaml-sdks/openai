@@ -6,15 +6,17 @@ module Webhook_event_type_list_resource = struct
   type t = { object_ : string; data : string list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Webhook_event_type_list_resource"
-      (fun object_ data -> { object_; data })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "data"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Webhook_event_type_list_resource"
+           (fun object_ data -> { object_; data })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "data"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~data () = { object_ = "list"; data }
 end

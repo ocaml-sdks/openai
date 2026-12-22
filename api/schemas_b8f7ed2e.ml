@@ -12,54 +12,64 @@ module Text_response_format_configuration = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "text"; "json_schema"; "json_object" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Text =
-      Jsont.Object.Case.map (Stdlib.Option.Some "text")
-        (Jsont.Object.map ~kind:"text" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Text)
-    in
-    let case_Json_schema =
-      Jsont.Object.Case.map (Stdlib.Option.Some "json_schema")
-        Schemas_c650895d.Text_response_format_json_schema.jsont ~dec:(fun x ->
-          Json_schema x)
-    in
-    let case_Json_object =
-      Jsont.Object.Case.map (Stdlib.Option.Some "json_object")
-        (Jsont.Object.map ~kind:"json_object" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Json_object)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Text_response_format_configuration" (fun type_ ->
-        { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Text -> Jsont.Object.Case.value case_Text ()
-           | Json_schema x -> Jsont.Object.Case.value case_Json_schema x
-           | Json_object -> Jsont.Object.Case.value case_Json_object ()
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [
-             make case_Text;
-             make case_Json_schema;
-             make case_Json_object;
-             make case_other;
-           ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "text"; "json_schema"; "json_object" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Text =
+           Jsont.Object.Case.map (Stdlib.Option.Some "text")
+             (Jsont.Object.map ~kind:"text" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Text)
+         in
+         let case_Json_schema =
+           Jsont.Object.Case.map (Stdlib.Option.Some "json_schema")
+             (object_codec
+                Schemas_c650895d.Text_response_format_json_schema.jsont)
+             ~dec:(fun x -> Json_schema x)
+         in
+         let case_Json_object =
+           Jsont.Object.Case.map (Stdlib.Option.Some "json_object")
+             (Jsont.Object.map ~kind:"json_object" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Json_object)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Text_response_format_configuration"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Text -> Jsont.Object.Case.value case_Text ()
+                | Json_schema x -> Jsont.Object.Case.value case_Json_schema x
+                | Json_object -> Jsont.Object.Case.value case_Json_object ()
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Text;
+                  make case_Json_schema;
+                  make case_Json_object;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end

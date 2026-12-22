@@ -34,19 +34,23 @@ module Reasoning_effort_enum = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Reasoning_effort_enum" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Reasoning_effort_enum" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Svg_reasoning_param = struct
   type t = { effort : Reasoning_effort_enum.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Svg_reasoning_param" (fun effort -> { effort })
-    |> Jsont.Object.mem "effort" (Jsont.option Reasoning_effort_enum.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.effort)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Svg_reasoning_param" (fun effort -> { effort })
+        |> Jsont.Object.mem "effort" (Jsont.option Reasoning_effort_enum.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.effort)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?effort () = { effort }
 end
@@ -58,16 +62,18 @@ module Svg_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Svg_param" (fun model reasoning ->
-        { model; reasoning })
-    |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "reasoning"
-         (Openapi_runtime.nullable Svg_reasoning_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.reasoning)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Svg_param" (fun model reasoning ->
+             { model; reasoning })
+        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "reasoning"
+             (Openapi_runtime.nullable Svg_reasoning_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.reasoning)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?model ?reasoning () =
     { model; reasoning = Stdlib.Option.map Stdlib.Option.some reasoning }
@@ -80,5 +86,8 @@ module Input_fidelity = struct
   let to_string = function High -> "high" | Low -> "low" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Input_fidelity" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Input_fidelity" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end

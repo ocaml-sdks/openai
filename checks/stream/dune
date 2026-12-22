@@ -20,4 +20,4 @@
 (executable
  (name check_async)
  (modules check_async)
- (libraries stream_check_common openai_async openapi-runtime.runner async async_unix))
+ (libraries openapi-async-curl stream_check_common openai_async openapi-runtime.runner async async_unix))

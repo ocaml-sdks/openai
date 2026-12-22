@@ -25,21 +25,25 @@ module Organization_data_retention_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Organization_data_retention_type" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Organization_data_retention_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Organization_data_retention = struct
   type t = { object_ : string; type_ : Organization_data_retention_type.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Organization_data_retention" (fun object_ type_ ->
-        { object_; type_ })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "type" Organization_data_retention_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Organization_data_retention"
+           (fun object_ type_ -> { object_; type_ })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "type" Organization_data_retention_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ () = { object_ = "organization.data_retention"; type_ }
 end
@@ -73,21 +77,25 @@ module Project_data_retention_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_data_retention_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_data_retention_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Project_data_retention = struct
   type t = { object_ : string; type_ : Project_data_retention_type.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_data_retention" (fun object_ type_ ->
-        { object_; type_ })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "type" Project_data_retention_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_data_retention" (fun object_ type_ ->
+             { object_; type_ })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "type" Project_data_retention_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ () = { object_ = "project.data_retention"; type_ }
 end
@@ -115,8 +123,11 @@ module Update_organization_data_retention_body_retention_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Update_organization_data_retention_body_retention_type"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map
+           ~kind:"Update_organization_data_retention_body_retention_type"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Update_organization_data_retention_body = struct
@@ -125,12 +136,14 @@ module Update_organization_data_retention_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_organization_data_retention_body"
-      (fun retention_type -> { retention_type })
-    |> Jsont.Object.mem "retention_type"
-         Update_organization_data_retention_body_retention_type.jsont
-         ~enc:(fun (r : t) -> r.retention_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_organization_data_retention_body"
+           (fun retention_type -> { retention_type })
+        |> Jsont.Object.mem "retention_type"
+             Update_organization_data_retention_body_retention_type.jsont
+             ~enc:(fun (r : t) -> r.retention_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~retention_type () = { retention_type }
 end
@@ -164,8 +177,10 @@ module Update_project_data_retention_body_retention_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Update_project_data_retention_body_retention_type"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Update_project_data_retention_body_retention_type"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Update_project_data_retention_body = struct
@@ -174,12 +189,14 @@ module Update_project_data_retention_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_project_data_retention_body"
-      (fun retention_type -> { retention_type })
-    |> Jsont.Object.mem "retention_type"
-         Update_project_data_retention_body_retention_type.jsont
-         ~enc:(fun (r : t) -> r.retention_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_project_data_retention_body"
+           (fun retention_type -> { retention_type })
+        |> Jsont.Object.mem "retention_type"
+             Update_project_data_retention_body_retention_type.jsont
+             ~enc:(fun (r : t) -> r.retention_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~retention_type () = { retention_type }
 end

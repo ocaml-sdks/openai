@@ -11,30 +11,36 @@ module Create_embedding_request_input = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Jsont.string) (fun x -> Array x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Jsont.int) (fun x -> Array_2 x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list (Jsont.list Jsont.int))
-            (fun x -> Array_3 x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | Array x -> Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
-      | Array_2 x -> Openapi_runtime.Untagged.encode (Jsont.list Jsont.int) x
-      | Array_3 x ->
-          Openapi_runtime.Untagged.encode (Jsont.list (Jsont.list Jsont.int)) x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_embedding_request_input" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list Jsont.string) (fun x -> Array x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list Jsont.int) (fun x -> Array_2 x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list (Jsont.list Jsont.int))
+                 (fun x -> Array_3 x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | Array x ->
+               Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
+           | Array_2 x ->
+               Openapi_runtime.Untagged.encode (Jsont.list Jsont.int) x
+           | Array_3 x ->
+               Openapi_runtime.Untagged.encode
+                 (Jsont.list (Jsont.list Jsont.int))
+                 x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Create_embedding_request_input" ~dec ~enc Jsont.json))
 end
 
 module Create_embedding_request_encoding_format = struct
@@ -51,8 +57,10 @@ module Create_embedding_request_encoding_format = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_embedding_request_encoding_format" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_embedding_request_encoding_format"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Create_embedding_request = struct
@@ -65,24 +73,26 @@ module Create_embedding_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_embedding_request"
-      (fun input model encoding_format dimensions user ->
-        { input; model; encoding_format; dimensions; user })
-    |> Jsont.Object.mem "input" Create_embedding_request_input.jsont
-         ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "encoding_format"
-         (Jsont.option Create_embedding_request_encoding_format.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.encoding_format)
-    |> Jsont.Object.mem "dimensions" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.dimensions)
-    |> Jsont.Object.mem "user" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.user)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_embedding_request"
+           (fun input model encoding_format dimensions user ->
+             { input; model; encoding_format; dimensions; user })
+        |> Jsont.Object.mem "input" Create_embedding_request_input.jsont
+             ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "encoding_format"
+             (Jsont.option Create_embedding_request_encoding_format.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.encoding_format)
+        |> Jsont.Object.mem "dimensions" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.dimensions)
+        |> Jsont.Object.mem "user" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.user)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~input ~model ?encoding_format ?dimensions ?user () =
     { input; model; encoding_format; dimensions; user }
@@ -92,37 +102,42 @@ module Embedding_embedding = struct
   type t = List of float list | String of string | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Jsont.number) (fun x -> List x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-        ]
-    in
-    let enc = function
-      | List x -> Openapi_runtime.Untagged.encode (Jsont.list Jsont.number) x
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Embedding_embedding" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list Jsont.number) (fun x -> List x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+             ]
+         in
+         let enc = function
+           | List x ->
+               Openapi_runtime.Untagged.encode (Jsont.list Jsont.number) x
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Embedding_embedding" ~dec ~enc Jsont.json))
 end
 
 module Embedding = struct
   type t = { index : int; embedding : Embedding_embedding.t; object_ : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Embedding" (fun index embedding object_ ->
-        { index; embedding; object_ })
-    |> Jsont.Object.mem "index" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.index)
-    |> Jsont.Object.mem "embedding" Embedding_embedding.jsont
-         ~enc:(fun (r : t) -> r.embedding)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Embedding" (fun index embedding object_ ->
+             { index; embedding; object_ })
+        |> Jsont.Object.mem "index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.index)
+        |> Jsont.Object.mem "embedding" Embedding_embedding.jsont
+             ~enc:(fun (r : t) -> r.embedding)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~index ~embedding () = { index; embedding; object_ = "embedding" }
 end
@@ -131,13 +146,16 @@ module Create_embedding_response_usage = struct
   type t = { prompt_tokens : int; total_tokens : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_embedding_response_usage"
-      (fun prompt_tokens total_tokens -> { prompt_tokens; total_tokens })
-    |> Jsont.Object.mem "prompt_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.prompt_tokens)
-    |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_embedding_response_usage"
+           (fun prompt_tokens total_tokens -> { prompt_tokens; total_tokens })
+        |> Jsont.Object.mem "prompt_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.prompt_tokens)
+        |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~prompt_tokens ~total_tokens () = { prompt_tokens; total_tokens }
 end
@@ -151,19 +169,21 @@ module Create_embedding_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_embedding_response"
-      (fun data model object_ usage -> { data; model; object_; usage })
-    |> Jsont.Object.mem "data"
-         (Openapi_runtime.lenient [] (Jsont.list Embedding.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "usage" Create_embedding_response_usage.jsont
-         ~enc:(fun (r : t) -> r.usage)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_embedding_response"
+           (fun data model object_ usage -> { data; model; object_; usage })
+        |> Jsont.Object.mem "data"
+             (Openapi_runtime.lenient [] (Jsont.list Embedding.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "usage" Create_embedding_response_usage.jsont
+             ~enc:(fun (r : t) -> r.usage)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~data ~model ~usage () = { data; model; object_ = "list"; usage }
 end

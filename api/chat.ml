@@ -325,20 +325,26 @@ module Order = struct
 
   let of_string = function "asc" -> Asc | "desc" -> Desc | s -> Other s
   let to_string = function Asc -> "asc" | Desc -> "desc" | Other s -> s
-  let jsont = Jsont.map ~kind:"Order" ~dec:of_string ~enc:to_string Jsont.string
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Order" ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Update_completion_body = struct
   type t = { metadata : string Openapi_runtime.String_map.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_completion_body" (fun metadata ->
-        { metadata })
-    |> Jsont.Object.mem "metadata"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.metadata)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_completion_body" (fun metadata ->
+             { metadata })
+        |> Jsont.Object.mem "metadata"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.metadata)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?metadata () = { metadata }
 end
@@ -372,8 +378,10 @@ module Get_completion_messages_item_role = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Get_completion_messages_item_role" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Get_completion_messages_item_role" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Get_completion_messages_item_content_parts_item_type = struct
@@ -394,23 +402,27 @@ module Get_completion_messages_item_content_parts_item_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Get_completion_messages_item_content_parts_item_type"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Get_completion_messages_item_content_parts_item_type"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Get_completion_messages_item_content_parts_item_image_url = struct
   type t = { url : string; detail : string option }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Get_completion_messages_item_content_parts_item_image_url"
-      (fun url detail -> { url; detail })
-    |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.url)
-    |> Jsont.Object.mem "detail" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.detail)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Get_completion_messages_item_content_parts_item_image_url"
+           (fun url detail -> { url; detail })
+        |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.url)
+        |> Jsont.Object.mem "detail" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.detail)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~url ?detail () = { url; detail }
 end
@@ -419,14 +431,16 @@ module Get_completion_messages_item_content_parts_item_input_audio = struct
   type t = { data : string; format : string }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Get_completion_messages_item_content_parts_item_input_audio"
-      (fun data format -> { data; format })
-    |> Jsont.Object.mem "data" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.mem "format" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.format)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Get_completion_messages_item_content_parts_item_input_audio"
+           (fun data format -> { data; format })
+        |> Jsont.Object.mem "data" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.mem "format" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.format)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~data ~format () = { data; format }
 end
@@ -439,19 +453,21 @@ module Get_completion_messages_item_content_parts_item_file = struct
   }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Get_completion_messages_item_content_parts_item_file"
-      (fun file_data filename file_id -> { file_data; filename; file_id })
-    |> Jsont.Object.mem "file_data" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_data)
-    |> Jsont.Object.mem "filename" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.filename)
-    |> Jsont.Object.mem "file_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Get_completion_messages_item_content_parts_item_file"
+           (fun file_data filename file_id -> { file_data; filename; file_id })
+        |> Jsont.Object.mem "file_data" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_data)
+        |> Jsont.Object.mem "filename" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.filename)
+        |> Jsont.Object.mem "file_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?file_data ?filename ?file_id () = { file_data; filename; file_id }
 end
@@ -468,31 +484,35 @@ module Get_completion_messages_item_content_parts_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_completion_messages_item_content_parts_item"
-      (fun type_ text image_url input_audio file ->
-        { type_; text; image_url; input_audio; file })
-    |> Jsont.Object.mem "type"
-         Get_completion_messages_item_content_parts_item_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "text" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.text)
-    |> Jsont.Object.mem "image_url"
-         (Jsont.option
-            Get_completion_messages_item_content_parts_item_image_url.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.image_url)
-    |> Jsont.Object.mem "input_audio"
-         (Jsont.option
-            Get_completion_messages_item_content_parts_item_input_audio.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.input_audio)
-    |> Jsont.Object.mem "file"
-         (Jsont.option
-            Get_completion_messages_item_content_parts_item_file.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Get_completion_messages_item_content_parts_item"
+           (fun type_ text image_url input_audio file ->
+             { type_; text; image_url; input_audio; file })
+        |> Jsont.Object.mem "type"
+             Get_completion_messages_item_content_parts_item_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "text" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.text)
+        |> Jsont.Object.mem "image_url"
+             (Jsont.option
+                Get_completion_messages_item_content_parts_item_image_url.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.image_url)
+        |> Jsont.Object.mem "input_audio"
+             (Jsont.option
+                Get_completion_messages_item_content_parts_item_input_audio
+                .jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.input_audio)
+        |> Jsont.Object.mem "file"
+             (Jsont.option
+                Get_completion_messages_item_content_parts_item_file.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ?text ?image_url ?input_audio ?file () =
     { type_; text; image_url; input_audio; file }
@@ -509,24 +529,27 @@ module Get_completion_messages_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_completion_messages_item"
-      (fun id role content content_parts name ->
-        { id; role; content; content_parts; name })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "role" Get_completion_messages_item_role.jsont
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.mem "content" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.content)
-    |> Jsont.Object.mem "content_parts"
-         (Jsont.option
-            (Jsont.list Get_completion_messages_item_content_parts_item.jsont))
-         ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.content_parts)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_completion_messages_item"
+           (fun id role content content_parts name ->
+             { id; role; content; content_parts; name })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "role" Get_completion_messages_item_role.jsont
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.mem "content" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.content)
+        |> Jsont.Object.mem "content_parts"
+             (Jsont.option
+                (Jsont.list
+                   Get_completion_messages_item_content_parts_item.jsont))
+             ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.content_parts)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~role ?content ?content_parts ?name () =
     { id; role; content; content_parts; name }

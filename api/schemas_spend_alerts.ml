@@ -10,19 +10,22 @@ module Spend_alert_notification_channel = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Spend_alert_notification_channel"
-      (fun type_ recipients subject_prefix ->
-        { type_; recipients; subject_prefix })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "recipients"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.recipients)
-    |> Jsont.Object.mem "subject_prefix" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.subject_prefix)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Spend_alert_notification_channel"
+           (fun type_ recipients subject_prefix ->
+             { type_; recipients; subject_prefix })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "recipients"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.recipients)
+        |> Jsont.Object.mem "subject_prefix"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.subject_prefix)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~recipients ?subject_prefix () =
     {
@@ -41,19 +44,22 @@ module Create_spend_alert_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_spend_alert_body"
-      (fun threshold_amount currency interval notification_channel ->
-        { threshold_amount; currency; interval; notification_channel })
-    |> Jsont.Object.mem "threshold_amount" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.threshold_amount)
-    |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
-    |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
-    |> Jsont.Object.mem "notification_channel"
-         Spend_alert_notification_channel.jsont ~enc:(fun (r : t) ->
-           r.notification_channel)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_spend_alert_body"
+           (fun threshold_amount currency interval notification_channel ->
+             { threshold_amount; currency; interval; notification_channel })
+        |> Jsont.Object.mem "threshold_amount"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.threshold_amount)
+        |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
+        |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
+        |> Jsont.Object.mem "notification_channel"
+             Spend_alert_notification_channel.jsont ~enc:(fun (r : t) ->
+               r.notification_channel)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~threshold_amount ~notification_channel () =
     {
@@ -75,30 +81,40 @@ module Organization_spend_alert = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Organization_spend_alert"
-      (fun id object_ threshold_amount currency interval notification_channel ->
-        {
-          id;
-          object_;
-          threshold_amount;
-          currency;
-          interval;
-          notification_channel;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "threshold_amount" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.threshold_amount)
-    |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
-    |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
-    |> Jsont.Object.mem "notification_channel"
-         Spend_alert_notification_channel.jsont ~enc:(fun (r : t) ->
-           r.notification_channel)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Organization_spend_alert"
+           (fun
+             id
+             object_
+             threshold_amount
+             currency
+             interval
+             notification_channel
+           ->
+             {
+               id;
+               object_;
+               threshold_amount;
+               currency;
+               interval;
+               notification_channel;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "threshold_amount"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.threshold_amount)
+        |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
+        |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
+        |> Jsont.Object.mem "notification_channel"
+             Spend_alert_notification_channel.jsont ~enc:(fun (r : t) ->
+               r.notification_channel)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~threshold_amount ~notification_channel () =
     {
@@ -115,15 +131,17 @@ module Organization_spend_alert_deleted_resource = struct
   type t = { id : string; object_ : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Organization_spend_alert_deleted_resource"
-      (fun id object_ deleted -> { id; object_; deleted })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Organization_spend_alert_deleted_resource"
+           (fun id object_ deleted -> { id; object_; deleted })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () =
     { id; object_ = "organization.spend_alert.deleted"; deleted }
@@ -140,30 +158,40 @@ module Project_spend_alert = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_spend_alert"
-      (fun id object_ threshold_amount currency interval notification_channel ->
-        {
-          id;
-          object_;
-          threshold_amount;
-          currency;
-          interval;
-          notification_channel;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "threshold_amount" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.threshold_amount)
-    |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
-    |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
-    |> Jsont.Object.mem "notification_channel"
-         Spend_alert_notification_channel.jsont ~enc:(fun (r : t) ->
-           r.notification_channel)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_spend_alert"
+           (fun
+             id
+             object_
+             threshold_amount
+             currency
+             interval
+             notification_channel
+           ->
+             {
+               id;
+               object_;
+               threshold_amount;
+               currency;
+               interval;
+               notification_channel;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "threshold_amount"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.threshold_amount)
+        |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
+        |> Jsont.Object.mem "interval" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.interval)
+        |> Jsont.Object.mem "notification_channel"
+             Spend_alert_notification_channel.jsont ~enc:(fun (r : t) ->
+               r.notification_channel)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~threshold_amount ~notification_channel () =
     {
@@ -180,15 +208,17 @@ module Project_spend_alert_deleted_resource = struct
   type t = { id : string; object_ : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Project_spend_alert_deleted_resource"
-      (fun id object_ deleted -> { id; object_; deleted })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Project_spend_alert_deleted_resource"
+           (fun id object_ deleted -> { id; object_; deleted })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () =
     { id; object_ = "project.spend_alert.deleted"; deleted }

@@ -9,8 +9,10 @@ module Response_modalities_item = struct
   let to_string = function Text -> "text" | Audio -> "audio" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Response_modalities_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Response_modalities_item" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Voice_ids_or_custom_voice = struct
@@ -22,43 +24,45 @@ module Voice_ids_or_custom_voice = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum
-               [
-                 "alloy";
-                 "ash";
-                 "ballad";
-                 "coral";
-                 "echo";
-                 "sage";
-                 "shimmer";
-                 "verse";
-                 "marin";
-                 "cedar";
-               ])
-            Schemas_9cfb1049.Voice_ids_or_custom_voice_2.jsont
-            (fun x -> Voice_ids_or_custom_voice_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object ([ "id" ], [ "id" ]))
-            Schemas_9cfb1049.Voice_ids_or_custom_voice_with_id.jsont
-            (fun x -> With_id x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | Voice_ids_or_custom_voice_2 x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_9cfb1049.Voice_ids_or_custom_voice_2.jsont x
-      | With_id x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_9cfb1049.Voice_ids_or_custom_voice_with_id.jsont x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Voice_ids_or_custom_voice" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum
+                    [
+                      "alloy";
+                      "ash";
+                      "ballad";
+                      "coral";
+                      "echo";
+                      "sage";
+                      "shimmer";
+                      "verse";
+                      "marin";
+                      "cedar";
+                    ])
+                 Schemas_9cfb1049.Voice_ids_or_custom_voice_2.jsont
+                 (fun x -> Voice_ids_or_custom_voice_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object ([ "id" ], [ "id" ]))
+                 Schemas_9cfb1049.Voice_ids_or_custom_voice_with_id.jsont
+                 (fun x -> With_id x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | Voice_ids_or_custom_voice_2 x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_9cfb1049.Voice_ids_or_custom_voice_2.jsont x
+           | With_id x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_9cfb1049.Voice_ids_or_custom_voice_with_id.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Voice_ids_or_custom_voice" ~dec ~enc Jsont.json))
 end

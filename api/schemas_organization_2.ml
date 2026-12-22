@@ -20,7 +20,10 @@ module Service_tier_2 = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Service_tier_2" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Service_tier_2" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Alert_rule_filters = struct
@@ -32,26 +35,28 @@ module Alert_rule_filters = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Alert_rule_filters"
-      (fun project_ids models service_tiers observability_tags ->
-        { project_ids; models; service_tiers; observability_tags })
-    |> Jsont.Object.mem "project_ids"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.project_ids)
-    |> Jsont.Object.mem "models"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.models)
-    |> Jsont.Object.mem "service_tiers"
-         (Openapi_runtime.lenient [] (Jsont.list Service_tier_2.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.service_tiers)
-    |> Jsont.Object.mem "observability_tags"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.observability_tags)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Alert_rule_filters"
+           (fun project_ids models service_tiers observability_tags ->
+             { project_ids; models; service_tiers; observability_tags })
+        |> Jsont.Object.mem "project_ids"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.project_ids)
+        |> Jsont.Object.mem "models"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.models)
+        |> Jsont.Object.mem "service_tiers"
+             (Openapi_runtime.lenient [] (Jsont.list Service_tier_2.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.service_tiers)
+        |> Jsont.Object.mem "observability_tags"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.observability_tags)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~project_ids ~models ~service_tiers ~observability_tags () =
     { project_ids; models; service_tiers; observability_tags }
@@ -61,10 +66,12 @@ module Webhook = struct
   type t = { enabled : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Webhook" (fun enabled -> { enabled })
-    |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Webhook" (fun enabled -> { enabled })
+        |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~enabled () = { enabled }
 end
@@ -78,21 +85,24 @@ module Email = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Email"
-      (fun enabled org_owners project_owners addresses ->
-        { enabled; org_owners; project_owners; addresses })
-    |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.mem "org_owners" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.org_owners)
-    |> Jsont.Object.mem "project_owners"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.project_owners)
-    |> Jsont.Object.mem "addresses"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.addresses)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Email"
+           (fun enabled org_owners project_owners addresses ->
+             { enabled; org_owners; project_owners; addresses })
+        |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.mem "org_owners"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.org_owners)
+        |> Jsont.Object.mem "project_owners"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.project_owners)
+        |> Jsont.Object.mem "addresses"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.addresses)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~enabled ~org_owners ~project_owners ~addresses () =
     { enabled; org_owners; project_owners; addresses }
@@ -102,11 +112,14 @@ module Alert_rule_notifications = struct
   type t = { webhook : Webhook.t; email : Email.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Alert_rule_notifications" (fun webhook email ->
-        { webhook; email })
-    |> Jsont.Object.mem "webhook" Webhook.jsont ~enc:(fun (r : t) -> r.webhook)
-    |> Jsont.Object.mem "email" Email.jsont ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Alert_rule_notifications" (fun webhook email ->
+             { webhook; email })
+        |> Jsont.Object.mem "webhook" Webhook.jsont ~enc:(fun (r : t) ->
+            r.webhook)
+        |> Jsont.Object.mem "email" Email.jsont ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~webhook ~email () = { webhook; email }
 end
@@ -127,58 +140,60 @@ module Health_alert_rule_resource = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Health_alert_rule_resource"
-      (fun
-        id
-        object_
-        organization_id
-        name
-        enabled
-        condition
-        filters
-        notifications
-        version
-        created_at
-        updated_at
-      ->
-        {
-          id;
-          object_;
-          organization_id;
-          name;
-          enabled;
-          condition;
-          filters;
-          notifications;
-          version;
-          created_at;
-          updated_at;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "organization_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.organization_id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.mem "condition"
-         Schemas_organization.Health_alert_rule_resource_condition.jsont
-         ~enc:(fun (r : t) -> r.condition)
-    |> Jsont.Object.mem "filters" Alert_rule_filters.jsont ~enc:(fun (r : t) ->
-        r.filters)
-    |> Jsont.Object.mem "notifications" Alert_rule_notifications.jsont
-         ~enc:(fun (r : t) -> r.notifications)
-    |> Jsont.Object.mem "version" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.version)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "updated_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.updated_at)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Health_alert_rule_resource"
+           (fun
+             id
+             object_
+             organization_id
+             name
+             enabled
+             condition
+             filters
+             notifications
+             version
+             created_at
+             updated_at
+           ->
+             {
+               id;
+               object_;
+               organization_id;
+               name;
+               enabled;
+               condition;
+               filters;
+               notifications;
+               version;
+               created_at;
+               updated_at;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "organization_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.organization_id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.mem "condition"
+             Schemas_organization.Health_alert_rule_resource_condition.jsont
+             ~enc:(fun (r : t) -> r.condition)
+        |> Jsont.Object.mem "filters" Alert_rule_filters.jsont
+             ~enc:(fun (r : t) -> r.filters)
+        |> Jsont.Object.mem "notifications" Alert_rule_notifications.jsont
+             ~enc:(fun (r : t) -> r.notifications)
+        |> Jsont.Object.mem "version" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.version)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "updated_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.updated_at)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~organization_id ~name ~enabled ~condition ~filters
       ~notifications ~version ~created_at ~updated_at () =
@@ -206,22 +221,26 @@ module Error_rate_condition_params = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Error_rate_condition_params"
-      (fun threshold window_seconds status_class status_codes ->
-        { threshold; window_seconds; status_class; status_codes })
-    |> Jsont.Object.mem "threshold" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.threshold)
-    |> Jsont.Object.mem "window_seconds" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.window_seconds)
-    |> Jsont.Object.mem "status_class"
-         (Jsont.option Schemas_organization.Error_status_class.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status_class)
-    |> Jsont.Object.mem "status_codes"
-         (Openapi_runtime.nullable (Jsont.list Jsont.int))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status_codes)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Error_rate_condition_params"
+           (fun threshold window_seconds status_class status_codes ->
+             { threshold; window_seconds; status_class; status_codes })
+        |> Jsont.Object.mem "threshold"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.threshold)
+        |> Jsont.Object.mem "window_seconds"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.window_seconds)
+        |> Jsont.Object.mem "status_class"
+             (Jsont.option Schemas_organization.Error_status_class.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status_class)
+        |> Jsont.Object.mem "status_codes"
+             (Openapi_runtime.nullable (Jsont.list Jsont.int))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status_codes)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~threshold ~window_seconds ?status_class ?status_codes () =
     {
@@ -236,11 +255,14 @@ module Prompt_cache_hit_rate_condition_params = struct
   type t = { threshold : float }
 
   let jsont =
-    Jsont.Object.map ~kind:"Prompt_cache_hit_rate_condition_params"
-      (fun threshold -> { threshold })
-    |> Jsont.Object.mem "threshold" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.threshold)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Prompt_cache_hit_rate_condition_params"
+           (fun threshold -> { threshold })
+        |> Jsont.Object.mem "threshold"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.threshold)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~threshold () = { threshold }
 end
@@ -253,19 +275,22 @@ module Rate_limit_utilization_condition_params = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Rate_limit_utilization_condition_params"
-      (fun metric threshold consecutive_minutes ->
-        { metric; threshold; consecutive_minutes })
-    |> Jsont.Object.mem "metric" Schemas_organization.Rate_limit_metric1.jsont
-         ~enc:(fun (r : t) -> r.metric)
-    |> Jsont.Object.mem "threshold" (Openapi_runtime.nullable Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.threshold)
-    |> Jsont.Object.mem "consecutive_minutes"
-         (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.consecutive_minutes)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Rate_limit_utilization_condition_params"
+           (fun metric threshold consecutive_minutes ->
+             { metric; threshold; consecutive_minutes })
+        |> Jsont.Object.mem "metric"
+             Schemas_organization.Rate_limit_metric1.jsont ~enc:(fun (r : t) ->
+               r.metric)
+        |> Jsont.Object.mem "threshold" (Openapi_runtime.nullable Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.threshold)
+        |> Jsont.Object.mem "consecutive_minutes"
+             (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.consecutive_minutes)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~metric ?threshold ?consecutive_minutes () =
     {
@@ -280,14 +305,18 @@ module Service_tier_fallback_condition_params = struct
   type t = { threshold : float; source_tier : string option option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Service_tier_fallback_condition_params"
-      (fun threshold source_tier -> { threshold; source_tier })
-    |> Jsont.Object.mem "threshold" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.threshold)
-    |> Jsont.Object.mem "source_tier" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.source_tier)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Service_tier_fallback_condition_params"
+           (fun threshold source_tier -> { threshold; source_tier })
+        |> Jsont.Object.mem "threshold"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.threshold)
+        |> Jsont.Object.mem "source_tier"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.source_tier)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~threshold ?source_tier () =
     {
@@ -307,68 +336,79 @@ module Create_health_alert_rule_body_condition = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "error_rate";
-        "prompt_cache_hit_rate";
-        "rate_limit_utilization";
-        "service_tier_fallback_rate";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Error_rate =
-      Jsont.Object.Case.map (Stdlib.Option.Some "error_rate")
-        Error_rate_condition_params.jsont ~dec:(fun x -> Error_rate x)
-    in
-    let case_Prompt_cache_hit_rate =
-      Jsont.Object.Case.map (Stdlib.Option.Some "prompt_cache_hit_rate")
-        Prompt_cache_hit_rate_condition_params.jsont ~dec:(fun x ->
-          Prompt_cache_hit_rate x)
-    in
-    let case_Rate_limit_utilization =
-      Jsont.Object.Case.map (Stdlib.Option.Some "rate_limit_utilization")
-        Rate_limit_utilization_condition_params.jsont ~dec:(fun x ->
-          Rate_limit_utilization x)
-    in
-    let case_Service_tier_fallback_rate =
-      Jsont.Object.Case.map (Stdlib.Option.Some "service_tier_fallback_rate")
-        Service_tier_fallback_condition_params.jsont ~dec:(fun x ->
-          Service_tier_fallback_rate x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Create_health_alert_rule_body_condition"
-      (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Error_rate x -> Jsont.Object.Case.value case_Error_rate x
-           | Prompt_cache_hit_rate x ->
-               Jsont.Object.Case.value case_Prompt_cache_hit_rate x
-           | Rate_limit_utilization x ->
-               Jsont.Object.Case.value case_Rate_limit_utilization x
-           | Service_tier_fallback_rate x ->
-               Jsont.Object.Case.value case_Service_tier_fallback_rate x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_Error_rate;
-             make case_Prompt_cache_hit_rate;
-             make case_Rate_limit_utilization;
-             make case_Service_tier_fallback_rate;
-             make case_other;
+             "error_rate";
+             "prompt_cache_hit_rate";
+             "rate_limit_utilization";
+             "service_tier_fallback_rate";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Error_rate =
+           Jsont.Object.Case.map (Stdlib.Option.Some "error_rate")
+             (object_codec Error_rate_condition_params.jsont) ~dec:(fun x ->
+               Error_rate x)
+         in
+         let case_Prompt_cache_hit_rate =
+           Jsont.Object.Case.map (Stdlib.Option.Some "prompt_cache_hit_rate")
+             (object_codec Prompt_cache_hit_rate_condition_params.jsont)
+             ~dec:(fun x -> Prompt_cache_hit_rate x)
+         in
+         let case_Rate_limit_utilization =
+           Jsont.Object.Case.map (Stdlib.Option.Some "rate_limit_utilization")
+             (object_codec Rate_limit_utilization_condition_params.jsont)
+             ~dec:(fun x -> Rate_limit_utilization x)
+         in
+         let case_Service_tier_fallback_rate =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "service_tier_fallback_rate")
+             (object_codec Service_tier_fallback_condition_params.jsont)
+             ~dec:(fun x -> Service_tier_fallback_rate x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Create_health_alert_rule_body_condition"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Error_rate x -> Jsont.Object.Case.value case_Error_rate x
+                | Prompt_cache_hit_rate x ->
+                    Jsont.Object.Case.value case_Prompt_cache_hit_rate x
+                | Rate_limit_utilization x ->
+                    Jsont.Object.Case.value case_Rate_limit_utilization x
+                | Service_tier_fallback_rate x ->
+                    Jsont.Object.Case.value case_Service_tier_fallback_rate x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Error_rate;
+                  make case_Prompt_cache_hit_rate;
+                  make case_Rate_limit_utilization;
+                  make case_Service_tier_fallback_rate;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -382,26 +422,28 @@ module Alert_rule_filters_params = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Alert_rule_filters_params"
-      (fun project_ids models service_tiers observability_tags ->
-        { project_ids; models; service_tiers; observability_tags })
-    |> Jsont.Object.mem "project_ids"
-         (Openapi_runtime.nullable (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.project_ids)
-    |> Jsont.Object.mem "models"
-         (Openapi_runtime.nullable (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.models)
-    |> Jsont.Object.mem "service_tiers"
-         (Openapi_runtime.nullable (Jsont.list Service_tier_2.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.service_tiers)
-    |> Jsont.Object.mem "observability_tags"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.observability_tags)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Alert_rule_filters_params"
+           (fun project_ids models service_tiers observability_tags ->
+             { project_ids; models; service_tiers; observability_tags })
+        |> Jsont.Object.mem "project_ids"
+             (Openapi_runtime.nullable (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.project_ids)
+        |> Jsont.Object.mem "models"
+             (Openapi_runtime.nullable (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.models)
+        |> Jsont.Object.mem "service_tiers"
+             (Openapi_runtime.nullable (Jsont.list Service_tier_2.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.service_tiers)
+        |> Jsont.Object.mem "observability_tags"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.observability_tags)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?project_ids ?models ?service_tiers ?observability_tags () =
     {
@@ -416,11 +458,13 @@ module Webhook_params = struct
   type t = { enabled : bool option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Webhook_params" (fun enabled -> { enabled })
-    |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Webhook_params" (fun enabled -> { enabled })
+        |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?enabled () = { enabled }
 end
@@ -434,23 +478,25 @@ module Email_params = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Email_params"
-      (fun enabled org_owners project_owners addresses ->
-        { enabled; org_owners; project_owners; addresses })
-    |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.mem "org_owners" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.org_owners)
-    |> Jsont.Object.mem "project_owners" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.project_owners)
-    |> Jsont.Object.mem "addresses"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.addresses)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Email_params"
+           (fun enabled org_owners project_owners addresses ->
+             { enabled; org_owners; project_owners; addresses })
+        |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.mem "org_owners" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.org_owners)
+        |> Jsont.Object.mem "project_owners" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.project_owners)
+        |> Jsont.Object.mem "addresses"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.addresses)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?enabled ?org_owners ?project_owners ?addresses () =
     { enabled; org_owners; project_owners; addresses }
@@ -460,15 +506,17 @@ module Alert_rule_notifications_params = struct
   type t = { webhook : Webhook_params.t option; email : Email_params.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Alert_rule_notifications_params"
-      (fun webhook email -> { webhook; email })
-    |> Jsont.Object.mem "webhook" (Jsont.option Webhook_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.webhook)
-    |> Jsont.Object.mem "email" (Jsont.option Email_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Alert_rule_notifications_params"
+           (fun webhook email -> { webhook; email })
+        |> Jsont.Object.mem "webhook" (Jsont.option Webhook_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.webhook)
+        |> Jsont.Object.mem "email" (Jsont.option Email_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?webhook ?email () = { webhook; email }
 end
@@ -483,26 +531,28 @@ module Create_health_alert_rule_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_health_alert_rule_body"
-      (fun name condition enabled filters notifications ->
-        { name; condition; enabled; filters; notifications })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "condition"
-         Create_health_alert_rule_body_condition.jsont ~enc:(fun (r : t) ->
-           r.condition)
-    |> Jsont.Object.mem "enabled" (Openapi_runtime.nullable Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.mem "filters"
-         (Openapi_runtime.nullable Alert_rule_filters_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.filters)
-    |> Jsont.Object.mem "notifications"
-         (Openapi_runtime.nullable Alert_rule_notifications_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.notifications)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_health_alert_rule_body"
+           (fun name condition enabled filters notifications ->
+             { name; condition; enabled; filters; notifications })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "condition"
+             Create_health_alert_rule_body_condition.jsont ~enc:(fun (r : t) ->
+               r.condition)
+        |> Jsont.Object.mem "enabled" (Openapi_runtime.nullable Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.mem "filters"
+             (Openapi_runtime.nullable Alert_rule_filters_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.filters)
+        |> Jsont.Object.mem "notifications"
+             (Openapi_runtime.nullable Alert_rule_notifications_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.notifications)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~condition ?enabled ?filters ?notifications () =
     {
@@ -525,68 +575,79 @@ module Update_health_alert_rule_body_condition = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "error_rate";
-        "prompt_cache_hit_rate";
-        "rate_limit_utilization";
-        "service_tier_fallback_rate";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Error_rate =
-      Jsont.Object.Case.map (Stdlib.Option.Some "error_rate")
-        Error_rate_condition_params.jsont ~dec:(fun x -> Error_rate x)
-    in
-    let case_Prompt_cache_hit_rate =
-      Jsont.Object.Case.map (Stdlib.Option.Some "prompt_cache_hit_rate")
-        Prompt_cache_hit_rate_condition_params.jsont ~dec:(fun x ->
-          Prompt_cache_hit_rate x)
-    in
-    let case_Rate_limit_utilization =
-      Jsont.Object.Case.map (Stdlib.Option.Some "rate_limit_utilization")
-        Rate_limit_utilization_condition_params.jsont ~dec:(fun x ->
-          Rate_limit_utilization x)
-    in
-    let case_Service_tier_fallback_rate =
-      Jsont.Object.Case.map (Stdlib.Option.Some "service_tier_fallback_rate")
-        Service_tier_fallback_condition_params.jsont ~dec:(fun x ->
-          Service_tier_fallback_rate x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Update_health_alert_rule_body_condition"
-      (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Error_rate x -> Jsont.Object.Case.value case_Error_rate x
-           | Prompt_cache_hit_rate x ->
-               Jsont.Object.Case.value case_Prompt_cache_hit_rate x
-           | Rate_limit_utilization x ->
-               Jsont.Object.Case.value case_Rate_limit_utilization x
-           | Service_tier_fallback_rate x ->
-               Jsont.Object.Case.value case_Service_tier_fallback_rate x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_Error_rate;
-             make case_Prompt_cache_hit_rate;
-             make case_Rate_limit_utilization;
-             make case_Service_tier_fallback_rate;
-             make case_other;
+             "error_rate";
+             "prompt_cache_hit_rate";
+             "rate_limit_utilization";
+             "service_tier_fallback_rate";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Error_rate =
+           Jsont.Object.Case.map (Stdlib.Option.Some "error_rate")
+             (object_codec Error_rate_condition_params.jsont) ~dec:(fun x ->
+               Error_rate x)
+         in
+         let case_Prompt_cache_hit_rate =
+           Jsont.Object.Case.map (Stdlib.Option.Some "prompt_cache_hit_rate")
+             (object_codec Prompt_cache_hit_rate_condition_params.jsont)
+             ~dec:(fun x -> Prompt_cache_hit_rate x)
+         in
+         let case_Rate_limit_utilization =
+           Jsont.Object.Case.map (Stdlib.Option.Some "rate_limit_utilization")
+             (object_codec Rate_limit_utilization_condition_params.jsont)
+             ~dec:(fun x -> Rate_limit_utilization x)
+         in
+         let case_Service_tier_fallback_rate =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "service_tier_fallback_rate")
+             (object_codec Service_tier_fallback_condition_params.jsont)
+             ~dec:(fun x -> Service_tier_fallback_rate x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Update_health_alert_rule_body_condition"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Error_rate x -> Jsont.Object.Case.value case_Error_rate x
+                | Prompt_cache_hit_rate x ->
+                    Jsont.Object.Case.value case_Prompt_cache_hit_rate x
+                | Rate_limit_utilization x ->
+                    Jsont.Object.Case.value case_Rate_limit_utilization x
+                | Service_tier_fallback_rate x ->
+                    Jsont.Object.Case.value case_Service_tier_fallback_rate x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Error_rate;
+                  make case_Prompt_cache_hit_rate;
+                  make case_Rate_limit_utilization;
+                  make case_Service_tier_fallback_rate;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -595,11 +656,14 @@ module Update_webhook_params = struct
   type t = { enabled : bool option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_webhook_params" (fun enabled -> { enabled })
-    |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_webhook_params" (fun enabled ->
+             { enabled })
+        |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?enabled () = { enabled }
 end
@@ -613,23 +677,25 @@ module Update_email_params = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_email_params"
-      (fun enabled org_owners project_owners addresses ->
-        { enabled; org_owners; project_owners; addresses })
-    |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.mem "org_owners" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.org_owners)
-    |> Jsont.Object.mem "project_owners" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.project_owners)
-    |> Jsont.Object.mem "addresses"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.addresses)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_email_params"
+           (fun enabled org_owners project_owners addresses ->
+             { enabled; org_owners; project_owners; addresses })
+        |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.mem "org_owners" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.org_owners)
+        |> Jsont.Object.mem "project_owners" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.project_owners)
+        |> Jsont.Object.mem "addresses"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.addresses)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?enabled ?org_owners ?project_owners ?addresses () =
     { enabled; org_owners; project_owners; addresses }
@@ -642,15 +708,17 @@ module Update_alert_rule_notifications_params = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_alert_rule_notifications_params"
-      (fun webhook email -> { webhook; email })
-    |> Jsont.Object.mem "webhook" (Jsont.option Update_webhook_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.webhook)
-    |> Jsont.Object.mem "email" (Jsont.option Update_email_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_alert_rule_notifications_params"
+           (fun webhook email -> { webhook; email })
+        |> Jsont.Object.mem "webhook" (Jsont.option Update_webhook_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.webhook)
+        |> Jsont.Object.mem "email" (Jsont.option Update_email_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?webhook ?email () = { webhook; email }
 end
@@ -666,29 +734,40 @@ module Update_health_alert_rule_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_health_alert_rule_body"
-      (fun expected_version name enabled condition filters notifications ->
-        { expected_version; name; enabled; condition; filters; notifications })
-    |> Jsont.Object.mem "expected_version" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.expected_version)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.mem "condition"
-         (Jsont.option Update_health_alert_rule_body_condition.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.condition)
-    |> Jsont.Object.mem "filters" (Jsont.option Alert_rule_filters_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.filters)
-    |> Jsont.Object.mem "notifications"
-         (Jsont.option Update_alert_rule_notifications_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.notifications)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_health_alert_rule_body"
+           (fun expected_version name enabled condition filters notifications ->
+             {
+               expected_version;
+               name;
+               enabled;
+               condition;
+               filters;
+               notifications;
+             })
+        |> Jsont.Object.mem "expected_version"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.expected_version)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.mem "condition"
+             (Jsont.option Update_health_alert_rule_body_condition.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.condition)
+        |> Jsont.Object.mem "filters"
+             (Jsont.option Alert_rule_filters_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.filters)
+        |> Jsont.Object.mem "notifications"
+             (Jsont.option Update_alert_rule_notifications_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.notifications)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~expected_version ?name ?enabled ?condition ?filters ?notifications
       () =
@@ -699,15 +778,17 @@ module Deleted_health_alert_rule_resource = struct
   type t = { id : string; object_ : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Deleted_health_alert_rule_resource"
-      (fun id object_ deleted -> { id; object_; deleted })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Deleted_health_alert_rule_resource"
+           (fun id object_ deleted -> { id; object_; deleted })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () =
     { id; object_ = "health.alert_rule.deleted"; deleted }

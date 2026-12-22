@@ -15,48 +15,50 @@ module Webhook_endpoint_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Webhook_endpoint_body"
-      (fun
-        id
-        object_
-        created_at
-        updated_at
-        name
-        url
-        event_types
-        signing_secret_hint
-      ->
-        {
-          id;
-          object_;
-          created_at;
-          updated_at;
-          name;
-          url;
-          event_types;
-          signing_secret_hint;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "updated_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.updated_at)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.url)
-    |> Jsont.Object.mem "event_types"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.event_types)
-    |> Jsont.Object.mem "signing_secret_hint" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-           r.signing_secret_hint)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Webhook_endpoint_body"
+           (fun
+             id
+             object_
+             created_at
+             updated_at
+             name
+             url
+             event_types
+             signing_secret_hint
+           ->
+             {
+               id;
+               object_;
+               created_at;
+               updated_at;
+               name;
+               url;
+               event_types;
+               signing_secret_hint;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "updated_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.updated_at)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.url)
+        |> Jsont.Object.mem "event_types"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.event_types)
+        |> Jsont.Object.mem "signing_secret_hint" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.signing_secret_hint)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ?updated_at ~name ~url ~event_types
       ?signing_secret_hint () =
@@ -170,8 +172,10 @@ module Project_event_type_enum = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_event_type_enum" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_event_type_enum" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Public_create_endpoint_body = struct
@@ -182,17 +186,20 @@ module Public_create_endpoint_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Public_create_endpoint_body"
-      (fun name url event_types -> { name; url; event_types })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.url)
-    |> Jsont.Object.mem "event_types"
-         (Openapi_runtime.lenient [] (Jsont.list Project_event_type_enum.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.event_types)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Public_create_endpoint_body"
+           (fun name url event_types -> { name; url; event_types })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.url)
+        |> Jsont.Object.mem "event_types"
+             (Openapi_runtime.lenient []
+                (Jsont.list Project_event_type_enum.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.event_types)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~url ~event_types () = { name; url; event_types }
 end
@@ -211,53 +218,55 @@ module Webhook_endpoint_with_secret_resource = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Webhook_endpoint_with_secret_resource"
-      (fun
-        id
-        object_
-        created_at
-        updated_at
-        name
-        url
-        event_types
-        signing_secret_hint
-        signing_secret
-      ->
-        {
-          id;
-          object_;
-          created_at;
-          updated_at;
-          name;
-          url;
-          event_types;
-          signing_secret_hint;
-          signing_secret;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "updated_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.updated_at)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.url)
-    |> Jsont.Object.mem "event_types"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.event_types)
-    |> Jsont.Object.mem "signing_secret_hint" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-           r.signing_secret_hint)
-    |> Jsont.Object.mem "signing_secret"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.signing_secret)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Webhook_endpoint_with_secret_resource"
+           (fun
+             id
+             object_
+             created_at
+             updated_at
+             name
+             url
+             event_types
+             signing_secret_hint
+             signing_secret
+           ->
+             {
+               id;
+               object_;
+               created_at;
+               updated_at;
+               name;
+               url;
+               event_types;
+               signing_secret_hint;
+               signing_secret;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "updated_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.updated_at)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.url)
+        |> Jsont.Object.mem "event_types"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.event_types)
+        |> Jsont.Object.mem "signing_secret_hint" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.signing_secret_hint)
+        |> Jsont.Object.mem "signing_secret"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.signing_secret)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ?updated_at ~name ~url ~event_types
       ?signing_secret_hint ~signing_secret () =
@@ -282,19 +291,21 @@ module Public_update_endpoint_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Public_update_endpoint_body"
-      (fun name url event_types -> { name; url; event_types })
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "url" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.url)
-    |> Jsont.Object.mem "event_types"
-         (Jsont.option (Jsont.list Project_event_type_enum.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_types)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Public_update_endpoint_body"
+           (fun name url event_types -> { name; url; event_types })
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "url" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.url)
+        |> Jsont.Object.mem "event_types"
+             (Jsont.option (Jsont.list Project_event_type_enum.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_types)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name ?url ?event_types () = { name; url; event_types }
 end
@@ -303,15 +314,17 @@ module Deleted_webhook_endpoint_resource = struct
   type t = { id : string; object_ : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Deleted_webhook_endpoint_resource"
-      (fun id object_ deleted -> { id; object_; deleted })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Deleted_webhook_endpoint_resource"
+           (fun id object_ deleted -> { id; object_; deleted })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () =
     { id; object_ = "webhook_endpoint.deleted"; deleted }
@@ -321,14 +334,16 @@ module Public_rotate_secret_body = struct
   type t = { keep_old_secret_active_for_24_hours : bool option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Public_rotate_secret_body"
-      (fun keep_old_secret_active_for_24_hours ->
-        { keep_old_secret_active_for_24_hours })
-    |> Jsont.Object.mem "keep_old_secret_active_for_24_hours"
-         (Jsont.option Jsont.bool) ~dec_absent:Stdlib.Option.None
-         ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
-           r.keep_old_secret_active_for_24_hours)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Public_rotate_secret_body"
+           (fun keep_old_secret_active_for_24_hours ->
+             { keep_old_secret_active_for_24_hours })
+        |> Jsont.Object.mem "keep_old_secret_active_for_24_hours"
+             (Jsont.option Jsont.bool) ~dec_absent:Stdlib.Option.None
+             ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
+               r.keep_old_secret_active_for_24_hours)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?keep_old_secret_active_for_24_hours () =
     { keep_old_secret_active_for_24_hours }
@@ -338,11 +353,13 @@ module Public_test_endpoint_body = struct
   type t = { event_type : Project_event_type_enum.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Public_test_endpoint_body" (fun event_type ->
-        { event_type })
-    |> Jsont.Object.mem "event_type" Project_event_type_enum.jsont
-         ~enc:(fun (r : t) -> r.event_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Public_test_endpoint_body" (fun event_type ->
+             { event_type })
+        |> Jsont.Object.mem "event_type" Project_event_type_enum.jsont
+             ~enc:(fun (r : t) -> r.event_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_type () = { event_type }
 end
@@ -357,21 +374,24 @@ module Webhook_endpoint_test_result_resource = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Webhook_endpoint_test_result_resource"
-      (fun object_ webhook_endpoint_id event_type status_code success ->
-        { object_; webhook_endpoint_id; event_type; status_code; success })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "webhook_endpoint_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.webhook_endpoint_id)
-    |> Jsont.Object.mem "event_type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_type)
-    |> Jsont.Object.mem "status_code" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.status_code)
-    |> Jsont.Object.mem "success" (Openapi_runtime.lenient true Jsont.bool)
-         ~dec_absent:true ~enc:(fun (r : t) -> r.success)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Webhook_endpoint_test_result_resource"
+           (fun object_ webhook_endpoint_id event_type status_code success ->
+             { object_; webhook_endpoint_id; event_type; status_code; success })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "webhook_endpoint_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.webhook_endpoint_id)
+        |> Jsont.Object.mem "event_type"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.event_type)
+        |> Jsont.Object.mem "status_code" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.status_code)
+        |> Jsont.Object.mem "success" (Openapi_runtime.lenient true Jsont.bool)
+             ~dec_absent:true ~enc:(fun (r : t) -> r.success)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~webhook_endpoint_id ~event_type ~status_code ?(success = true) () =
     {

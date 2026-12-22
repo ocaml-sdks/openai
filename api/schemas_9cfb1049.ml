@@ -43,19 +43,23 @@ module Voice_ids_or_custom_voice_2 = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Voice_ids_or_custom_voice_2" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Voice_ids_or_custom_voice_2" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Voice_ids_or_custom_voice_with_id = struct
   type t = { id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Voice_ids_or_custom_voice_with_id" (fun id ->
-        { id })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Voice_ids_or_custom_voice_with_id" (fun id ->
+             { id })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id () = { id }
 end

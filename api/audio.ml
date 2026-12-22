@@ -111,42 +111,51 @@ module Create_transcription_response = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "text"; "languages"; "logprobs"; "usage" ], [ "text" ]))
-            Create_transcription_response_json.jsont
-            (fun x -> Create_transcription_response_json x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "task"; "duration"; "text"; "segments"; "usage" ],
-                 [ "task"; "duration"; "text"; "segments" ] ))
-            Create_transcription_response_diarized_json.jsont
-            (fun x -> Create_transcription_response_diarized_json x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "language"; "duration"; "text"; "words"; "segments"; "usage" ],
-                 [ "language"; "duration"; "text" ] ))
-            Create_transcription_response_verbose_json.jsont
-            (fun x -> Create_transcription_response_verbose_json x);
-        ]
-    in
-    let enc = function
-      | Create_transcription_response_json x ->
-          Openapi_runtime.Untagged.encode
-            Create_transcription_response_json.jsont x
-      | Create_transcription_response_diarized_json x ->
-          Openapi_runtime.Untagged.encode
-            Create_transcription_response_diarized_json.jsont x
-      | Create_transcription_response_verbose_json x ->
-          Openapi_runtime.Untagged.encode
-            Create_transcription_response_verbose_json.jsont x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_transcription_response" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ([ "text"; "languages"; "logprobs"; "usage" ], [ "text" ]))
+                 Create_transcription_response_json.jsont
+                 (fun x -> Create_transcription_response_json x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "task"; "duration"; "text"; "segments"; "usage" ],
+                      [ "task"; "duration"; "text"; "segments" ] ))
+                 Create_transcription_response_diarized_json.jsont
+                 (fun x -> Create_transcription_response_diarized_json x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "language";
+                        "duration";
+                        "text";
+                        "words";
+                        "segments";
+                        "usage";
+                      ],
+                      [ "language"; "duration"; "text" ] ))
+                 Create_transcription_response_verbose_json.jsont
+                 (fun x -> Create_transcription_response_verbose_json x);
+             ]
+         in
+         let enc = function
+           | Create_transcription_response_json x ->
+               Openapi_runtime.Untagged.encode
+                 Create_transcription_response_json.jsont x
+           | Create_transcription_response_diarized_json x ->
+               Openapi_runtime.Untagged.encode
+                 Create_transcription_response_diarized_json.jsont x
+           | Create_transcription_response_verbose_json x ->
+               Openapi_runtime.Untagged.encode
+                 Create_transcription_response_verbose_json.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Create_transcription_response" ~dec ~enc Jsont.json))
 end
 
 module Create_translation_response = struct
@@ -157,32 +166,34 @@ module Create_translation_response = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object ([ "text" ], [ "text" ]))
-            Create_translation_response_json.jsont
-            (fun x -> Create_translation_response_json x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "language"; "duration"; "text"; "segments" ],
-                 [ "language"; "duration"; "text" ] ))
-            Create_translation_response_verbose_json.jsont
-            (fun x -> Create_translation_response_verbose_json x);
-        ]
-    in
-    let enc = function
-      | Create_translation_response_json x ->
-          Openapi_runtime.Untagged.encode Create_translation_response_json.jsont
-            x
-      | Create_translation_response_verbose_json x ->
-          Openapi_runtime.Untagged.encode
-            Create_translation_response_verbose_json.jsont x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_translation_response" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object ([ "text" ], [ "text" ]))
+                 Create_translation_response_json.jsont
+                 (fun x -> Create_translation_response_json x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "language"; "duration"; "text"; "segments" ],
+                      [ "language"; "duration"; "text" ] ))
+                 Create_translation_response_verbose_json.jsont
+                 (fun x -> Create_translation_response_verbose_json x);
+             ]
+         in
+         let enc = function
+           | Create_translation_response_json x ->
+               Openapi_runtime.Untagged.encode
+                 Create_translation_response_json.jsont x
+           | Create_translation_response_verbose_json x ->
+               Openapi_runtime.Untagged.encode
+                 Create_translation_response_verbose_json.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Create_translation_response" ~dec ~enc Jsont.json))
 end
 
 module Create_transcription_body_timestamp_granularities_item = struct
@@ -199,41 +210,46 @@ module Create_transcription_body_timestamp_granularities_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_transcription_body_timestamp_granularities_item"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map
+           ~kind:"Create_transcription_body_timestamp_granularities_item"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Create_transcription_body_chunking_strategy = struct
   type t = Auto | Vad_config of Vad_config.t | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "type";
-                   "prefix_padding_ms";
-                   "silence_duration_ms";
-                   "threshold";
-                 ],
-                 [ "type" ] ))
-            Vad_config.jsont
-            (fun x -> Vad_config x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Vad_config x -> Openapi_runtime.Untagged.encode Vad_config.jsont x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_transcription_body_chunking_strategy" ~dec ~enc
-      Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type";
+                        "prefix_padding_ms";
+                        "silence_duration_ms";
+                        "threshold";
+                      ],
+                      [ "type" ] ))
+                 Vad_config.jsont
+                 (fun x -> Vad_config x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Vad_config x -> Openapi_runtime.Untagged.encode Vad_config.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Create_transcription_body_chunking_strategy" ~dec ~enc
+           Jsont.json))
 end
 
 module Create_transcription_body = struct
@@ -380,8 +396,10 @@ module Create_translation_body_response_format = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_translation_body_response_format" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_translation_body_response_format"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Create_translation_body = struct

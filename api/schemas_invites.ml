@@ -16,7 +16,10 @@ module Invite_role = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Invite_role" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Invite_role" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Invite_status = struct
@@ -35,7 +38,10 @@ module Invite_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Invite_status" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Invite_status" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Invite_projects_item_role = struct
@@ -52,20 +58,25 @@ module Invite_projects_item_role = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Invite_projects_item_role" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Invite_projects_item_role" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Invite_projects_item = struct
   type t = { id : string; role : Invite_projects_item_role.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Invite_projects_item" (fun id role -> { id; role })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "role" Invite_projects_item_role.jsont
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Invite_projects_item" (fun id role ->
+             { id; role })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "role" Invite_projects_item_role.jsont
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~role () = { id; role }
 end
@@ -84,51 +95,55 @@ module Invite = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Invite"
-      (fun
-        object_
-        id
-        email
-        role
-        status
-        created_at
-        expires_at
-        accepted_at
-        projects
-      ->
-        {
-          object_;
-          id;
-          email;
-          role;
-          status;
-          created_at;
-          expires_at;
-          accepted_at;
-          projects;
-        })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "email" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.mem "role" Invite_role.jsont ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.mem "status" Invite_status.jsont ~enc:(fun (r : t) ->
-        r.status)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.mem "accepted_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.accepted_at)
-    |> Jsont.Object.mem "projects"
-         (Openapi_runtime.lenient [] (Jsont.list Invite_projects_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.projects)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Invite"
+           (fun
+             object_
+             id
+             email
+             role
+             status
+             created_at
+             expires_at
+             accepted_at
+             projects
+           ->
+             {
+               object_;
+               id;
+               email;
+               role;
+               status;
+               created_at;
+               expires_at;
+               accepted_at;
+               projects;
+             })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "email" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.mem "role" Invite_role.jsont ~enc:(fun (r : t) ->
+            r.role)
+        |> Jsont.Object.mem "status" Invite_status.jsont ~enc:(fun (r : t) ->
+            r.status)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.mem "accepted_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.accepted_at)
+        |> Jsont.Object.mem "projects"
+             (Openapi_runtime.lenient []
+                (Jsont.list Invite_projects_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.projects)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~email ~role ~status ~created_at ?expires_at ?accepted_at
       ~projects () =
@@ -149,15 +164,17 @@ module Invite_delete_response = struct
   type t = { object_ : string; id : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Invite_delete_response" (fun object_ id deleted ->
-        { object_; id; deleted })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Invite_delete_response"
+           (fun object_ id deleted -> { object_; id; deleted })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () =
     { object_ = "organization.invite.deleted"; id; deleted }
@@ -177,8 +194,10 @@ module Invite_request_role = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Invite_request_role" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Invite_request_role" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Invite_request = struct
@@ -189,17 +208,19 @@ module Invite_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Invite_request" (fun email role projects ->
-        { email; role; projects })
-    |> Jsont.Object.mem "email" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.mem "role" Invite_request_role.jsont ~enc:(fun (r : t) ->
-        r.role)
-    |> Jsont.Object.mem "projects"
-         (Jsont.option (Jsont.list Invite_projects_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.projects)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Invite_request" (fun email role projects ->
+             { email; role; projects })
+        |> Jsont.Object.mem "email" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.mem "role" Invite_request_role.jsont
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.mem "projects"
+             (Jsont.option (Jsont.list Invite_projects_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.projects)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~email ~role ?projects () = { email; role; projects }
 end

@@ -22,8 +22,10 @@ module Certificate_object = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Certificate_object" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Certificate_object" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Certificate_certificate_details = struct
@@ -34,18 +36,21 @@ module Certificate_certificate_details = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Certificate_certificate_details"
-      (fun valid_at expires_at content -> { valid_at; expires_at; content })
-    |> Jsont.Object.mem "valid_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.valid_at)
-    |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.mem "content" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.content)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Certificate_certificate_details"
+           (fun valid_at expires_at content ->
+             { valid_at; expires_at; content })
+        |> Jsont.Object.mem "valid_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.valid_at)
+        |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.mem "content" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.content)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?valid_at ?expires_at ?content () = { valid_at; expires_at; content }
 end
@@ -61,24 +66,26 @@ module Certificate = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Certificate"
-      (fun object_ id name created_at certificate_details active ->
-        { object_; id; name; created_at; certificate_details; active })
-    |> Jsont.Object.mem "object" Certificate_object.jsont ~enc:(fun (r : t) ->
-        r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "certificate_details"
-         Certificate_certificate_details.jsont ~enc:(fun (r : t) ->
-           r.certificate_details)
-    |> Jsont.Object.mem "active" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.active)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Certificate"
+           (fun object_ id name created_at certificate_details active ->
+             { object_; id; name; created_at; certificate_details; active })
+        |> Jsont.Object.mem "object" Certificate_object.jsont
+             ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "certificate_details"
+             Certificate_certificate_details.jsont ~enc:(fun (r : t) ->
+               r.certificate_details)
+        |> Jsont.Object.mem "active" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.active)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~object_ ~id ?name ~created_at ~certificate_details ?active () =
     { object_; id; name; created_at; certificate_details; active }
@@ -88,13 +95,15 @@ module Delete_certificate_response = struct
   type t = { object_ : string; id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Delete_certificate_response" (fun object_ id ->
-        { object_; id })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Delete_certificate_response" (fun object_ id ->
+             { object_; id })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id () = { object_ = "certificate.deleted"; id }
 end
@@ -103,11 +112,14 @@ module Modify_certificate_request = struct
   type t = { name : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Modify_certificate_request" (fun name -> { name })
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Modify_certificate_request" (fun name ->
+             { name })
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name () = { name }
 end
@@ -116,15 +128,17 @@ module Organization_certificate_certificate_details = struct
   type t = { valid_at : int option; expires_at : int option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Organization_certificate_certificate_details"
-      (fun valid_at expires_at -> { valid_at; expires_at })
-    |> Jsont.Object.mem "valid_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.valid_at)
-    |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Organization_certificate_certificate_details"
+           (fun valid_at expires_at -> { valid_at; expires_at })
+        |> Jsont.Object.mem "valid_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.valid_at)
+        |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?valid_at ?expires_at () = { valid_at; expires_at }
 end
@@ -140,23 +154,25 @@ module Organization_certificate = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Organization_certificate"
-      (fun object_ id name created_at certificate_details active ->
-        { object_; id; name; created_at; certificate_details; active })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "certificate_details"
-         Organization_certificate_certificate_details.jsont ~enc:(fun (r : t) ->
-           r.certificate_details)
-    |> Jsont.Object.mem "active" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.active)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Organization_certificate"
+           (fun object_ id name created_at certificate_details active ->
+             { object_; id; name; created_at; certificate_details; active })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "certificate_details"
+             Organization_certificate_certificate_details.jsont
+             ~enc:(fun (r : t) -> r.certificate_details)
+        |> Jsont.Object.mem "active" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.active)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?name ~created_at ~certificate_details ~active () =
     {
@@ -173,16 +189,18 @@ module Organization_certificate_activation_response = struct
   type t = { object_ : string; data : Organization_certificate.t list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Organization_certificate_activation_response"
-      (fun object_ data -> { object_; data })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "data"
-         (Openapi_runtime.lenient []
-            (Jsont.list Organization_certificate.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Organization_certificate_activation_response"
+           (fun object_ data -> { object_; data })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "data"
+             (Openapi_runtime.lenient []
+                (Jsont.list Organization_certificate.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~data () = { object_ = "organization.certificate.activation"; data }
 end
@@ -191,16 +209,18 @@ module Organization_certificate_deactivation_response = struct
   type t = { object_ : string; data : Organization_certificate.t list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Organization_certificate_deactivation_response"
-      (fun object_ data -> { object_; data })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "data"
-         (Openapi_runtime.lenient []
-            (Jsont.list Organization_certificate.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Organization_certificate_deactivation_response"
+           (fun object_ data -> { object_; data })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "data"
+             (Openapi_runtime.lenient []
+                (Jsont.list Organization_certificate.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~data () =
     { object_ = "organization.certificate.deactivation"; data }
@@ -217,23 +237,25 @@ module Organization_project_certificate = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Organization_project_certificate"
-      (fun object_ id name created_at certificate_details active ->
-        { object_; id; name; created_at; certificate_details; active })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "certificate_details"
-         Organization_certificate_certificate_details.jsont ~enc:(fun (r : t) ->
-           r.certificate_details)
-    |> Jsont.Object.mem "active" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.active)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Organization_project_certificate"
+           (fun object_ id name created_at certificate_details active ->
+             { object_; id; name; created_at; certificate_details; active })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "certificate_details"
+             Organization_certificate_certificate_details.jsont
+             ~enc:(fun (r : t) -> r.certificate_details)
+        |> Jsont.Object.mem "active" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.active)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?name ~created_at ~certificate_details ~active () =
     {
@@ -250,17 +272,19 @@ module Organization_project_certificate_activation_response = struct
   type t = { object_ : string; data : Organization_project_certificate.t list }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Organization_project_certificate_activation_response"
-      (fun object_ data -> { object_; data })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "data"
-         (Openapi_runtime.lenient []
-            (Jsont.list Organization_project_certificate.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Organization_project_certificate_activation_response"
+           (fun object_ data -> { object_; data })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "data"
+             (Openapi_runtime.lenient []
+                (Jsont.list Organization_project_certificate.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~data () =
     { object_ = "organization.project.certificate.activation"; data }
@@ -270,17 +294,19 @@ module Organization_project_certificate_deactivation_response = struct
   type t = { object_ : string; data : Organization_project_certificate.t list }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Organization_project_certificate_deactivation_response"
-      (fun object_ data -> { object_; data })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "data"
-         (Openapi_runtime.lenient []
-            (Jsont.list Organization_project_certificate.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Organization_project_certificate_deactivation_response"
+           (fun object_ data -> { object_; data })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "data"
+             (Openapi_runtime.lenient []
+                (Jsont.list Organization_project_certificate.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~data () =
     { object_ = "organization.project.certificate.deactivation"; data }
@@ -290,13 +316,15 @@ module Toggle_certificates_request = struct
   type t = { certificate_ids : string list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Toggle_certificates_request" (fun certificate_ids ->
-        { certificate_ids })
-    |> Jsont.Object.mem "certificate_ids"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.certificate_ids)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Toggle_certificates_request"
+           (fun certificate_ids -> { certificate_ids })
+        |> Jsont.Object.mem "certificate_ids"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.certificate_ids)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~certificate_ids () = { certificate_ids }
 end
@@ -305,14 +333,17 @@ module Upload_certificate_request = struct
   type t = { name : string option; certificate : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Upload_certificate_request" (fun name certificate ->
-        { name; certificate })
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "certificate" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.certificate)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Upload_certificate_request"
+           (fun name certificate -> { name; certificate })
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "certificate"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.certificate)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name ~certificate () = { name; certificate }
 end

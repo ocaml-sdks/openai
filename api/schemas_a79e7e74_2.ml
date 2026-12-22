@@ -6,13 +6,15 @@ module Apply_patch_update_file_operation_param = struct
   type t = { path : string; diff : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Apply_patch_update_file_operation_param"
-      (fun path diff -> { path; diff })
-    |> Jsont.Object.mem "path" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.path)
-    |> Jsont.Object.mem "diff" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.diff)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Apply_patch_update_file_operation_param"
+           (fun path diff -> { path; diff })
+        |> Jsont.Object.mem "path" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.path)
+        |> Jsont.Object.mem "diff" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.diff)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~path ~diff () = { path; diff }
 end
@@ -27,52 +29,63 @@ module Apply_patch_operation_param = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "create_file"; "delete_file"; "update_file" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Create_file =
-      Jsont.Object.Case.map (Stdlib.Option.Some "create_file")
-        Schemas_a79e7e74.Apply_patch_create_file_operation_param.jsont
-        ~dec:(fun x -> Create_file x)
-    in
-    let case_Delete_file =
-      Jsont.Object.Case.map (Stdlib.Option.Some "delete_file")
-        Schemas_a79e7e74.Apply_patch_delete_file_operation_param.jsont
-        ~dec:(fun x -> Delete_file x)
-    in
-    let case_Update_file =
-      Jsont.Object.Case.map (Stdlib.Option.Some "update_file")
-        Apply_patch_update_file_operation_param.jsont ~dec:(fun x ->
-          Update_file x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Apply_patch_operation_param" (fun type_ ->
-        { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Create_file x -> Jsont.Object.Case.value case_Create_file x
-           | Delete_file x -> Jsont.Object.Case.value case_Delete_file x
-           | Update_file x -> Jsont.Object.Case.value case_Update_file x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [
-             make case_Create_file;
-             make case_Delete_file;
-             make case_Update_file;
-             make case_other;
-           ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "create_file"; "delete_file"; "update_file" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Create_file =
+           Jsont.Object.Case.map (Stdlib.Option.Some "create_file")
+             (object_codec
+                Schemas_a79e7e74.Apply_patch_create_file_operation_param.jsont)
+             ~dec:(fun x -> Create_file x)
+         in
+         let case_Delete_file =
+           Jsont.Object.Case.map (Stdlib.Option.Some "delete_file")
+             (object_codec
+                Schemas_a79e7e74.Apply_patch_delete_file_operation_param.jsont)
+             ~dec:(fun x -> Delete_file x)
+         in
+         let case_Update_file =
+           Jsont.Object.Case.map (Stdlib.Option.Some "update_file")
+             (object_codec Apply_patch_update_file_operation_param.jsont)
+             ~dec:(fun x -> Update_file x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Apply_patch_operation_param" (fun type_ ->
+             { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Create_file x -> Jsont.Object.Case.value case_Create_file x
+                | Delete_file x -> Jsont.Object.Case.value case_Delete_file x
+                | Update_file x -> Jsont.Object.Case.value case_Update_file x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Create_file;
+                  make case_Delete_file;
+                  make case_Update_file;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -88,26 +101,29 @@ module Apply_patch_tool_call_item_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Apply_patch_tool_call_item_param"
-      (fun type_ id call_id caller status operation ->
-        { type_; id; call_id; caller; status; operation })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "caller"
-         (Openapi_runtime.nullable Schemas_a79e7e74.Tool_call_caller_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.caller)
-    |> Jsont.Object.mem "status"
-         Schemas_a79e7e74.Apply_patch_call_status_param.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "operation" Apply_patch_operation_param.jsont
-         ~enc:(fun (r : t) -> r.operation)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Apply_patch_tool_call_item_param"
+           (fun type_ id call_id caller status operation ->
+             { type_; id; call_id; caller; status; operation })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "caller"
+             (Openapi_runtime.nullable
+                Schemas_a79e7e74.Tool_call_caller_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.caller)
+        |> Jsont.Object.mem "status"
+             Schemas_a79e7e74.Apply_patch_call_status_param.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "operation" Apply_patch_operation_param.jsont
+             ~enc:(fun (r : t) -> r.operation)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~call_id ?caller ~status ~operation () =
     {
@@ -134,8 +150,10 @@ module Apply_patch_call_output_status_param = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Apply_patch_call_output_status_param" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Apply_patch_call_output_status_param" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Apply_patch_tool_call_output_item_param = struct
@@ -149,26 +167,29 @@ module Apply_patch_tool_call_output_item_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Apply_patch_tool_call_output_item_param"
-      (fun type_ id call_id caller status output ->
-        { type_; id; call_id; caller; status; output })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "caller"
-         (Openapi_runtime.nullable Schemas_a79e7e74.Tool_call_caller_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.caller)
-    |> Jsont.Object.mem "status" Apply_patch_call_output_status_param.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "output" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Apply_patch_tool_call_output_item_param"
+           (fun type_ id call_id caller status output ->
+             { type_; id; call_id; caller; status; output })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "caller"
+             (Openapi_runtime.nullable
+                Schemas_a79e7e74.Tool_call_caller_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.caller)
+        |> Jsont.Object.mem "status" Apply_patch_call_output_status_param.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "output" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~call_id ?caller ~status ?output () =
     {
@@ -191,24 +212,27 @@ module Mcp_list_tools_2 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Mcp_list_tools_2"
-      (fun type_ id server_label tools error ->
-        { type_; id; server_label; tools; error })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "server_label" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.server_label)
-    |> Jsont.Object.mem "tools"
-         (Openapi_runtime.lenient []
-            (Jsont.list Schemas_6e311004.Mcp_list_tools_tool.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.tools)
-    |> Jsont.Object.mem "error" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.error)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Mcp_list_tools_2"
+           (fun type_ id server_label tools error ->
+             { type_; id; server_label; tools; error })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "server_label"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.server_label)
+        |> Jsont.Object.mem "tools"
+             (Openapi_runtime.lenient []
+                (Jsont.list Schemas_6e311004.Mcp_list_tools_tool.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.tools)
+        |> Jsont.Object.mem "error" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.error)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~server_label ~tools ?error () =
     {
@@ -230,20 +254,24 @@ module Mcp_approval_request_2 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Mcp_approval_request_2"
-      (fun type_ id server_label name arguments ->
-        { type_; id; server_label; name; arguments })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "server_label" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.server_label)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "arguments" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.arguments)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Mcp_approval_request_2"
+           (fun type_ id server_label name arguments ->
+             { type_; id; server_label; name; arguments })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "server_label"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.server_label)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "arguments"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.arguments)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~server_label ~name ~arguments () =
     { type_ = "mcp_approval_request"; id; server_label; name; arguments }
@@ -259,23 +287,25 @@ module Mcp_approval_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Mcp_approval_response"
-      (fun type_ id approval_request_id approve reason ->
-        { type_; id; approval_request_id; approve; reason })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "approval_request_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.approval_request_id)
-    |> Jsont.Object.mem "approve" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.approve)
-    |> Jsont.Object.mem "reason" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.reason)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Mcp_approval_response"
+           (fun type_ id approval_request_id approve reason ->
+             { type_; id; approval_request_id; approve; reason })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "approval_request_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.approval_request_id)
+        |> Jsont.Object.mem "approve" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.approve)
+        |> Jsont.Object.mem "reason" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.reason)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~approval_request_id ~approve ?reason () =
     {
@@ -301,55 +331,60 @@ module Mcp_tool_call_2 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Mcp_tool_call_2"
-      (fun
-        type_
-        id
-        server_label
-        name
-        arguments
-        output
-        error
-        status
-        approval_request_id
-      ->
-        {
-          type_;
-          id;
-          server_label;
-          name;
-          arguments;
-          output;
-          error;
-          status;
-          approval_request_id;
-        })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "server_label" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.server_label)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "arguments" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.arguments)
-    |> Jsont.Object.mem "output" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output)
-    |> Jsont.Object.mem "error"
-         (Openapi_runtime.nullable Schemas_a79e7e74.Mcp_tool_call_error.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.error)
-    |> Jsont.Object.mem "status"
-         (Jsont.option Schemas_a79e7e74.Mcp_tool_call_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "approval_request_id"
-         (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.approval_request_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Mcp_tool_call_2"
+           (fun
+             type_
+             id
+             server_label
+             name
+             arguments
+             output
+             error
+             status
+             approval_request_id
+           ->
+             {
+               type_;
+               id;
+               server_label;
+               name;
+               arguments;
+               output;
+               error;
+               status;
+               approval_request_id;
+             })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "server_label"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.server_label)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "arguments"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.arguments)
+        |> Jsont.Object.mem "output" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output)
+        |> Jsont.Object.mem "error"
+             (Openapi_runtime.nullable
+                Schemas_a79e7e74.Mcp_tool_call_error.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.error)
+        |> Jsont.Object.mem "status"
+             (Jsont.option Schemas_a79e7e74.Mcp_tool_call_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "approval_request_id"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.approval_request_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~server_label ~name ~arguments ?output ?error ?status
       ?approval_request_id () =
@@ -377,24 +412,27 @@ module Custom_tool_call_output_2 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Custom_tool_call_output_2"
-      (fun type_ id call_id caller output ->
-        { type_; id; call_id; caller; output })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "caller"
-         (Openapi_runtime.nullable Schemas_a79e7e74.Tool_call_caller_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.caller)
-    |> Jsont.Object.mem "output"
-         Schemas_a79e7e74.Custom_tool_call_output_output.jsont
-         ~enc:(fun (r : t) -> r.output)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Custom_tool_call_output_2"
+           (fun type_ id call_id caller output ->
+             { type_; id; call_id; caller; output })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "caller"
+             (Openapi_runtime.nullable
+                Schemas_a79e7e74.Tool_call_caller_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.caller)
+        |> Jsont.Object.mem "output"
+             Schemas_a79e7e74.Custom_tool_call_output_output.jsont
+             ~enc:(fun (r : t) -> r.output)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~call_id ?caller ~output () =
     {
@@ -419,31 +457,33 @@ module Custom_tool_call_2 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Custom_tool_call_2"
-      (fun type_ id call_id caller namespace name input async ->
-        { type_; id; call_id; caller; namespace; name; input; async })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "caller"
-         (Openapi_runtime.nullable Schemas_a79e7e74.Tool_call_caller.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.caller)
-    |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.namespace)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "async" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.async)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Custom_tool_call_2"
+           (fun type_ id call_id caller namespace name input async ->
+             { type_; id; call_id; caller; namespace; name; input; async })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "caller"
+             (Openapi_runtime.nullable Schemas_a79e7e74.Tool_call_caller.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.caller)
+        |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.namespace)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "async" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.async)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~call_id ?caller ?namespace ~name ~input ?async () =
     {
@@ -462,14 +502,16 @@ module Compaction_trigger_item_param = struct
   type t = { id : string option option; type_ : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Compaction_trigger_item_param" (fun id type_ ->
-        { id; type_ })
-    |> Jsont.Object.mem "id" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Compaction_trigger_item_param" (fun id type_ ->
+             { id; type_ })
+        |> Jsont.Object.mem "id" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () =
     {
@@ -482,14 +524,16 @@ module Item_reference_param = struct
   type t = { type_ : string option option; id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Item_reference_param" (fun type_ id ->
-        { type_; id })
-    |> Jsont.Object.mem "type" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Item_reference_param" (fun type_ id ->
+             { type_; id })
+        |> Jsont.Object.mem "type" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?type_ ~id () =
     { type_ = Stdlib.Option.map Stdlib.Option.some type_; id }
@@ -505,20 +549,23 @@ module Program_item_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Program_item_param"
-      (fun id type_ call_id code fingerprint ->
-        { id; type_; call_id; code; fingerprint })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
-    |> Jsont.Object.mem "fingerprint" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.fingerprint)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Program_item_param"
+           (fun id type_ call_id code fingerprint ->
+             { id; type_; call_id; code; fingerprint })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
+        |> Jsont.Object.mem "fingerprint"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.fingerprint)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~call_id ~code ~fingerprint () =
     { id; type_ = "program"; call_id; code; fingerprint }
@@ -538,8 +585,10 @@ module Program_output_item_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Program_output_item_status" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Program_output_item_status" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Program_output_item_param = struct
@@ -552,20 +601,22 @@ module Program_output_item_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Program_output_item_param"
-      (fun id type_ call_id result status ->
-        { id; type_; call_id; result; status })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "result" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.result)
-    |> Jsont.Object.mem "status" Program_output_item_status.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Program_output_item_param"
+           (fun id type_ call_id result status ->
+             { id; type_; call_id; result; status })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "result" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.result)
+        |> Jsont.Object.mem "status" Program_output_item_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~call_id ~result ~status () =
     { id; type_ = "program_output"; call_id; result; status }
@@ -618,364 +669,397 @@ module Input_item = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "role"; "content"; "phase"; "type" ], [ "role"; "content" ]))
-            Schemas_c650895d.Easy_input_message.jsont
-            (fun x -> Easy_input_message x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "type"; "role"; "status"; "content" ], [ "role"; "content" ]))
-            Schemas_a79e7e74.Input_message.jsont
-            (fun x -> Input_message x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "id"; "type"; "role"; "content"; "phase"; "status" ],
-                 [ "id"; "type"; "role"; "content"; "status" ] ))
-            Schemas_a79e7e74.Output_message.jsont
-            (fun x -> Output_message x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "id"; "type"; "status"; "queries"; "results" ],
-                 [ "id"; "type"; "status"; "queries" ] ))
-            Schemas_a79e7e74.File_search_tool_call_2.jsont
-            (fun x -> File_search_tool_call_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "type";
-                   "id";
-                   "call_id";
-                   "action";
-                   "actions";
-                   "pending_safety_checks";
-                   "status";
-                 ],
-                 [ "type"; "id"; "call_id"; "pending_safety_checks"; "status" ]
-               ))
-            Schemas_a79e7e74.Computer_tool_call_2.jsont
-            (fun x -> Computer_tool_call_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "id";
-                   "call_id";
-                   "type";
-                   "output";
-                   "acknowledged_safety_checks";
-                   "status";
-                 ],
-                 [ "call_id"; "type"; "output" ] ))
-            Schemas_a79e7e74.Computer_call_output_item_param.jsont
-            (fun x -> Computer_call_output_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "id"; "type"; "status"; "action" ], [ "id"; "type"; "status" ]))
-            Schemas_a79e7e74.Web_search_tool_call_2.jsont
-            (fun x -> Web_search_tool_call_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "id";
-                   "type";
-                   "call_id";
-                   "caller";
-                   "namespace";
-                   "name";
-                   "arguments";
-                   "status";
-                   "async";
-                 ],
-                 [ "type"; "call_id"; "name"; "arguments" ] ))
-            Schemas_a79e7e74.Function_tool_call.jsont
-            (fun x -> Function_tool_call x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "id";
-                   "call_id";
-                   "type";
-                   "output";
-                   "name";
-                   "namespace";
-                   "caller";
-                   "status";
-                 ],
-                 [ "type"; "output" ] ))
-            Schemas_a79e7e74.Function_call_output_item_param.jsont
-            (fun x -> Function_call_output_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "id"; "call_id"; "type"; "execution"; "arguments"; "status" ],
-                 [ "type"; "arguments" ] ))
-            Schemas_a79e7e74.Tool_search_call_item_param.jsont
-            (fun x -> Tool_search_call_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "id"; "call_id"; "type"; "execution"; "tools"; "status" ],
-                 [ "type"; "tools" ] ))
-            Schemas_a79e7e74.Tool_search_output_item_param.jsont
-            (fun x -> Tool_search_output_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "id"; "type"; "role"; "tools" ], [ "type"; "role"; "tools" ]))
-            Schemas_a79e7e74.Additional_tools_item_param.jsont
-            (fun x -> Additional_tools_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "id"; "type"; "reasoning"; "text" ], [ "type" ]))
-            Schemas_a79e7e74.Response_configuration_update_item_param.jsont
-            (fun x -> Response_configuration_update_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "type";
-                   "id";
-                   "encrypted_content";
-                   "summary";
-                   "content";
-                   "status";
-                 ],
-                 [ "id"; "summary"; "type" ] ))
-            Schemas_a79e7e74.Reasoning_item_2.jsont
-            (fun x -> Reasoning_item_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "id"; "type"; "encrypted_content" ],
-                 [ "type"; "encrypted_content" ] ))
-            Schemas_a79e7e74.Compaction_summary_item_param.jsont
-            (fun x -> Compaction_summary_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "type";
-                   "id";
-                   "status";
-                   "result";
-                   "error";
-                   "size";
-                   "quality";
-                   "action";
-                   "background";
-                   "output_format";
-                   "svg_usage";
-                   "revised_prompt";
-                 ],
-                 [ "type"; "id"; "status"; "result" ] ))
-            Schemas_a79e7e74.Image_gen_tool_call_2.jsont
-            (fun x -> Image_gen_tool_call_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "type"; "id"; "status"; "container_id"; "code"; "outputs" ],
-                 [ "type"; "id"; "status"; "container_id"; "code"; "outputs" ]
-               ))
-            Schemas_a79e7e74.Code_interpreter_tool_call_2.jsont
-            (fun x -> Code_interpreter_tool_call_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "id";
-                   "call_id";
-                   "caller";
-                   "type";
-                   "action";
-                   "status";
-                   "environment";
-                 ],
-                 [ "call_id"; "type"; "action" ] ))
-            Schemas_a79e7e74.Function_shell_call_item_param.jsont
-            (fun x -> Function_shell_call_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "id";
-                   "call_id";
-                   "caller";
-                   "type";
-                   "output";
-                   "status";
-                   "max_output_length";
-                 ],
-                 [ "call_id"; "type"; "output" ] ))
-            Schemas_a79e7e74.Function_shell_call_output_item_param.jsont
-            (fun x -> Function_shell_call_output_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "type"; "id"; "call_id"; "caller"; "status"; "operation" ],
-                 [ "type"; "call_id"; "status"; "operation" ] ))
-            Apply_patch_tool_call_item_param.jsont
-            (fun x -> Apply_patch_tool_call_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "type"; "id"; "call_id"; "caller"; "status"; "output" ],
-                 [ "type"; "call_id"; "status" ] ))
-            Apply_patch_tool_call_output_item_param.jsont
-            (fun x -> Apply_patch_tool_call_output_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "type"; "id"; "server_label"; "tools"; "error" ],
-                 [ "type"; "id"; "server_label"; "tools" ] ))
-            Mcp_list_tools_2.jsont
-            (fun x -> Mcp_list_tools_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "type"; "id"; "server_label"; "name"; "arguments" ],
-                 [ "type"; "id"; "server_label"; "name"; "arguments" ] ))
-            Mcp_approval_request_2.jsont
-            (fun x -> Mcp_approval_request_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "type"; "id"; "approval_request_id"; "approve"; "reason" ],
-                 [ "type"; "approve"; "approval_request_id" ] ))
-            Mcp_approval_response.jsont
-            (fun x -> Mcp_approval_response x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "type";
-                   "id";
-                   "server_label";
-                   "name";
-                   "arguments";
-                   "output";
-                   "error";
-                   "status";
-                   "approval_request_id";
-                 ],
-                 [ "type"; "id"; "server_label"; "name"; "arguments" ] ))
-            Mcp_tool_call_2.jsont
-            (fun x -> Mcp_tool_call_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "type"; "id"; "call_id"; "caller"; "output" ],
-                 [ "type"; "call_id"; "output" ] ))
-            Custom_tool_call_output_2.jsont
-            (fun x -> Custom_tool_call_output_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [
-                   "type";
-                   "id";
-                   "call_id";
-                   "caller";
-                   "namespace";
-                   "name";
-                   "input";
-                   "async";
-                 ],
-                 [ "type"; "call_id"; "name"; "input" ] ))
-            Custom_tool_call_2.jsont
-            (fun x -> Custom_tool_call_2 x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object ([ "id"; "type" ], [ "type" ]))
-            Compaction_trigger_item_param.jsont
-            (fun x -> Compaction_trigger_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object ([ "type"; "id" ], [ "id" ]))
-            Item_reference_param.jsont
-            (fun x -> Item_reference_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "id"; "type"; "call_id"; "code"; "fingerprint" ],
-                 [ "id"; "type"; "call_id"; "code"; "fingerprint" ] ))
-            Program_item_param.jsont
-            (fun x -> Program_item_param x);
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ( [ "id"; "type"; "call_id"; "result"; "status" ],
-                 [ "id"; "type"; "call_id"; "result"; "status" ] ))
-            Program_output_item_param.jsont
-            (fun x -> Program_output_item_param x);
-        ]
-    in
-    let enc = function
-      | Easy_input_message x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_c650895d.Easy_input_message.jsont x
-      | Input_message x ->
-          Openapi_runtime.Untagged.encode Schemas_a79e7e74.Input_message.jsont x
-      | Output_message x ->
-          Openapi_runtime.Untagged.encode Schemas_a79e7e74.Output_message.jsont
-            x
-      | File_search_tool_call_2 x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.File_search_tool_call_2.jsont x
-      | Computer_tool_call_2 x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Computer_tool_call_2.jsont x
-      | Computer_call_output_item_param x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Computer_call_output_item_param.jsont x
-      | Web_search_tool_call_2 x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Web_search_tool_call_2.jsont x
-      | Function_tool_call x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Function_tool_call.jsont x
-      | Function_call_output_item_param x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Function_call_output_item_param.jsont x
-      | Tool_search_call_item_param x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Tool_search_call_item_param.jsont x
-      | Tool_search_output_item_param x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Tool_search_output_item_param.jsont x
-      | Additional_tools_item_param x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Additional_tools_item_param.jsont x
-      | Response_configuration_update_item_param x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Response_configuration_update_item_param.jsont x
-      | Reasoning_item_2 x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Reasoning_item_2.jsont x
-      | Compaction_summary_item_param x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Compaction_summary_item_param.jsont x
-      | Image_gen_tool_call_2 x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Image_gen_tool_call_2.jsont x
-      | Code_interpreter_tool_call_2 x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Code_interpreter_tool_call_2.jsont x
-      | Function_shell_call_item_param x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Function_shell_call_item_param.jsont x
-      | Function_shell_call_output_item_param x ->
-          Openapi_runtime.Untagged.encode
-            Schemas_a79e7e74.Function_shell_call_output_item_param.jsont x
-      | Apply_patch_tool_call_item_param x ->
-          Openapi_runtime.Untagged.encode Apply_patch_tool_call_item_param.jsont
-            x
-      | Apply_patch_tool_call_output_item_param x ->
-          Openapi_runtime.Untagged.encode
-            Apply_patch_tool_call_output_item_param.jsont x
-      | Mcp_list_tools_2 x ->
-          Openapi_runtime.Untagged.encode Mcp_list_tools_2.jsont x
-      | Mcp_approval_request_2 x ->
-          Openapi_runtime.Untagged.encode Mcp_approval_request_2.jsont x
-      | Mcp_approval_response x ->
-          Openapi_runtime.Untagged.encode Mcp_approval_response.jsont x
-      | Mcp_tool_call_2 x ->
-          Openapi_runtime.Untagged.encode Mcp_tool_call_2.jsont x
-      | Custom_tool_call_output_2 x ->
-          Openapi_runtime.Untagged.encode Custom_tool_call_output_2.jsont x
-      | Custom_tool_call_2 x ->
-          Openapi_runtime.Untagged.encode Custom_tool_call_2.jsont x
-      | Compaction_trigger_item_param x ->
-          Openapi_runtime.Untagged.encode Compaction_trigger_item_param.jsont x
-      | Item_reference_param x ->
-          Openapi_runtime.Untagged.encode Item_reference_param.jsont x
-      | Program_item_param x ->
-          Openapi_runtime.Untagged.encode Program_item_param.jsont x
-      | Program_output_item_param x ->
-          Openapi_runtime.Untagged.encode Program_output_item_param.jsont x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Input_item" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "role"; "content"; "phase"; "type" ],
+                      [ "role"; "content" ] ))
+                 Schemas_c650895d.Easy_input_message.jsont
+                 (fun x -> Easy_input_message x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "type"; "role"; "status"; "content" ],
+                      [ "role"; "content" ] ))
+                 Schemas_a79e7e74.Input_message.jsont
+                 (fun x -> Input_message x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "id"; "type"; "role"; "content"; "phase"; "status" ],
+                      [ "id"; "type"; "role"; "content"; "status" ] ))
+                 Schemas_a79e7e74.Output_message.jsont
+                 (fun x -> Output_message x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "id"; "type"; "status"; "queries"; "results" ],
+                      [ "id"; "type"; "status"; "queries" ] ))
+                 Schemas_a79e7e74.File_search_tool_call_2.jsont
+                 (fun x -> File_search_tool_call_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type";
+                        "id";
+                        "call_id";
+                        "action";
+                        "actions";
+                        "pending_safety_checks";
+                        "status";
+                      ],
+                      [
+                        "type";
+                        "id";
+                        "call_id";
+                        "pending_safety_checks";
+                        "status";
+                      ] ))
+                 Schemas_a79e7e74.Computer_tool_call_2.jsont
+                 (fun x -> Computer_tool_call_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "id";
+                        "call_id";
+                        "type";
+                        "output";
+                        "acknowledged_safety_checks";
+                        "status";
+                      ],
+                      [ "call_id"; "type"; "output" ] ))
+                 Schemas_a79e7e74.Computer_call_output_item_param.jsont
+                 (fun x -> Computer_call_output_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "id"; "type"; "status"; "action" ],
+                      [ "id"; "type"; "status" ] ))
+                 Schemas_a79e7e74.Web_search_tool_call_2.jsont
+                 (fun x -> Web_search_tool_call_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "id";
+                        "type";
+                        "call_id";
+                        "caller";
+                        "namespace";
+                        "name";
+                        "arguments";
+                        "status";
+                        "async";
+                      ],
+                      [ "type"; "call_id"; "name"; "arguments" ] ))
+                 Schemas_a79e7e74.Function_tool_call.jsont
+                 (fun x -> Function_tool_call x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "id";
+                        "call_id";
+                        "type";
+                        "output";
+                        "name";
+                        "namespace";
+                        "caller";
+                        "status";
+                      ],
+                      [ "type"; "output" ] ))
+                 Schemas_a79e7e74.Function_call_output_item_param.jsont
+                 (fun x -> Function_call_output_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "id";
+                        "call_id";
+                        "type";
+                        "execution";
+                        "arguments";
+                        "status";
+                      ],
+                      [ "type"; "arguments" ] ))
+                 Schemas_a79e7e74.Tool_search_call_item_param.jsont
+                 (fun x -> Tool_search_call_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "id"; "call_id"; "type"; "execution"; "tools"; "status" ],
+                      [ "type"; "tools" ] ))
+                 Schemas_a79e7e74.Tool_search_output_item_param.jsont
+                 (fun x -> Tool_search_output_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "id"; "type"; "role"; "tools" ],
+                      [ "type"; "role"; "tools" ] ))
+                 Schemas_a79e7e74.Additional_tools_item_param.jsont
+                 (fun x -> Additional_tools_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ([ "id"; "type"; "reasoning"; "text" ], [ "type" ]))
+                 Schemas_a79e7e74.Response_configuration_update_item_param.jsont
+                 (fun x -> Response_configuration_update_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type";
+                        "id";
+                        "encrypted_content";
+                        "summary";
+                        "content";
+                        "status";
+                      ],
+                      [ "id"; "summary"; "type" ] ))
+                 Schemas_a79e7e74.Reasoning_item_2.jsont
+                 (fun x -> Reasoning_item_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "id"; "type"; "encrypted_content" ],
+                      [ "type"; "encrypted_content" ] ))
+                 Schemas_a79e7e74.Compaction_summary_item_param.jsont
+                 (fun x -> Compaction_summary_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type";
+                        "id";
+                        "status";
+                        "result";
+                        "error";
+                        "size";
+                        "quality";
+                        "action";
+                        "background";
+                        "output_format";
+                        "svg_usage";
+                        "revised_prompt";
+                      ],
+                      [ "type"; "id"; "status"; "result" ] ))
+                 Schemas_a79e7e74.Image_gen_tool_call_2.jsont
+                 (fun x -> Image_gen_tool_call_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type"; "id"; "status"; "container_id"; "code"; "outputs";
+                      ],
+                      [
+                        "type";
+                        "id";
+                        "status";
+                        "container_id";
+                        "code";
+                        "outputs";
+                      ] ))
+                 Schemas_a79e7e74.Code_interpreter_tool_call_2.jsont
+                 (fun x -> Code_interpreter_tool_call_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "id";
+                        "call_id";
+                        "caller";
+                        "type";
+                        "action";
+                        "status";
+                        "environment";
+                      ],
+                      [ "call_id"; "type"; "action" ] ))
+                 Schemas_a79e7e74.Function_shell_call_item_param.jsont
+                 (fun x -> Function_shell_call_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "id";
+                        "call_id";
+                        "caller";
+                        "type";
+                        "output";
+                        "status";
+                        "max_output_length";
+                      ],
+                      [ "call_id"; "type"; "output" ] ))
+                 Schemas_a79e7e74.Function_shell_call_output_item_param.jsont
+                 (fun x -> Function_shell_call_output_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type"; "id"; "call_id"; "caller"; "status"; "operation";
+                      ],
+                      [ "type"; "call_id"; "status"; "operation" ] ))
+                 Apply_patch_tool_call_item_param.jsont
+                 (fun x -> Apply_patch_tool_call_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "type"; "id"; "call_id"; "caller"; "status"; "output" ],
+                      [ "type"; "call_id"; "status" ] ))
+                 Apply_patch_tool_call_output_item_param.jsont
+                 (fun x -> Apply_patch_tool_call_output_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "type"; "id"; "server_label"; "tools"; "error" ],
+                      [ "type"; "id"; "server_label"; "tools" ] ))
+                 Mcp_list_tools_2.jsont
+                 (fun x -> Mcp_list_tools_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "type"; "id"; "server_label"; "name"; "arguments" ],
+                      [ "type"; "id"; "server_label"; "name"; "arguments" ] ))
+                 Mcp_approval_request_2.jsont
+                 (fun x -> Mcp_approval_request_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type"; "id"; "approval_request_id"; "approve"; "reason";
+                      ],
+                      [ "type"; "approve"; "approval_request_id" ] ))
+                 Mcp_approval_response.jsont
+                 (fun x -> Mcp_approval_response x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type";
+                        "id";
+                        "server_label";
+                        "name";
+                        "arguments";
+                        "output";
+                        "error";
+                        "status";
+                        "approval_request_id";
+                      ],
+                      [ "type"; "id"; "server_label"; "name"; "arguments" ] ))
+                 Mcp_tool_call_2.jsont
+                 (fun x -> Mcp_tool_call_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "type"; "id"; "call_id"; "caller"; "output" ],
+                      [ "type"; "call_id"; "output" ] ))
+                 Custom_tool_call_output_2.jsont
+                 (fun x -> Custom_tool_call_output_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [
+                        "type";
+                        "id";
+                        "call_id";
+                        "caller";
+                        "namespace";
+                        "name";
+                        "input";
+                        "async";
+                      ],
+                      [ "type"; "call_id"; "name"; "input" ] ))
+                 Custom_tool_call_2.jsont
+                 (fun x -> Custom_tool_call_2 x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object ([ "id"; "type" ], [ "type" ]))
+                 Compaction_trigger_item_param.jsont
+                 (fun x -> Compaction_trigger_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object ([ "type"; "id" ], [ "id" ]))
+                 Item_reference_param.jsont
+                 (fun x -> Item_reference_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "id"; "type"; "call_id"; "code"; "fingerprint" ],
+                      [ "id"; "type"; "call_id"; "code"; "fingerprint" ] ))
+                 Program_item_param.jsont
+                 (fun x -> Program_item_param x);
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "id"; "type"; "call_id"; "result"; "status" ],
+                      [ "id"; "type"; "call_id"; "result"; "status" ] ))
+                 Program_output_item_param.jsont
+                 (fun x -> Program_output_item_param x);
+             ]
+         in
+         let enc = function
+           | Easy_input_message x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_c650895d.Easy_input_message.jsont x
+           | Input_message x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Input_message.jsont x
+           | Output_message x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Output_message.jsont x
+           | File_search_tool_call_2 x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.File_search_tool_call_2.jsont x
+           | Computer_tool_call_2 x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Computer_tool_call_2.jsont x
+           | Computer_call_output_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Computer_call_output_item_param.jsont x
+           | Web_search_tool_call_2 x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Web_search_tool_call_2.jsont x
+           | Function_tool_call x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Function_tool_call.jsont x
+           | Function_call_output_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Function_call_output_item_param.jsont x
+           | Tool_search_call_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Tool_search_call_item_param.jsont x
+           | Tool_search_output_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Tool_search_output_item_param.jsont x
+           | Additional_tools_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Additional_tools_item_param.jsont x
+           | Response_configuration_update_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Response_configuration_update_item_param.jsont
+                 x
+           | Reasoning_item_2 x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Reasoning_item_2.jsont x
+           | Compaction_summary_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Compaction_summary_item_param.jsont x
+           | Image_gen_tool_call_2 x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Image_gen_tool_call_2.jsont x
+           | Code_interpreter_tool_call_2 x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Code_interpreter_tool_call_2.jsont x
+           | Function_shell_call_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Function_shell_call_item_param.jsont x
+           | Function_shell_call_output_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Schemas_a79e7e74.Function_shell_call_output_item_param.jsont x
+           | Apply_patch_tool_call_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Apply_patch_tool_call_item_param.jsont x
+           | Apply_patch_tool_call_output_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Apply_patch_tool_call_output_item_param.jsont x
+           | Mcp_list_tools_2 x ->
+               Openapi_runtime.Untagged.encode Mcp_list_tools_2.jsont x
+           | Mcp_approval_request_2 x ->
+               Openapi_runtime.Untagged.encode Mcp_approval_request_2.jsont x
+           | Mcp_approval_response x ->
+               Openapi_runtime.Untagged.encode Mcp_approval_response.jsont x
+           | Mcp_tool_call_2 x ->
+               Openapi_runtime.Untagged.encode Mcp_tool_call_2.jsont x
+           | Custom_tool_call_output_2 x ->
+               Openapi_runtime.Untagged.encode Custom_tool_call_output_2.jsont x
+           | Custom_tool_call_2 x ->
+               Openapi_runtime.Untagged.encode Custom_tool_call_2.jsont x
+           | Compaction_trigger_item_param x ->
+               Openapi_runtime.Untagged.encode
+                 Compaction_trigger_item_param.jsont x
+           | Item_reference_param x ->
+               Openapi_runtime.Untagged.encode Item_reference_param.jsont x
+           | Program_item_param x ->
+               Openapi_runtime.Untagged.encode Program_item_param.jsont x
+           | Program_output_item_param x ->
+               Openapi_runtime.Untagged.encode Program_output_item_param.jsont x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Input_item" ~dec ~enc Jsont.json))
 end

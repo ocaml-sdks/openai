@@ -6,13 +6,16 @@ module Create_fine_tuning_checkpoint_permission_request = struct
   type t = { project_ids : string list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_fine_tuning_checkpoint_permission_request"
-      (fun project_ids -> { project_ids })
-    |> Jsont.Object.mem "project_ids"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.project_ids)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Create_fine_tuning_checkpoint_permission_request"
+           (fun project_ids -> { project_ids })
+        |> Jsont.Object.mem "project_ids"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.project_ids)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~project_ids () = { project_ids }
 end
@@ -21,72 +24,80 @@ module Create_fine_tuning_job_request_hyperparameters_batch_size = struct
   type t = Auto | Int of int | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
-            Jsont.int (fun x -> Int x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_fine_tuning_job_request_hyperparameters_batch_size"
-      ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
+                 Jsont.int (fun x -> Int x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
+           | Other j -> j
+         in
+         Jsont.map
+           ~kind:"Create_fine_tuning_job_request_hyperparameters_batch_size"
+           ~dec ~enc Jsont.json))
 end
 
 module Fine_tuning_job_hyperparameters_learning_rate_multiplier = struct
   type t = Auto | Number of float | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
-            Jsont.number (fun x -> Number x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tuning_job_hyperparameters_learning_rate_multiplier"
-      ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
+                 Jsont.number (fun x -> Number x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
+           | Other j -> j
+         in
+         Jsont.map
+           ~kind:"Fine_tuning_job_hyperparameters_learning_rate_multiplier" ~dec
+           ~enc Jsont.json))
 end
 
 module Fine_tuning_job_hyperparameters_n_epochs = struct
   type t = Auto | Int of int | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
-            Jsont.int (fun x -> Int x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tuning_job_hyperparameters_n_epochs" ~dec ~enc
-      Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
+                 Jsont.int (fun x -> Int x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Fine_tuning_job_hyperparameters_n_epochs" ~dec ~enc
+           Jsont.json))
 end
 
 module Create_fine_tuning_job_request_hyperparameters = struct
@@ -99,24 +110,26 @@ module Create_fine_tuning_job_request_hyperparameters = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_fine_tuning_job_request_hyperparameters"
-      (fun batch_size learning_rate_multiplier n_epochs ->
-        { batch_size; learning_rate_multiplier; n_epochs })
-    |> Jsont.Object.mem "batch_size"
-         (Jsont.option
-            Create_fine_tuning_job_request_hyperparameters_batch_size.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.batch_size)
-    |> Jsont.Object.mem "learning_rate_multiplier"
-         (Jsont.option
-            Fine_tuning_job_hyperparameters_learning_rate_multiplier.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.learning_rate_multiplier)
-    |> Jsont.Object.mem "n_epochs"
-         (Jsont.option Fine_tuning_job_hyperparameters_n_epochs.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.n_epochs)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_fine_tuning_job_request_hyperparameters"
+           (fun batch_size learning_rate_multiplier n_epochs ->
+             { batch_size; learning_rate_multiplier; n_epochs })
+        |> Jsont.Object.mem "batch_size"
+             (Jsont.option
+                Create_fine_tuning_job_request_hyperparameters_batch_size.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.batch_size)
+        |> Jsont.Object.mem "learning_rate_multiplier"
+             (Jsont.option
+                Fine_tuning_job_hyperparameters_learning_rate_multiplier.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.learning_rate_multiplier)
+        |> Jsont.Object.mem "n_epochs"
+             (Jsont.option Fine_tuning_job_hyperparameters_n_epochs.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.n_epochs)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?batch_size ?learning_rate_multiplier ?n_epochs () =
     { batch_size; learning_rate_multiplier; n_epochs }
@@ -131,21 +144,23 @@ module Fine_tuning_integration_wandb = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tuning_integration_wandb"
-      (fun project name entity tags -> { project; name; entity; tags })
-    |> Jsont.Object.mem "project" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.project)
-    |> Jsont.Object.mem "name" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "entity" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.entity)
-    |> Jsont.Object.mem "tags"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.tags)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tuning_integration_wandb"
+           (fun project name entity tags -> { project; name; entity; tags })
+        |> Jsont.Object.mem "project" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.project)
+        |> Jsont.Object.mem "name" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "entity" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.entity)
+        |> Jsont.Object.mem "tags"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.tags)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~project ?name ?entity ?tags () =
     {
@@ -160,13 +175,16 @@ module Create_fine_tuning_job_request_integrations_item = struct
   type t = { type_ : string; wandb : Fine_tuning_integration_wandb.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_fine_tuning_job_request_integrations_item"
-      (fun type_ wandb -> { type_; wandb })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "wandb" Fine_tuning_integration_wandb.jsont
-         ~enc:(fun (r : t) -> r.wandb)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Create_fine_tuning_job_request_integrations_item"
+           (fun type_ wandb -> { type_; wandb })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "wandb" Fine_tuning_integration_wandb.jsont
+             ~enc:(fun (r : t) -> r.wandb)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~wandb () = { type_ = "wandb"; wandb }
 end
@@ -187,80 +205,89 @@ module Fine_tune_method_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Fine_tune_method_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Fine_tune_method_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Fine_tune_dpo_hyperparameters_batch_size = struct
   type t = Auto | Int of int | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
-            Jsont.int (fun x -> Int x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tune_dpo_hyperparameters_batch_size" ~dec ~enc
-      Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
+                 Jsont.int (fun x -> Int x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Fine_tune_dpo_hyperparameters_batch_size" ~dec ~enc
+           Jsont.json))
 end
 
 module Fine_tune_dpo_hyperparameters_learning_rate_multiplier = struct
   type t = Auto | Number of float | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
-            Jsont.number (fun x -> Number x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tune_dpo_hyperparameters_learning_rate_multiplier"
-      ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
+                 Jsont.number (fun x -> Number x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
+           | Other j -> j
+         in
+         Jsont.map
+           ~kind:"Fine_tune_dpo_hyperparameters_learning_rate_multiplier" ~dec
+           ~enc Jsont.json))
 end
 
 module Fine_tune_dpo_hyperparameters_n_epochs = struct
   type t = Auto | Int of int | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
-            Jsont.int (fun x -> Int x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tune_dpo_hyperparameters_n_epochs" ~dec ~enc
-      Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
+                 Jsont.int (fun x -> Int x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Fine_tune_dpo_hyperparameters_n_epochs" ~dec ~enc
+           Jsont.json))
 end
 
 module Fine_tune_supervised_hyperparameters = struct
@@ -272,23 +299,25 @@ module Fine_tune_supervised_hyperparameters = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tune_supervised_hyperparameters"
-      (fun batch_size learning_rate_multiplier n_epochs ->
-        { batch_size; learning_rate_multiplier; n_epochs })
-    |> Jsont.Object.mem "batch_size"
-         (Jsont.option Fine_tune_dpo_hyperparameters_batch_size.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.batch_size)
-    |> Jsont.Object.mem "learning_rate_multiplier"
-         (Jsont.option
-            Fine_tune_dpo_hyperparameters_learning_rate_multiplier.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.learning_rate_multiplier)
-    |> Jsont.Object.mem "n_epochs"
-         (Jsont.option Fine_tune_dpo_hyperparameters_n_epochs.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.n_epochs)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tune_supervised_hyperparameters"
+           (fun batch_size learning_rate_multiplier n_epochs ->
+             { batch_size; learning_rate_multiplier; n_epochs })
+        |> Jsont.Object.mem "batch_size"
+             (Jsont.option Fine_tune_dpo_hyperparameters_batch_size.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.batch_size)
+        |> Jsont.Object.mem "learning_rate_multiplier"
+             (Jsont.option
+                Fine_tune_dpo_hyperparameters_learning_rate_multiplier.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.learning_rate_multiplier)
+        |> Jsont.Object.mem "n_epochs"
+             (Jsont.option Fine_tune_dpo_hyperparameters_n_epochs.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.n_epochs)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?batch_size ?learning_rate_multiplier ?n_epochs () =
     { batch_size; learning_rate_multiplier; n_epochs }
@@ -298,13 +327,15 @@ module Fine_tune_supervised_method = struct
   type t = { hyperparameters : Fine_tune_supervised_hyperparameters.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tune_supervised_method" (fun hyperparameters ->
-        { hyperparameters })
-    |> Jsont.Object.mem "hyperparameters"
-         (Jsont.option Fine_tune_supervised_hyperparameters.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.hyperparameters)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tune_supervised_method"
+           (fun hyperparameters -> { hyperparameters })
+        |> Jsont.Object.mem "hyperparameters"
+             (Jsont.option Fine_tune_supervised_hyperparameters.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.hyperparameters)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?hyperparameters () = { hyperparameters }
 end
@@ -313,23 +344,26 @@ module Fine_tune_dpo_hyperparameters_beta = struct
   type t = Auto | Number of float | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
-            Jsont.number (fun x -> Number x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tune_dpo_hyperparameters_beta" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
+                 Jsont.number (fun x -> Number x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Fine_tune_dpo_hyperparameters_beta" ~dec ~enc
+           Jsont.json))
 end
 
 module Fine_tune_dpo_hyperparameters = struct
@@ -342,27 +376,29 @@ module Fine_tune_dpo_hyperparameters = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tune_dpo_hyperparameters"
-      (fun beta batch_size learning_rate_multiplier n_epochs ->
-        { beta; batch_size; learning_rate_multiplier; n_epochs })
-    |> Jsont.Object.mem "beta"
-         (Jsont.option Fine_tune_dpo_hyperparameters_beta.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.beta)
-    |> Jsont.Object.mem "batch_size"
-         (Jsont.option Fine_tune_dpo_hyperparameters_batch_size.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.batch_size)
-    |> Jsont.Object.mem "learning_rate_multiplier"
-         (Jsont.option
-            Fine_tune_dpo_hyperparameters_learning_rate_multiplier.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.learning_rate_multiplier)
-    |> Jsont.Object.mem "n_epochs"
-         (Jsont.option Fine_tune_dpo_hyperparameters_n_epochs.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.n_epochs)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tune_dpo_hyperparameters"
+           (fun beta batch_size learning_rate_multiplier n_epochs ->
+             { beta; batch_size; learning_rate_multiplier; n_epochs })
+        |> Jsont.Object.mem "beta"
+             (Jsont.option Fine_tune_dpo_hyperparameters_beta.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.beta)
+        |> Jsont.Object.mem "batch_size"
+             (Jsont.option Fine_tune_dpo_hyperparameters_batch_size.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.batch_size)
+        |> Jsont.Object.mem "learning_rate_multiplier"
+             (Jsont.option
+                Fine_tune_dpo_hyperparameters_learning_rate_multiplier.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.learning_rate_multiplier)
+        |> Jsont.Object.mem "n_epochs"
+             (Jsont.option Fine_tune_dpo_hyperparameters_n_epochs.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.n_epochs)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?beta ?batch_size ?learning_rate_multiplier ?n_epochs () =
     { beta; batch_size; learning_rate_multiplier; n_epochs }
@@ -372,13 +408,15 @@ module Fine_tune_dpo_method = struct
   type t = { hyperparameters : Fine_tune_dpo_hyperparameters.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tune_dpo_method" (fun hyperparameters ->
-        { hyperparameters })
-    |> Jsont.Object.mem "hyperparameters"
-         (Jsont.option Fine_tune_dpo_hyperparameters.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.hyperparameters)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tune_dpo_method" (fun hyperparameters ->
+             { hyperparameters })
+        |> Jsont.Object.mem "hyperparameters"
+             (Jsont.option Fine_tune_dpo_hyperparameters.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.hyperparameters)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?hyperparameters () = { hyperparameters }
 end
@@ -391,16 +429,19 @@ module Grader_string_check = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Grader_string_check"
-      (fun input reference operation -> { input; reference; operation })
-    |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "reference" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.reference)
-    |> Jsont.Object.mem "operation"
-         Schemas_c58f4be4.Grader_string_check_operation.jsont
-         ~enc:(fun (r : t) -> r.operation)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Grader_string_check"
+           (fun input reference operation -> { input; reference; operation })
+        |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "reference"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.reference)
+        |> Jsont.Object.mem "operation"
+             Schemas_c58f4be4.Grader_string_check_operation.jsont
+             ~enc:(fun (r : t) -> r.operation)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~input ~reference ~operation () = { input; reference; operation }
 end
@@ -414,17 +455,20 @@ module Grader_text_similarity = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Grader_text_similarity"
-      (fun input reference evaluation_metric ->
-        { input; reference; evaluation_metric })
-    |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "reference" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.reference)
-    |> Jsont.Object.mem "evaluation_metric"
-         Schemas_c58f4be4.Grader_text_similarity_evaluation_metric.jsont
-         ~enc:(fun (r : t) -> r.evaluation_metric)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Grader_text_similarity"
+           (fun input reference evaluation_metric ->
+             { input; reference; evaluation_metric })
+        |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "reference"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.reference)
+        |> Jsont.Object.mem "evaluation_metric"
+             Schemas_c58f4be4.Grader_text_similarity_evaluation_metric.jsont
+             ~enc:(fun (r : t) -> r.evaluation_metric)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~input ~reference ~evaluation_metric () =
     { input; reference; evaluation_metric }
@@ -434,14 +478,16 @@ module Grader_python = struct
   type t = { source : string; image_tag : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Grader_python" (fun source image_tag ->
-        { source; image_tag })
-    |> Jsont.Object.mem "source" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.source)
-    |> Jsont.Object.mem "image_tag" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.image_tag)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Grader_python" (fun source image_tag ->
+             { source; image_tag })
+        |> Jsont.Object.mem "source" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.source)
+        |> Jsont.Object.mem "image_tag" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.image_tag)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~source ?image_tag () = { source; image_tag }
 end
@@ -456,25 +502,28 @@ module Grader_score_model = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Grader_score_model"
-      (fun model sampling_params input range ->
-        { model; sampling_params; input; range })
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "sampling_params"
-         (Jsont.option Schemas_c58f4be4.Grader_score_model_sampling_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.sampling_params)
-    |> Jsont.Object.mem "input"
-         (Openapi_runtime.lenient []
-            (Jsont.list Schemas_c58f4be4.Eval_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "range"
-         (Jsont.option (Jsont.list Jsont.number))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.range)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Grader_score_model"
+           (fun model sampling_params input range ->
+             { model; sampling_params; input; range })
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "sampling_params"
+             (Jsont.option
+                Schemas_c58f4be4.Grader_score_model_sampling_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.sampling_params)
+        |> Jsont.Object.mem "input"
+             (Openapi_runtime.lenient []
+                (Jsont.list Schemas_c58f4be4.Eval_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "range"
+             (Jsont.option (Jsont.list Jsont.number))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.range)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~model ?sampling_params ~input ?range () =
     { model; sampling_params; input; range }
@@ -489,25 +538,27 @@ module Grader_label_model = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Grader_label_model"
-      (fun model input labels passing_labels ->
-        { model; input; labels; passing_labels })
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "input"
-         (Openapi_runtime.lenient []
-            (Jsont.list Schemas_c58f4be4.Eval_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "labels"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "passing_labels"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.passing_labels)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Grader_label_model"
+           (fun model input labels passing_labels ->
+             { model; input; labels; passing_labels })
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "input"
+             (Openapi_runtime.lenient []
+                (Jsont.list Schemas_c58f4be4.Eval_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "passing_labels"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.passing_labels)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~model ~input ~labels ~passing_labels () =
     { model; input; labels; passing_labels }
@@ -525,71 +576,85 @@ module Grader_multi_graders_value = struct
   type t = { name : string; type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "string_check";
-        "text_similarity";
-        "python";
-        "score_model";
-        "label_model";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_String_check =
-      Jsont.Object.Case.map (Stdlib.Option.Some "string_check")
-        Grader_string_check.jsont ~dec:(fun x -> String_check x)
-    in
-    let case_Text_similarity =
-      Jsont.Object.Case.map (Stdlib.Option.Some "text_similarity")
-        Grader_text_similarity.jsont ~dec:(fun x -> Text_similarity x)
-    in
-    let case_Python =
-      Jsont.Object.Case.map (Stdlib.Option.Some "python") Grader_python.jsont
-        ~dec:(fun x -> Python x)
-    in
-    let case_Score_model =
-      Jsont.Object.Case.map (Stdlib.Option.Some "score_model")
-        Grader_score_model.jsont ~dec:(fun x -> Score_model x)
-    in
-    let case_Label_model =
-      Jsont.Object.Case.map (Stdlib.Option.Some "label_model")
-        Grader_label_model.jsont ~dec:(fun x -> Label_model x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Grader_multi_graders_value" (fun name type_ ->
-        { name; type_ })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | String_check x -> Jsont.Object.Case.value case_String_check x
-           | Text_similarity x -> Jsont.Object.Case.value case_Text_similarity x
-           | Python x -> Jsont.Object.Case.value case_Python x
-           | Score_model x -> Jsont.Object.Case.value case_Score_model x
-           | Label_model x -> Jsont.Object.Case.value case_Label_model x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_String_check;
-             make case_Text_similarity;
-             make case_Python;
-             make case_Score_model;
-             make case_Label_model;
-             make case_other;
+             "string_check";
+             "text_similarity";
+             "python";
+             "score_model";
+             "label_model";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_String_check =
+           Jsont.Object.Case.map (Stdlib.Option.Some "string_check")
+             (object_codec Grader_string_check.jsont) ~dec:(fun x ->
+               String_check x)
+         in
+         let case_Text_similarity =
+           Jsont.Object.Case.map (Stdlib.Option.Some "text_similarity")
+             (object_codec Grader_text_similarity.jsont) ~dec:(fun x ->
+               Text_similarity x)
+         in
+         let case_Python =
+           Jsont.Object.Case.map (Stdlib.Option.Some "python")
+             (object_codec Grader_python.jsont) ~dec:(fun x -> Python x)
+         in
+         let case_Score_model =
+           Jsont.Object.Case.map (Stdlib.Option.Some "score_model")
+             (object_codec Grader_score_model.jsont) ~dec:(fun x ->
+               Score_model x)
+         in
+         let case_Label_model =
+           Jsont.Object.Case.map (Stdlib.Option.Some "label_model")
+             (object_codec Grader_label_model.jsont) ~dec:(fun x ->
+               Label_model x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Grader_multi_graders_value" (fun name type_ ->
+             { name; type_ })
+         |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+              ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | String_check x -> Jsont.Object.Case.value case_String_check x
+                | Text_similarity x ->
+                    Jsont.Object.Case.value case_Text_similarity x
+                | Python x -> Jsont.Object.Case.value case_Python x
+                | Score_model x -> Jsont.Object.Case.value case_Score_model x
+                | Label_model x -> Jsont.Object.Case.value case_Label_model x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_String_check;
+                  make case_Text_similarity;
+                  make case_Python;
+                  make case_Score_model;
+                  make case_Label_model;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~name ~type_ () = { name; type_ }
 end
@@ -601,17 +666,19 @@ module Grader_multi = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Grader_multi" (fun graders calculate_output ->
-        { graders; calculate_output })
-    |> Jsont.Object.mem "graders"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Grader_multi_graders_value.jsont))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.graders)
-    |> Jsont.Object.mem "calculate_output"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.calculate_output)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Grader_multi" (fun graders calculate_output ->
+             { graders; calculate_output })
+        |> Jsont.Object.mem "graders"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Grader_multi_graders_value.jsont))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.graders)
+        |> Jsont.Object.mem "calculate_output"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.calculate_output)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~graders ~calculate_output () = { graders; calculate_output }
 end
@@ -628,65 +695,80 @@ module Run_grader_request_grader = struct
   type t = { name : string; type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [ "string_check"; "text_similarity"; "python"; "score_model"; "multi" ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_String_check =
-      Jsont.Object.Case.map (Stdlib.Option.Some "string_check")
-        Grader_string_check.jsont ~dec:(fun x -> String_check x)
-    in
-    let case_Text_similarity =
-      Jsont.Object.Case.map (Stdlib.Option.Some "text_similarity")
-        Grader_text_similarity.jsont ~dec:(fun x -> Text_similarity x)
-    in
-    let case_Python =
-      Jsont.Object.Case.map (Stdlib.Option.Some "python") Grader_python.jsont
-        ~dec:(fun x -> Python x)
-    in
-    let case_Score_model =
-      Jsont.Object.Case.map (Stdlib.Option.Some "score_model")
-        Grader_score_model.jsont ~dec:(fun x -> Score_model x)
-    in
-    let case_Multi =
-      Jsont.Object.Case.map (Stdlib.Option.Some "multi") Grader_multi.jsont
-        ~dec:(fun x -> Multi x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Run_grader_request_grader" (fun name type_ ->
-        { name; type_ })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | String_check x -> Jsont.Object.Case.value case_String_check x
-           | Text_similarity x -> Jsont.Object.Case.value case_Text_similarity x
-           | Python x -> Jsont.Object.Case.value case_Python x
-           | Score_model x -> Jsont.Object.Case.value case_Score_model x
-           | Multi x -> Jsont.Object.Case.value case_Multi x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_String_check;
-             make case_Text_similarity;
-             make case_Python;
-             make case_Score_model;
-             make case_Multi;
-             make case_other;
+             "string_check"; "text_similarity"; "python"; "score_model"; "multi";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_String_check =
+           Jsont.Object.Case.map (Stdlib.Option.Some "string_check")
+             (object_codec Grader_string_check.jsont) ~dec:(fun x ->
+               String_check x)
+         in
+         let case_Text_similarity =
+           Jsont.Object.Case.map (Stdlib.Option.Some "text_similarity")
+             (object_codec Grader_text_similarity.jsont) ~dec:(fun x ->
+               Text_similarity x)
+         in
+         let case_Python =
+           Jsont.Object.Case.map (Stdlib.Option.Some "python")
+             (object_codec Grader_python.jsont) ~dec:(fun x -> Python x)
+         in
+         let case_Score_model =
+           Jsont.Object.Case.map (Stdlib.Option.Some "score_model")
+             (object_codec Grader_score_model.jsont) ~dec:(fun x ->
+               Score_model x)
+         in
+         let case_Multi =
+           Jsont.Object.Case.map (Stdlib.Option.Some "multi")
+             (object_codec Grader_multi.jsont) ~dec:(fun x -> Multi x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Run_grader_request_grader" (fun name type_ ->
+             { name; type_ })
+         |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+              ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | String_check x -> Jsont.Object.Case.value case_String_check x
+                | Text_similarity x ->
+                    Jsont.Object.Case.value case_Text_similarity x
+                | Python x -> Jsont.Object.Case.value case_Python x
+                | Score_model x -> Jsont.Object.Case.value case_Score_model x
+                | Multi x -> Jsont.Object.Case.value case_Multi x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_String_check;
+                  make case_Text_similarity;
+                  make case_Python;
+                  make case_Score_model;
+                  make case_Multi;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~name ~type_ () = { name; type_ }
 end
@@ -709,80 +791,90 @@ module Fine_tune_reinforcement_hyperparameters_reasoning_effort = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Fine_tune_reinforcement_hyperparameters_reasoning_effort"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map
+           ~kind:"Fine_tune_reinforcement_hyperparameters_reasoning_effort"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Fine_tune_reinforcement_hyperparameters_compute_multiplier = struct
   type t = Auto | Number of float | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
-            Jsont.number (fun x -> Number x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tune_reinforcement_hyperparameters_compute_multiplier"
-      ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
+                 Jsont.number (fun x -> Number x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
+           | Other j -> j
+         in
+         Jsont.map
+           ~kind:"Fine_tune_reinforcement_hyperparameters_compute_multiplier"
+           ~dec ~enc Jsont.json))
 end
 
 module Fine_tune_reinforcement_hyperparameters_eval_interval = struct
   type t = Auto | Int of int | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
-            Jsont.int (fun x -> Int x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tune_reinforcement_hyperparameters_eval_interval" ~dec
-      ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
+                 Jsont.int (fun x -> Int x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Fine_tune_reinforcement_hyperparameters_eval_interval"
+           ~dec ~enc Jsont.json))
 end
 
 module Fine_tune_reinforcement_hyperparameters_eval_samples = struct
   type t = Auto | Int of int | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
-            Jsont.int (fun x -> Int x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tune_reinforcement_hyperparameters_eval_samples" ~dec
-      ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
+                 Jsont.int (fun x -> Int x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Fine_tune_reinforcement_hyperparameters_eval_samples"
+           ~dec ~enc Jsont.json))
 end
 
 module Fine_tune_reinforcement_hyperparameters = struct
@@ -801,59 +893,61 @@ module Fine_tune_reinforcement_hyperparameters = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tune_reinforcement_hyperparameters"
-      (fun
-        batch_size
-        learning_rate_multiplier
-        n_epochs
-        reasoning_effort
-        compute_multiplier
-        eval_interval
-        eval_samples
-      ->
-        {
-          batch_size;
-          learning_rate_multiplier;
-          n_epochs;
-          reasoning_effort;
-          compute_multiplier;
-          eval_interval;
-          eval_samples;
-        })
-    |> Jsont.Object.mem "batch_size"
-         (Jsont.option Fine_tune_dpo_hyperparameters_batch_size.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.batch_size)
-    |> Jsont.Object.mem "learning_rate_multiplier"
-         (Jsont.option
-            Fine_tune_dpo_hyperparameters_learning_rate_multiplier.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.learning_rate_multiplier)
-    |> Jsont.Object.mem "n_epochs"
-         (Jsont.option Fine_tune_dpo_hyperparameters_n_epochs.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.n_epochs)
-    |> Jsont.Object.mem "reasoning_effort"
-         (Jsont.option
-            Fine_tune_reinforcement_hyperparameters_reasoning_effort.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.reasoning_effort)
-    |> Jsont.Object.mem "compute_multiplier"
-         (Jsont.option
-            Fine_tune_reinforcement_hyperparameters_compute_multiplier.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.compute_multiplier)
-    |> Jsont.Object.mem "eval_interval"
-         (Jsont.option
-            Fine_tune_reinforcement_hyperparameters_eval_interval.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.eval_interval)
-    |> Jsont.Object.mem "eval_samples"
-         (Jsont.option
-            Fine_tune_reinforcement_hyperparameters_eval_samples.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.eval_samples)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tune_reinforcement_hyperparameters"
+           (fun
+             batch_size
+             learning_rate_multiplier
+             n_epochs
+             reasoning_effort
+             compute_multiplier
+             eval_interval
+             eval_samples
+           ->
+             {
+               batch_size;
+               learning_rate_multiplier;
+               n_epochs;
+               reasoning_effort;
+               compute_multiplier;
+               eval_interval;
+               eval_samples;
+             })
+        |> Jsont.Object.mem "batch_size"
+             (Jsont.option Fine_tune_dpo_hyperparameters_batch_size.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.batch_size)
+        |> Jsont.Object.mem "learning_rate_multiplier"
+             (Jsont.option
+                Fine_tune_dpo_hyperparameters_learning_rate_multiplier.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.learning_rate_multiplier)
+        |> Jsont.Object.mem "n_epochs"
+             (Jsont.option Fine_tune_dpo_hyperparameters_n_epochs.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.n_epochs)
+        |> Jsont.Object.mem "reasoning_effort"
+             (Jsont.option
+                Fine_tune_reinforcement_hyperparameters_reasoning_effort.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.reasoning_effort)
+        |> Jsont.Object.mem "compute_multiplier"
+             (Jsont.option
+                Fine_tune_reinforcement_hyperparameters_compute_multiplier.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.compute_multiplier)
+        |> Jsont.Object.mem "eval_interval"
+             (Jsont.option
+                Fine_tune_reinforcement_hyperparameters_eval_interval.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.eval_interval)
+        |> Jsont.Object.mem "eval_samples"
+             (Jsont.option
+                Fine_tune_reinforcement_hyperparameters_eval_samples.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.eval_samples)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?batch_size ?learning_rate_multiplier ?n_epochs ?reasoning_effort
       ?compute_multiplier ?eval_interval ?eval_samples () =
@@ -875,15 +969,17 @@ module Fine_tune_reinforcement_method = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tune_reinforcement_method"
-      (fun grader hyperparameters -> { grader; hyperparameters })
-    |> Jsont.Object.mem "grader" Run_grader_request_grader.jsont
-         ~enc:(fun (r : t) -> r.grader)
-    |> Jsont.Object.mem "hyperparameters"
-         (Jsont.option Fine_tune_reinforcement_hyperparameters.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.hyperparameters)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tune_reinforcement_method"
+           (fun grader hyperparameters -> { grader; hyperparameters })
+        |> Jsont.Object.mem "grader" Run_grader_request_grader.jsont
+             ~enc:(fun (r : t) -> r.grader)
+        |> Jsont.Object.mem "hyperparameters"
+             (Jsont.option Fine_tune_reinforcement_hyperparameters.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.hyperparameters)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~grader ?hyperparameters () = { grader; hyperparameters }
 end
@@ -897,23 +993,25 @@ module Fine_tune_method = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tune_method"
-      (fun type_ supervised dpo reinforcement ->
-        { type_; supervised; dpo; reinforcement })
-    |> Jsont.Object.mem "type" Fine_tune_method_type.jsont ~enc:(fun (r : t) ->
-        r.type_)
-    |> Jsont.Object.mem "supervised"
-         (Jsont.option Fine_tune_supervised_method.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.supervised)
-    |> Jsont.Object.mem "dpo" (Jsont.option Fine_tune_dpo_method.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.dpo)
-    |> Jsont.Object.mem "reinforcement"
-         (Jsont.option Fine_tune_reinforcement_method.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.reinforcement)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tune_method"
+           (fun type_ supervised dpo reinforcement ->
+             { type_; supervised; dpo; reinforcement })
+        |> Jsont.Object.mem "type" Fine_tune_method_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "supervised"
+             (Jsont.option Fine_tune_supervised_method.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.supervised)
+        |> Jsont.Object.mem "dpo" (Jsont.option Fine_tune_dpo_method.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.dpo)
+        |> Jsont.Object.mem "reinforcement"
+             (Jsont.option Fine_tune_reinforcement_method.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.reinforcement)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ?supervised ?dpo ?reinforcement () =
     { type_; supervised; dpo; reinforcement }
@@ -934,61 +1032,66 @@ module Create_fine_tuning_job_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_fine_tuning_job_request"
-      (fun
-        model
-        training_file
-        hyperparameters
-        suffix
-        validation_file
-        integrations
-        seed
-        method_
-        metadata
-      ->
-        {
-          model;
-          training_file;
-          hyperparameters;
-          suffix;
-          validation_file;
-          integrations;
-          seed;
-          method_;
-          metadata;
-        })
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "training_file"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.training_file)
-    |> Jsont.Object.mem "hyperparameters"
-         (Jsont.option Create_fine_tuning_job_request_hyperparameters.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.hyperparameters)
-    |> Jsont.Object.mem "suffix" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.suffix)
-    |> Jsont.Object.mem "validation_file"
-         (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.validation_file)
-    |> Jsont.Object.mem "integrations"
-         (Openapi_runtime.nullable
-            (Jsont.list Create_fine_tuning_job_request_integrations_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.integrations)
-    |> Jsont.Object.mem "seed" (Openapi_runtime.nullable Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.seed)
-    |> Jsont.Object.mem "method" (Jsont.option Fine_tune_method.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.method_)
-    |> Jsont.Object.mem "metadata"
-         (Openapi_runtime.nullable (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.metadata)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_fine_tuning_job_request"
+           (fun
+             model
+             training_file
+             hyperparameters
+             suffix
+             validation_file
+             integrations
+             seed
+             method_
+             metadata
+           ->
+             {
+               model;
+               training_file;
+               hyperparameters;
+               suffix;
+               validation_file;
+               integrations;
+               seed;
+               method_;
+               metadata;
+             })
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "training_file"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.training_file)
+        |> Jsont.Object.mem "hyperparameters"
+             (Jsont.option Create_fine_tuning_job_request_hyperparameters.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.hyperparameters)
+        |> Jsont.Object.mem "suffix" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.suffix)
+        |> Jsont.Object.mem "validation_file"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.validation_file)
+        |> Jsont.Object.mem "integrations"
+             (Openapi_runtime.nullable
+                (Jsont.list
+                   Create_fine_tuning_job_request_integrations_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.integrations)
+        |> Jsont.Object.mem "seed"
+             (Openapi_runtime.nullable Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.seed)
+        |> Jsont.Object.mem "method" (Jsont.option Fine_tune_method.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.method_)
+        |> Jsont.Object.mem "metadata"
+             (Openapi_runtime.nullable
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.metadata)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~model ~training_file ?hyperparameters ?suffix ?validation_file
       ?integrations ?seed ?method_ ?metadata () =
@@ -1009,15 +1112,18 @@ module Delete_fine_tuning_checkpoint_permission_response = struct
   type t = { id : string; object_ : string; deleted : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Delete_fine_tuning_checkpoint_permission_response"
-      (fun id object_ deleted -> { id; object_; deleted })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Delete_fine_tuning_checkpoint_permission_response"
+           (fun id object_ deleted -> { id; object_; deleted })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~deleted () = { id; object_ = "checkpoint.permission"; deleted }
 end
@@ -1031,18 +1137,21 @@ module Fine_tuning_checkpoint_permission = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tuning_checkpoint_permission"
-      (fun id created_at project_id object_ ->
-        { id; created_at; project_id; object_ })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "project_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.project_id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tuning_checkpoint_permission"
+           (fun id created_at project_id object_ ->
+             { id; created_at; project_id; object_ })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "project_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.project_id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ~project_id () =
     { id; created_at; project_id; object_ = "checkpoint.permission" }
@@ -1052,15 +1161,17 @@ module Fine_tuning_job_error_with_code = struct
   type t = { code : string; message : string; param : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tuning_job_error_with_code"
-      (fun code message param -> { code; message; param })
-    |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
-    |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-    |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.param)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tuning_job_error_with_code"
+           (fun code message param -> { code; message; param })
+        |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
+        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
+        |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.param)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~code ~message ?param () = { code; message; param }
 end
@@ -1072,51 +1183,56 @@ module Fine_tuning_job_error = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Object
-               ([ "code"; "message"; "param" ], [ "code"; "message"; "param" ]))
-            Fine_tuning_job_error_with_code.jsont
-            (fun x -> With_code x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Any_object
-            Jsont.json (fun x -> Json x);
-        ]
-    in
-    let enc = function
-      | With_code x ->
-          Openapi_runtime.Untagged.encode Fine_tuning_job_error_with_code.jsont
-            x
-      | Json x -> Openapi_runtime.Untagged.encode Jsont.json x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tuning_job_error" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Object
+                    ( [ "code"; "message"; "param" ],
+                      [ "code"; "message"; "param" ] ))
+                 Fine_tuning_job_error_with_code.jsont
+                 (fun x -> With_code x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Any_object
+                 Jsont.json (fun x -> Json x);
+             ]
+         in
+         let enc = function
+           | With_code x ->
+               Openapi_runtime.Untagged.encode
+                 Fine_tuning_job_error_with_code.jsont x
+           | Json x -> Openapi_runtime.Untagged.encode Jsont.json x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Fine_tuning_job_error" ~dec ~enc Jsont.json))
 end
 
 module Fine_tuning_job_hyperparameters_batch_size = struct
   type t = Auto | Int of int | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case
-            (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string (fun _ ->
-              Auto);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
-            Jsont.int (fun x -> Int x);
-        ]
-    in
-    let enc = function
-      | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
-      | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Fine_tuning_job_hyperparameters_batch_size" ~dec ~enc
-      Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case
+                 (Openapi_runtime.Untagged.Enum [ "auto" ]) Jsont.string
+                 (fun _ -> Auto);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Integer
+                 Jsont.int (fun x -> Int x);
+             ]
+         in
+         let enc = function
+           | Auto -> Openapi_runtime.Untagged.encode Jsont.string "auto"
+           | Int x -> Openapi_runtime.Untagged.encode Jsont.int x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Fine_tuning_job_hyperparameters_batch_size" ~dec ~enc
+           Jsont.json))
 end
 
 module Fine_tuning_job_hyperparameters = struct
@@ -1128,23 +1244,25 @@ module Fine_tuning_job_hyperparameters = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tuning_job_hyperparameters"
-      (fun batch_size learning_rate_multiplier n_epochs ->
-        { batch_size; learning_rate_multiplier; n_epochs })
-    |> Jsont.Object.mem "batch_size"
-         (Jsont.option Fine_tuning_job_hyperparameters_batch_size.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.batch_size)
-    |> Jsont.Object.mem "learning_rate_multiplier"
-         (Jsont.option
-            Fine_tuning_job_hyperparameters_learning_rate_multiplier.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.learning_rate_multiplier)
-    |> Jsont.Object.mem "n_epochs"
-         (Jsont.option Fine_tuning_job_hyperparameters_n_epochs.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.n_epochs)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tuning_job_hyperparameters"
+           (fun batch_size learning_rate_multiplier n_epochs ->
+             { batch_size; learning_rate_multiplier; n_epochs })
+        |> Jsont.Object.mem "batch_size"
+             (Jsont.option Fine_tuning_job_hyperparameters_batch_size.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.batch_size)
+        |> Jsont.Object.mem "learning_rate_multiplier"
+             (Jsont.option
+                Fine_tuning_job_hyperparameters_learning_rate_multiplier.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.learning_rate_multiplier)
+        |> Jsont.Object.mem "n_epochs"
+             (Jsont.option Fine_tuning_job_hyperparameters_n_epochs.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.n_epochs)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?batch_size ?learning_rate_multiplier ?n_epochs () =
     { batch_size; learning_rate_multiplier; n_epochs }
@@ -1185,21 +1303,25 @@ module Fine_tuning_job_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Fine_tuning_job_status" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Fine_tuning_job_status" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Fine_tuning_integration = struct
   type t = { type_ : string; wandb : Fine_tuning_integration_wandb.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tuning_integration" (fun type_ wandb ->
-        { type_; wandb })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "wandb" Fine_tuning_integration_wandb.jsont
-         ~enc:(fun (r : t) -> r.wandb)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tuning_integration" (fun type_ wandb ->
+             { type_; wandb })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "wandb" Fine_tuning_integration_wandb.jsont
+             ~enc:(fun (r : t) -> r.wandb)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~wandb () = { type_ = "wandb"; wandb }
 end
@@ -1228,100 +1350,105 @@ module Fine_tuning_job = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tuning_job"
-      (fun
-        id
-        created_at
-        error
-        fine_tuned_model
-        finished_at
-        hyperparameters
-        model
-        object_
-        organization_id
-        result_files
-        status
-        trained_tokens
-        training_file
-        validation_file
-        integrations
-        seed
-        estimated_finish
-        method_
-        metadata
-      ->
-        {
-          id;
-          created_at;
-          error;
-          fine_tuned_model;
-          finished_at;
-          hyperparameters;
-          model;
-          object_;
-          organization_id;
-          result_files;
-          status;
-          trained_tokens;
-          training_file;
-          validation_file;
-          integrations;
-          seed;
-          estimated_finish;
-          method_;
-          metadata;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "error" (Jsont.option Fine_tuning_job_error.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.error)
-    |> Jsont.Object.mem "fine_tuned_model" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.fine_tuned_model)
-    |> Jsont.Object.mem "finished_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.finished_at)
-    |> Jsont.Object.mem "hyperparameters"
-         (Jsont.option Fine_tuning_job_hyperparameters.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.hyperparameters)
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "organization_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.organization_id)
-    |> Jsont.Object.mem "result_files"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.result_files)
-    |> Jsont.Object.mem "status" Fine_tuning_job_status.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "trained_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.trained_tokens)
-    |> Jsont.Object.mem "training_file"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.training_file)
-    |> Jsont.Object.mem "validation_file" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.validation_file)
-    |> Jsont.Object.mem "integrations"
-         (Jsont.option (Jsont.list Fine_tuning_integration.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.integrations)
-    |> Jsont.Object.mem "seed" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.seed)
-    |> Jsont.Object.mem "estimated_finish" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.estimated_finish)
-    |> Jsont.Object.mem "method" (Jsont.option Fine_tune_method.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.method_)
-    |> Jsont.Object.mem "metadata"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.metadata)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tuning_job"
+           (fun
+             id
+             created_at
+             error
+             fine_tuned_model
+             finished_at
+             hyperparameters
+             model
+             object_
+             organization_id
+             result_files
+             status
+             trained_tokens
+             training_file
+             validation_file
+             integrations
+             seed
+             estimated_finish
+             method_
+             metadata
+           ->
+             {
+               id;
+               created_at;
+               error;
+               fine_tuned_model;
+               finished_at;
+               hyperparameters;
+               model;
+               object_;
+               organization_id;
+               result_files;
+               status;
+               trained_tokens;
+               training_file;
+               validation_file;
+               integrations;
+               seed;
+               estimated_finish;
+               method_;
+               metadata;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "error" (Jsont.option Fine_tuning_job_error.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.error)
+        |> Jsont.Object.mem "fine_tuned_model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.fine_tuned_model)
+        |> Jsont.Object.mem "finished_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.finished_at)
+        |> Jsont.Object.mem "hyperparameters"
+             (Jsont.option Fine_tuning_job_hyperparameters.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.hyperparameters)
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "organization_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.organization_id)
+        |> Jsont.Object.mem "result_files"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.result_files)
+        |> Jsont.Object.mem "status" Fine_tuning_job_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "trained_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.trained_tokens)
+        |> Jsont.Object.mem "training_file"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.training_file)
+        |> Jsont.Object.mem "validation_file" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.validation_file)
+        |> Jsont.Object.mem "integrations"
+             (Jsont.option (Jsont.list Fine_tuning_integration.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.integrations)
+        |> Jsont.Object.mem "seed" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.seed)
+        |> Jsont.Object.mem "estimated_finish" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.estimated_finish)
+        |> Jsont.Object.mem "method" (Jsont.option Fine_tune_method.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.method_)
+        |> Jsont.Object.mem "metadata"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.metadata)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ?error ?fine_tuned_model ?finished_at
       ?hyperparameters ~model ~organization_id ~result_files ~status
@@ -1362,48 +1489,52 @@ module Fine_tuning_job_checkpoint_metrics = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tuning_job_checkpoint_metrics"
-      (fun
-        step
-        train_loss
-        train_mean_token_accuracy
-        valid_loss
-        valid_mean_token_accuracy
-        full_valid_loss
-        full_valid_mean_token_accuracy
-      ->
-        {
-          step;
-          train_loss;
-          train_mean_token_accuracy;
-          valid_loss;
-          valid_mean_token_accuracy;
-          full_valid_loss;
-          full_valid_mean_token_accuracy;
-        })
-    |> Jsont.Object.mem "step" (Jsont.option Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.step)
-    |> Jsont.Object.mem "train_loss" (Jsont.option Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.train_loss)
-    |> Jsont.Object.mem "train_mean_token_accuracy" (Jsont.option Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.train_mean_token_accuracy)
-    |> Jsont.Object.mem "valid_loss" (Jsont.option Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.valid_loss)
-    |> Jsont.Object.mem "valid_mean_token_accuracy" (Jsont.option Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.valid_mean_token_accuracy)
-    |> Jsont.Object.mem "full_valid_loss" (Jsont.option Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.full_valid_loss)
-    |> Jsont.Object.mem "full_valid_mean_token_accuracy"
-         (Jsont.option Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.full_valid_mean_token_accuracy)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tuning_job_checkpoint_metrics"
+           (fun
+             step
+             train_loss
+             train_mean_token_accuracy
+             valid_loss
+             valid_mean_token_accuracy
+             full_valid_loss
+             full_valid_mean_token_accuracy
+           ->
+             {
+               step;
+               train_loss;
+               train_mean_token_accuracy;
+               valid_loss;
+               valid_mean_token_accuracy;
+               full_valid_loss;
+               full_valid_mean_token_accuracy;
+             })
+        |> Jsont.Object.mem "step" (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.step)
+        |> Jsont.Object.mem "train_loss" (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.train_loss)
+        |> Jsont.Object.mem "train_mean_token_accuracy"
+             (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.train_mean_token_accuracy)
+        |> Jsont.Object.mem "valid_loss" (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.valid_loss)
+        |> Jsont.Object.mem "valid_mean_token_accuracy"
+             (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.valid_mean_token_accuracy)
+        |> Jsont.Object.mem "full_valid_loss" (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.full_valid_loss)
+        |> Jsont.Object.mem "full_valid_mean_token_accuracy"
+             (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.full_valid_mean_token_accuracy)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?step ?train_loss ?train_mean_token_accuracy ?valid_loss
       ?valid_mean_token_accuracy ?full_valid_loss
@@ -1431,42 +1562,44 @@ module Fine_tuning_job_checkpoint = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tuning_job_checkpoint"
-      (fun
-        id
-        created_at
-        fine_tuned_model_checkpoint
-        step_number
-        metrics
-        fine_tuning_job_id
-        object_
-      ->
-        {
-          id;
-          created_at;
-          fine_tuned_model_checkpoint;
-          step_number;
-          metrics;
-          fine_tuning_job_id;
-          object_;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "fine_tuned_model_checkpoint"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.fine_tuned_model_checkpoint)
-    |> Jsont.Object.mem "step_number" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.step_number)
-    |> Jsont.Object.mem "metrics" Fine_tuning_job_checkpoint_metrics.jsont
-         ~enc:(fun (r : t) -> r.metrics)
-    |> Jsont.Object.mem "fine_tuning_job_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.fine_tuning_job_id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tuning_job_checkpoint"
+           (fun
+             id
+             created_at
+             fine_tuned_model_checkpoint
+             step_number
+             metrics
+             fine_tuning_job_id
+             object_
+           ->
+             {
+               id;
+               created_at;
+               fine_tuned_model_checkpoint;
+               step_number;
+               metrics;
+               fine_tuning_job_id;
+               object_;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "fine_tuned_model_checkpoint"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.fine_tuned_model_checkpoint)
+        |> Jsont.Object.mem "step_number" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.step_number)
+        |> Jsont.Object.mem "metrics" Fine_tuning_job_checkpoint_metrics.jsont
+             ~enc:(fun (r : t) -> r.metrics)
+        |> Jsont.Object.mem "fine_tuning_job_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.fine_tuning_job_id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ~fine_tuned_model_checkpoint ~step_number ~metrics
       ~fine_tuning_job_id () =
@@ -1497,8 +1630,10 @@ module Fine_tuning_job_event_level = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Fine_tuning_job_event_level" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Fine_tuning_job_event_level" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Fine_tuning_job_event_type = struct
@@ -1515,8 +1650,10 @@ module Fine_tuning_job_event_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Fine_tuning_job_event_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Fine_tuning_job_event_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Fine_tuning_job_event = struct
@@ -1531,26 +1668,29 @@ module Fine_tuning_job_event = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Fine_tuning_job_event"
-      (fun object_ id created_at level message type_ data ->
-        { object_; id; created_at; level; message; type_; data })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "level" Fine_tuning_job_event_level.jsont
-         ~enc:(fun (r : t) -> r.level)
-    |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-    |> Jsont.Object.mem "type" (Jsont.option Fine_tuning_job_event_type.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "data" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Fine_tuning_job_event"
+           (fun object_ id created_at level message type_ data ->
+             { object_; id; created_at; level; message; type_; data })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "level" Fine_tuning_job_event_level.jsont
+             ~enc:(fun (r : t) -> r.level)
+        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
+        |> Jsont.Object.mem "type"
+             (Jsont.option Fine_tuning_job_event_type.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "data" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ~level ~message ?type_ ?data () =
     {
@@ -1574,25 +1714,29 @@ module List_fine_tuning_checkpoint_permission_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"List_fine_tuning_checkpoint_permission_response"
-      (fun data object_ first_id last_id has_more ->
-        { data; object_; first_id; last_id; has_more })
-    |> Jsont.Object.mem "data"
-         (Openapi_runtime.lenient []
-            (Jsont.list Fine_tuning_checkpoint_permission.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "first_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.first_id)
-    |> Jsont.Object.mem "last_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.last_id)
-    |> Jsont.Object.mem "has_more" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.has_more)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"List_fine_tuning_checkpoint_permission_response"
+           (fun data object_ first_id last_id has_more ->
+             { data; object_; first_id; last_id; has_more })
+        |> Jsont.Object.mem "data"
+             (Openapi_runtime.lenient []
+                (Jsont.list Fine_tuning_checkpoint_permission.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "first_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.first_id)
+        |> Jsont.Object.mem "last_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.last_id)
+        |> Jsont.Object.mem "has_more"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.has_more)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~data ?first_id ?last_id ~has_more () =
     { data; object_ = "list"; first_id; last_id; has_more }
@@ -1606,16 +1750,19 @@ module Run_grader_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Run_grader_request" (fun grader item model_sample ->
-        { grader; item; model_sample })
-    |> Jsont.Object.mem "grader" Run_grader_request_grader.jsont
-         ~enc:(fun (r : t) -> r.grader)
-    |> Jsont.Object.mem "item" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.item)
-    |> Jsont.Object.mem "model_sample" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model_sample)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Run_grader_request"
+           (fun grader item model_sample -> { grader; item; model_sample })
+        |> Jsont.Object.mem "grader" Run_grader_request_grader.jsont
+             ~enc:(fun (r : t) -> r.grader)
+        |> Jsont.Object.mem "item" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.item)
+        |> Jsont.Object.mem "model_sample"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.model_sample)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~grader ?item ~model_sample () = { grader; item; model_sample }
 end
@@ -1639,81 +1786,84 @@ module Run_grader_response_metadata_errors = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Run_grader_response_metadata_errors"
-      (fun
-        formula_parse_error
-        sample_parse_error
-        truncated_observation_error
-        unresponsive_reward_error
-        invalid_variable_error
-        other_error
-        python_grader_server_error
-        python_grader_server_error_type
-        python_grader_runtime_error
-        python_grader_runtime_error_details
-        model_grader_server_error
-        model_grader_refusal_error
-        model_grader_parse_error
-        model_grader_server_error_details
-      ->
-        {
-          formula_parse_error;
-          sample_parse_error;
-          truncated_observation_error;
-          unresponsive_reward_error;
-          invalid_variable_error;
-          other_error;
-          python_grader_server_error;
-          python_grader_server_error_type;
-          python_grader_runtime_error;
-          python_grader_runtime_error_details;
-          model_grader_server_error;
-          model_grader_refusal_error;
-          model_grader_parse_error;
-          model_grader_server_error_details;
-        })
-    |> Jsont.Object.mem "formula_parse_error"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.formula_parse_error)
-    |> Jsont.Object.mem "sample_parse_error"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.sample_parse_error)
-    |> Jsont.Object.mem "truncated_observation_error"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.truncated_observation_error)
-    |> Jsont.Object.mem "unresponsive_reward_error"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.unresponsive_reward_error)
-    |> Jsont.Object.mem "invalid_variable_error"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.invalid_variable_error)
-    |> Jsont.Object.mem "other_error" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.other_error)
-    |> Jsont.Object.mem "python_grader_server_error"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.python_grader_server_error)
-    |> Jsont.Object.mem "python_grader_server_error_type"
-         (Jsont.option Jsont.string) ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.python_grader_server_error_type)
-    |> Jsont.Object.mem "python_grader_runtime_error"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.python_grader_runtime_error)
-    |> Jsont.Object.mem "python_grader_runtime_error_details"
-         (Jsont.option Jsont.string) ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.python_grader_runtime_error_details)
-    |> Jsont.Object.mem "model_grader_server_error"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.model_grader_server_error)
-    |> Jsont.Object.mem "model_grader_refusal_error"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.model_grader_refusal_error)
-    |> Jsont.Object.mem "model_grader_parse_error"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.model_grader_parse_error)
-    |> Jsont.Object.mem "model_grader_server_error_details"
-         (Jsont.option Jsont.string) ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.model_grader_server_error_details)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Run_grader_response_metadata_errors"
+           (fun
+             formula_parse_error
+             sample_parse_error
+             truncated_observation_error
+             unresponsive_reward_error
+             invalid_variable_error
+             other_error
+             python_grader_server_error
+             python_grader_server_error_type
+             python_grader_runtime_error
+             python_grader_runtime_error_details
+             model_grader_server_error
+             model_grader_refusal_error
+             model_grader_parse_error
+             model_grader_server_error_details
+           ->
+             {
+               formula_parse_error;
+               sample_parse_error;
+               truncated_observation_error;
+               unresponsive_reward_error;
+               invalid_variable_error;
+               other_error;
+               python_grader_server_error;
+               python_grader_server_error_type;
+               python_grader_runtime_error;
+               python_grader_runtime_error_details;
+               model_grader_server_error;
+               model_grader_refusal_error;
+               model_grader_parse_error;
+               model_grader_server_error_details;
+             })
+        |> Jsont.Object.mem "formula_parse_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.formula_parse_error)
+        |> Jsont.Object.mem "sample_parse_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.sample_parse_error)
+        |> Jsont.Object.mem "truncated_observation_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.truncated_observation_error)
+        |> Jsont.Object.mem "unresponsive_reward_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.unresponsive_reward_error)
+        |> Jsont.Object.mem "invalid_variable_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.invalid_variable_error)
+        |> Jsont.Object.mem "other_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.other_error)
+        |> Jsont.Object.mem "python_grader_server_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.python_grader_server_error)
+        |> Jsont.Object.mem "python_grader_server_error_type"
+             (Jsont.option Jsont.string) ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.python_grader_server_error_type)
+        |> Jsont.Object.mem "python_grader_runtime_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.python_grader_runtime_error)
+        |> Jsont.Object.mem "python_grader_runtime_error_details"
+             (Jsont.option Jsont.string) ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.python_grader_runtime_error_details)
+        |> Jsont.Object.mem "model_grader_server_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.model_grader_server_error)
+        |> Jsont.Object.mem "model_grader_refusal_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.model_grader_refusal_error)
+        |> Jsont.Object.mem "model_grader_parse_error"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.model_grader_parse_error)
+        |> Jsont.Object.mem "model_grader_server_error_details"
+             (Jsont.option Jsont.string) ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.model_grader_server_error_details)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~formula_parse_error ~sample_parse_error ~truncated_observation_error
       ~unresponsive_reward_error ~invalid_variable_error ~other_error
@@ -1748,20 +1898,23 @@ module Run_grader_response_metadata_token_usage = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Run_grader_response_metadata_token_usage"
-      (fun prompt_tokens total_tokens completion_tokens cached_tokens ->
-        { prompt_tokens; total_tokens; completion_tokens; cached_tokens })
-    |> Jsont.Object.mem "prompt_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.prompt_tokens)
-    |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
-    |> Jsont.Object.mem "completion_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.completion_tokens)
-    |> Jsont.Object.mem "cached_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cached_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Run_grader_response_metadata_token_usage"
+           (fun prompt_tokens total_tokens completion_tokens cached_tokens ->
+             { prompt_tokens; total_tokens; completion_tokens; cached_tokens })
+        |> Jsont.Object.mem "prompt_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.prompt_tokens)
+        |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
+        |> Jsont.Object.mem "completion_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.completion_tokens)
+        |> Jsont.Object.mem "cached_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cached_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~prompt_tokens ~total_tokens ?completion_tokens ?cached_tokens () =
     { prompt_tokens; total_tokens; completion_tokens; cached_tokens }
@@ -1779,46 +1932,48 @@ module Run_grader_response_metadata = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Run_grader_response_metadata"
-      (fun
-        name
-        type_
-        errors
-        execution_time
-        scores
-        token_usage
-        sampled_model_name
-      ->
-        {
-          name;
-          type_;
-          errors;
-          execution_time;
-          scores;
-          token_usage;
-          sampled_model_name;
-        })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "errors" Run_grader_response_metadata_errors.jsont
-         ~enc:(fun (r : t) -> r.errors)
-    |> Jsont.Object.mem "execution_time"
-         (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-         ~enc:(fun (r : t) -> r.execution_time)
-    |> Jsont.Object.mem "scores"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.json))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.scores)
-    |> Jsont.Object.mem "token_usage"
-         (Jsont.option Run_grader_response_metadata_token_usage.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.token_usage)
-    |> Jsont.Object.mem "sampled_model_name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-           r.sampled_model_name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Run_grader_response_metadata"
+           (fun
+             name
+             type_
+             errors
+             execution_time
+             scores
+             token_usage
+             sampled_model_name
+           ->
+             {
+               name;
+               type_;
+               errors;
+               execution_time;
+               scores;
+               token_usage;
+               sampled_model_name;
+             })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "errors" Run_grader_response_metadata_errors.jsont
+             ~enc:(fun (r : t) -> r.errors)
+        |> Jsont.Object.mem "execution_time"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.execution_time)
+        |> Jsont.Object.mem "scores"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.json))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.scores)
+        |> Jsont.Object.mem "token_usage"
+             (Jsont.option Run_grader_response_metadata_token_usage.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.token_usage)
+        |> Jsont.Object.mem "sampled_model_name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.sampled_model_name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~type_ ~errors ~execution_time ~scores ?token_usage
       ?sampled_model_name () =
@@ -1842,24 +1997,32 @@ module Run_grader_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Run_grader_response"
-      (fun reward metadata sub_rewards model_grader_token_usage_per_model ->
-        { reward; metadata; sub_rewards; model_grader_token_usage_per_model })
-    |> Jsont.Object.mem "reward" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.reward)
-    |> Jsont.Object.mem "metadata" Run_grader_response_metadata.jsont
-         ~enc:(fun (r : t) -> r.metadata)
-    |> Jsont.Object.mem "sub_rewards"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.json))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.sub_rewards)
-    |> Jsont.Object.mem "model_grader_token_usage_per_model"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.json))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.model_grader_token_usage_per_model)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Run_grader_response"
+           (fun
+             reward metadata sub_rewards model_grader_token_usage_per_model ->
+             {
+               reward;
+               metadata;
+               sub_rewards;
+               model_grader_token_usage_per_model;
+             })
+        |> Jsont.Object.mem "reward" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.reward)
+        |> Jsont.Object.mem "metadata" Run_grader_response_metadata.jsont
+             ~enc:(fun (r : t) -> r.metadata)
+        |> Jsont.Object.mem "sub_rewards"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.json))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.sub_rewards)
+        |> Jsont.Object.mem "model_grader_token_usage_per_model"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.json))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.model_grader_token_usage_per_model)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~reward ~metadata ~sub_rewards ~model_grader_token_usage_per_model ()
       =
@@ -1870,10 +2033,13 @@ module Validate_grader_request = struct
   type t = { grader : Run_grader_request_grader.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Validate_grader_request" (fun grader -> { grader })
-    |> Jsont.Object.mem "grader" Run_grader_request_grader.jsont
-         ~enc:(fun (r : t) -> r.grader)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Validate_grader_request" (fun grader ->
+             { grader })
+        |> Jsont.Object.mem "grader" Run_grader_request_grader.jsont
+             ~enc:(fun (r : t) -> r.grader)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~grader () = { grader }
 end
@@ -1882,11 +2048,15 @@ module Validate_grader_response = struct
   type t = { grader : Run_grader_request_grader.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Validate_grader_response" (fun grader -> { grader })
-    |> Jsont.Object.mem "grader" (Jsont.option Run_grader_request_grader.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.grader)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Validate_grader_response" (fun grader ->
+             { grader })
+        |> Jsont.Object.mem "grader"
+             (Jsont.option Run_grader_request_grader.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.grader)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?grader () = { grader }
 end

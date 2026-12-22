@@ -111,22 +111,25 @@ module Create_edit_multipart_body_image = struct
   type t = String of string | List of string list | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Jsont.string) (fun x -> List x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | List x -> Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_edit_multipart_body_image" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list Jsont.string) (fun x -> List x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | List x ->
+               Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Create_edit_multipart_body_image" ~dec ~enc Jsont.json))
 end
 
 module Create_edit_multipart_body_background = struct
@@ -145,8 +148,10 @@ module Create_edit_multipart_body_background = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_edit_multipart_body_background" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_edit_multipart_body_background" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_edit_multipart_body_response_format = struct
@@ -163,8 +168,10 @@ module Create_edit_multipart_body_response_format = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_edit_multipart_body_response_format" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_edit_multipart_body_response_format"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Create_edit_multipart_body_quality = struct
@@ -199,8 +206,10 @@ module Create_edit_multipart_body_quality = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_edit_multipart_body_quality" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_edit_multipart_body_quality" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_edit_multipart_body = struct
@@ -382,8 +391,10 @@ module Create_variation_body_response_format = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_variation_body_response_format" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_variation_body_response_format" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_variation_body_size = struct
@@ -402,8 +413,10 @@ module Create_variation_body_size = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_variation_body_size" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_variation_body_size" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_variation_body = struct

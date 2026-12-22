@@ -28,30 +28,34 @@ module Comparison_filter_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Comparison_filter_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Comparison_filter_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Comparison_filter_value_4_item = struct
   type t = String of string | Number of float | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
-            Jsont.number (fun x -> Number x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Comparison_filter_value_4_item" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
+                 Jsont.number (fun x -> Number x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Comparison_filter_value_4_item" ~dec ~enc Jsont.json))
 end
 
 module Comparison_filter_value = struct
@@ -63,31 +67,34 @@ module Comparison_filter_value = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
-            Jsont.number (fun x -> Number x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Bool Jsont.bool
-            (fun x -> Bool x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Comparison_filter_value_4_item.jsont) (fun x -> List x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
-      | Bool x -> Openapi_runtime.Untagged.encode Jsont.bool x
-      | List x ->
-          Openapi_runtime.Untagged.encode
-            (Jsont.list Comparison_filter_value_4_item.jsont)
-            x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Comparison_filter_value" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Number
+                 Jsont.number (fun x -> Number x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Bool
+                 Jsont.bool (fun x -> Bool x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list Comparison_filter_value_4_item.jsont) (fun x ->
+                   List x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | Number x -> Openapi_runtime.Untagged.encode Jsont.number x
+           | Bool x -> Openapi_runtime.Untagged.encode Jsont.bool x
+           | List x ->
+               Openapi_runtime.Untagged.encode
+                 (Jsont.list Comparison_filter_value_4_item.jsont)
+                 x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Comparison_filter_value" ~dec ~enc Jsont.json))
 end
 
 module Comparison_filter = struct
@@ -98,15 +105,17 @@ module Comparison_filter = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Comparison_filter" (fun type_ key value ->
-        { type_; key; value })
-    |> Jsont.Object.mem "type" Comparison_filter_type.jsont
-         ~dec_absent:Comparison_filter_type.Eq ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "key" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.key)
-    |> Jsont.Object.mem "value" Comparison_filter_value.jsont
-         ~enc:(fun (r : t) -> r.value)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Comparison_filter" (fun type_ key value ->
+             { type_; key; value })
+        |> Jsont.Object.mem "type" Comparison_filter_type.jsont
+             ~dec_absent:Comparison_filter_type.Eq ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "key" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.key)
+        |> Jsont.Object.mem "value" Comparison_filter_value.jsont
+             ~enc:(fun (r : t) -> r.value)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?(type_ = Comparison_filter_type.Eq) ~key ~value () =
     { type_; key; value }
@@ -119,8 +128,10 @@ module Compound_filter_type = struct
   let to_string = function And -> "and" | Or -> "or" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Compound_filter_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Compound_filter_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module rec Compound_filter_filters_item_rec : sig
@@ -196,12 +207,12 @@ end
 module Compound_filter_filters_item = struct
   include Compound_filter_filters_item_rec
 
-  let jsont = Stdlib.Lazy.force self
+  let jsont = Jsont.rec' self
 end
 
 module Compound_filter = struct
   include Compound_filter_rec
 
-  let jsont = Stdlib.Lazy.force self
+  let jsont = Jsont.rec' self
   let make ~type_ ~filters () = { type_; filters }
 end

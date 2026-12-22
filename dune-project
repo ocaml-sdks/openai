@@ -50,6 +50,6 @@
 (package
  (name openai-api-async)
  (synopsis "Run the OpenAI API's operations with Async")
- (description "openapi-async (libcurl) with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses.")
+ (description "openapi-async with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses. A program links openapi-async\'s backend too: openapi-async-curl, with libcurl.")
  (tags (openai async))
  (depends (ocaml (>= 5.1)) dune (openai-api (= :version)) (openapi-runtime (>= 0.1.0)) (openapi-async (>= 0.1.0)) (async_kernel (>= v0.16))))

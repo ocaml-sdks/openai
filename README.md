@@ -22,11 +22,13 @@ The generator, the runtime and the runners are a separate project,
 
 ## Getting started
 
-The packages are not released yet. Pin them from this repository and
-from openapi-gen:
+The packages are not released yet. Pin them from this repository, from
+openapi-gen, and from navette, whose `navette-kit` openapi-gen's runtime
+uses:
 
 <!-- $MDX skip -->
 ```sh
+opam pin add -n navette-kit.0.1 git+https://github.com/ocaml-sdks/navette.git
 opam pin add -n git+https://github.com/ocaml-sdks/openapi-gen.git
 opam pin add -n git+https://github.com/ocaml-sdks/openai.git
 opam install openai-api-lwt openapi-lwt-curl
@@ -445,7 +447,7 @@ connection goes on. OpenAI ends a connection after 60 minutes.
 | `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream; `openai-api.realtime`, `openai-api.live` and `openai-api.responses-ws`, the events of Realtime and Live sessions and of responses over WebSocket |
 | `openai-api-lwt` | The runner for Lwt: link `openapi-lwt-curl` or `openapi-lwt-cohttp` natively, or `openapi-lwt-js` in JavaScript |
 | `openai-api-eio` | The runner for Eio (OCaml 5.1 or later) |
-| `openai-api-async` | The runner for Async (OCaml 5.1 or later) |
+| `openai-api-async` | The runner for Async (OCaml 5.1 or later): link `openapi-async-curl` |
 | `openai-api-websocket-eio` | A Realtime or Live session, or responses, over WebSocket, with Eio (OCaml 5.1 or later) |
 | `openai-api-websocket-lwt` | A Realtime or Live session, or responses, over WebSocket, with Lwt on Unix |
 | `openai-api-websocket-js` | A Realtime session over the WebSocket of a browser or of node, with js_of_ocaml or wasm_of_ocaml |

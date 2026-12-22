@@ -6,12 +6,14 @@ module Create_moderation_request_input_3_item_Image_url_image_url = struct
   type t = { url : string }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Create_moderation_request_input_3_item_Image_url_image_url"
-      (fun url -> { url })
-    |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.url)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Create_moderation_request_input_3_item_Image_url_image_url"
+           (fun url -> { url })
+        |> Jsont.Object.mem "url" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.url)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~url () = { url }
 end
@@ -22,12 +24,15 @@ module Create_moderation_request_input_3_item_Image_url = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_moderation_request_input_3_item_Image_url"
-      (fun image_url -> { image_url })
-    |> Jsont.Object.mem "image_url"
-         Create_moderation_request_input_3_item_Image_url_image_url.jsont
-         ~enc:(fun (r : t) -> r.image_url)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Create_moderation_request_input_3_item_Image_url"
+           (fun image_url -> { image_url })
+        |> Jsont.Object.mem "image_url"
+             Create_moderation_request_input_3_item_Image_url_image_url.jsont
+             ~enc:(fun (r : t) -> r.image_url)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~image_url () = { image_url }
 end
@@ -36,11 +41,13 @@ module Create_moderation_request_input_3_item_Text = struct
   type t = { text : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_moderation_request_input_3_item_Text"
-      (fun text -> { text })
-    |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_moderation_request_input_3_item_Text"
+           (fun text -> { text })
+        |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~text () = { text }
 end
@@ -54,40 +61,51 @@ module Create_moderation_request_input_3_item = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "image_url"; "text" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Image_url =
-      Jsont.Object.Case.map (Stdlib.Option.Some "image_url")
-        Create_moderation_request_input_3_item_Image_url.jsont ~dec:(fun x ->
-          Image_url x)
-    in
-    let case_Text =
-      Jsont.Object.Case.map (Stdlib.Option.Some "text")
-        Create_moderation_request_input_3_item_Text.jsont ~dec:(fun x -> Text x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Create_moderation_request_input_3_item"
-      (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Image_url x -> Jsont.Object.Case.value case_Image_url x
-           | Text x -> Jsont.Object.Case.value case_Text x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [ make case_Image_url; make case_Text; make case_other ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "image_url"; "text" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Image_url =
+           Jsont.Object.Case.map (Stdlib.Option.Some "image_url")
+             (object_codec
+                Create_moderation_request_input_3_item_Image_url.jsont)
+             ~dec:(fun x -> Image_url x)
+         in
+         let case_Text =
+           Jsont.Object.Case.map (Stdlib.Option.Some "text")
+             (object_codec Create_moderation_request_input_3_item_Text.jsont)
+             ~dec:(fun x -> Text x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Create_moderation_request_input_3_item"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Image_url x -> Jsont.Object.Case.value case_Image_url x
+                | Text x -> Jsont.Object.Case.value case_Text x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [ make case_Image_url; make case_Text; make case_other ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -100,43 +118,48 @@ module Create_moderation_request_input = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Jsont.string) (fun x -> List x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Create_moderation_request_input_3_item.jsont) (fun x ->
-              List_2 x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | List x -> Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
-      | List_2 x ->
-          Openapi_runtime.Untagged.encode
-            (Jsont.list Create_moderation_request_input_3_item.jsont)
-            x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Create_moderation_request_input" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list Jsont.string) (fun x -> List x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list Create_moderation_request_input_3_item.jsont)
+                 (fun x -> List_2 x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | List x ->
+               Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
+           | List_2 x ->
+               Openapi_runtime.Untagged.encode
+                 (Jsont.list Create_moderation_request_input_3_item.jsont)
+                 x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Create_moderation_request_input" ~dec ~enc Jsont.json))
 end
 
 module Create_moderation_request = struct
   type t = { input : Create_moderation_request_input.t; model : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_moderation_request" (fun input model ->
-        { input; model })
-    |> Jsont.Object.mem "input" Create_moderation_request_input.jsont
-         ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_moderation_request" (fun input model ->
+             { input; model })
+        |> Jsont.Object.mem "input" Create_moderation_request_input.jsont
+             ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~input ?model () = { input; model }
 end
@@ -159,70 +182,77 @@ module Create_moderation_response_results_item_categories = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_moderation_response_results_item_categories"
-      (fun
-        hate
-        hate_threatening
-        harassment
-        harassment_threatening
-        illicit
-        illicit_violent
-        self_harm
-        self_harm_intent
-        self_harm_instructions
-        sexual
-        sexual_minors
-        violence
-        violence_graphic
-      ->
-        {
-          hate;
-          hate_threatening;
-          harassment;
-          harassment_threatening;
-          illicit;
-          illicit_violent;
-          self_harm;
-          self_harm_intent;
-          self_harm_instructions;
-          sexual;
-          sexual_minors;
-          violence;
-          violence_graphic;
-        })
-    |> Jsont.Object.mem "hate" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.hate)
-    |> Jsont.Object.mem "hate/threatening"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.hate_threatening)
-    |> Jsont.Object.mem "harassment" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.harassment)
-    |> Jsont.Object.mem "harassment/threatening"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.harassment_threatening)
-    |> Jsont.Object.mem "illicit" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.illicit)
-    |> Jsont.Object.mem "illicit/violent" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.illicit_violent)
-    |> Jsont.Object.mem "self-harm" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.self_harm)
-    |> Jsont.Object.mem "self-harm/intent"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.self_harm_intent)
-    |> Jsont.Object.mem "self-harm/instructions"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.self_harm_instructions)
-    |> Jsont.Object.mem "sexual" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.sexual)
-    |> Jsont.Object.mem "sexual/minors"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.sexual_minors)
-    |> Jsont.Object.mem "violence" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.violence)
-    |> Jsont.Object.mem "violence/graphic"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.violence_graphic)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Create_moderation_response_results_item_categories"
+           (fun
+             hate
+             hate_threatening
+             harassment
+             harassment_threatening
+             illicit
+             illicit_violent
+             self_harm
+             self_harm_intent
+             self_harm_instructions
+             sexual
+             sexual_minors
+             violence
+             violence_graphic
+           ->
+             {
+               hate;
+               hate_threatening;
+               harassment;
+               harassment_threatening;
+               illicit;
+               illicit_violent;
+               self_harm;
+               self_harm_intent;
+               self_harm_instructions;
+               sexual;
+               sexual_minors;
+               violence;
+               violence_graphic;
+             })
+        |> Jsont.Object.mem "hate" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.hate)
+        |> Jsont.Object.mem "hate/threatening"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.hate_threatening)
+        |> Jsont.Object.mem "harassment"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.harassment)
+        |> Jsont.Object.mem "harassment/threatening"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.harassment_threatening)
+        |> Jsont.Object.mem "illicit" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.illicit)
+        |> Jsont.Object.mem "illicit/violent" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.illicit_violent)
+        |> Jsont.Object.mem "self-harm"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.self_harm)
+        |> Jsont.Object.mem "self-harm/intent"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.self_harm_intent)
+        |> Jsont.Object.mem "self-harm/instructions"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.self_harm_instructions)
+        |> Jsont.Object.mem "sexual" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.sexual)
+        |> Jsont.Object.mem "sexual/minors"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.sexual_minors)
+        |> Jsont.Object.mem "violence"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.violence)
+        |> Jsont.Object.mem "violence/graphic"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.violence_graphic)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~hate ~hate_threatening ~harassment ~harassment_threatening ?illicit
       ?illicit_violent ~self_harm ~self_harm_intent ~self_harm_instructions
@@ -262,72 +292,76 @@ module Create_moderation_response_results_item_category_scores = struct
   }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Create_moderation_response_results_item_category_scores"
-      (fun
-        hate
-        hate_threatening
-        harassment
-        harassment_threatening
-        illicit
-        illicit_violent
-        self_harm
-        self_harm_intent
-        self_harm_instructions
-        sexual
-        sexual_minors
-        violence
-        violence_graphic
-      ->
-        {
-          hate;
-          hate_threatening;
-          harassment;
-          harassment_threatening;
-          illicit;
-          illicit_violent;
-          self_harm;
-          self_harm_intent;
-          self_harm_instructions;
-          sexual;
-          sexual_minors;
-          violence;
-          violence_graphic;
-        })
-    |> Jsont.Object.mem "hate" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.hate)
-    |> Jsont.Object.mem "hate/threatening"
-         (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-         ~enc:(fun (r : t) -> r.hate_threatening)
-    |> Jsont.Object.mem "harassment" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.harassment)
-    |> Jsont.Object.mem "harassment/threatening"
-         (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-         ~enc:(fun (r : t) -> r.harassment_threatening)
-    |> Jsont.Object.mem "illicit" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.illicit)
-    |> Jsont.Object.mem "illicit/violent"
-         (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-         ~enc:(fun (r : t) -> r.illicit_violent)
-    |> Jsont.Object.mem "self-harm" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.self_harm)
-    |> Jsont.Object.mem "self-harm/intent"
-         (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-         ~enc:(fun (r : t) -> r.self_harm_intent)
-    |> Jsont.Object.mem "self-harm/instructions"
-         (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-         ~enc:(fun (r : t) -> r.self_harm_instructions)
-    |> Jsont.Object.mem "sexual" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.sexual)
-    |> Jsont.Object.mem "sexual/minors"
-         (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-         ~enc:(fun (r : t) -> r.sexual_minors)
-    |> Jsont.Object.mem "violence" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.violence)
-    |> Jsont.Object.mem "violence/graphic"
-         (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-         ~enc:(fun (r : t) -> r.violence_graphic)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Create_moderation_response_results_item_category_scores"
+           (fun
+             hate
+             hate_threatening
+             harassment
+             harassment_threatening
+             illicit
+             illicit_violent
+             self_harm
+             self_harm_intent
+             self_harm_instructions
+             sexual
+             sexual_minors
+             violence
+             violence_graphic
+           ->
+             {
+               hate;
+               hate_threatening;
+               harassment;
+               harassment_threatening;
+               illicit;
+               illicit_violent;
+               self_harm;
+               self_harm_intent;
+               self_harm_instructions;
+               sexual;
+               sexual_minors;
+               violence;
+               violence_graphic;
+             })
+        |> Jsont.Object.mem "hate" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.hate)
+        |> Jsont.Object.mem "hate/threatening"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.hate_threatening)
+        |> Jsont.Object.mem "harassment"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.harassment)
+        |> Jsont.Object.mem "harassment/threatening"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.harassment_threatening)
+        |> Jsont.Object.mem "illicit" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.illicit)
+        |> Jsont.Object.mem "illicit/violent"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.illicit_violent)
+        |> Jsont.Object.mem "self-harm"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.self_harm)
+        |> Jsont.Object.mem "self-harm/intent"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.self_harm_intent)
+        |> Jsont.Object.mem "self-harm/instructions"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.self_harm_instructions)
+        |> Jsont.Object.mem "sexual" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.sexual)
+        |> Jsont.Object.mem "sexual/minors"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.sexual_minors)
+        |> Jsont.Object.mem "violence" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.violence)
+        |> Jsont.Object.mem "violence/graphic"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.violence_graphic)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~hate ~hate_threatening ~harassment ~harassment_threatening ~illicit
       ~illicit_violent ~self_harm ~self_harm_intent ~self_harm_instructions
@@ -358,10 +392,12 @@ struct
   let to_string = function Text -> "text" | Image -> "image" | Other s -> s
 
   let jsont =
-    Jsont.map
-      ~kind:
-        "Create_moderation_response_results_item_category_applied_input_types_sexual_item"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map
+           ~kind:
+             "Create_moderation_response_results_item_category_applied_input_types_sexual_item"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Create_moderation_response_results_item_category_applied_input_types =
@@ -401,110 +437,112 @@ struct
   }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:
-        "Create_moderation_response_results_item_category_applied_input_types"
-      (fun
-        hate
-        hate_threatening
-        harassment
-        harassment_threatening
-        illicit
-        illicit_violent
-        self_harm
-        self_harm_intent
-        self_harm_instructions
-        sexual
-        sexual_minors
-        violence
-        violence_graphic
-      ->
-        {
-          hate;
-          hate_threatening;
-          harassment;
-          harassment_threatening;
-          illicit;
-          illicit_violent;
-          self_harm;
-          self_harm_intent;
-          self_harm_instructions;
-          sexual;
-          sexual_minors;
-          violence;
-          violence_graphic;
-        })
-    |> Jsont.Object.mem "hate"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.hate)
-    |> Jsont.Object.mem "hate/threatening"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.hate_threatening)
-    |> Jsont.Object.mem "harassment"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.harassment)
-    |> Jsont.Object.mem "harassment/threatening"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.harassment_threatening)
-    |> Jsont.Object.mem "illicit"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.illicit)
-    |> Jsont.Object.mem "illicit/violent"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.illicit_violent)
-    |> Jsont.Object.mem "self-harm"
-         (Openapi_runtime.lenient []
-            (Jsont.list
-               Create_moderation_response_results_item_category_applied_input_types_sexual_item
-               .jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.self_harm)
-    |> Jsont.Object.mem "self-harm/intent"
-         (Openapi_runtime.lenient []
-            (Jsont.list
-               Create_moderation_response_results_item_category_applied_input_types_sexual_item
-               .jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.self_harm_intent)
-    |> Jsont.Object.mem "self-harm/instructions"
-         (Openapi_runtime.lenient []
-            (Jsont.list
-               Create_moderation_response_results_item_category_applied_input_types_sexual_item
-               .jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.self_harm_instructions)
-    |> Jsont.Object.mem "sexual"
-         (Openapi_runtime.lenient []
-            (Jsont.list
-               Create_moderation_response_results_item_category_applied_input_types_sexual_item
-               .jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.sexual)
-    |> Jsont.Object.mem "sexual/minors"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.sexual_minors)
-    |> Jsont.Object.mem "violence"
-         (Openapi_runtime.lenient []
-            (Jsont.list
-               Create_moderation_response_results_item_category_applied_input_types_sexual_item
-               .jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.violence)
-    |> Jsont.Object.mem "violence/graphic"
-         (Openapi_runtime.lenient []
-            (Jsont.list
-               Create_moderation_response_results_item_category_applied_input_types_sexual_item
-               .jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.violence_graphic)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:
+             "Create_moderation_response_results_item_category_applied_input_types"
+           (fun
+             hate
+             hate_threatening
+             harassment
+             harassment_threatening
+             illicit
+             illicit_violent
+             self_harm
+             self_harm_intent
+             self_harm_instructions
+             sexual
+             sexual_minors
+             violence
+             violence_graphic
+           ->
+             {
+               hate;
+               hate_threatening;
+               harassment;
+               harassment_threatening;
+               illicit;
+               illicit_violent;
+               self_harm;
+               self_harm_intent;
+               self_harm_instructions;
+               sexual;
+               sexual_minors;
+               violence;
+               violence_graphic;
+             })
+        |> Jsont.Object.mem "hate"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.hate)
+        |> Jsont.Object.mem "hate/threatening"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.hate_threatening)
+        |> Jsont.Object.mem "harassment"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.harassment)
+        |> Jsont.Object.mem "harassment/threatening"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.harassment_threatening)
+        |> Jsont.Object.mem "illicit"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.illicit)
+        |> Jsont.Object.mem "illicit/violent"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.illicit_violent)
+        |> Jsont.Object.mem "self-harm"
+             (Openapi_runtime.lenient []
+                (Jsont.list
+                   Create_moderation_response_results_item_category_applied_input_types_sexual_item
+                   .jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.self_harm)
+        |> Jsont.Object.mem "self-harm/intent"
+             (Openapi_runtime.lenient []
+                (Jsont.list
+                   Create_moderation_response_results_item_category_applied_input_types_sexual_item
+                   .jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.self_harm_intent)
+        |> Jsont.Object.mem "self-harm/instructions"
+             (Openapi_runtime.lenient []
+                (Jsont.list
+                   Create_moderation_response_results_item_category_applied_input_types_sexual_item
+                   .jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.self_harm_instructions)
+        |> Jsont.Object.mem "sexual"
+             (Openapi_runtime.lenient []
+                (Jsont.list
+                   Create_moderation_response_results_item_category_applied_input_types_sexual_item
+                   .jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.sexual)
+        |> Jsont.Object.mem "sexual/minors"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.sexual_minors)
+        |> Jsont.Object.mem "violence"
+             (Openapi_runtime.lenient []
+                (Jsont.list
+                   Create_moderation_response_results_item_category_applied_input_types_sexual_item
+                   .jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.violence)
+        |> Jsont.Object.mem "violence/graphic"
+             (Openapi_runtime.lenient []
+                (Jsont.list
+                   Create_moderation_response_results_item_category_applied_input_types_sexual_item
+                   .jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.violence_graphic)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~hate ~hate_threatening ~harassment ~harassment_threatening ~illicit
       ~illicit_violent ~self_harm ~self_harm_intent ~self_harm_instructions
@@ -536,21 +574,29 @@ module Create_moderation_response_results_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_moderation_response_results_item"
-      (fun flagged categories category_scores category_applied_input_types ->
-        { flagged; categories; category_scores; category_applied_input_types })
-    |> Jsont.Object.mem "flagged" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.flagged)
-    |> Jsont.Object.mem "categories"
-         Create_moderation_response_results_item_categories.jsont
-         ~enc:(fun (r : t) -> r.categories)
-    |> Jsont.Object.mem "category_scores"
-         Create_moderation_response_results_item_category_scores.jsont
-         ~enc:(fun (r : t) -> r.category_scores)
-    |> Jsont.Object.mem "category_applied_input_types"
-         Create_moderation_response_results_item_category_applied_input_types
-         .jsont ~enc:(fun (r : t) -> r.category_applied_input_types)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_moderation_response_results_item"
+           (fun
+             flagged categories category_scores category_applied_input_types ->
+             {
+               flagged;
+               categories;
+               category_scores;
+               category_applied_input_types;
+             })
+        |> Jsont.Object.mem "flagged" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.flagged)
+        |> Jsont.Object.mem "categories"
+             Create_moderation_response_results_item_categories.jsont
+             ~enc:(fun (r : t) -> r.categories)
+        |> Jsont.Object.mem "category_scores"
+             Create_moderation_response_results_item_category_scores.jsont
+             ~enc:(fun (r : t) -> r.category_scores)
+        |> Jsont.Object.mem "category_applied_input_types"
+             Create_moderation_response_results_item_category_applied_input_types
+             .jsont ~enc:(fun (r : t) -> r.category_applied_input_types)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~flagged ~categories ~category_scores ~category_applied_input_types
       () =
@@ -565,18 +611,20 @@ module Create_moderation_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_moderation_response" (fun id model results ->
-        { id; model; results })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "results"
-         (Openapi_runtime.lenient []
-            (Jsont.list Create_moderation_response_results_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.results)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_moderation_response"
+           (fun id model results -> { id; model; results })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "results"
+             (Openapi_runtime.lenient []
+                (Jsont.list Create_moderation_response_results_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.results)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~model ~results () = { id; model; results }
 end
@@ -585,15 +633,18 @@ module Csam_category_flags = struct
   type t = { likely_csam : bool; likely_csam_gen_ai : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Csam_category_flags"
-      (fun likely_csam likely_csam_gen_ai ->
-        { likely_csam; likely_csam_gen_ai })
-    |> Jsont.Object.mem "likely-csam" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.likely_csam)
-    |> Jsont.Object.mem "likely-csam/gen-ai"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.likely_csam_gen_ai)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Csam_category_flags"
+           (fun likely_csam likely_csam_gen_ai ->
+             { likely_csam; likely_csam_gen_ai })
+        |> Jsont.Object.mem "likely-csam"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.likely_csam)
+        |> Jsont.Object.mem "likely-csam/gen-ai"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.likely_csam_gen_ai)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~likely_csam ~likely_csam_gen_ai () =
     { likely_csam; likely_csam_gen_ai }
@@ -603,15 +654,18 @@ module Csam_category_scores = struct
   type t = { likely_csam : float; likely_csam_gen_ai : float }
 
   let jsont =
-    Jsont.Object.map ~kind:"Csam_category_scores"
-      (fun likely_csam likely_csam_gen_ai ->
-        { likely_csam; likely_csam_gen_ai })
-    |> Jsont.Object.mem "likely-csam" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.likely_csam)
-    |> Jsont.Object.mem "likely-csam/gen-ai"
-         (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-         ~enc:(fun (r : t) -> r.likely_csam_gen_ai)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Csam_category_scores"
+           (fun likely_csam likely_csam_gen_ai ->
+             { likely_csam; likely_csam_gen_ai })
+        |> Jsont.Object.mem "likely-csam"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.likely_csam)
+        |> Jsont.Object.mem "likely-csam/gen-ai"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.likely_csam_gen_ai)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~likely_csam ~likely_csam_gen_ai () =
     { likely_csam; likely_csam_gen_ai }
@@ -621,18 +675,20 @@ module Csam_category_applied_input_types = struct
   type t = { likely_csam : string list; likely_csam_gen_ai : string list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Csam_category_applied_input_types"
-      (fun likely_csam likely_csam_gen_ai ->
-        { likely_csam; likely_csam_gen_ai })
-    |> Jsont.Object.mem "likely-csam"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.likely_csam)
-    |> Jsont.Object.mem "likely-csam/gen-ai"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.likely_csam_gen_ai)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Csam_category_applied_input_types"
+           (fun likely_csam likely_csam_gen_ai ->
+             { likely_csam; likely_csam_gen_ai })
+        |> Jsont.Object.mem "likely-csam"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.likely_csam)
+        |> Jsont.Object.mem "likely-csam/gen-ai"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.likely_csam_gen_ai)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~likely_csam ~likely_csam_gen_ai () =
     { likely_csam; likely_csam_gen_ai }
@@ -647,19 +703,27 @@ module Csam_moderation_result = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Csam_moderation_result"
-      (fun flagged categories category_scores category_applied_input_types ->
-        { flagged; categories; category_scores; category_applied_input_types })
-    |> Jsont.Object.mem "flagged" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.flagged)
-    |> Jsont.Object.mem "categories" Csam_category_flags.jsont
-         ~enc:(fun (r : t) -> r.categories)
-    |> Jsont.Object.mem "category_scores" Csam_category_scores.jsont
-         ~enc:(fun (r : t) -> r.category_scores)
-    |> Jsont.Object.mem "category_applied_input_types"
-         Csam_category_applied_input_types.jsont ~enc:(fun (r : t) ->
-           r.category_applied_input_types)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Csam_moderation_result"
+           (fun
+             flagged categories category_scores category_applied_input_types ->
+             {
+               flagged;
+               categories;
+               category_scores;
+               category_applied_input_types;
+             })
+        |> Jsont.Object.mem "flagged" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.flagged)
+        |> Jsont.Object.mem "categories" Csam_category_flags.jsont
+             ~enc:(fun (r : t) -> r.categories)
+        |> Jsont.Object.mem "category_scores" Csam_category_scores.jsont
+             ~enc:(fun (r : t) -> r.category_scores)
+        |> Jsont.Object.mem "category_applied_input_types"
+             Csam_category_applied_input_types.jsont ~enc:(fun (r : t) ->
+               r.category_applied_input_types)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~flagged ~categories ~category_scores ~category_applied_input_types
       () =
@@ -674,17 +738,20 @@ module Create_csam_moderation_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_csam_moderation_response"
-      (fun id model results -> { id; model; results })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "results"
-         (Openapi_runtime.lenient [] (Jsont.list Csam_moderation_result.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.results)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_csam_moderation_response"
+           (fun id model results -> { id; model; results })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "results"
+             (Openapi_runtime.lenient []
+                (Jsont.list Csam_moderation_result.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.results)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~results () =
     { id; model = "omni-moderation-csam-latest"; results }

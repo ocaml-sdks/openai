@@ -9,6 +9,8 @@ module List_order_param = struct
   let to_string = function Asc -> "asc" | Desc -> "desc" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_order_param" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_order_param" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end

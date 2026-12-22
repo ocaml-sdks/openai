@@ -34,6 +34,8 @@ module Reasoning_effort = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Reasoning_effort" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Reasoning_effort" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end

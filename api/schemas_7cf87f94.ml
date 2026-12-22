@@ -6,13 +6,15 @@ module Image_gen_output_tokens_details = struct
   type t = { image_tokens : int; text_tokens : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image_gen_output_tokens_details"
-      (fun image_tokens text_tokens -> { image_tokens; text_tokens })
-    |> Jsont.Object.mem "image_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.image_tokens)
-    |> Jsont.Object.mem "text_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.text_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image_gen_output_tokens_details"
+           (fun image_tokens text_tokens -> { image_tokens; text_tokens })
+        |> Jsont.Object.mem "image_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.image_tokens)
+        |> Jsont.Object.mem "text_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.text_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~image_tokens ~text_tokens () = { image_tokens; text_tokens }
 end
@@ -21,13 +23,15 @@ module Image_gen_input_usage_details = struct
   type t = { text_tokens : int; image_tokens : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image_gen_input_usage_details"
-      (fun text_tokens image_tokens -> { text_tokens; image_tokens })
-    |> Jsont.Object.mem "text_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.text_tokens)
-    |> Jsont.Object.mem "image_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.image_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image_gen_input_usage_details"
+           (fun text_tokens image_tokens -> { text_tokens; image_tokens })
+        |> Jsont.Object.mem "text_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.text_tokens)
+        |> Jsont.Object.mem "image_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.image_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~text_tokens ~image_tokens () = { text_tokens; image_tokens }
 end

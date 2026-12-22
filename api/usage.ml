@@ -72,8 +72,10 @@ module Costs_group_by_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Costs_group_by_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Costs_group_by_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Bucket_width = struct
@@ -92,7 +94,10 @@ module Bucket_width = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Bucket_width" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Bucket_width" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Embeddings_group_by_item = struct
@@ -113,8 +118,10 @@ module Embeddings_group_by_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Embeddings_group_by_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Embeddings_group_by_item" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Completions_group_by_item = struct
@@ -152,8 +159,10 @@ module Completions_group_by_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Completions_group_by_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Completions_group_by_item" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module File_search_calls_group_by_item = struct
@@ -179,8 +188,10 @@ module File_search_calls_group_by_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"File_search_calls_group_by_item" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"File_search_calls_group_by_item" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Images_sources_item = struct
@@ -199,8 +210,10 @@ module Images_sources_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Images_sources_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Images_sources_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Images_sizes_item = struct
@@ -229,8 +242,10 @@ module Images_sizes_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Images_sizes_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Images_sizes_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Images_group_by_item = struct
@@ -262,8 +277,10 @@ module Images_group_by_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Images_group_by_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Images_group_by_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Web_search_calls_context_levels_item = struct
@@ -282,8 +299,10 @@ module Web_search_calls_context_levels_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Web_search_calls_context_levels_item" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Web_search_calls_context_levels_item" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Web_search_calls_group_by_item = struct
@@ -315,8 +334,10 @@ module Web_search_calls_group_by_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Web_search_calls_group_by_item" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Web_search_calls_group_by_item" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 let costs ~start_time ?end_time ?bucket_width ?project_ids ?api_key_ids

@@ -12,21 +12,23 @@ module Group = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Group"
-      (fun object_ id name created_at scim_managed ->
-        { object_; id; name; created_at; scim_managed })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "scim_managed"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.scim_managed)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Group"
+           (fun object_ id name created_at scim_managed ->
+             { object_; id; name; created_at; scim_managed })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "scim_managed"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.scim_managed)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~created_at ~scim_managed () =
     { object_ = "group"; id; name; created_at; scim_managed }
@@ -36,14 +38,16 @@ module Group_role_assignment = struct
   type t = { object_ : string; group : Group.t; role : Schemas_ce5e3587.Role.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Group_role_assignment" (fun object_ group role ->
-        { object_; group; role })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "group" Group.jsont ~enc:(fun (r : t) -> r.group)
-    |> Jsont.Object.mem "role" Schemas_ce5e3587.Role.jsont ~enc:(fun (r : t) ->
-        r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Group_role_assignment"
+           (fun object_ group role -> { object_; group; role })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "group" Group.jsont ~enc:(fun (r : t) -> r.group)
+        |> Jsont.Object.mem "role" Schemas_ce5e3587.Role.jsont
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~group ~role () = { object_ = "group.role"; group; role }
 end

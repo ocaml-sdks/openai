@@ -542,22 +542,27 @@ module Audit_log_event_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Audit_log_event_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Audit_log_event_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Audit_log_project = struct
   type t = { id : string option; name : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_project" (fun id name -> { id; name })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_project" (fun id name ->
+             { id; name })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?name () = { id; name }
 end
@@ -576,23 +581,27 @@ module Audit_log_actor_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Audit_log_actor_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Audit_log_actor_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Audit_log_actor_user = struct
   type t = { id : string option; email : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_actor_user" (fun id email ->
-        { id; email })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "email" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_actor_user" (fun id email ->
+             { id; email })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "email" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?email () = { id; email }
 end
@@ -601,15 +610,17 @@ module Audit_log_actor_session = struct
   type t = { user : Audit_log_actor_user.t option; ip_address : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_actor_session" (fun user ip_address ->
-        { user; ip_address })
-    |> Jsont.Object.mem "user" (Jsont.option Audit_log_actor_user.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.user)
-    |> Jsont.Object.mem "ip_address" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip_address)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_actor_session"
+           (fun user ip_address -> { user; ip_address })
+        |> Jsont.Object.mem "user" (Jsont.option Audit_log_actor_user.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.user)
+        |> Jsont.Object.mem "ip_address" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip_address)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?user ?ip_address () = { user; ip_address }
 end
@@ -628,19 +639,24 @@ module Audit_log_actor_api_key_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Audit_log_actor_api_key_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Audit_log_actor_api_key_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Audit_log_actor_service_account = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_actor_service_account" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_actor_service_account" (fun id ->
+             { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -654,23 +670,26 @@ module Audit_log_actor_api_key = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_actor_api_key"
-      (fun id type_ user service_account ->
-        { id; type_; user; service_account })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "type" (Jsont.option Audit_log_actor_api_key_type.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "user" (Jsont.option Audit_log_actor_user.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.user)
-    |> Jsont.Object.mem "service_account"
-         (Jsont.option Audit_log_actor_service_account.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.service_account)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_actor_api_key"
+           (fun id type_ user service_account ->
+             { id; type_; user; service_account })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type"
+             (Jsont.option Audit_log_actor_api_key_type.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "user" (Jsont.option Audit_log_actor_user.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.user)
+        |> Jsont.Object.mem "service_account"
+             (Jsont.option Audit_log_actor_service_account.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.service_account)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?type_ ?user ?service_account () =
     { id; type_; user; service_account }
@@ -684,18 +703,22 @@ module Audit_log_actor = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_actor" (fun type_ session api_key ->
-        { type_; session; api_key })
-    |> Jsont.Object.mem "type" (Jsont.option Audit_log_actor_type.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "session" (Jsont.option Audit_log_actor_session.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.session)
-    |> Jsont.Object.mem "api_key" (Jsont.option Audit_log_actor_api_key.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.api_key)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_actor" (fun type_ session api_key ->
+             { type_; session; api_key })
+        |> Jsont.Object.mem "type" (Jsont.option Audit_log_actor_type.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "session"
+             (Jsont.option Audit_log_actor_session.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.session)
+        |> Jsont.Object.mem "api_key"
+             (Jsont.option Audit_log_actor_api_key.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.api_key)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?type_ ?session ?api_key () = { type_; session; api_key }
 end
@@ -704,13 +727,15 @@ module Audit_log_api_key_created_data = struct
   type t = { scopes : string list option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_api_key_created_data" (fun scopes ->
-        { scopes })
-    |> Jsont.Object.mem "scopes"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.scopes)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_api_key_created_data" (fun scopes ->
+             { scopes })
+        |> Jsont.Object.mem "scopes"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.scopes)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?scopes () = { scopes }
 end
@@ -722,16 +747,18 @@ module Audit_log_api_key_created = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_api_key_created" (fun id data ->
-        { id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "data"
-         (Jsont.option Audit_log_api_key_created_data.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_api_key_created" (fun id data ->
+             { id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "data"
+             (Jsont.option Audit_log_api_key_created_data.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?data () = { id; data }
 end
@@ -740,16 +767,18 @@ module Audit_log_api_key_updated_changes_requested = struct
   type t = { scopes : string list option; expires_in_seconds : int option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_api_key_updated_changes_requested"
-      (fun scopes expires_in_seconds -> { scopes; expires_in_seconds })
-    |> Jsont.Object.mem "scopes"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.scopes)
-    |> Jsont.Object.mem "expires_in_seconds" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_in_seconds)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_api_key_updated_changes_requested"
+           (fun scopes expires_in_seconds -> { scopes; expires_in_seconds })
+        |> Jsont.Object.mem "scopes"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.scopes)
+        |> Jsont.Object.mem "expires_in_seconds" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_in_seconds)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?scopes ?expires_in_seconds () = { scopes; expires_in_seconds }
 end
@@ -761,16 +790,18 @@ module Audit_log_api_key_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_api_key_updated"
-      (fun id changes_requested -> { id; changes_requested })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "changes_requested"
-         (Jsont.option Audit_log_api_key_updated_changes_requested.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.changes_requested)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_api_key_updated"
+           (fun id changes_requested -> { id; changes_requested })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "changes_requested"
+             (Jsont.option Audit_log_api_key_updated_changes_requested.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.changes_requested)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?changes_requested () = { id; changes_requested }
 end
@@ -779,11 +810,13 @@ module Audit_log_api_key_deleted = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_api_key_deleted" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_api_key_deleted" (fun id -> { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -795,17 +828,19 @@ module Audit_log_checkpoint_permission_created_data = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_checkpoint_permission_created_data"
-      (fun project_id fine_tuned_model_checkpoint ->
-        { project_id; fine_tuned_model_checkpoint })
-    |> Jsont.Object.mem "project_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.project_id)
-    |> Jsont.Object.mem "fine_tuned_model_checkpoint"
-         (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.fine_tuned_model_checkpoint)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_checkpoint_permission_created_data"
+           (fun project_id fine_tuned_model_checkpoint ->
+             { project_id; fine_tuned_model_checkpoint })
+        |> Jsont.Object.mem "project_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.project_id)
+        |> Jsont.Object.mem "fine_tuned_model_checkpoint"
+             (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.fine_tuned_model_checkpoint)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?project_id ?fine_tuned_model_checkpoint () =
     { project_id; fine_tuned_model_checkpoint }
@@ -818,16 +853,18 @@ module Audit_log_checkpoint_permission_created = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_checkpoint_permission_created"
-      (fun id data -> { id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "data"
-         (Jsont.option Audit_log_checkpoint_permission_created_data.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_checkpoint_permission_created"
+           (fun id data -> { id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "data"
+             (Jsont.option Audit_log_checkpoint_permission_created_data.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?data () = { id; data }
 end
@@ -836,12 +873,14 @@ module Audit_log_checkpoint_permission_deleted = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_checkpoint_permission_deleted" (fun id ->
-        { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_checkpoint_permission_deleted"
+           (fun id -> { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -850,15 +889,17 @@ module Audit_log_external_key_registered = struct
   type t = { id : string option; data : Jsont.json option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_external_key_registered" (fun id data ->
-        { id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "data" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_external_key_registered"
+           (fun id data -> { id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "data" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?data () = { id; data }
 end
@@ -867,11 +908,14 @@ module Audit_log_external_key_removed = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_external_key_removed" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_external_key_removed" (fun id ->
+             { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -888,67 +932,82 @@ module Audit_log_external_storage_registered_data_provider = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "aws"; "azure"; "gcp"; "oci"; "custom_endpoint" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Aws =
-      Jsont.Object.Case.map (Stdlib.Option.Some "aws")
-        Schemas_3922b989.Aws_external_storage_provider_response.jsont
-        ~dec:(fun x -> Aws x)
-    in
-    let case_Azure =
-      Jsont.Object.Case.map (Stdlib.Option.Some "azure")
-        Schemas_3922b989.Azure_external_storage_provider_response.jsont
-        ~dec:(fun x -> Azure x)
-    in
-    let case_Gcp =
-      Jsont.Object.Case.map (Stdlib.Option.Some "gcp")
-        Schemas_3922b989.Gcp_external_storage_provider_response.jsont
-        ~dec:(fun x -> Gcp x)
-    in
-    let case_Oci =
-      Jsont.Object.Case.map (Stdlib.Option.Some "oci")
-        Schemas_3922b989.Oci_external_storage_provider_response.jsont
-        ~dec:(fun x -> Oci x)
-    in
-    let case_Custom_endpoint =
-      Jsont.Object.Case.map (Stdlib.Option.Some "custom_endpoint")
-        (Jsont.Object.map ~kind:"custom_endpoint" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Custom_endpoint)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Audit_log_external_storage_registered_data_provider"
-      (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Aws x -> Jsont.Object.Case.value case_Aws x
-           | Azure x -> Jsont.Object.Case.value case_Azure x
-           | Gcp x -> Jsont.Object.Case.value case_Gcp x
-           | Oci x -> Jsont.Object.Case.value case_Oci x
-           | Custom_endpoint -> Jsont.Object.Case.value case_Custom_endpoint ()
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [
-             make case_Aws;
-             make case_Azure;
-             make case_Gcp;
-             make case_Oci;
-             make case_Custom_endpoint;
-             make case_other;
-           ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "aws"; "azure"; "gcp"; "oci"; "custom_endpoint" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Aws =
+           Jsont.Object.Case.map (Stdlib.Option.Some "aws")
+             (object_codec
+                Schemas_3922b989.Aws_external_storage_provider_response.jsont)
+             ~dec:(fun x -> Aws x)
+         in
+         let case_Azure =
+           Jsont.Object.Case.map (Stdlib.Option.Some "azure")
+             (object_codec
+                Schemas_3922b989.Azure_external_storage_provider_response.jsont)
+             ~dec:(fun x -> Azure x)
+         in
+         let case_Gcp =
+           Jsont.Object.Case.map (Stdlib.Option.Some "gcp")
+             (object_codec
+                Schemas_3922b989.Gcp_external_storage_provider_response.jsont)
+             ~dec:(fun x -> Gcp x)
+         in
+         let case_Oci =
+           Jsont.Object.Case.map (Stdlib.Option.Some "oci")
+             (object_codec
+                Schemas_3922b989.Oci_external_storage_provider_response.jsont)
+             ~dec:(fun x -> Oci x)
+         in
+         let case_Custom_endpoint =
+           Jsont.Object.Case.map (Stdlib.Option.Some "custom_endpoint")
+             (Jsont.Object.map ~kind:"custom_endpoint" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Custom_endpoint)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map
+           ~kind:"Audit_log_external_storage_registered_data_provider"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Aws x -> Jsont.Object.Case.value case_Aws x
+                | Azure x -> Jsont.Object.Case.value case_Azure x
+                | Gcp x -> Jsont.Object.Case.value case_Gcp x
+                | Oci x -> Jsont.Object.Case.value case_Oci x
+                | Custom_endpoint ->
+                    Jsont.Object.Case.value case_Custom_endpoint ()
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Aws;
+                  make case_Azure;
+                  make case_Gcp;
+                  make case_Oci;
+                  make case_Custom_endpoint;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -960,16 +1019,19 @@ module Audit_log_external_storage_registered_data = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_external_storage_registered_data"
-      (fun provider geography -> { provider; geography })
-    |> Jsont.Object.mem "provider"
-         (Jsont.option Audit_log_external_storage_registered_data_provider.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.provider)
-    |> Jsont.Object.mem "geography" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.geography)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_external_storage_registered_data"
+           (fun provider geography -> { provider; geography })
+        |> Jsont.Object.mem "provider"
+             (Jsont.option
+                Audit_log_external_storage_registered_data_provider.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.provider)
+        |> Jsont.Object.mem "geography" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.geography)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?provider ?geography () = { provider; geography }
 end
@@ -981,16 +1043,18 @@ module Audit_log_external_storage_registered = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_external_storage_registered"
-      (fun id data -> { id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "data"
-         (Jsont.option Audit_log_external_storage_registered_data.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_external_storage_registered"
+           (fun id data -> { id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "data"
+             (Jsont.option Audit_log_external_storage_registered_data.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?data () = { id; data }
 end
@@ -999,12 +1063,14 @@ module Audit_log_external_storage_removed = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_external_storage_removed" (fun id ->
-        { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_external_storage_removed" (fun id ->
+             { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -1013,12 +1079,14 @@ module Audit_log_group_created_data = struct
   type t = { group_name : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_group_created_data" (fun group_name ->
-        { group_name })
-    |> Jsont.Object.mem "group_name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.group_name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_group_created_data"
+           (fun group_name -> { group_name })
+        |> Jsont.Object.mem "group_name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.group_name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?group_name () = { group_name }
 end
@@ -1027,15 +1095,18 @@ module Audit_log_group_created = struct
   type t = { id : string option; data : Audit_log_group_created_data.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_group_created" (fun id data ->
-        { id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "data" (Jsont.option Audit_log_group_created_data.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_group_created" (fun id data ->
+             { id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "data"
+             (Jsont.option Audit_log_group_created_data.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?data () = { id; data }
 end
@@ -1044,12 +1115,14 @@ module Audit_log_group_updated_changes_requested = struct
   type t = { group_name : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_group_updated_changes_requested"
-      (fun group_name -> { group_name })
-    |> Jsont.Object.mem "group_name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.group_name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_group_updated_changes_requested"
+           (fun group_name -> { group_name })
+        |> Jsont.Object.mem "group_name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.group_name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?group_name () = { group_name }
 end
@@ -1061,16 +1134,18 @@ module Audit_log_group_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_group_updated"
-      (fun id changes_requested -> { id; changes_requested })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "changes_requested"
-         (Jsont.option Audit_log_group_updated_changes_requested.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.changes_requested)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_group_updated"
+           (fun id changes_requested -> { id; changes_requested })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "changes_requested"
+             (Jsont.option Audit_log_group_updated_changes_requested.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.changes_requested)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?changes_requested () = { id; changes_requested }
 end
@@ -1079,11 +1154,13 @@ module Audit_log_group_deleted = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_group_deleted" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_group_deleted" (fun id -> { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -1092,11 +1169,13 @@ module Audit_log_scim_enabled = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_scim_enabled" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_scim_enabled" (fun id -> { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -1105,11 +1184,13 @@ module Audit_log_scim_disabled = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_scim_disabled" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_scim_disabled" (fun id -> { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -1118,15 +1199,17 @@ module Audit_log_invite_sent_data = struct
   type t = { email : string option; role : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_invite_sent_data" (fun email role ->
-        { email; role })
-    |> Jsont.Object.mem "email" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.email)
-    |> Jsont.Object.mem "role" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_invite_sent_data" (fun email role ->
+             { email; role })
+        |> Jsont.Object.mem "email" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.email)
+        |> Jsont.Object.mem "role" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?email ?role () = { email; role }
 end
@@ -1135,14 +1218,18 @@ module Audit_log_invite_sent = struct
   type t = { id : string option; data : Audit_log_invite_sent_data.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_invite_sent" (fun id data -> { id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "data" (Jsont.option Audit_log_invite_sent_data.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_invite_sent" (fun id data ->
+             { id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "data"
+             (Jsont.option Audit_log_invite_sent_data.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?data () = { id; data }
 end
@@ -1151,11 +1238,13 @@ module Audit_log_invite_deleted = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_invite_deleted" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_invite_deleted" (fun id -> { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -1168,19 +1257,21 @@ module Audit_log_ip_allowlist_created = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_ip_allowlist_created"
-      (fun id name allowed_ips -> { id; name; allowed_ips })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "allowed_ips"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.allowed_ips)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_ip_allowlist_created"
+           (fun id name allowed_ips -> { id; name; allowed_ips })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "allowed_ips"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.allowed_ips)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?name ?allowed_ips () = { id; name; allowed_ips }
 end
@@ -1189,16 +1280,18 @@ module Audit_log_ip_allowlist_updated = struct
   type t = { id : string option; allowed_ips : string list option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_ip_allowlist_updated"
-      (fun id allowed_ips -> { id; allowed_ips })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "allowed_ips"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.allowed_ips)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_ip_allowlist_updated"
+           (fun id allowed_ips -> { id; allowed_ips })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "allowed_ips"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.allowed_ips)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?allowed_ips () = { id; allowed_ips }
 end
@@ -1211,19 +1304,21 @@ module Audit_log_ip_allowlist_deleted = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_ip_allowlist_deleted"
-      (fun id name allowed_ips -> { id; name; allowed_ips })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "allowed_ips"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.allowed_ips)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_ip_allowlist_deleted"
+           (fun id name allowed_ips -> { id; name; allowed_ips })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "allowed_ips"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.allowed_ips)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?name ?allowed_ips () = { id; name; allowed_ips }
 end
@@ -1232,16 +1327,18 @@ module Audit_log_ip_allowlist_config_activated_configs_item = struct
   type t = { id : string option; name : string option }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Audit_log_ip_allowlist_config_activated_configs_item"
-      (fun id name -> { id; name })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Audit_log_ip_allowlist_config_activated_configs_item"
+           (fun id name -> { id; name })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?name () = { id; name }
 end
@@ -1252,15 +1349,17 @@ module Audit_log_ip_allowlist_config_activated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_ip_allowlist_config_activated"
-      (fun configs -> { configs })
-    |> Jsont.Object.mem "configs"
-         (Jsont.option
-            (Jsont.list
-               Audit_log_ip_allowlist_config_activated_configs_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.configs)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_ip_allowlist_config_activated"
+           (fun configs -> { configs })
+        |> Jsont.Object.mem "configs"
+             (Jsont.option
+                (Jsont.list
+                   Audit_log_ip_allowlist_config_activated_configs_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.configs)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?configs () = { configs }
 end
@@ -1271,15 +1370,17 @@ module Audit_log_ip_allowlist_config_deactivated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_ip_allowlist_config_deactivated"
-      (fun configs -> { configs })
-    |> Jsont.Object.mem "configs"
-         (Jsont.option
-            (Jsont.list
-               Audit_log_ip_allowlist_config_activated_configs_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.configs)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_ip_allowlist_config_deactivated"
+           (fun configs -> { configs })
+        |> Jsont.Object.mem "configs"
+             (Jsont.option
+                (Jsont.list
+                   Audit_log_ip_allowlist_config_activated_configs_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.configs)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?configs () = { configs }
 end
@@ -1288,15 +1389,17 @@ module Audit_log_login_failed = struct
   type t = { error_code : string option; error_message : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_login_failed"
-      (fun error_code error_message -> { error_code; error_message })
-    |> Jsont.Object.mem "error_code" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.error_code)
-    |> Jsont.Object.mem "error_message" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.error_message)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_login_failed"
+           (fun error_code error_message -> { error_code; error_message })
+        |> Jsont.Object.mem "error_code" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.error_code)
+        |> Jsont.Object.mem "error_message" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.error_message)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?error_code ?error_message () = { error_code; error_message }
 end
@@ -1313,48 +1416,52 @@ module Audit_log_organization_updated_changes_requested = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_organization_updated_changes_requested"
-      (fun
-        title
-        description
-        name
-        threads_ui_visibility
-        usage_dashboard_visibility
-        api_call_logging
-        api_call_logging_project_ids
-      ->
-        {
-          title;
-          description;
-          name;
-          threads_ui_visibility;
-          usage_dashboard_visibility;
-          api_call_logging;
-          api_call_logging_project_ids;
-        })
-    |> Jsont.Object.mem "title" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.title)
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "threads_ui_visibility" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.threads_ui_visibility)
-    |> Jsont.Object.mem "usage_dashboard_visibility" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.usage_dashboard_visibility)
-    |> Jsont.Object.mem "api_call_logging" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.api_call_logging)
-    |> Jsont.Object.mem "api_call_logging_project_ids"
-         (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.api_call_logging_project_ids)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Audit_log_organization_updated_changes_requested"
+           (fun
+             title
+             description
+             name
+             threads_ui_visibility
+             usage_dashboard_visibility
+             api_call_logging
+             api_call_logging_project_ids
+           ->
+             {
+               title;
+               description;
+               name;
+               threads_ui_visibility;
+               usage_dashboard_visibility;
+               api_call_logging;
+               api_call_logging_project_ids;
+             })
+        |> Jsont.Object.mem "title" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.title)
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "threads_ui_visibility" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.threads_ui_visibility)
+        |> Jsont.Object.mem "usage_dashboard_visibility"
+             (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.usage_dashboard_visibility)
+        |> Jsont.Object.mem "api_call_logging" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.api_call_logging)
+        |> Jsont.Object.mem "api_call_logging_project_ids"
+             (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.api_call_logging_project_ids)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?title ?description ?name ?threads_ui_visibility
       ?usage_dashboard_visibility ?api_call_logging
@@ -1378,16 +1485,19 @@ module Audit_log_organization_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_organization_updated"
-      (fun id changes_requested -> { id; changes_requested })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "changes_requested"
-         (Jsont.option Audit_log_organization_updated_changes_requested.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.changes_requested)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_organization_updated"
+           (fun id changes_requested -> { id; changes_requested })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "changes_requested"
+             (Jsont.option
+                Audit_log_organization_updated_changes_requested.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.changes_requested)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?changes_requested () = { id; changes_requested }
 end
@@ -1396,15 +1506,17 @@ module Audit_log_project_created_data = struct
   type t = { name : string option; title : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_project_created_data" (fun name title ->
-        { name; title })
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "title" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.title)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_project_created_data"
+           (fun name title -> { name; title })
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "title" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.title)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name ?title () = { name; title }
 end
@@ -1416,16 +1528,18 @@ module Audit_log_project_created = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_project_created" (fun id data ->
-        { id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "data"
-         (Jsont.option Audit_log_project_created_data.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_project_created" (fun id data ->
+             { id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "data"
+             (Jsont.option Audit_log_project_created_data.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?data () = { id; data }
 end
@@ -1434,12 +1548,14 @@ module Audit_log_project_updated_changes_requested = struct
   type t = { title : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_project_updated_changes_requested"
-      (fun title -> { title })
-    |> Jsont.Object.mem "title" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.title)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_project_updated_changes_requested"
+           (fun title -> { title })
+        |> Jsont.Object.mem "title" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.title)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?title () = { title }
 end
@@ -1451,16 +1567,18 @@ module Audit_log_project_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_project_updated"
-      (fun id changes_requested -> { id; changes_requested })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "changes_requested"
-         (Jsont.option Audit_log_project_updated_changes_requested.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.changes_requested)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_project_updated"
+           (fun id changes_requested -> { id; changes_requested })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "changes_requested"
+             (Jsont.option Audit_log_project_updated_changes_requested.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.changes_requested)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?changes_requested () = { id; changes_requested }
 end
@@ -1469,11 +1587,13 @@ module Audit_log_project_deleted = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_project_deleted" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_project_deleted" (fun id -> { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -1489,43 +1609,46 @@ module Audit_log_rate_limit_updated_changes_requested = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_rate_limit_updated_changes_requested"
-      (fun
-        max_requests_per_1_minute
-        max_tokens_per_1_minute
-        max_images_per_1_minute
-        max_audio_megabytes_per_1_minute
-        max_requests_per_1_day
-        batch_1_day_max_input_tokens
-      ->
-        {
-          max_requests_per_1_minute;
-          max_tokens_per_1_minute;
-          max_images_per_1_minute;
-          max_audio_megabytes_per_1_minute;
-          max_requests_per_1_day;
-          batch_1_day_max_input_tokens;
-        })
-    |> Jsont.Object.mem "max_requests_per_1_minute" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_requests_per_1_minute)
-    |> Jsont.Object.mem "max_tokens_per_1_minute" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_tokens_per_1_minute)
-    |> Jsont.Object.mem "max_images_per_1_minute" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_images_per_1_minute)
-    |> Jsont.Object.mem "max_audio_megabytes_per_1_minute"
-         (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
-         ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
-           r.max_audio_megabytes_per_1_minute)
-    |> Jsont.Object.mem "max_requests_per_1_day" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.max_requests_per_1_day)
-    |> Jsont.Object.mem "batch_1_day_max_input_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.batch_1_day_max_input_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_rate_limit_updated_changes_requested"
+           (fun
+             max_requests_per_1_minute
+             max_tokens_per_1_minute
+             max_images_per_1_minute
+             max_audio_megabytes_per_1_minute
+             max_requests_per_1_day
+             batch_1_day_max_input_tokens
+           ->
+             {
+               max_requests_per_1_minute;
+               max_tokens_per_1_minute;
+               max_images_per_1_minute;
+               max_audio_megabytes_per_1_minute;
+               max_requests_per_1_day;
+               batch_1_day_max_input_tokens;
+             })
+        |> Jsont.Object.mem "max_requests_per_1_minute" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_requests_per_1_minute)
+        |> Jsont.Object.mem "max_tokens_per_1_minute" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_tokens_per_1_minute)
+        |> Jsont.Object.mem "max_images_per_1_minute" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_images_per_1_minute)
+        |> Jsont.Object.mem "max_audio_megabytes_per_1_minute"
+             (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
+             ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
+               r.max_audio_megabytes_per_1_minute)
+        |> Jsont.Object.mem "max_requests_per_1_day" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.max_requests_per_1_day)
+        |> Jsont.Object.mem "batch_1_day_max_input_tokens"
+             (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
+             ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
+               r.batch_1_day_max_input_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?max_requests_per_1_minute ?max_tokens_per_1_minute
       ?max_images_per_1_minute ?max_audio_megabytes_per_1_minute
@@ -1547,16 +1670,18 @@ module Audit_log_rate_limit_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_rate_limit_updated"
-      (fun id changes_requested -> { id; changes_requested })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "changes_requested"
-         (Jsont.option Audit_log_rate_limit_updated_changes_requested.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.changes_requested)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_rate_limit_updated"
+           (fun id changes_requested -> { id; changes_requested })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "changes_requested"
+             (Jsont.option Audit_log_rate_limit_updated_changes_requested.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.changes_requested)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?changes_requested () = { id; changes_requested }
 end
@@ -1565,11 +1690,14 @@ module Audit_log_rate_limit_deleted = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_rate_limit_deleted" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_rate_limit_deleted" (fun id ->
+             { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -1584,26 +1712,28 @@ module Audit_log_role_created = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_role_created"
-      (fun id role_name permissions resource_type resource_id ->
-        { id; role_name; permissions; resource_type; resource_id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "role_name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_name)
-    |> Jsont.Object.mem "permissions"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.permissions)
-    |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_type)
-    |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_role_created"
+           (fun id role_name permissions resource_type resource_id ->
+             { id; role_name; permissions; resource_type; resource_id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "role_name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_name)
+        |> Jsont.Object.mem "permissions"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.permissions)
+        |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_type)
+        |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?role_name ?permissions ?resource_type ?resource_id () =
     { id; role_name; permissions; resource_type; resource_id }
@@ -1621,49 +1751,51 @@ module Audit_log_role_updated_changes_requested = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_role_updated_changes_requested"
-      (fun
-        role_name
-        resource_id
-        resource_type
-        permissions_added
-        permissions_removed
-        description
-        metadata
-      ->
-        {
-          role_name;
-          resource_id;
-          resource_type;
-          permissions_added;
-          permissions_removed;
-          description;
-          metadata;
-        })
-    |> Jsont.Object.mem "role_name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_name)
-    |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_id)
-    |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_type)
-    |> Jsont.Object.mem "permissions_added"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.permissions_added)
-    |> Jsont.Object.mem "permissions_removed"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.permissions_removed)
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "metadata" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.metadata)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_role_updated_changes_requested"
+           (fun
+             role_name
+             resource_id
+             resource_type
+             permissions_added
+             permissions_removed
+             description
+             metadata
+           ->
+             {
+               role_name;
+               resource_id;
+               resource_type;
+               permissions_added;
+               permissions_removed;
+               description;
+               metadata;
+             })
+        |> Jsont.Object.mem "role_name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_name)
+        |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_id)
+        |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_type)
+        |> Jsont.Object.mem "permissions_added"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.permissions_added)
+        |> Jsont.Object.mem "permissions_removed"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.permissions_removed)
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "metadata" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.metadata)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?role_name ?resource_id ?resource_type ?permissions_added
       ?permissions_removed ?description ?metadata () =
@@ -1685,16 +1817,18 @@ module Audit_log_role_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_role_updated" (fun id changes_requested ->
-        { id; changes_requested })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "changes_requested"
-         (Jsont.option Audit_log_role_updated_changes_requested.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.changes_requested)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_role_updated"
+           (fun id changes_requested -> { id; changes_requested })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "changes_requested"
+             (Jsont.option Audit_log_role_updated_changes_requested.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.changes_requested)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?changes_requested () = { id; changes_requested }
 end
@@ -1703,11 +1837,13 @@ module Audit_log_role_deleted = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_role_deleted" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_role_deleted" (fun id -> { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -1722,25 +1858,27 @@ module Audit_log_role_assignment_created = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_role_assignment_created"
-      (fun id principal_id principal_type resource_id resource_type ->
-        { id; principal_id; principal_type; resource_id; resource_type })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "principal_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.principal_id)
-    |> Jsont.Object.mem "principal_type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.principal_type)
-    |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_id)
-    |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_role_assignment_created"
+           (fun id principal_id principal_type resource_id resource_type ->
+             { id; principal_id; principal_type; resource_id; resource_type })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "principal_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.principal_id)
+        |> Jsont.Object.mem "principal_type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.principal_type)
+        |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_id)
+        |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?principal_id ?principal_type ?resource_id ?resource_type () =
     { id; principal_id; principal_type; resource_id; resource_type }
@@ -1756,25 +1894,27 @@ module Audit_log_role_assignment_deleted = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_role_assignment_deleted"
-      (fun id principal_id principal_type resource_id resource_type ->
-        { id; principal_id; principal_type; resource_id; resource_type })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "principal_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.principal_id)
-    |> Jsont.Object.mem "principal_type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.principal_type)
-    |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_id)
-    |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_role_assignment_deleted"
+           (fun id principal_id principal_type resource_id resource_type ->
+             { id; principal_id; principal_type; resource_id; resource_type })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "principal_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.principal_id)
+        |> Jsont.Object.mem "principal_type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.principal_type)
+        |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_id)
+        |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?principal_id ?principal_type ?resource_id ?resource_type () =
     { id; principal_id; principal_type; resource_id; resource_type }
@@ -1806,8 +1946,10 @@ module Audit_log_role_bound_to_resource_source = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Audit_log_role_bound_to_resource_source" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Audit_log_role_bound_to_resource_source"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Audit_log_role_bound_to_resource = struct
@@ -1825,64 +1967,66 @@ module Audit_log_role_bound_to_resource = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_role_bound_to_resource"
-      (fun
-        id
-        role_id
-        resource_id
-        resource_type
-        permissions
-        workspace_id
-        connector_id
-        connector_name
-        enabled
-        source
-      ->
-        {
-          id;
-          role_id;
-          resource_id;
-          resource_type;
-          permissions;
-          workspace_id;
-          connector_id;
-          connector_name;
-          enabled;
-          source;
-        })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "role_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_id)
-    |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_id)
-    |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_type)
-    |> Jsont.Object.mem "permissions"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.permissions)
-    |> Jsont.Object.mem "workspace_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.workspace_id)
-    |> Jsont.Object.mem "connector_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.connector_id)
-    |> Jsont.Object.mem "connector_name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.connector_name)
-    |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.mem "source"
-         (Jsont.option Audit_log_role_bound_to_resource_source.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.source)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_role_bound_to_resource"
+           (fun
+             id
+             role_id
+             resource_id
+             resource_type
+             permissions
+             workspace_id
+             connector_id
+             connector_name
+             enabled
+             source
+           ->
+             {
+               id;
+               role_id;
+               resource_id;
+               resource_type;
+               permissions;
+               workspace_id;
+               connector_id;
+               connector_name;
+               enabled;
+               source;
+             })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "role_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_id)
+        |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_id)
+        |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_type)
+        |> Jsont.Object.mem "permissions"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.permissions)
+        |> Jsont.Object.mem "workspace_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.workspace_id)
+        |> Jsont.Object.mem "connector_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.connector_id)
+        |> Jsont.Object.mem "connector_name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.connector_name)
+        |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.mem "source"
+             (Jsont.option Audit_log_role_bound_to_resource_source.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.source)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?role_id ?resource_id ?resource_type ?permissions ?workspace_id
       ?connector_id ?connector_name ?enabled ?source () =
@@ -1915,64 +2059,66 @@ module Audit_log_role_unbound_from_resource = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_role_unbound_from_resource"
-      (fun
-        id
-        role_id
-        resource_id
-        resource_type
-        permissions
-        workspace_id
-        connector_id
-        connector_name
-        enabled
-        source
-      ->
-        {
-          id;
-          role_id;
-          resource_id;
-          resource_type;
-          permissions;
-          workspace_id;
-          connector_id;
-          connector_name;
-          enabled;
-          source;
-        })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "role_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_id)
-    |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_id)
-    |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.resource_type)
-    |> Jsont.Object.mem "permissions"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.permissions)
-    |> Jsont.Object.mem "workspace_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.workspace_id)
-    |> Jsont.Object.mem "connector_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.connector_id)
-    |> Jsont.Object.mem "connector_name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.connector_name)
-    |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.mem "source"
-         (Jsont.option Audit_log_role_bound_to_resource_source.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.source)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_role_unbound_from_resource"
+           (fun
+             id
+             role_id
+             resource_id
+             resource_type
+             permissions
+             workspace_id
+             connector_id
+             connector_name
+             enabled
+             source
+           ->
+             {
+               id;
+               role_id;
+               resource_id;
+               resource_type;
+               permissions;
+               workspace_id;
+               connector_id;
+               connector_name;
+               enabled;
+               source;
+             })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "role_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_id)
+        |> Jsont.Object.mem "resource_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_id)
+        |> Jsont.Object.mem "resource_type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.resource_type)
+        |> Jsont.Object.mem "permissions"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.permissions)
+        |> Jsont.Object.mem "workspace_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.workspace_id)
+        |> Jsont.Object.mem "connector_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.connector_id)
+        |> Jsont.Object.mem "connector_name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.connector_name)
+        |> Jsont.Object.mem "enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.mem "source"
+             (Jsont.option Audit_log_role_bound_to_resource_source.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.source)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?role_id ?resource_id ?resource_type ?permissions ?workspace_id
       ?connector_id ?connector_name ?enabled ?source () =
@@ -1994,12 +2140,14 @@ module Audit_log_service_account_created_data = struct
   type t = { role : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_service_account_created_data" (fun role ->
-        { role })
-    |> Jsont.Object.mem "role" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_service_account_created_data"
+           (fun role -> { role })
+        |> Jsont.Object.mem "role" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?role () = { role }
 end
@@ -2011,16 +2159,18 @@ module Audit_log_service_account_created = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_service_account_created" (fun id data ->
-        { id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "data"
-         (Jsont.option Audit_log_service_account_created_data.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_service_account_created"
+           (fun id data -> { id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "data"
+             (Jsont.option Audit_log_service_account_created_data.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?data () = { id; data }
 end
@@ -2029,12 +2179,15 @@ module Audit_log_service_account_updated_changes_requested = struct
   type t = { role : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_service_account_updated_changes_requested"
-      (fun role -> { role })
-    |> Jsont.Object.mem "role" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Audit_log_service_account_updated_changes_requested"
+           (fun role -> { role })
+        |> Jsont.Object.mem "role" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?role () = { role }
 end
@@ -2047,16 +2200,19 @@ module Audit_log_service_account_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_service_account_updated"
-      (fun id changes_requested -> { id; changes_requested })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "changes_requested"
-         (Jsont.option Audit_log_service_account_updated_changes_requested.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.changes_requested)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_service_account_updated"
+           (fun id changes_requested -> { id; changes_requested })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "changes_requested"
+             (Jsont.option
+                Audit_log_service_account_updated_changes_requested.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.changes_requested)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?changes_requested () = { id; changes_requested }
 end
@@ -2065,12 +2221,14 @@ module Audit_log_service_account_deleted = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_service_account_deleted" (fun id ->
-        { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_service_account_deleted" (fun id ->
+             { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -2079,15 +2237,17 @@ module Audit_log_workload_identity_provider_created = struct
   type t = { id : string option; data : Jsont.json option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_workload_identity_provider_created"
-      (fun id data -> { id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "data" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_workload_identity_provider_created"
+           (fun id data -> { id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "data" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?data () = { id; data }
 end
@@ -2096,15 +2256,17 @@ module Audit_log_workload_identity_provider_updated = struct
   type t = { id : string option; changes_requested : Jsont.json option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_workload_identity_provider_updated"
-      (fun id changes_requested -> { id; changes_requested })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "changes_requested" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.changes_requested)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_workload_identity_provider_updated"
+           (fun id changes_requested -> { id; changes_requested })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "changes_requested" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.changes_requested)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?changes_requested () = { id; changes_requested }
 end
@@ -2113,15 +2275,17 @@ module Audit_log_workload_identity_provider_deleted = struct
   type t = { id : string option; name : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_workload_identity_provider_deleted"
-      (fun id name -> { id; name })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_workload_identity_provider_deleted"
+           (fun id name -> { id; name })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?name () = { id; name }
 end
@@ -2134,19 +2298,22 @@ module Audit_log_workload_identity_provider_mapping_created = struct
   }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Audit_log_workload_identity_provider_mapping_created"
-      (fun id identity_provider_id data -> { id; identity_provider_id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "identity_provider_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.identity_provider_id)
-    |> Jsont.Object.mem "data" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Audit_log_workload_identity_provider_mapping_created"
+           (fun id identity_provider_id data ->
+             { id; identity_provider_id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "identity_provider_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.identity_provider_id)
+        |> Jsont.Object.mem "data" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?identity_provider_id ?data () =
     { id; identity_provider_id; data }
@@ -2160,20 +2327,22 @@ module Audit_log_workload_identity_provider_mapping_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Audit_log_workload_identity_provider_mapping_updated"
-      (fun id identity_provider_id changes_requested ->
-        { id; identity_provider_id; changes_requested })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "identity_provider_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.identity_provider_id)
-    |> Jsont.Object.mem "changes_requested" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.changes_requested)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Audit_log_workload_identity_provider_mapping_updated"
+           (fun id identity_provider_id changes_requested ->
+             { id; identity_provider_id; changes_requested })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "identity_provider_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.identity_provider_id)
+        |> Jsont.Object.mem "changes_requested" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.changes_requested)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?identity_provider_id ?changes_requested () =
     { id; identity_provider_id; changes_requested }
@@ -2188,23 +2357,25 @@ module Audit_log_workload_identity_provider_mapping_deleted = struct
   }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Audit_log_workload_identity_provider_mapping_deleted"
-      (fun id identity_provider_id project_id service_account_id ->
-        { id; identity_provider_id; project_id; service_account_id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "identity_provider_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.identity_provider_id)
-    |> Jsont.Object.mem "project_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.project_id)
-    |> Jsont.Object.mem "service_account_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.service_account_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Audit_log_workload_identity_provider_mapping_deleted"
+           (fun id identity_provider_id project_id service_account_id ->
+             { id; identity_provider_id; project_id; service_account_id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "identity_provider_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.identity_provider_id)
+        |> Jsont.Object.mem "project_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.project_id)
+        |> Jsont.Object.mem "service_account_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.service_account_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?identity_provider_id ?project_id ?service_account_id () =
     { id; identity_provider_id; project_id; service_account_id }
@@ -2214,11 +2385,14 @@ module Audit_log_user_added_data = struct
   type t = { role : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_user_added_data" (fun role -> { role })
-    |> Jsont.Object.mem "role" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_user_added_data" (fun role ->
+             { role })
+        |> Jsont.Object.mem "role" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?role () = { role }
 end
@@ -2227,14 +2401,18 @@ module Audit_log_user_added = struct
   type t = { id : string option; data : Audit_log_user_added_data.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_user_added" (fun id data -> { id; data })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "data" (Jsont.option Audit_log_user_added_data.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_user_added" (fun id data ->
+             { id; data })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "data"
+             (Jsont.option Audit_log_user_added_data.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?data () = { id; data }
 end
@@ -2243,12 +2421,14 @@ module Audit_log_user_updated_changes_requested = struct
   type t = { role : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_user_updated_changes_requested"
-      (fun role -> { role })
-    |> Jsont.Object.mem "role" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_user_updated_changes_requested"
+           (fun role -> { role })
+        |> Jsont.Object.mem "role" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?role () = { role }
 end
@@ -2260,16 +2440,18 @@ module Audit_log_user_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_user_updated" (fun id changes_requested ->
-        { id; changes_requested })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "changes_requested"
-         (Jsont.option Audit_log_user_updated_changes_requested.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.changes_requested)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_user_updated"
+           (fun id changes_requested -> { id; changes_requested })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "changes_requested"
+             (Jsont.option Audit_log_user_updated_changes_requested.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.changes_requested)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?changes_requested () = { id; changes_requested }
 end
@@ -2278,11 +2460,13 @@ module Audit_log_user_deleted = struct
   type t = { id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_user_deleted" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_user_deleted" (fun id -> { id })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id () = { id }
 end
@@ -2291,15 +2475,17 @@ module Audit_log_certificate_created = struct
   type t = { id : string option; name : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_certificate_created" (fun id name ->
-        { id; name })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_certificate_created" (fun id name ->
+             { id; name })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?name () = { id; name }
 end
@@ -2312,18 +2498,20 @@ module Audit_log_certificate_deleted = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_certificate_deleted"
-      (fun id name certificate -> { id; name; certificate })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "certificate" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.certificate)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_certificate_deleted"
+           (fun id name certificate -> { id; name; certificate })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "certificate" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.certificate)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?name ?certificate () = { id; name; certificate }
 end
@@ -2332,15 +2520,18 @@ module Audit_log_certificates_activated_certificates_item = struct
   type t = { id : string option; name : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_certificates_activated_certificates_item"
-      (fun id name -> { id; name })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Audit_log_certificates_activated_certificates_item"
+           (fun id name -> { id; name })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?name () = { id; name }
 end
@@ -2352,14 +2543,17 @@ module Audit_log_certificates_activated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log_certificates_activated"
-      (fun certificates -> { certificates })
-    |> Jsont.Object.mem "certificates"
-         (Jsont.option
-            (Jsont.list Audit_log_certificates_activated_certificates_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.certificates)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log_certificates_activated"
+           (fun certificates -> { certificates })
+        |> Jsont.Object.mem "certificates"
+             (Jsont.option
+                (Jsont.list
+                   Audit_log_certificates_activated_certificates_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.certificates)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?certificates () = { certificates }
 end
@@ -2442,375 +2636,379 @@ module Audit_log = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Audit_log"
-      (fun
-        id
-        type_
-        effective_at
-        project
-        actor
-        api_key_created
-        api_key_updated
-        api_key_deleted
-        checkpoint_permission_created
-        checkpoint_permission_deleted
-        external_key_registered
-        external_key_removed
-        external_storage_registered
-        external_storage_removed
-        group_created
-        group_updated
-        group_deleted
-        scim_enabled
-        scim_disabled
-        invite_sent
-        invite_accepted
-        invite_deleted
-        ip_allowlist_created
-        ip_allowlist_updated
-        ip_allowlist_deleted
-        ip_allowlist_config_activated
-        ip_allowlist_config_deactivated
-        login_succeeded
-        login_failed
-        logout_succeeded
-        logout_failed
-        organization_updated
-        project_created
-        project_updated
-        project_archived
-        project_deleted
-        rate_limit_updated
-        rate_limit_deleted
-        role_created
-        role_updated
-        role_deleted
-        role_assignment_created
-        role_assignment_deleted
-        role_bound_to_resource
-        role_unbound_from_resource
-        service_account_created
-        service_account_updated
-        service_account_deleted
-        workload_identity_provider_created
-        workload_identity_provider_updated
-        workload_identity_provider_deleted
-        workload_identity_provider_mapping_created
-        workload_identity_provider_mapping_updated
-        workload_identity_provider_mapping_deleted
-        user_added
-        user_updated
-        user_deleted
-        certificate_created
-        certificate_updated
-        certificate_deleted
-        certificates_activated
-        certificates_deactivated
-      ->
-        {
-          id;
-          type_;
-          effective_at;
-          project;
-          actor;
-          api_key_created;
-          api_key_updated;
-          api_key_deleted;
-          checkpoint_permission_created;
-          checkpoint_permission_deleted;
-          external_key_registered;
-          external_key_removed;
-          external_storage_registered;
-          external_storage_removed;
-          group_created;
-          group_updated;
-          group_deleted;
-          scim_enabled;
-          scim_disabled;
-          invite_sent;
-          invite_accepted;
-          invite_deleted;
-          ip_allowlist_created;
-          ip_allowlist_updated;
-          ip_allowlist_deleted;
-          ip_allowlist_config_activated;
-          ip_allowlist_config_deactivated;
-          login_succeeded;
-          login_failed;
-          logout_succeeded;
-          logout_failed;
-          organization_updated;
-          project_created;
-          project_updated;
-          project_archived;
-          project_deleted;
-          rate_limit_updated;
-          rate_limit_deleted;
-          role_created;
-          role_updated;
-          role_deleted;
-          role_assignment_created;
-          role_assignment_deleted;
-          role_bound_to_resource;
-          role_unbound_from_resource;
-          service_account_created;
-          service_account_updated;
-          service_account_deleted;
-          workload_identity_provider_created;
-          workload_identity_provider_updated;
-          workload_identity_provider_deleted;
-          workload_identity_provider_mapping_created;
-          workload_identity_provider_mapping_updated;
-          workload_identity_provider_mapping_deleted;
-          user_added;
-          user_updated;
-          user_deleted;
-          certificate_created;
-          certificate_updated;
-          certificate_deleted;
-          certificates_activated;
-          certificates_deactivated;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "type" Audit_log_event_type.jsont ~enc:(fun (r : t) ->
-        r.type_)
-    |> Jsont.Object.mem "effective_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.effective_at)
-    |> Jsont.Object.mem "project" (Jsont.option Audit_log_project.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.project)
-    |> Jsont.Object.mem "actor" (Jsont.option Audit_log_actor.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.actor)
-    |> Jsont.Object.mem "api_key.created"
-         (Jsont.option Audit_log_api_key_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.api_key_created)
-    |> Jsont.Object.mem "api_key.updated"
-         (Jsont.option Audit_log_api_key_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.api_key_updated)
-    |> Jsont.Object.mem "api_key.deleted"
-         (Jsont.option Audit_log_api_key_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.api_key_deleted)
-    |> Jsont.Object.mem "checkpoint.permission.created"
-         (Jsont.option Audit_log_checkpoint_permission_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.checkpoint_permission_created)
-    |> Jsont.Object.mem "checkpoint.permission.deleted"
-         (Jsont.option Audit_log_checkpoint_permission_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.checkpoint_permission_deleted)
-    |> Jsont.Object.mem "external_key.registered"
-         (Jsont.option Audit_log_external_key_registered.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.external_key_registered)
-    |> Jsont.Object.mem "external_key.removed"
-         (Jsont.option Audit_log_external_key_removed.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.external_key_removed)
-    |> Jsont.Object.mem "external_storage.registered"
-         (Jsont.option Audit_log_external_storage_registered.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.external_storage_registered)
-    |> Jsont.Object.mem "external_storage.removed"
-         (Jsont.option Audit_log_external_storage_removed.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.external_storage_removed)
-    |> Jsont.Object.mem "group.created"
-         (Jsont.option Audit_log_group_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.group_created)
-    |> Jsont.Object.mem "group.updated"
-         (Jsont.option Audit_log_group_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.group_updated)
-    |> Jsont.Object.mem "group.deleted"
-         (Jsont.option Audit_log_group_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.group_deleted)
-    |> Jsont.Object.mem "scim.enabled"
-         (Jsont.option Audit_log_scim_enabled.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.scim_enabled)
-    |> Jsont.Object.mem "scim.disabled"
-         (Jsont.option Audit_log_scim_disabled.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.scim_disabled)
-    |> Jsont.Object.mem "invite.sent" (Jsont.option Audit_log_invite_sent.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.invite_sent)
-    |> Jsont.Object.mem "invite.accepted"
-         (Jsont.option Audit_log_invite_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.invite_accepted)
-    |> Jsont.Object.mem "invite.deleted"
-         (Jsont.option Audit_log_invite_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.invite_deleted)
-    |> Jsont.Object.mem "ip_allowlist.created"
-         (Jsont.option Audit_log_ip_allowlist_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip_allowlist_created)
-    |> Jsont.Object.mem "ip_allowlist.updated"
-         (Jsont.option Audit_log_ip_allowlist_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip_allowlist_updated)
-    |> Jsont.Object.mem "ip_allowlist.deleted"
-         (Jsont.option Audit_log_ip_allowlist_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip_allowlist_deleted)
-    |> Jsont.Object.mem "ip_allowlist.config.activated"
-         (Jsont.option Audit_log_ip_allowlist_config_activated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip_allowlist_config_activated)
-    |> Jsont.Object.mem "ip_allowlist.config.deactivated"
-         (Jsont.option Audit_log_ip_allowlist_config_deactivated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip_allowlist_config_deactivated)
-    |> Jsont.Object.mem "login.succeeded" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.login_succeeded)
-    |> Jsont.Object.mem "login.failed"
-         (Jsont.option Audit_log_login_failed.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.login_failed)
-    |> Jsont.Object.mem "logout.succeeded" (Jsont.option Jsont.json)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.logout_succeeded)
-    |> Jsont.Object.mem "logout.failed"
-         (Jsont.option Audit_log_login_failed.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.logout_failed)
-    |> Jsont.Object.mem "organization.updated"
-         (Jsont.option Audit_log_organization_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.organization_updated)
-    |> Jsont.Object.mem "project.created"
-         (Jsont.option Audit_log_project_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.project_created)
-    |> Jsont.Object.mem "project.updated"
-         (Jsont.option Audit_log_project_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.project_updated)
-    |> Jsont.Object.mem "project.archived"
-         (Jsont.option Audit_log_project_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.project_archived)
-    |> Jsont.Object.mem "project.deleted"
-         (Jsont.option Audit_log_project_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.project_deleted)
-    |> Jsont.Object.mem "rate_limit.updated"
-         (Jsont.option Audit_log_rate_limit_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.rate_limit_updated)
-    |> Jsont.Object.mem "rate_limit.deleted"
-         (Jsont.option Audit_log_rate_limit_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.rate_limit_deleted)
-    |> Jsont.Object.mem "role.created"
-         (Jsont.option Audit_log_role_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_created)
-    |> Jsont.Object.mem "role.updated"
-         (Jsont.option Audit_log_role_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_updated)
-    |> Jsont.Object.mem "role.deleted"
-         (Jsont.option Audit_log_role_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_deleted)
-    |> Jsont.Object.mem "role.assignment.created"
-         (Jsont.option Audit_log_role_assignment_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_assignment_created)
-    |> Jsont.Object.mem "role.assignment.deleted"
-         (Jsont.option Audit_log_role_assignment_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_assignment_deleted)
-    |> Jsont.Object.mem "role.bound_to_resource"
-         (Jsont.option Audit_log_role_bound_to_resource.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_bound_to_resource)
-    |> Jsont.Object.mem "role.unbound_from_resource"
-         (Jsont.option Audit_log_role_unbound_from_resource.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.role_unbound_from_resource)
-    |> Jsont.Object.mem "service_account.created"
-         (Jsont.option Audit_log_service_account_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.service_account_created)
-    |> Jsont.Object.mem "service_account.updated"
-         (Jsont.option Audit_log_service_account_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.service_account_updated)
-    |> Jsont.Object.mem "service_account.deleted"
-         (Jsont.option Audit_log_service_account_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.service_account_deleted)
-    |> Jsont.Object.mem "workload_identity_provider.created"
-         (Jsont.option Audit_log_workload_identity_provider_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.workload_identity_provider_created)
-    |> Jsont.Object.mem "workload_identity_provider.updated"
-         (Jsont.option Audit_log_workload_identity_provider_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.workload_identity_provider_updated)
-    |> Jsont.Object.mem "workload_identity_provider.deleted"
-         (Jsont.option Audit_log_workload_identity_provider_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.workload_identity_provider_deleted)
-    |> Jsont.Object.mem "workload_identity_provider_mapping.created"
-         (Jsont.option
-            Audit_log_workload_identity_provider_mapping_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.workload_identity_provider_mapping_created)
-    |> Jsont.Object.mem "workload_identity_provider_mapping.updated"
-         (Jsont.option
-            Audit_log_workload_identity_provider_mapping_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.workload_identity_provider_mapping_updated)
-    |> Jsont.Object.mem "workload_identity_provider_mapping.deleted"
-         (Jsont.option
-            Audit_log_workload_identity_provider_mapping_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.workload_identity_provider_mapping_deleted)
-    |> Jsont.Object.mem "user.added" (Jsont.option Audit_log_user_added.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.user_added)
-    |> Jsont.Object.mem "user.updated"
-         (Jsont.option Audit_log_user_updated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.user_updated)
-    |> Jsont.Object.mem "user.deleted"
-         (Jsont.option Audit_log_user_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.user_deleted)
-    |> Jsont.Object.mem "certificate.created"
-         (Jsont.option Audit_log_certificate_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.certificate_created)
-    |> Jsont.Object.mem "certificate.updated"
-         (Jsont.option Audit_log_certificate_created.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.certificate_updated)
-    |> Jsont.Object.mem "certificate.deleted"
-         (Jsont.option Audit_log_certificate_deleted.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.certificate_deleted)
-    |> Jsont.Object.mem "certificates.activated"
-         (Jsont.option Audit_log_certificates_activated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.certificates_activated)
-    |> Jsont.Object.mem "certificates.deactivated"
-         (Jsont.option Audit_log_certificates_activated.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.certificates_deactivated)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Audit_log"
+           (fun
+             id
+             type_
+             effective_at
+             project
+             actor
+             api_key_created
+             api_key_updated
+             api_key_deleted
+             checkpoint_permission_created
+             checkpoint_permission_deleted
+             external_key_registered
+             external_key_removed
+             external_storage_registered
+             external_storage_removed
+             group_created
+             group_updated
+             group_deleted
+             scim_enabled
+             scim_disabled
+             invite_sent
+             invite_accepted
+             invite_deleted
+             ip_allowlist_created
+             ip_allowlist_updated
+             ip_allowlist_deleted
+             ip_allowlist_config_activated
+             ip_allowlist_config_deactivated
+             login_succeeded
+             login_failed
+             logout_succeeded
+             logout_failed
+             organization_updated
+             project_created
+             project_updated
+             project_archived
+             project_deleted
+             rate_limit_updated
+             rate_limit_deleted
+             role_created
+             role_updated
+             role_deleted
+             role_assignment_created
+             role_assignment_deleted
+             role_bound_to_resource
+             role_unbound_from_resource
+             service_account_created
+             service_account_updated
+             service_account_deleted
+             workload_identity_provider_created
+             workload_identity_provider_updated
+             workload_identity_provider_deleted
+             workload_identity_provider_mapping_created
+             workload_identity_provider_mapping_updated
+             workload_identity_provider_mapping_deleted
+             user_added
+             user_updated
+             user_deleted
+             certificate_created
+             certificate_updated
+             certificate_deleted
+             certificates_activated
+             certificates_deactivated
+           ->
+             {
+               id;
+               type_;
+               effective_at;
+               project;
+               actor;
+               api_key_created;
+               api_key_updated;
+               api_key_deleted;
+               checkpoint_permission_created;
+               checkpoint_permission_deleted;
+               external_key_registered;
+               external_key_removed;
+               external_storage_registered;
+               external_storage_removed;
+               group_created;
+               group_updated;
+               group_deleted;
+               scim_enabled;
+               scim_disabled;
+               invite_sent;
+               invite_accepted;
+               invite_deleted;
+               ip_allowlist_created;
+               ip_allowlist_updated;
+               ip_allowlist_deleted;
+               ip_allowlist_config_activated;
+               ip_allowlist_config_deactivated;
+               login_succeeded;
+               login_failed;
+               logout_succeeded;
+               logout_failed;
+               organization_updated;
+               project_created;
+               project_updated;
+               project_archived;
+               project_deleted;
+               rate_limit_updated;
+               rate_limit_deleted;
+               role_created;
+               role_updated;
+               role_deleted;
+               role_assignment_created;
+               role_assignment_deleted;
+               role_bound_to_resource;
+               role_unbound_from_resource;
+               service_account_created;
+               service_account_updated;
+               service_account_deleted;
+               workload_identity_provider_created;
+               workload_identity_provider_updated;
+               workload_identity_provider_deleted;
+               workload_identity_provider_mapping_created;
+               workload_identity_provider_mapping_updated;
+               workload_identity_provider_mapping_deleted;
+               user_added;
+               user_updated;
+               user_deleted;
+               certificate_created;
+               certificate_updated;
+               certificate_deleted;
+               certificates_activated;
+               certificates_deactivated;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" Audit_log_event_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "effective_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.effective_at)
+        |> Jsont.Object.mem "project" (Jsont.option Audit_log_project.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.project)
+        |> Jsont.Object.mem "actor" (Jsont.option Audit_log_actor.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.actor)
+        |> Jsont.Object.mem "api_key.created"
+             (Jsont.option Audit_log_api_key_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.api_key_created)
+        |> Jsont.Object.mem "api_key.updated"
+             (Jsont.option Audit_log_api_key_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.api_key_updated)
+        |> Jsont.Object.mem "api_key.deleted"
+             (Jsont.option Audit_log_api_key_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.api_key_deleted)
+        |> Jsont.Object.mem "checkpoint.permission.created"
+             (Jsont.option Audit_log_checkpoint_permission_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.checkpoint_permission_created)
+        |> Jsont.Object.mem "checkpoint.permission.deleted"
+             (Jsont.option Audit_log_checkpoint_permission_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.checkpoint_permission_deleted)
+        |> Jsont.Object.mem "external_key.registered"
+             (Jsont.option Audit_log_external_key_registered.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.external_key_registered)
+        |> Jsont.Object.mem "external_key.removed"
+             (Jsont.option Audit_log_external_key_removed.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.external_key_removed)
+        |> Jsont.Object.mem "external_storage.registered"
+             (Jsont.option Audit_log_external_storage_registered.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.external_storage_registered)
+        |> Jsont.Object.mem "external_storage.removed"
+             (Jsont.option Audit_log_external_storage_removed.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.external_storage_removed)
+        |> Jsont.Object.mem "group.created"
+             (Jsont.option Audit_log_group_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.group_created)
+        |> Jsont.Object.mem "group.updated"
+             (Jsont.option Audit_log_group_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.group_updated)
+        |> Jsont.Object.mem "group.deleted"
+             (Jsont.option Audit_log_group_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.group_deleted)
+        |> Jsont.Object.mem "scim.enabled"
+             (Jsont.option Audit_log_scim_enabled.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.scim_enabled)
+        |> Jsont.Object.mem "scim.disabled"
+             (Jsont.option Audit_log_scim_disabled.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.scim_disabled)
+        |> Jsont.Object.mem "invite.sent"
+             (Jsont.option Audit_log_invite_sent.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.invite_sent)
+        |> Jsont.Object.mem "invite.accepted"
+             (Jsont.option Audit_log_invite_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.invite_accepted)
+        |> Jsont.Object.mem "invite.deleted"
+             (Jsont.option Audit_log_invite_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.invite_deleted)
+        |> Jsont.Object.mem "ip_allowlist.created"
+             (Jsont.option Audit_log_ip_allowlist_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip_allowlist_created)
+        |> Jsont.Object.mem "ip_allowlist.updated"
+             (Jsont.option Audit_log_ip_allowlist_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip_allowlist_updated)
+        |> Jsont.Object.mem "ip_allowlist.deleted"
+             (Jsont.option Audit_log_ip_allowlist_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip_allowlist_deleted)
+        |> Jsont.Object.mem "ip_allowlist.config.activated"
+             (Jsont.option Audit_log_ip_allowlist_config_activated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip_allowlist_config_activated)
+        |> Jsont.Object.mem "ip_allowlist.config.deactivated"
+             (Jsont.option Audit_log_ip_allowlist_config_deactivated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip_allowlist_config_deactivated)
+        |> Jsont.Object.mem "login.succeeded" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.login_succeeded)
+        |> Jsont.Object.mem "login.failed"
+             (Jsont.option Audit_log_login_failed.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.login_failed)
+        |> Jsont.Object.mem "logout.succeeded" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.logout_succeeded)
+        |> Jsont.Object.mem "logout.failed"
+             (Jsont.option Audit_log_login_failed.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.logout_failed)
+        |> Jsont.Object.mem "organization.updated"
+             (Jsont.option Audit_log_organization_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.organization_updated)
+        |> Jsont.Object.mem "project.created"
+             (Jsont.option Audit_log_project_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.project_created)
+        |> Jsont.Object.mem "project.updated"
+             (Jsont.option Audit_log_project_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.project_updated)
+        |> Jsont.Object.mem "project.archived"
+             (Jsont.option Audit_log_project_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.project_archived)
+        |> Jsont.Object.mem "project.deleted"
+             (Jsont.option Audit_log_project_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.project_deleted)
+        |> Jsont.Object.mem "rate_limit.updated"
+             (Jsont.option Audit_log_rate_limit_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.rate_limit_updated)
+        |> Jsont.Object.mem "rate_limit.deleted"
+             (Jsont.option Audit_log_rate_limit_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.rate_limit_deleted)
+        |> Jsont.Object.mem "role.created"
+             (Jsont.option Audit_log_role_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_created)
+        |> Jsont.Object.mem "role.updated"
+             (Jsont.option Audit_log_role_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_updated)
+        |> Jsont.Object.mem "role.deleted"
+             (Jsont.option Audit_log_role_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_deleted)
+        |> Jsont.Object.mem "role.assignment.created"
+             (Jsont.option Audit_log_role_assignment_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_assignment_created)
+        |> Jsont.Object.mem "role.assignment.deleted"
+             (Jsont.option Audit_log_role_assignment_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_assignment_deleted)
+        |> Jsont.Object.mem "role.bound_to_resource"
+             (Jsont.option Audit_log_role_bound_to_resource.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_bound_to_resource)
+        |> Jsont.Object.mem "role.unbound_from_resource"
+             (Jsont.option Audit_log_role_unbound_from_resource.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.role_unbound_from_resource)
+        |> Jsont.Object.mem "service_account.created"
+             (Jsont.option Audit_log_service_account_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.service_account_created)
+        |> Jsont.Object.mem "service_account.updated"
+             (Jsont.option Audit_log_service_account_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.service_account_updated)
+        |> Jsont.Object.mem "service_account.deleted"
+             (Jsont.option Audit_log_service_account_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.service_account_deleted)
+        |> Jsont.Object.mem "workload_identity_provider.created"
+             (Jsont.option Audit_log_workload_identity_provider_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.workload_identity_provider_created)
+        |> Jsont.Object.mem "workload_identity_provider.updated"
+             (Jsont.option Audit_log_workload_identity_provider_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.workload_identity_provider_updated)
+        |> Jsont.Object.mem "workload_identity_provider.deleted"
+             (Jsont.option Audit_log_workload_identity_provider_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.workload_identity_provider_deleted)
+        |> Jsont.Object.mem "workload_identity_provider_mapping.created"
+             (Jsont.option
+                Audit_log_workload_identity_provider_mapping_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.workload_identity_provider_mapping_created)
+        |> Jsont.Object.mem "workload_identity_provider_mapping.updated"
+             (Jsont.option
+                Audit_log_workload_identity_provider_mapping_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.workload_identity_provider_mapping_updated)
+        |> Jsont.Object.mem "workload_identity_provider_mapping.deleted"
+             (Jsont.option
+                Audit_log_workload_identity_provider_mapping_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.workload_identity_provider_mapping_deleted)
+        |> Jsont.Object.mem "user.added"
+             (Jsont.option Audit_log_user_added.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.user_added)
+        |> Jsont.Object.mem "user.updated"
+             (Jsont.option Audit_log_user_updated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.user_updated)
+        |> Jsont.Object.mem "user.deleted"
+             (Jsont.option Audit_log_user_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.user_deleted)
+        |> Jsont.Object.mem "certificate.created"
+             (Jsont.option Audit_log_certificate_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.certificate_created)
+        |> Jsont.Object.mem "certificate.updated"
+             (Jsont.option Audit_log_certificate_created.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.certificate_updated)
+        |> Jsont.Object.mem "certificate.deleted"
+             (Jsont.option Audit_log_certificate_deleted.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.certificate_deleted)
+        |> Jsont.Object.mem "certificates.activated"
+             (Jsont.option Audit_log_certificates_activated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.certificates_activated)
+        |> Jsont.Object.mem "certificates.deactivated"
+             (Jsont.option Audit_log_certificates_activated.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.certificates_deactivated)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~type_ ~effective_at ?project ?actor ?api_key_created
       ?api_key_updated ?api_key_deleted ?checkpoint_permission_created

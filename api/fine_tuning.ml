@@ -185,8 +185,10 @@ module List_checkpoint_permissions_order = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_checkpoint_permissions_order" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_checkpoint_permissions_order" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 let run_grader ~body () =

@@ -11,21 +11,23 @@ module Batch_error = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Batch_error" (fun code message param line ->
-        { code; message; param; line })
-    |> Jsont.Object.mem "code" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.code)
-    |> Jsont.Object.mem "message" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.message)
-    |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.param)
-    |> Jsont.Object.mem "line" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.line)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Batch_error" (fun code message param line ->
+             { code; message; param; line })
+        |> Jsont.Object.mem "code" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.code)
+        |> Jsont.Object.mem "message" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.message)
+        |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.param)
+        |> Jsont.Object.mem "line" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.line)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?code ?message ?param ?line () = { code; message; param; line }
 end
@@ -34,16 +36,18 @@ module Batch_errors = struct
   type t = { object_ : string option; data : Batch_error.t list option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Batch_errors" (fun object_ data ->
-        { object_; data })
-    |> Jsont.Object.mem "object" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "data"
-         (Jsont.option (Jsont.list Batch_error.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.data)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Batch_errors" (fun object_ data ->
+             { object_; data })
+        |> Jsont.Object.mem "object" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "data"
+             (Jsont.option (Jsont.list Batch_error.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?object_ ?data () = { object_; data }
 end
@@ -83,22 +87,27 @@ module Batch_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Batch_status" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Batch_status" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Batch_request_counts = struct
   type t = { total : int; completed : int; failed : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Batch_request_counts" (fun total completed failed ->
-        { total; completed; failed })
-    |> Jsont.Object.mem "total" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.total)
-    |> Jsont.Object.mem "completed" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.completed)
-    |> Jsont.Object.mem "failed" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.failed)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Batch_request_counts"
+           (fun total completed failed -> { total; completed; failed })
+        |> Jsont.Object.mem "total" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.total)
+        |> Jsont.Object.mem "completed" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.completed)
+        |> Jsont.Object.mem "failed" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.failed)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~total ~completed ~failed () = { total; completed; failed }
 end
@@ -107,11 +116,14 @@ module Batch_usage_input_tokens_details = struct
   type t = { cached_tokens : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Batch_usage_input_tokens_details"
-      (fun cached_tokens -> { cached_tokens })
-    |> Jsont.Object.mem "cached_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.cached_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Batch_usage_input_tokens_details"
+           (fun cached_tokens -> { cached_tokens })
+        |> Jsont.Object.mem "cached_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.cached_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~cached_tokens () = { cached_tokens }
 end
@@ -127,34 +139,37 @@ module Batch_usage = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Batch_usage"
-      (fun
-        input_tokens
-        input_tokens_details
-        output_tokens
-        output_tokens_details
-        total_tokens
-      ->
-        {
-          input_tokens;
-          input_tokens_details;
-          output_tokens;
-          output_tokens_details;
-          total_tokens;
-        })
-    |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
-    |> Jsont.Object.mem "input_tokens_details"
-         Batch_usage_input_tokens_details.jsont ~enc:(fun (r : t) ->
-           r.input_tokens_details)
-    |> Jsont.Object.mem "output_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.output_tokens)
-    |> Jsont.Object.mem "output_tokens_details"
-         Schemas_edb4493a.Batch_usage_output_tokens_details.jsont
-         ~enc:(fun (r : t) -> r.output_tokens_details)
-    |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Batch_usage"
+           (fun
+             input_tokens
+             input_tokens_details
+             output_tokens
+             output_tokens_details
+             total_tokens
+           ->
+             {
+               input_tokens;
+               input_tokens_details;
+               output_tokens;
+               output_tokens_details;
+               total_tokens;
+             })
+        |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
+        |> Jsont.Object.mem "input_tokens_details"
+             Batch_usage_input_tokens_details.jsont ~enc:(fun (r : t) ->
+               r.input_tokens_details)
+        |> Jsont.Object.mem "output_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.output_tokens)
+        |> Jsont.Object.mem "output_tokens_details"
+             Schemas_edb4493a.Batch_usage_output_tokens_details.jsont
+             ~enc:(fun (r : t) -> r.output_tokens_details)
+        |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~input_tokens ~input_tokens_details ~output_tokens
       ~output_tokens_details ~total_tokens () =
@@ -194,119 +209,121 @@ module Batch = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Batch"
-      (fun
-        id
-        object_
-        endpoint
-        model
-        errors
-        input_file_id
-        completion_window
-        status
-        output_file_id
-        error_file_id
-        created_at
-        in_progress_at
-        expires_at
-        finalizing_at
-        completed_at
-        failed_at
-        expired_at
-        cancelling_at
-        cancelled_at
-        request_counts
-        usage
-        metadata
-      ->
-        {
-          id;
-          object_;
-          endpoint;
-          model;
-          errors;
-          input_file_id;
-          completion_window;
-          status;
-          output_file_id;
-          error_file_id;
-          created_at;
-          in_progress_at;
-          expires_at;
-          finalizing_at;
-          completed_at;
-          failed_at;
-          expired_at;
-          cancelling_at;
-          cancelled_at;
-          request_counts;
-          usage;
-          metadata;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "endpoint" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.endpoint)
-    |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "errors" (Jsont.option Batch_errors.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.errors)
-    |> Jsont.Object.mem "input_file_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.input_file_id)
-    |> Jsont.Object.mem "completion_window"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.completion_window)
-    |> Jsont.Object.mem "status" Batch_status.jsont ~enc:(fun (r : t) ->
-        r.status)
-    |> Jsont.Object.mem "output_file_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output_file_id)
-    |> Jsont.Object.mem "error_file_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.error_file_id)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "in_progress_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.in_progress_at)
-    |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.mem "finalizing_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.finalizing_at)
-    |> Jsont.Object.mem "completed_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.completed_at)
-    |> Jsont.Object.mem "failed_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.failed_at)
-    |> Jsont.Object.mem "expired_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expired_at)
-    |> Jsont.Object.mem "cancelling_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cancelling_at)
-    |> Jsont.Object.mem "cancelled_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cancelled_at)
-    |> Jsont.Object.mem "request_counts"
-         (Jsont.option Batch_request_counts.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.request_counts)
-    |> Jsont.Object.mem "usage" (Jsont.option Batch_usage.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.usage)
-    |> Jsont.Object.mem "metadata"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.metadata)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Batch"
+           (fun
+             id
+             object_
+             endpoint
+             model
+             errors
+             input_file_id
+             completion_window
+             status
+             output_file_id
+             error_file_id
+             created_at
+             in_progress_at
+             expires_at
+             finalizing_at
+             completed_at
+             failed_at
+             expired_at
+             cancelling_at
+             cancelled_at
+             request_counts
+             usage
+             metadata
+           ->
+             {
+               id;
+               object_;
+               endpoint;
+               model;
+               errors;
+               input_file_id;
+               completion_window;
+               status;
+               output_file_id;
+               error_file_id;
+               created_at;
+               in_progress_at;
+               expires_at;
+               finalizing_at;
+               completed_at;
+               failed_at;
+               expired_at;
+               cancelling_at;
+               cancelled_at;
+               request_counts;
+               usage;
+               metadata;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "endpoint" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.endpoint)
+        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "errors" (Jsont.option Batch_errors.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.errors)
+        |> Jsont.Object.mem "input_file_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.input_file_id)
+        |> Jsont.Object.mem "completion_window"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.completion_window)
+        |> Jsont.Object.mem "status" Batch_status.jsont ~enc:(fun (r : t) ->
+            r.status)
+        |> Jsont.Object.mem "output_file_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output_file_id)
+        |> Jsont.Object.mem "error_file_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.error_file_id)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "in_progress_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.in_progress_at)
+        |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.mem "finalizing_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.finalizing_at)
+        |> Jsont.Object.mem "completed_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.completed_at)
+        |> Jsont.Object.mem "failed_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.failed_at)
+        |> Jsont.Object.mem "expired_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expired_at)
+        |> Jsont.Object.mem "cancelling_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cancelling_at)
+        |> Jsont.Object.mem "cancelled_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cancelled_at)
+        |> Jsont.Object.mem "request_counts"
+             (Jsont.option Batch_request_counts.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.request_counts)
+        |> Jsont.Object.mem "usage" (Jsont.option Batch_usage.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.usage)
+        |> Jsont.Object.mem "metadata"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.metadata)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~endpoint ?model ?errors ~input_file_id ~completion_window
       ~status ?output_file_id ?error_file_id ~created_at ?in_progress_at
@@ -373,22 +390,26 @@ module Create_batch_request_endpoint = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_batch_request_endpoint" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_batch_request_endpoint" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Batch_file_expiration_after = struct
   type t = { anchor : string; seconds : int64 }
 
   let jsont =
-    Jsont.Object.map ~kind:"Batch_file_expiration_after" (fun anchor seconds ->
-        { anchor; seconds })
-    |> Jsont.Object.mem "anchor" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.anchor)
-    |> Jsont.Object.mem "seconds"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.seconds)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Batch_file_expiration_after"
+           (fun anchor seconds -> { anchor; seconds })
+        |> Jsont.Object.mem "anchor" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.anchor)
+        |> Jsont.Object.mem "seconds"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.seconds)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~seconds () = { anchor = "created_at"; seconds }
 end
@@ -403,38 +424,41 @@ module Create_batch_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_batch_request"
-      (fun
-        input_file_id
-        endpoint
-        completion_window
-        metadata
-        output_expires_after
-      ->
-        {
-          input_file_id;
-          endpoint;
-          completion_window;
-          metadata;
-          output_expires_after;
-        })
-    |> Jsont.Object.mem "input_file_id"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.input_file_id)
-    |> Jsont.Object.mem "endpoint" Create_batch_request_endpoint.jsont
-         ~enc:(fun (r : t) -> r.endpoint)
-    |> Jsont.Object.mem "completion_window"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.completion_window)
-    |> Jsont.Object.mem "metadata"
-         (Openapi_runtime.nullable (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.metadata)
-    |> Jsont.Object.mem "output_expires_after"
-         (Jsont.option Batch_file_expiration_after.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.output_expires_after)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_batch_request"
+           (fun
+             input_file_id
+             endpoint
+             completion_window
+             metadata
+             output_expires_after
+           ->
+             {
+               input_file_id;
+               endpoint;
+               completion_window;
+               metadata;
+               output_expires_after;
+             })
+        |> Jsont.Object.mem "input_file_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.input_file_id)
+        |> Jsont.Object.mem "endpoint" Create_batch_request_endpoint.jsont
+             ~enc:(fun (r : t) -> r.endpoint)
+        |> Jsont.Object.mem "completion_window"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.completion_window)
+        |> Jsont.Object.mem "metadata"
+             (Openapi_runtime.nullable
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.metadata)
+        |> Jsont.Object.mem "output_expires_after"
+             (Jsont.option Batch_file_expiration_after.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output_expires_after)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~input_file_id ~endpoint ?metadata ?output_expires_after () =
     {

@@ -20,7 +20,9 @@ module Video_size = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Video_size" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Video_size" ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Video_status = struct
@@ -41,7 +43,10 @@ module Video_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Video_status" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Video_status" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Error_2 = struct
@@ -55,29 +60,31 @@ module Error_2 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Error_2"
-      (fun code type_ param message headers misalignment ->
-        { code; type_; param; message; headers; misalignment })
-    |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
-    |> Jsont.Object.mem "type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.param)
-    |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-    |> Jsont.Object.mem "headers"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.headers)
-    |> Jsont.Object.mem "misalignment"
-         (Jsont.option
-            Schemas_a8ee006d.Misalignment_error_details_resource.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.misalignment)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Error_2"
+           (fun code type_ param message headers misalignment ->
+             { code; type_; param; message; headers; misalignment })
+        |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
+        |> Jsont.Object.mem "type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.param)
+        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
+        |> Jsont.Object.mem "headers"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.headers)
+        |> Jsont.Object.mem "misalignment"
+             (Jsont.option
+                Schemas_a8ee006d.Misalignment_error_details_resource.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.misalignment)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~code ?type_ ?param ~message ?headers ?misalignment () =
     { code; type_; param; message; headers; misalignment }
@@ -101,64 +108,66 @@ module Video_resource = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Video_resource"
-      (fun
-        id
-        object_
-        model
-        status
-        progress
-        created_at
-        completed_at
-        expires_at
-        prompt
-        size
-        seconds
-        remixed_from_video_id
-        error
-      ->
-        {
-          id;
-          object_;
-          model;
-          status;
-          progress;
-          created_at;
-          completed_at;
-          expires_at;
-          prompt;
-          size;
-          seconds;
-          remixed_from_video_id;
-          error;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "status" Video_status.jsont ~enc:(fun (r : t) ->
-        r.status)
-    |> Jsont.Object.mem "progress" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.progress)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "completed_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.completed_at)
-    |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.mem "prompt" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.prompt)
-    |> Jsont.Object.mem "size" Video_size.jsont ~enc:(fun (r : t) -> r.size)
-    |> Jsont.Object.mem "seconds" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.seconds)
-    |> Jsont.Object.mem "remixed_from_video_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-           r.remixed_from_video_id)
-    |> Jsont.Object.mem "error" (Jsont.option Error_2.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.error)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Video_resource"
+           (fun
+             id
+             object_
+             model
+             status
+             progress
+             created_at
+             completed_at
+             expires_at
+             prompt
+             size
+             seconds
+             remixed_from_video_id
+             error
+           ->
+             {
+               id;
+               object_;
+               model;
+               status;
+               progress;
+               created_at;
+               completed_at;
+               expires_at;
+               prompt;
+               size;
+               seconds;
+               remixed_from_video_id;
+               error;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "status" Video_status.jsont ~enc:(fun (r : t) ->
+            r.status)
+        |> Jsont.Object.mem "progress" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.progress)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "completed_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.completed_at)
+        |> Jsont.Object.mem "expires_at" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.mem "prompt" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.prompt)
+        |> Jsont.Object.mem "size" Video_size.jsont ~enc:(fun (r : t) -> r.size)
+        |> Jsont.Object.mem "seconds" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.seconds)
+        |> Jsont.Object.mem "remixed_from_video_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.remixed_from_video_id)
+        |> Jsont.Object.mem "error" (Jsont.option Error_2.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.error)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~model ~status ~progress ~created_at ?completed_at ?expires_at
       ?prompt ~size ~seconds ?remixed_from_video_id ?error () =
@@ -183,15 +192,17 @@ module Image_ref_param_2 = struct
   type t = { image_url : string option; file_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image_ref_param_2" (fun image_url file_id ->
-        { image_url; file_id })
-    |> Jsont.Object.mem "image_url" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.image_url)
-    |> Jsont.Object.mem "file_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image_ref_param_2" (fun image_url file_id ->
+             { image_url; file_id })
+        |> Jsont.Object.mem "image_url" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.image_url)
+        |> Jsont.Object.mem "file_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?image_url ?file_id () = { image_url; file_id }
 end
@@ -203,7 +214,10 @@ module Video_seconds = struct
   let to_string = function M4 -> "4" | M8 -> "8" | M12 -> "12" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Video_seconds" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Video_seconds" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Create_video_json_body = struct
@@ -216,24 +230,27 @@ module Create_video_json_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_video_json_body"
-      (fun model prompt input_reference seconds size ->
-        { model; prompt; input_reference; seconds; size })
-    |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
-    |> Jsont.Object.mem "input_reference" (Jsont.option Image_ref_param_2.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.input_reference)
-    |> Jsont.Object.mem "seconds" (Jsont.option Video_seconds.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.seconds)
-    |> Jsont.Object.mem "size" (Jsont.option Video_size.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.size)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_video_json_body"
+           (fun model prompt input_reference seconds size ->
+             { model; prompt; input_reference; seconds; size })
+        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
+        |> Jsont.Object.mem "input_reference"
+             (Jsont.option Image_ref_param_2.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.input_reference)
+        |> Jsont.Object.mem "seconds" (Jsont.option Video_seconds.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.seconds)
+        |> Jsont.Object.mem "size" (Jsont.option Video_size.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.size)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?model ~prompt ?input_reference ?seconds ?size () =
     { model; prompt; input_reference; seconds; size }
@@ -243,15 +260,17 @@ module Video_character_resource = struct
   type t = { id : string option; name : string option; created_at : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Video_character_resource" (fun id name created_at ->
-        { id; name; created_at })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Video_character_resource"
+           (fun id name created_at -> { id; name; created_at })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?name ~created_at () = { id; name; created_at }
 end
@@ -260,10 +279,12 @@ module Video_reference_input_param = struct
   type t = { id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Video_reference_input_param" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Video_reference_input_param" (fun id -> { id })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id () = { id }
 end
@@ -272,13 +293,15 @@ module Create_video_edit_json_body = struct
   type t = { video : Video_reference_input_param.t; prompt : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_video_edit_json_body" (fun video prompt ->
-        { video; prompt })
-    |> Jsont.Object.mem "video" Video_reference_input_param.jsont
-         ~enc:(fun (r : t) -> r.video)
-    |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_video_edit_json_body"
+           (fun video prompt -> { video; prompt })
+        |> Jsont.Object.mem "video" Video_reference_input_param.jsont
+             ~enc:(fun (r : t) -> r.video)
+        |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~video ~prompt () = { video; prompt }
 end
@@ -291,15 +314,17 @@ module Create_video_extend_json_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_video_extend_json_body"
-      (fun video prompt seconds -> { video; prompt; seconds })
-    |> Jsont.Object.mem "video" Video_reference_input_param.jsont
-         ~enc:(fun (r : t) -> r.video)
-    |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
-    |> Jsont.Object.mem "seconds" Video_seconds.jsont ~enc:(fun (r : t) ->
-        r.seconds)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_video_extend_json_body"
+           (fun video prompt seconds -> { video; prompt; seconds })
+        |> Jsont.Object.mem "video" Video_reference_input_param.jsont
+             ~enc:(fun (r : t) -> r.video)
+        |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
+        |> Jsont.Object.mem "seconds" Video_seconds.jsont ~enc:(fun (r : t) ->
+            r.seconds)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~video ~prompt ~seconds () = { video; prompt; seconds }
 end
@@ -308,15 +333,17 @@ module Deleted_video_resource = struct
   type t = { object_ : string; deleted : bool; id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Deleted_video_resource" (fun object_ deleted id ->
-        { object_; deleted; id })
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Deleted_video_resource"
+           (fun object_ deleted id -> { object_; deleted; id })
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "deleted" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~deleted ~id () = { object_ = "video.deleted"; deleted; id }
 end
@@ -337,18 +364,23 @@ module Video_content_variant = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Video_content_variant" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Video_content_variant" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Create_video_remix_body = struct
   type t = { prompt : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_video_remix_body" (fun prompt -> { prompt })
-    |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_video_remix_body" (fun prompt ->
+             { prompt })
+        |> Jsont.Object.mem "prompt" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.prompt)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~prompt () = { prompt }
 end

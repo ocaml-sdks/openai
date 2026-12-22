@@ -16,18 +16,22 @@ module Safety_case_notice_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Safety_case_notice_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Safety_case_notice_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Safety_case_notice = struct
   type t = { type_ : Safety_case_notice_type.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Safety_case_notice" (fun type_ -> { type_ })
-    |> Jsont.Object.mem "type" Safety_case_notice_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Safety_case_notice" (fun type_ -> { type_ })
+        |> Jsont.Object.mem "type" Safety_case_notice_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -43,23 +47,25 @@ module Safety_case_resource = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Safety_case_resource"
-      (fun id object_ created_at entity_identifier reason notice ->
-        { id; object_; created_at; entity_identifier; reason; notice })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "entity_identifier"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.entity_identifier)
-    |> Jsont.Object.mem "reason" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.reason)
-    |> Jsont.Object.mem "notice" Safety_case_notice.jsont ~enc:(fun (r : t) ->
-        r.notice)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Safety_case_resource"
+           (fun id object_ created_at entity_identifier reason notice ->
+             { id; object_; created_at; entity_identifier; reason; notice })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "entity_identifier"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.entity_identifier)
+        |> Jsont.Object.mem "reason" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.reason)
+        |> Jsont.Object.mem "notice" Safety_case_notice.jsont
+             ~enc:(fun (r : t) -> r.notice)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ~entity_identifier ?reason ~notice () =
     {
@@ -99,8 +105,10 @@ module Safety_alert_error_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Safety_alert_error_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Safety_alert_error_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Safety_alert_resource = struct
@@ -118,54 +126,58 @@ module Safety_alert_resource = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Safety_alert_resource"
-      (fun
-        id
-        object_
-        created_at
-        request_id
-        response_id
-        model
-        request_paused
-        error_type
-        reason
-        detailed_explanation
-      ->
-        {
-          id;
-          object_;
-          created_at;
-          request_id;
-          response_id;
-          model;
-          request_paused;
-          error_type;
-          reason;
-          detailed_explanation;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "request_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.request_id)
-    |> Jsont.Object.mem "response_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.response_id)
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "request_paused"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.request_paused)
-    |> Jsont.Object.mem "error_type" Safety_alert_error_type.jsont
-         ~enc:(fun (r : t) -> r.error_type)
-    |> Jsont.Object.mem "reason" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.reason)
-    |> Jsont.Object.mem "detailed_explanation" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.detailed_explanation)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Safety_alert_resource"
+           (fun
+             id
+             object_
+             created_at
+             request_id
+             response_id
+             model
+             request_paused
+             error_type
+             reason
+             detailed_explanation
+           ->
+             {
+               id;
+               object_;
+               created_at;
+               request_id;
+               response_id;
+               model;
+               request_paused;
+               error_type;
+               reason;
+               detailed_explanation;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "request_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.request_id)
+        |> Jsont.Object.mem "response_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.response_id)
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "request_paused"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.request_paused)
+        |> Jsont.Object.mem "error_type" Safety_alert_error_type.jsont
+             ~enc:(fun (r : t) -> r.error_type)
+        |> Jsont.Object.mem "reason" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.reason)
+        |> Jsont.Object.mem "detailed_explanation" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.detailed_explanation)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ~request_id ~response_id ~model ~request_paused
       ~error_type ?reason ?detailed_explanation () =

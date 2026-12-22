@@ -9,6 +9,8 @@ module Prompt_cache_breakpoint_param_ttl = struct
   let to_string = function M30m -> "30m" | M12h -> "12h" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Prompt_cache_breakpoint_param_ttl" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Prompt_cache_breakpoint_param_ttl" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end

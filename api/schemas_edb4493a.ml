@@ -6,11 +6,14 @@ module Batch_usage_output_tokens_details = struct
   type t = { reasoning_tokens : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Batch_usage_output_tokens_details"
-      (fun reasoning_tokens -> { reasoning_tokens })
-    |> Jsont.Object.mem "reasoning_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.reasoning_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Batch_usage_output_tokens_details"
+           (fun reasoning_tokens -> { reasoning_tokens })
+        |> Jsont.Object.mem "reasoning_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.reasoning_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~reasoning_tokens () = { reasoning_tokens }
 end

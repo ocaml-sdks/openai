@@ -6,16 +6,18 @@ module Complete_upload_request = struct
   type t = { part_ids : string list; md5 : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Complete_upload_request" (fun part_ids md5 ->
-        { part_ids; md5 })
-    |> Jsont.Object.mem "part_ids"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.part_ids)
-    |> Jsont.Object.mem "md5" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.md5)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Complete_upload_request" (fun part_ids md5 ->
+             { part_ids; md5 })
+        |> Jsont.Object.mem "part_ids"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.part_ids)
+        |> Jsont.Object.mem "md5" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.md5)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~part_ids ?md5 () = { part_ids; md5 }
 end
@@ -38,8 +40,10 @@ module Create_upload_request_purpose = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_upload_request_purpose" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_upload_request_purpose" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_upload_request = struct
@@ -52,22 +56,25 @@ module Create_upload_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_upload_request"
-      (fun filename purpose bytes mime_type expires_after ->
-        { filename; purpose; bytes; mime_type; expires_after })
-    |> Jsont.Object.mem "filename" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.filename)
-    |> Jsont.Object.mem "purpose" Create_upload_request_purpose.jsont
-         ~enc:(fun (r : t) -> r.purpose)
-    |> Jsont.Object.mem "bytes" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.bytes)
-    |> Jsont.Object.mem "mime_type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.mime_type)
-    |> Jsont.Object.mem "expires_after"
-         (Jsont.option Schemas_8a6eba1c.File_expiration_after.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expires_after)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_upload_request"
+           (fun filename purpose bytes mime_type expires_after ->
+             { filename; purpose; bytes; mime_type; expires_after })
+        |> Jsont.Object.mem "filename" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.filename)
+        |> Jsont.Object.mem "purpose" Create_upload_request_purpose.jsont
+             ~enc:(fun (r : t) -> r.purpose)
+        |> Jsont.Object.mem "bytes" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.bytes)
+        |> Jsont.Object.mem "mime_type"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.mime_type)
+        |> Jsont.Object.mem "expires_after"
+             (Jsont.option Schemas_8a6eba1c.File_expiration_after.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expires_after)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~filename ~purpose ~bytes ~mime_type ?expires_after () =
     { filename; purpose; bytes; mime_type; expires_after }
@@ -91,7 +98,10 @@ module Upload_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Upload_status" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Upload_status" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Upload = struct
@@ -108,42 +118,53 @@ module Upload = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Upload"
-      (fun
-        id created_at filename bytes purpose status expires_at object_ file ->
-        {
-          id;
-          created_at;
-          filename;
-          bytes;
-          purpose;
-          status;
-          expires_at;
-          object_;
-          file;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "filename" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.filename)
-    |> Jsont.Object.mem "bytes" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.bytes)
-    |> Jsont.Object.mem "purpose" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.purpose)
-    |> Jsont.Object.mem "status" Upload_status.jsont ~enc:(fun (r : t) ->
-        r.status)
-    |> Jsont.Object.mem "expires_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.mem "object" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.mem "file"
-         (Jsont.option Schemas_8a6eba1c.Open_ai_file.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.file)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Upload"
+           (fun
+             id
+             created_at
+             filename
+             bytes
+             purpose
+             status
+             expires_at
+             object_
+             file
+           ->
+             {
+               id;
+               created_at;
+               filename;
+               bytes;
+               purpose;
+               status;
+               expires_at;
+               object_;
+               file;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "filename" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.filename)
+        |> Jsont.Object.mem "bytes" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.bytes)
+        |> Jsont.Object.mem "purpose" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.purpose)
+        |> Jsont.Object.mem "status" Upload_status.jsont ~enc:(fun (r : t) ->
+            r.status)
+        |> Jsont.Object.mem "expires_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.mem "object" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "file"
+             (Jsont.option Schemas_8a6eba1c.Open_ai_file.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ~filename ~bytes ~purpose ~status ~expires_at
       ?object_ ?file () =
@@ -169,17 +190,21 @@ module Upload_part = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Upload_part" (fun id created_at upload_id object_ ->
-        { id; created_at; upload_id; object_ })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-    |> Jsont.Object.mem "upload_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.upload_id)
-    |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Upload_part"
+           (fun id created_at upload_id object_ ->
+             { id; created_at; upload_id; object_ })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "upload_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.upload_id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~created_at ~upload_id () =
     { id; created_at; upload_id; object_ = "upload.part" }

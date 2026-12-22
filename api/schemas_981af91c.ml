@@ -6,38 +6,43 @@ module Stop_configuration = struct
   type t = String of string | List of string list | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list Jsont.string) (fun x -> List x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | List x -> Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Stop_configuration" ~dec ~enc Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list Jsont.string) (fun x -> List x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | List x ->
+               Openapi_runtime.Untagged.encode (Jsont.list Jsont.string) x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Stop_configuration" ~dec ~enc Jsont.json))
 end
 
 module Chat_completion_stream_options = struct
   type t = { include_usage : bool option; include_obfuscation : bool option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Chat_completion_stream_options"
-      (fun include_usage include_obfuscation ->
-        { include_usage; include_obfuscation })
-    |> Jsont.Object.mem "include_usage" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.include_usage)
-    |> Jsont.Object.mem "include_obfuscation" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.include_obfuscation)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Chat_completion_stream_options"
+           (fun include_usage include_obfuscation ->
+             { include_usage; include_obfuscation })
+        |> Jsont.Object.mem "include_usage" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.include_usage)
+        |> Jsont.Object.mem "include_obfuscation" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.include_obfuscation)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?include_usage ?include_obfuscation () =
     { include_usage; include_obfuscation }
@@ -53,37 +58,41 @@ module Completion_usage_completion_tokens_details = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Completion_usage_completion_tokens_details"
-      (fun
-        accepted_prediction_tokens
-        audio_tokens
-        reasoning_tokens
-        text_tokens
-        rejected_prediction_tokens
-      ->
-        {
-          accepted_prediction_tokens;
-          audio_tokens;
-          reasoning_tokens;
-          text_tokens;
-          rejected_prediction_tokens;
-        })
-    |> Jsont.Object.mem "accepted_prediction_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.accepted_prediction_tokens)
-    |> Jsont.Object.mem "audio_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.audio_tokens)
-    |> Jsont.Object.mem "reasoning_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.reasoning_tokens)
-    |> Jsont.Object.mem "text_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.text_tokens)
-    |> Jsont.Object.mem "rejected_prediction_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.rejected_prediction_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Completion_usage_completion_tokens_details"
+           (fun
+             accepted_prediction_tokens
+             audio_tokens
+             reasoning_tokens
+             text_tokens
+             rejected_prediction_tokens
+           ->
+             {
+               accepted_prediction_tokens;
+               audio_tokens;
+               reasoning_tokens;
+               text_tokens;
+               rejected_prediction_tokens;
+             })
+        |> Jsont.Object.mem "accepted_prediction_tokens"
+             (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
+             ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
+               r.accepted_prediction_tokens)
+        |> Jsont.Object.mem "audio_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.audio_tokens)
+        |> Jsont.Object.mem "reasoning_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.reasoning_tokens)
+        |> Jsont.Object.mem "text_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.text_tokens)
+        |> Jsont.Object.mem "rejected_prediction_tokens"
+             (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
+             ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
+               r.rejected_prediction_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?accepted_prediction_tokens ?audio_tokens ?reasoning_tokens
       ?text_tokens ?rejected_prediction_tokens () =
@@ -106,37 +115,39 @@ module Completion_usage_prompt_tokens_details = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Completion_usage_prompt_tokens_details"
-      (fun
-        audio_tokens
-        cached_tokens
-        text_tokens
-        image_tokens
-        cache_write_tokens
-      ->
-        {
-          audio_tokens;
-          cached_tokens;
-          text_tokens;
-          image_tokens;
-          cache_write_tokens;
-        })
-    |> Jsont.Object.mem "audio_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.audio_tokens)
-    |> Jsont.Object.mem "cached_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cached_tokens)
-    |> Jsont.Object.mem "text_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.text_tokens)
-    |> Jsont.Object.mem "image_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.image_tokens)
-    |> Jsont.Object.mem "cache_write_tokens" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cache_write_tokens)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Completion_usage_prompt_tokens_details"
+           (fun
+             audio_tokens
+             cached_tokens
+             text_tokens
+             image_tokens
+             cache_write_tokens
+           ->
+             {
+               audio_tokens;
+               cached_tokens;
+               text_tokens;
+               image_tokens;
+               cache_write_tokens;
+             })
+        |> Jsont.Object.mem "audio_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.audio_tokens)
+        |> Jsont.Object.mem "cached_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cached_tokens)
+        |> Jsont.Object.mem "text_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.text_tokens)
+        |> Jsont.Object.mem "image_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.image_tokens)
+        |> Jsont.Object.mem "cache_write_tokens" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cache_write_tokens)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?audio_tokens ?cached_tokens ?text_tokens ?image_tokens
       ?cache_write_tokens () =
@@ -160,37 +171,40 @@ module Completion_usage = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Completion_usage"
-      (fun
-        completion_tokens
-        prompt_tokens
-        total_tokens
-        completion_tokens_details
-        prompt_tokens_details
-      ->
-        {
-          completion_tokens;
-          prompt_tokens;
-          total_tokens;
-          completion_tokens_details;
-          prompt_tokens_details;
-        })
-    |> Jsont.Object.mem "completion_tokens"
-         (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-         ~enc:(fun (r : t) -> r.completion_tokens)
-    |> Jsont.Object.mem "prompt_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.prompt_tokens)
-    |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
-    |> Jsont.Object.mem "completion_tokens_details"
-         (Jsont.option Completion_usage_completion_tokens_details.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.completion_tokens_details)
-    |> Jsont.Object.mem "prompt_tokens_details"
-         (Jsont.option Completion_usage_prompt_tokens_details.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.prompt_tokens_details)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Completion_usage"
+           (fun
+             completion_tokens
+             prompt_tokens
+             total_tokens
+             completion_tokens_details
+             prompt_tokens_details
+           ->
+             {
+               completion_tokens;
+               prompt_tokens;
+               total_tokens;
+               completion_tokens_details;
+               prompt_tokens_details;
+             })
+        |> Jsont.Object.mem "completion_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.completion_tokens)
+        |> Jsont.Object.mem "prompt_tokens"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.prompt_tokens)
+        |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
+        |> Jsont.Object.mem "completion_tokens_details"
+             (Jsont.option Completion_usage_completion_tokens_details.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.completion_tokens_details)
+        |> Jsont.Object.mem "prompt_tokens_details"
+             (Jsont.option Completion_usage_prompt_tokens_details.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.prompt_tokens_details)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?(completion_tokens = 0) ?(prompt_tokens = 0) ?(total_tokens = 0)
       ?completion_tokens_details ?prompt_tokens_details () =

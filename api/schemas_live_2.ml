@@ -10,15 +10,18 @@ module Live_responses_delegation_update_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_responses_delegation_update_param"
-      (fun responses -> { responses })
-    |> Jsont.Object.mem "responses"
-         (Jsont.option
-            Schemas_live.Live_responses_delegation_settings_update_input_param
-            .jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.responses)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_responses_delegation_update_param"
+           (fun responses -> { responses })
+        |> Jsont.Object.mem "responses"
+             (Jsont.option
+                Schemas_live
+                .Live_responses_delegation_settings_update_input_param
+                .jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.responses)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?responses () = { responses }
 end
@@ -30,16 +33,19 @@ module Live_decisions_settings_update_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decisions_settings_update_param"
-      (fun model questions -> { model; questions })
-    |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "questions"
-         (Jsont.option (Jsont.list Schemas_live.Live_decision_question.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.questions)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decisions_settings_update_param"
+           (fun model questions -> { model; questions })
+        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "questions"
+             (Jsont.option
+                (Jsont.list Schemas_live.Live_decision_question.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.questions)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?model ?questions () = { model; questions }
 end
@@ -48,13 +54,15 @@ module Live_decisions_delegation_update_param = struct
   type t = { decisions : Live_decisions_settings_update_param.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decisions_delegation_update_param"
-      (fun decisions -> { decisions })
-    |> Jsont.Object.mem "decisions"
-         (Jsont.option Live_decisions_settings_update_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.decisions)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decisions_delegation_update_param"
+           (fun decisions -> { decisions })
+        |> Jsont.Object.mem "decisions"
+             (Jsont.option Live_decisions_settings_update_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.decisions)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?decisions () = { decisions }
 end
@@ -69,55 +77,66 @@ module Live_session_update_params_delegation = struct
   type t = { acknowledgement_delay_ms : int option; type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "client"; "responses"; "decisions" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Client =
-      Jsont.Object.Case.map (Stdlib.Option.Some "client")
-        (Jsont.Object.map ~kind:"client" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Client)
-    in
-    let case_Responses =
-      Jsont.Object.Case.map (Stdlib.Option.Some "responses")
-        Live_responses_delegation_update_param.jsont ~dec:(fun x -> Responses x)
-    in
-    let case_Decisions =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decisions")
-        Live_decisions_delegation_update_param.jsont ~dec:(fun x -> Decisions x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Live_session_update_params_delegation"
-      (fun acknowledgement_delay_ms type_ ->
-        { acknowledgement_delay_ms; type_ })
-    |> Jsont.Object.mem "acknowledgement_delay_ms" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.acknowledgement_delay_ms)
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Client -> Jsont.Object.Case.value case_Client ()
-           | Responses x -> Jsont.Object.Case.value case_Responses x
-           | Decisions x -> Jsont.Object.Case.value case_Decisions x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [
-             make case_Client;
-             make case_Responses;
-             make case_Decisions;
-             make case_other;
-           ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "client"; "responses"; "decisions" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Client =
+           Jsont.Object.Case.map (Stdlib.Option.Some "client")
+             (Jsont.Object.map ~kind:"client" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Client)
+         in
+         let case_Responses =
+           Jsont.Object.Case.map (Stdlib.Option.Some "responses")
+             (object_codec Live_responses_delegation_update_param.jsont)
+             ~dec:(fun x -> Responses x)
+         in
+         let case_Decisions =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decisions")
+             (object_codec Live_decisions_delegation_update_param.jsont)
+             ~dec:(fun x -> Decisions x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Live_session_update_params_delegation"
+           (fun acknowledgement_delay_ms type_ ->
+             { acknowledgement_delay_ms; type_ })
+         |> Jsont.Object.mem "acknowledgement_delay_ms" (Jsont.option Jsont.int)
+              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+              ~enc:(fun (r : t) -> r.acknowledgement_delay_ms)
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Client -> Jsont.Object.Case.value case_Client ()
+                | Responses x -> Jsont.Object.Case.value case_Responses x
+                | Decisions x -> Jsont.Object.Case.value case_Decisions x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Client;
+                  make case_Responses;
+                  make case_Decisions;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ?acknowledgement_delay_ms ~type_ () =
     { acknowledgement_delay_ms; type_ }
@@ -130,18 +149,20 @@ module Live_session_update_params = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_update_params"
-      (fun delegation triggers -> { delegation; triggers })
-    |> Jsont.Object.mem "delegation"
-         (Jsont.option Live_session_update_params_delegation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.delegation)
-    |> Jsont.Object.mem "triggers"
-         (Jsont.option
-            (Jsont.list Schemas_live.Live_decision_trigger_input_param.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.triggers)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_update_params"
+           (fun delegation triggers -> { delegation; triggers })
+        |> Jsont.Object.mem "delegation"
+             (Jsont.option Live_session_update_params_delegation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.delegation)
+        |> Jsont.Object.mem "triggers"
+             (Jsont.option
+                (Jsont.list Schemas_live.Live_decision_trigger_input_param.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.triggers)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?delegation ?triggers () = { delegation; triggers }
 end
@@ -150,14 +171,16 @@ module Live_session_update_param = struct
   type t = { event_id : string option; session : Live_session_update_params.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_update_param" (fun event_id session ->
-        { event_id; session })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "session" Live_session_update_params.jsont
-         ~enc:(fun (r : t) -> r.session)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_update_param"
+           (fun event_id session -> { event_id; session })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "session" Live_session_update_params.jsont
+             ~enc:(fun (r : t) -> r.session)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ~session () = { event_id; session }
 end
@@ -166,14 +189,16 @@ module Live_input_audio_append_event = struct
   type t = { event_id : string option; audio : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_input_audio_append_event"
-      (fun event_id audio -> { event_id; audio })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "audio" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.audio)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_input_audio_append_event"
+           (fun event_id audio -> { event_id; audio })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "audio" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.audio)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ~audio () = { event_id; audio }
 end
@@ -182,12 +207,14 @@ module Live_input_audio_mute_param = struct
   type t = { event_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_input_audio_mute_param" (fun event_id ->
-        { event_id })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_input_audio_mute_param" (fun event_id ->
+             { event_id })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id () = { event_id }
 end
@@ -196,12 +223,14 @@ module Live_input_audio_unmute_param = struct
   type t = { event_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_input_audio_unmute_param" (fun event_id ->
-        { event_id })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_input_audio_unmute_param" (fun event_id ->
+             { event_id })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id () = { event_id }
 end
@@ -210,14 +239,16 @@ module Live_output_audio_fixture_play_param = struct
   type t = { event_id : string option; audio : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_output_audio_fixture_play_param"
-      (fun event_id audio -> { event_id; audio })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "audio" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.audio)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_output_audio_fixture_play_param"
+           (fun event_id audio -> { event_id; audio })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "audio" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.audio)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ~audio () = { event_id; audio }
 end
@@ -230,17 +261,20 @@ module Live_instructions_append_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_instructions_append_param"
-      (fun event_id delegation_id content ->
-        { event_id; delegation_id; content })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "delegation_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.delegation_id)
-    |> Jsont.Object.mem "content" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.content)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_instructions_append_param"
+           (fun event_id delegation_id content ->
+             { event_id; delegation_id; content })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "delegation_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.delegation_id)
+        |> Jsont.Object.mem "content" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.content)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ?delegation_id ~content () =
     { event_id; delegation_id; content }
@@ -254,17 +288,20 @@ module Live_thinking_append_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_thinking_append_param"
-      (fun event_id delegation_id content ->
-        { event_id; delegation_id; content })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "delegation_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.delegation_id)
-    |> Jsont.Object.mem "content" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.content)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_thinking_append_param"
+           (fun event_id delegation_id content ->
+             { event_id; delegation_id; content })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "delegation_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.delegation_id)
+        |> Jsont.Object.mem "content" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.content)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ?delegation_id ~content () =
     { event_id; delegation_id; content }
@@ -278,17 +315,20 @@ module Live_commentary_append_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_commentary_append_param"
-      (fun event_id delegation_id content ->
-        { event_id; delegation_id; content })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "delegation_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.delegation_id)
-    |> Jsont.Object.mem "content" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.content)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_commentary_append_param"
+           (fun event_id delegation_id content ->
+             { event_id; delegation_id; content })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "delegation_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.delegation_id)
+        |> Jsont.Object.mem "content" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.content)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ?delegation_id ~content () =
     { event_id; delegation_id; content }
@@ -298,11 +338,13 @@ module Live_decision_create_param = struct
   type t = { event_id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_create_param" (fun event_id ->
-        { event_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_create_param" (fun event_id ->
+             { event_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id () = { event_id }
 end
@@ -323,8 +365,10 @@ module Live_function_call_item_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Live_function_call_item_status" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Live_function_call_item_status" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Live_decision_function_call_param = struct
@@ -338,26 +382,29 @@ module Live_decision_function_call_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_function_call_param"
-      (fun id call_id status name namespace arguments ->
-        { id; call_id; status; name; namespace; arguments })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "status"
-         (Jsont.option Live_function_call_item_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.namespace)
-    |> Jsont.Object.mem "arguments" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.arguments)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_function_call_param"
+           (fun id call_id status name namespace arguments ->
+             { id; call_id; status; name; namespace; arguments })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "status"
+             (Jsont.option Live_function_call_item_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.namespace)
+        |> Jsont.Object.mem "arguments"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.arguments)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~call_id ?status ~name ?namespace ~arguments () =
     { id; call_id; status; name; namespace; arguments }
@@ -372,42 +419,51 @@ module Live_decision_function_call_output_param_output_2_item = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "input_text"; "input_image" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Input_text =
-      Jsont.Object.Case.map (Stdlib.Option.Some "input_text")
-        Schemas_live.Live_decision_input_text_param.jsont ~dec:(fun x ->
-          Input_text x)
-    in
-    let case_Input_image =
-      Jsont.Object.Case.map (Stdlib.Option.Some "input_image")
-        Schemas_live.Live_decision_input_image_param.jsont ~dec:(fun x ->
-          Input_image x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map
-      ~kind:"Live_decision_function_call_output_param_output_2_item"
-      (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Input_text x -> Jsont.Object.Case.value case_Input_text x
-           | Input_image x -> Jsont.Object.Case.value case_Input_image x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [ make case_Input_text; make case_Input_image; make case_other ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "input_text"; "input_image" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Input_text =
+           Jsont.Object.Case.map (Stdlib.Option.Some "input_text")
+             (object_codec Schemas_live.Live_decision_input_text_param.jsont)
+             ~dec:(fun x -> Input_text x)
+         in
+         let case_Input_image =
+           Jsont.Object.Case.map (Stdlib.Option.Some "input_image")
+             (object_codec Schemas_live.Live_decision_input_image_param.jsont)
+             ~dec:(fun x -> Input_image x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map
+           ~kind:"Live_decision_function_call_output_param_output_2_item"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Input_text x -> Jsont.Object.Case.value case_Input_text x
+                | Input_image x -> Jsont.Object.Case.value case_Input_image x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [ make case_Input_text; make case_Input_image; make case_other ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -419,29 +475,31 @@ module Live_decision_function_call_output_param_output = struct
     | Other of Jsont.json
 
   let jsont =
-    let dec =
-      Openapi_runtime.Untagged.decode
-        ~other:(fun j -> Other j)
-        [
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-            Jsont.string (fun x -> String x);
-          Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-            (Jsont.list
-               Live_decision_function_call_output_param_output_2_item.jsont)
-            (fun x -> List x);
-        ]
-    in
-    let enc = function
-      | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-      | List x ->
-          Openapi_runtime.Untagged.encode
-            (Jsont.list
-               Live_decision_function_call_output_param_output_2_item.jsont)
-            x
-      | Other j -> j
-    in
-    Jsont.map ~kind:"Live_decision_function_call_output_param_output" ~dec ~enc
-      Jsont.json
+    Jsont.rec'
+      (lazy
+        (let dec =
+           Openapi_runtime.Untagged.decode
+             ~other:(fun j -> Other j)
+             [
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
+                 Jsont.string (fun x -> String x);
+               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
+                 (Jsont.list
+                    Live_decision_function_call_output_param_output_2_item.jsont)
+                 (fun x -> List x);
+             ]
+         in
+         let enc = function
+           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
+           | List x ->
+               Openapi_runtime.Untagged.encode
+                 (Jsont.list
+                    Live_decision_function_call_output_param_output_2_item.jsont)
+                 x
+           | Other j -> j
+         in
+         Jsont.map ~kind:"Live_decision_function_call_output_param_output" ~dec
+           ~enc Jsont.json))
 end
 
 module Live_decision_function_call_output_param = struct
@@ -453,21 +511,23 @@ module Live_decision_function_call_output_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_function_call_output_param"
-      (fun id call_id status output -> { id; call_id; status; output })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "status"
-         (Jsont.option Live_function_call_item_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "output"
-         Live_decision_function_call_output_param_output.jsont
-         ~enc:(fun (r : t) -> r.output)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_function_call_output_param"
+           (fun id call_id status output -> { id; call_id; status; output })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "status"
+             (Jsont.option Live_function_call_item_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "output"
+             Live_decision_function_call_output_param_output.jsont
+             ~enc:(fun (r : t) -> r.output)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~call_id ?status ~output () = { id; call_id; status; output }
 end
@@ -483,26 +543,28 @@ module Live_decision_custom_tool_call_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_custom_tool_call_param"
-      (fun id call_id status name namespace input ->
-        { id; call_id; status; name; namespace; input })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "status"
-         (Jsont.option Live_function_call_item_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.namespace)
-    |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_custom_tool_call_param"
+           (fun id call_id status name namespace input ->
+             { id; call_id; status; name; namespace; input })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "status"
+             (Jsont.option Live_function_call_item_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.namespace)
+        |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~call_id ?status ~name ?namespace ~input () =
     { id; call_id; status; name; namespace; input }
@@ -517,21 +579,23 @@ module Live_decision_custom_tool_call_output_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_custom_tool_call_output_param"
-      (fun id call_id status output -> { id; call_id; status; output })
-    |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "status"
-         (Jsont.option Live_function_call_item_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "output"
-         Live_decision_function_call_output_param_output.jsont
-         ~enc:(fun (r : t) -> r.output)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_custom_tool_call_output_param"
+           (fun id call_id status output -> { id; call_id; status; output })
+        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "status"
+             (Jsont.option Live_function_call_item_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "output"
+             Live_decision_function_call_output_param_output.jsont
+             ~enc:(fun (r : t) -> r.output)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~call_id ?status ~output () = { id; call_id; status; output }
 end
@@ -548,77 +612,88 @@ module Live_decision_input_item_param = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "message";
-        "function_call";
-        "function_call_output";
-        "custom_tool_call";
-        "custom_tool_call_output";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Message =
-      Jsont.Object.Case.map (Stdlib.Option.Some "message")
-        (Jsont.Object.map ~kind:"message" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Message)
-    in
-    let case_Function_call =
-      Jsont.Object.Case.map (Stdlib.Option.Some "function_call")
-        Live_decision_function_call_param.jsont ~dec:(fun x -> Function_call x)
-    in
-    let case_Function_call_output =
-      Jsont.Object.Case.map (Stdlib.Option.Some "function_call_output")
-        Live_decision_function_call_output_param.jsont ~dec:(fun x ->
-          Function_call_output x)
-    in
-    let case_Custom_tool_call =
-      Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call")
-        Live_decision_custom_tool_call_param.jsont ~dec:(fun x ->
-          Custom_tool_call x)
-    in
-    let case_Custom_tool_call_output =
-      Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call_output")
-        Live_decision_custom_tool_call_output_param.jsont ~dec:(fun x ->
-          Custom_tool_call_output x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Live_decision_input_item_param" (fun type_ ->
-        { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Message -> Jsont.Object.Case.value case_Message ()
-           | Function_call x -> Jsont.Object.Case.value case_Function_call x
-           | Function_call_output x ->
-               Jsont.Object.Case.value case_Function_call_output x
-           | Custom_tool_call x ->
-               Jsont.Object.Case.value case_Custom_tool_call x
-           | Custom_tool_call_output x ->
-               Jsont.Object.Case.value case_Custom_tool_call_output x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_Message;
-             make case_Function_call;
-             make case_Function_call_output;
-             make case_Custom_tool_call;
-             make case_Custom_tool_call_output;
-             make case_other;
+             "message";
+             "function_call";
+             "function_call_output";
+             "custom_tool_call";
+             "custom_tool_call_output";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Message =
+           Jsont.Object.Case.map (Stdlib.Option.Some "message")
+             (Jsont.Object.map ~kind:"message" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Message)
+         in
+         let case_Function_call =
+           Jsont.Object.Case.map (Stdlib.Option.Some "function_call")
+             (object_codec Live_decision_function_call_param.jsont)
+             ~dec:(fun x -> Function_call x)
+         in
+         let case_Function_call_output =
+           Jsont.Object.Case.map (Stdlib.Option.Some "function_call_output")
+             (object_codec Live_decision_function_call_output_param.jsont)
+             ~dec:(fun x -> Function_call_output x)
+         in
+         let case_Custom_tool_call =
+           Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call")
+             (object_codec Live_decision_custom_tool_call_param.jsont)
+             ~dec:(fun x -> Custom_tool_call x)
+         in
+         let case_Custom_tool_call_output =
+           Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call_output")
+             (object_codec Live_decision_custom_tool_call_output_param.jsont)
+             ~dec:(fun x -> Custom_tool_call_output x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Live_decision_input_item_param" (fun type_ ->
+             { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Message -> Jsont.Object.Case.value case_Message ()
+                | Function_call x ->
+                    Jsont.Object.Case.value case_Function_call x
+                | Function_call_output x ->
+                    Jsont.Object.Case.value case_Function_call_output x
+                | Custom_tool_call x ->
+                    Jsont.Object.Case.value case_Custom_tool_call x
+                | Custom_tool_call_output x ->
+                    Jsont.Object.Case.value case_Custom_tool_call_output x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Message;
+                  make case_Function_call;
+                  make case_Function_call_output;
+                  make case_Custom_tool_call;
+                  make case_Custom_tool_call_output;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -627,14 +702,16 @@ module Live_decision_item_create_param = struct
   type t = { event_id : string option; item : Live_decision_input_item_param.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_item_create_param"
-      (fun event_id item -> { event_id; item })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "item" Live_decision_input_item_param.jsont
-         ~enc:(fun (r : t) -> r.item)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_item_create_param"
+           (fun event_id item -> { event_id; item })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "item" Live_decision_input_item_param.jsont
+             ~enc:(fun (r : t) -> r.item)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ~item () = { event_id; item }
 end
@@ -643,14 +720,16 @@ module Live_decision_item_delete_param = struct
   type t = { event_id : string option; item_id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_item_delete_param"
-      (fun event_id item_id -> { event_id; item_id })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_item_delete_param"
+           (fun event_id item_id -> { event_id; item_id })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ~item_id () = { event_id; item_id }
 end
@@ -659,14 +738,16 @@ module Live_response_item_create_param = struct
   type t = { event_id : string option; item : Schemas_a79e7e74_2.Input_item.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_response_item_create_param"
-      (fun event_id item -> { event_id; item })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "item" Schemas_a79e7e74_2.Input_item.jsont
-         ~enc:(fun (r : t) -> r.item)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_response_item_create_param"
+           (fun event_id item -> { event_id; item })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "item" Schemas_a79e7e74_2.Input_item.jsont
+             ~enc:(fun (r : t) -> r.item)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ~item () = { event_id; item }
 end
@@ -675,12 +756,14 @@ module Live_response_create_param = struct
   type t = { event_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_response_create_param" (fun event_id ->
-        { event_id })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_response_create_param" (fun event_id ->
+             { event_id })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id () = { event_id }
 end
@@ -689,12 +772,14 @@ module Live_session_close_param = struct
   type t = { event_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_close_param" (fun event_id ->
-        { event_id })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_close_param" (fun event_id ->
+             { event_id })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id () = { event_id }
 end
@@ -722,160 +807,183 @@ module Live_client_event = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "session.start";
-        "session.update";
-        "session.input_audio.append";
-        "session.input_audio.mute";
-        "session.input_audio.unmute";
-        "session.output_audio.fixture.play";
-        "session.instructions.append";
-        "session.thinking.append";
-        "session.commentary.append";
-        "decision.create";
-        "decision.item.create";
-        "decision.item.delete";
-        "response.item.create";
-        "response.create";
-        "session.close";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Session_start =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.start")
-        Schemas_live.Live_session_start_event.jsont ~dec:(fun x ->
-          Session_start x)
-    in
-    let case_Session_update =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.update")
-        Live_session_update_param.jsont ~dec:(fun x -> Session_update x)
-    in
-    let case_Session_input_audio_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.append")
-        Live_input_audio_append_event.jsont ~dec:(fun x ->
-          Session_input_audio_append x)
-    in
-    let case_Session_input_audio_mute =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.mute")
-        Live_input_audio_mute_param.jsont ~dec:(fun x ->
-          Session_input_audio_mute x)
-    in
-    let case_Session_input_audio_unmute =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.unmute")
-        Live_input_audio_unmute_param.jsont ~dec:(fun x ->
-          Session_input_audio_unmute x)
-    in
-    let case_Session_output_audio_fixture_play =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.output_audio.fixture.play")
-        Live_output_audio_fixture_play_param.jsont ~dec:(fun x ->
-          Session_output_audio_fixture_play x)
-    in
-    let case_Session_instructions_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.instructions.append")
-        Live_instructions_append_param.jsont ~dec:(fun x ->
-          Session_instructions_append x)
-    in
-    let case_Session_thinking_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.thinking.append")
-        Live_thinking_append_param.jsont ~dec:(fun x ->
-          Session_thinking_append x)
-    in
-    let case_Session_commentary_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.commentary.append")
-        Live_commentary_append_param.jsont ~dec:(fun x ->
-          Session_commentary_append x)
-    in
-    let case_Decision_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.create")
-        Live_decision_create_param.jsont ~dec:(fun x -> Decision_create x)
-    in
-    let case_Decision_item_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.create")
-        Live_decision_item_create_param.jsont ~dec:(fun x ->
-          Decision_item_create x)
-    in
-    let case_Decision_item_delete =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.delete")
-        Live_decision_item_delete_param.jsont ~dec:(fun x ->
-          Decision_item_delete x)
-    in
-    let case_Response_item_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "response.item.create")
-        Live_response_item_create_param.jsont ~dec:(fun x ->
-          Response_item_create x)
-    in
-    let case_Response_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "response.create")
-        Live_response_create_param.jsont ~dec:(fun x -> Response_create x)
-    in
-    let case_Session_close =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.close")
-        Live_session_close_param.jsont ~dec:(fun x -> Session_close x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Live_client_event" (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Session_start x -> Jsont.Object.Case.value case_Session_start x
-           | Session_update x -> Jsont.Object.Case.value case_Session_update x
-           | Session_input_audio_append x ->
-               Jsont.Object.Case.value case_Session_input_audio_append x
-           | Session_input_audio_mute x ->
-               Jsont.Object.Case.value case_Session_input_audio_mute x
-           | Session_input_audio_unmute x ->
-               Jsont.Object.Case.value case_Session_input_audio_unmute x
-           | Session_output_audio_fixture_play x ->
-               Jsont.Object.Case.value case_Session_output_audio_fixture_play x
-           | Session_instructions_append x ->
-               Jsont.Object.Case.value case_Session_instructions_append x
-           | Session_thinking_append x ->
-               Jsont.Object.Case.value case_Session_thinking_append x
-           | Session_commentary_append x ->
-               Jsont.Object.Case.value case_Session_commentary_append x
-           | Decision_create x -> Jsont.Object.Case.value case_Decision_create x
-           | Decision_item_create x ->
-               Jsont.Object.Case.value case_Decision_item_create x
-           | Decision_item_delete x ->
-               Jsont.Object.Case.value case_Decision_item_delete x
-           | Response_item_create x ->
-               Jsont.Object.Case.value case_Response_item_create x
-           | Response_create x -> Jsont.Object.Case.value case_Response_create x
-           | Session_close x -> Jsont.Object.Case.value case_Session_close x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_Session_start;
-             make case_Session_update;
-             make case_Session_input_audio_append;
-             make case_Session_input_audio_mute;
-             make case_Session_input_audio_unmute;
-             make case_Session_output_audio_fixture_play;
-             make case_Session_instructions_append;
-             make case_Session_thinking_append;
-             make case_Session_commentary_append;
-             make case_Decision_create;
-             make case_Decision_item_create;
-             make case_Decision_item_delete;
-             make case_Response_item_create;
-             make case_Response_create;
-             make case_Session_close;
-             make case_other;
+             "session.start";
+             "session.update";
+             "session.input_audio.append";
+             "session.input_audio.mute";
+             "session.input_audio.unmute";
+             "session.output_audio.fixture.play";
+             "session.instructions.append";
+             "session.thinking.append";
+             "session.commentary.append";
+             "decision.create";
+             "decision.item.create";
+             "decision.item.delete";
+             "response.item.create";
+             "response.create";
+             "session.close";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Session_start =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.start")
+             (object_codec Schemas_live.Live_session_start_event.jsont)
+             ~dec:(fun x -> Session_start x)
+         in
+         let case_Session_update =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.update")
+             (object_codec Live_session_update_param.jsont) ~dec:(fun x ->
+               Session_update x)
+         in
+         let case_Session_input_audio_append =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_audio.append")
+             (object_codec Live_input_audio_append_event.jsont) ~dec:(fun x ->
+               Session_input_audio_append x)
+         in
+         let case_Session_input_audio_mute =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.mute")
+             (object_codec Live_input_audio_mute_param.jsont) ~dec:(fun x ->
+               Session_input_audio_mute x)
+         in
+         let case_Session_input_audio_unmute =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_audio.unmute")
+             (object_codec Live_input_audio_unmute_param.jsont) ~dec:(fun x ->
+               Session_input_audio_unmute x)
+         in
+         let case_Session_output_audio_fixture_play =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.output_audio.fixture.play")
+             (object_codec Live_output_audio_fixture_play_param.jsont)
+             ~dec:(fun x -> Session_output_audio_fixture_play x)
+         in
+         let case_Session_instructions_append =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.instructions.append")
+             (object_codec Live_instructions_append_param.jsont) ~dec:(fun x ->
+               Session_instructions_append x)
+         in
+         let case_Session_thinking_append =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.thinking.append")
+             (object_codec Live_thinking_append_param.jsont) ~dec:(fun x ->
+               Session_thinking_append x)
+         in
+         let case_Session_commentary_append =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.commentary.append")
+             (object_codec Live_commentary_append_param.jsont) ~dec:(fun x ->
+               Session_commentary_append x)
+         in
+         let case_Decision_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.create")
+             (object_codec Live_decision_create_param.jsont) ~dec:(fun x ->
+               Decision_create x)
+         in
+         let case_Decision_item_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.create")
+             (object_codec Live_decision_item_create_param.jsont) ~dec:(fun x ->
+               Decision_item_create x)
+         in
+         let case_Decision_item_delete =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.delete")
+             (object_codec Live_decision_item_delete_param.jsont) ~dec:(fun x ->
+               Decision_item_delete x)
+         in
+         let case_Response_item_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "response.item.create")
+             (object_codec Live_response_item_create_param.jsont) ~dec:(fun x ->
+               Response_item_create x)
+         in
+         let case_Response_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "response.create")
+             (object_codec Live_response_create_param.jsont) ~dec:(fun x ->
+               Response_create x)
+         in
+         let case_Session_close =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.close")
+             (object_codec Live_session_close_param.jsont) ~dec:(fun x ->
+               Session_close x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Live_client_event" (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Session_start x ->
+                    Jsont.Object.Case.value case_Session_start x
+                | Session_update x ->
+                    Jsont.Object.Case.value case_Session_update x
+                | Session_input_audio_append x ->
+                    Jsont.Object.Case.value case_Session_input_audio_append x
+                | Session_input_audio_mute x ->
+                    Jsont.Object.Case.value case_Session_input_audio_mute x
+                | Session_input_audio_unmute x ->
+                    Jsont.Object.Case.value case_Session_input_audio_unmute x
+                | Session_output_audio_fixture_play x ->
+                    Jsont.Object.Case.value
+                      case_Session_output_audio_fixture_play x
+                | Session_instructions_append x ->
+                    Jsont.Object.Case.value case_Session_instructions_append x
+                | Session_thinking_append x ->
+                    Jsont.Object.Case.value case_Session_thinking_append x
+                | Session_commentary_append x ->
+                    Jsont.Object.Case.value case_Session_commentary_append x
+                | Decision_create x ->
+                    Jsont.Object.Case.value case_Decision_create x
+                | Decision_item_create x ->
+                    Jsont.Object.Case.value case_Decision_item_create x
+                | Decision_item_delete x ->
+                    Jsont.Object.Case.value case_Decision_item_delete x
+                | Response_item_create x ->
+                    Jsont.Object.Case.value case_Response_item_create x
+                | Response_create x ->
+                    Jsont.Object.Case.value case_Response_create x
+                | Session_close x ->
+                    Jsont.Object.Case.value case_Session_close x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Session_start;
+                  make case_Session_update;
+                  make case_Session_input_audio_append;
+                  make case_Session_input_audio_mute;
+                  make case_Session_input_audio_unmute;
+                  make case_Session_output_audio_fixture_play;
+                  make case_Session_instructions_append;
+                  make case_Session_thinking_append;
+                  make case_Session_commentary_append;
+                  make case_Decision_create;
+                  make case_Decision_item_create;
+                  make case_Decision_item_delete;
+                  make case_Response_item_create;
+                  make case_Response_create;
+                  make case_Session_close;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -884,10 +992,13 @@ module Live_create_response_session = struct
   type t = { id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_create_response_session" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_create_response_session" (fun id ->
+             { id })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id () = { id }
 end
@@ -896,13 +1007,15 @@ module Live_web_rtc_transport = struct
   type t = { type_ : string; sdp : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_web_rtc_transport" (fun type_ sdp ->
-        { type_; sdp })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "sdp" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.sdp)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_web_rtc_transport" (fun type_ sdp ->
+             { type_; sdp })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "sdp" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.sdp)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~sdp () = { type_ = "webrtc"; sdp }
 end
@@ -914,13 +1027,15 @@ module Live_create_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_create_response" (fun session transport ->
-        { session; transport })
-    |> Jsont.Object.mem "session" Live_create_response_session.jsont
-         ~enc:(fun (r : t) -> r.session)
-    |> Jsont.Object.mem "transport" Live_web_rtc_transport.jsont
-         ~enc:(fun (r : t) -> r.transport)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_create_response" (fun session transport ->
+             { session; transport })
+        |> Jsont.Object.mem "session" Live_create_response_session.jsont
+             ~enc:(fun (r : t) -> r.session)
+        |> Jsont.Object.mem "transport" Live_web_rtc_transport.jsont
+             ~enc:(fun (r : t) -> r.transport)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~session ~transport () = { session; transport }
 end
@@ -929,12 +1044,15 @@ module Live_fork_audio_param = struct
   type t = { format : Schemas_live.Live_audio_format.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_fork_audio_param" (fun format -> { format })
-    |> Jsont.Object.mem "format"
-         (Jsont.option Schemas_live.Live_audio_format.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.format)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_fork_audio_param" (fun format ->
+             { format })
+        |> Jsont.Object.mem "format"
+             (Jsont.option Schemas_live.Live_audio_format.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.format)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?format () = { format }
 end
@@ -949,21 +1067,24 @@ module Live_responses_delegation_update_param_2 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_responses_delegation_update_param_2"
-      (fun acknowledgement_delay_ms type_ responses ->
-        { acknowledgement_delay_ms; type_; responses })
-    |> Jsont.Object.mem "acknowledgement_delay_ms" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.acknowledgement_delay_ms)
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "responses"
-         (Jsont.option
-            Schemas_live.Live_responses_delegation_settings_update_input_param
-            .jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.responses)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_responses_delegation_update_param_2"
+           (fun acknowledgement_delay_ms type_ responses ->
+             { acknowledgement_delay_ms; type_; responses })
+        |> Jsont.Object.mem "acknowledgement_delay_ms" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.acknowledgement_delay_ms)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "responses"
+             (Jsont.option
+                Schemas_live
+                .Live_responses_delegation_settings_update_input_param
+                .jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.responses)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?acknowledgement_delay_ms ?responses () =
     { acknowledgement_delay_ms; type_ = "responses"; responses }
@@ -978,24 +1099,26 @@ module Live_fork_session_config_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_fork_session_config_param"
-      (fun audio delegation store client ->
-        { audio; delegation; store; client })
-    |> Jsont.Object.mem "audio" (Jsont.option Live_fork_audio_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.audio)
-    |> Jsont.Object.mem "delegation"
-         (Jsont.option Live_responses_delegation_update_param_2.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.delegation)
-    |> Jsont.Object.mem "store" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.store)
-    |> Jsont.Object.mem "client"
-         (Jsont.option Schemas_live.Live_client_config_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_fork_session_config_param"
+           (fun audio delegation store client ->
+             { audio; delegation; store; client })
+        |> Jsont.Object.mem "audio" (Jsont.option Live_fork_audio_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.audio)
+        |> Jsont.Object.mem "delegation"
+             (Jsont.option Live_responses_delegation_update_param_2.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.delegation)
+        |> Jsont.Object.mem "store" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.store)
+        |> Jsont.Object.mem "client"
+             (Jsont.option Schemas_live.Live_client_config_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?audio ?delegation ?store ?client () =
     { audio; delegation; store; client }
@@ -1008,14 +1131,16 @@ module Live_fork_session_start_event = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_fork_session_start_event"
-      (fun event_id session -> { event_id; session })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "session" Live_fork_session_config_param.jsont
-         ~enc:(fun (r : t) -> r.session)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_fork_session_start_event"
+           (fun event_id session -> { event_id; session })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "session" Live_fork_session_config_param.jsont
+             ~enc:(fun (r : t) -> r.session)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ~session () = { event_id; session }
 end
@@ -1043,159 +1168,184 @@ module Live_fork_client_event = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "session.start";
-        "session.update";
-        "session.input_audio.append";
-        "session.input_audio.mute";
-        "session.input_audio.unmute";
-        "session.output_audio.fixture.play";
-        "session.instructions.append";
-        "session.thinking.append";
-        "session.commentary.append";
-        "decision.create";
-        "decision.item.create";
-        "decision.item.delete";
-        "response.item.create";
-        "response.create";
-        "session.close";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Session_start =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.start")
-        Live_fork_session_start_event.jsont ~dec:(fun x -> Session_start x)
-    in
-    let case_Session_update =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.update")
-        Live_session_update_param.jsont ~dec:(fun x -> Session_update x)
-    in
-    let case_Session_input_audio_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.append")
-        Live_input_audio_append_event.jsont ~dec:(fun x ->
-          Session_input_audio_append x)
-    in
-    let case_Session_input_audio_mute =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.mute")
-        Live_input_audio_mute_param.jsont ~dec:(fun x ->
-          Session_input_audio_mute x)
-    in
-    let case_Session_input_audio_unmute =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.unmute")
-        Live_input_audio_unmute_param.jsont ~dec:(fun x ->
-          Session_input_audio_unmute x)
-    in
-    let case_Session_output_audio_fixture_play =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.output_audio.fixture.play")
-        Live_output_audio_fixture_play_param.jsont ~dec:(fun x ->
-          Session_output_audio_fixture_play x)
-    in
-    let case_Session_instructions_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.instructions.append")
-        Live_instructions_append_param.jsont ~dec:(fun x ->
-          Session_instructions_append x)
-    in
-    let case_Session_thinking_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.thinking.append")
-        Live_thinking_append_param.jsont ~dec:(fun x ->
-          Session_thinking_append x)
-    in
-    let case_Session_commentary_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.commentary.append")
-        Live_commentary_append_param.jsont ~dec:(fun x ->
-          Session_commentary_append x)
-    in
-    let case_Decision_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.create")
-        Live_decision_create_param.jsont ~dec:(fun x -> Decision_create x)
-    in
-    let case_Decision_item_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.create")
-        Live_decision_item_create_param.jsont ~dec:(fun x ->
-          Decision_item_create x)
-    in
-    let case_Decision_item_delete =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.delete")
-        Live_decision_item_delete_param.jsont ~dec:(fun x ->
-          Decision_item_delete x)
-    in
-    let case_Response_item_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "response.item.create")
-        Live_response_item_create_param.jsont ~dec:(fun x ->
-          Response_item_create x)
-    in
-    let case_Response_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "response.create")
-        Live_response_create_param.jsont ~dec:(fun x -> Response_create x)
-    in
-    let case_Session_close =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.close")
-        Live_session_close_param.jsont ~dec:(fun x -> Session_close x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Live_fork_client_event" (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Session_start x -> Jsont.Object.Case.value case_Session_start x
-           | Session_update x -> Jsont.Object.Case.value case_Session_update x
-           | Session_input_audio_append x ->
-               Jsont.Object.Case.value case_Session_input_audio_append x
-           | Session_input_audio_mute x ->
-               Jsont.Object.Case.value case_Session_input_audio_mute x
-           | Session_input_audio_unmute x ->
-               Jsont.Object.Case.value case_Session_input_audio_unmute x
-           | Session_output_audio_fixture_play x ->
-               Jsont.Object.Case.value case_Session_output_audio_fixture_play x
-           | Session_instructions_append x ->
-               Jsont.Object.Case.value case_Session_instructions_append x
-           | Session_thinking_append x ->
-               Jsont.Object.Case.value case_Session_thinking_append x
-           | Session_commentary_append x ->
-               Jsont.Object.Case.value case_Session_commentary_append x
-           | Decision_create x -> Jsont.Object.Case.value case_Decision_create x
-           | Decision_item_create x ->
-               Jsont.Object.Case.value case_Decision_item_create x
-           | Decision_item_delete x ->
-               Jsont.Object.Case.value case_Decision_item_delete x
-           | Response_item_create x ->
-               Jsont.Object.Case.value case_Response_item_create x
-           | Response_create x -> Jsont.Object.Case.value case_Response_create x
-           | Session_close x -> Jsont.Object.Case.value case_Session_close x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_Session_start;
-             make case_Session_update;
-             make case_Session_input_audio_append;
-             make case_Session_input_audio_mute;
-             make case_Session_input_audio_unmute;
-             make case_Session_output_audio_fixture_play;
-             make case_Session_instructions_append;
-             make case_Session_thinking_append;
-             make case_Session_commentary_append;
-             make case_Decision_create;
-             make case_Decision_item_create;
-             make case_Decision_item_delete;
-             make case_Response_item_create;
-             make case_Response_create;
-             make case_Session_close;
-             make case_other;
+             "session.start";
+             "session.update";
+             "session.input_audio.append";
+             "session.input_audio.mute";
+             "session.input_audio.unmute";
+             "session.output_audio.fixture.play";
+             "session.instructions.append";
+             "session.thinking.append";
+             "session.commentary.append";
+             "decision.create";
+             "decision.item.create";
+             "decision.item.delete";
+             "response.item.create";
+             "response.create";
+             "session.close";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Session_start =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.start")
+             (object_codec Live_fork_session_start_event.jsont) ~dec:(fun x ->
+               Session_start x)
+         in
+         let case_Session_update =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.update")
+             (object_codec Live_session_update_param.jsont) ~dec:(fun x ->
+               Session_update x)
+         in
+         let case_Session_input_audio_append =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_audio.append")
+             (object_codec Live_input_audio_append_event.jsont) ~dec:(fun x ->
+               Session_input_audio_append x)
+         in
+         let case_Session_input_audio_mute =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.mute")
+             (object_codec Live_input_audio_mute_param.jsont) ~dec:(fun x ->
+               Session_input_audio_mute x)
+         in
+         let case_Session_input_audio_unmute =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_audio.unmute")
+             (object_codec Live_input_audio_unmute_param.jsont) ~dec:(fun x ->
+               Session_input_audio_unmute x)
+         in
+         let case_Session_output_audio_fixture_play =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.output_audio.fixture.play")
+             (object_codec Live_output_audio_fixture_play_param.jsont)
+             ~dec:(fun x -> Session_output_audio_fixture_play x)
+         in
+         let case_Session_instructions_append =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.instructions.append")
+             (object_codec Live_instructions_append_param.jsont) ~dec:(fun x ->
+               Session_instructions_append x)
+         in
+         let case_Session_thinking_append =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.thinking.append")
+             (object_codec Live_thinking_append_param.jsont) ~dec:(fun x ->
+               Session_thinking_append x)
+         in
+         let case_Session_commentary_append =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.commentary.append")
+             (object_codec Live_commentary_append_param.jsont) ~dec:(fun x ->
+               Session_commentary_append x)
+         in
+         let case_Decision_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.create")
+             (object_codec Live_decision_create_param.jsont) ~dec:(fun x ->
+               Decision_create x)
+         in
+         let case_Decision_item_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.create")
+             (object_codec Live_decision_item_create_param.jsont) ~dec:(fun x ->
+               Decision_item_create x)
+         in
+         let case_Decision_item_delete =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.delete")
+             (object_codec Live_decision_item_delete_param.jsont) ~dec:(fun x ->
+               Decision_item_delete x)
+         in
+         let case_Response_item_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "response.item.create")
+             (object_codec Live_response_item_create_param.jsont) ~dec:(fun x ->
+               Response_item_create x)
+         in
+         let case_Response_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "response.create")
+             (object_codec Live_response_create_param.jsont) ~dec:(fun x ->
+               Response_create x)
+         in
+         let case_Session_close =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.close")
+             (object_codec Live_session_close_param.jsont) ~dec:(fun x ->
+               Session_close x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Live_fork_client_event" (fun type_ ->
+             { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Session_start x ->
+                    Jsont.Object.Case.value case_Session_start x
+                | Session_update x ->
+                    Jsont.Object.Case.value case_Session_update x
+                | Session_input_audio_append x ->
+                    Jsont.Object.Case.value case_Session_input_audio_append x
+                | Session_input_audio_mute x ->
+                    Jsont.Object.Case.value case_Session_input_audio_mute x
+                | Session_input_audio_unmute x ->
+                    Jsont.Object.Case.value case_Session_input_audio_unmute x
+                | Session_output_audio_fixture_play x ->
+                    Jsont.Object.Case.value
+                      case_Session_output_audio_fixture_play x
+                | Session_instructions_append x ->
+                    Jsont.Object.Case.value case_Session_instructions_append x
+                | Session_thinking_append x ->
+                    Jsont.Object.Case.value case_Session_thinking_append x
+                | Session_commentary_append x ->
+                    Jsont.Object.Case.value case_Session_commentary_append x
+                | Decision_create x ->
+                    Jsont.Object.Case.value case_Decision_create x
+                | Decision_item_create x ->
+                    Jsont.Object.Case.value case_Decision_item_create x
+                | Decision_item_delete x ->
+                    Jsont.Object.Case.value case_Decision_item_delete x
+                | Response_item_create x ->
+                    Jsont.Object.Case.value case_Response_item_create x
+                | Response_create x ->
+                    Jsont.Object.Case.value case_Response_create x
+                | Session_close x ->
+                    Jsont.Object.Case.value case_Session_close x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Session_start;
+                  make case_Session_update;
+                  make case_Session_input_audio_append;
+                  make case_Session_input_audio_mute;
+                  make case_Session_input_audio_unmute;
+                  make case_Session_output_audio_fixture_play;
+                  make case_Session_instructions_append;
+                  make case_Session_thinking_append;
+                  make case_Session_commentary_append;
+                  make case_Decision_create;
+                  make case_Decision_item_create;
+                  make case_Decision_item_delete;
+                  make case_Response_item_create;
+                  make case_Response_create;
+                  make case_Session_close;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -1208,20 +1358,22 @@ module Live_media_session_fork_params = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_media_session_fork_params"
-      (fun store delegation client -> { store; delegation; client })
-    |> Jsont.Object.mem "store" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.store)
-    |> Jsont.Object.mem "delegation"
-         (Jsont.option Live_responses_delegation_update_param_2.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.delegation)
-    |> Jsont.Object.mem "client"
-         (Jsont.option Schemas_live.Live_client_config_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_media_session_fork_params"
+           (fun store delegation client -> { store; delegation; client })
+        |> Jsont.Object.mem "store" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.store)
+        |> Jsont.Object.mem "delegation"
+             (Jsont.option Live_responses_delegation_update_param_2.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.delegation)
+        |> Jsont.Object.mem "client"
+             (Jsont.option Schemas_live.Live_client_config_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?store ?delegation ?client () = { store; delegation; client }
 end
@@ -1233,15 +1385,17 @@ module Live_fork_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_fork_request" (fun session transport ->
-        { session; transport })
-    |> Jsont.Object.mem "session"
-         (Jsont.option Live_media_session_fork_params.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.session)
-    |> Jsont.Object.mem "transport" Live_web_rtc_transport.jsont
-         ~enc:(fun (r : t) -> r.transport)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_fork_request" (fun session transport ->
+             { session; transport })
+        |> Jsont.Object.mem "session"
+             (Jsont.option Live_media_session_fork_params.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.session)
+        |> Jsont.Object.mem "transport" Live_web_rtc_transport.jsont
+             ~enc:(fun (r : t) -> r.transport)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?session ~transport () = { session; transport }
 end
@@ -1263,74 +1417,77 @@ module Live_session_resource_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_resource_param"
-      (fun
-        model
-        safety_identifier
-        instructions
-        input
-        audio
-        delegation
-        triggers
-        store
-        client
-        id
-        expires_at
-        status
-      ->
-        {
-          model;
-          safety_identifier;
-          instructions;
-          input;
-          audio;
-          delegation;
-          triggers;
-          store;
-          client;
-          id;
-          expires_at;
-          status;
-        })
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.safety_identifier)
-    |> Jsont.Object.mem "instructions" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.instructions)
-    |> Jsont.Object.mem "input"
-         (Jsont.option (Jsont.list Schemas_live.Live_initial_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "audio"
-         (Jsont.option Schemas_live.Live_initial_session_audio_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.audio)
-    |> Jsont.Object.mem "delegation"
-         (Jsont.option Schemas_live.Live_session_create_params_delegation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.delegation)
-    |> Jsont.Object.mem "triggers"
-         (Jsont.option
-            (Jsont.list Schemas_live.Live_decision_trigger_input_param.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.triggers)
-    |> Jsont.Object.mem "store" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.store)
-    |> Jsont.Object.mem "client"
-         (Jsont.option Schemas_live.Live_client_config_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "expires_at" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.expires_at)
-    |> Jsont.Object.mem "status" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_resource_param"
+           (fun
+             model
+             safety_identifier
+             instructions
+             input
+             audio
+             delegation
+             triggers
+             store
+             client
+             id
+             expires_at
+             status
+           ->
+             {
+               model;
+               safety_identifier;
+               instructions;
+               input;
+               audio;
+               delegation;
+               triggers;
+               store;
+               client;
+               id;
+               expires_at;
+               status;
+             })
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.safety_identifier)
+        |> Jsont.Object.mem "instructions" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.instructions)
+        |> Jsont.Object.mem "input"
+             (Jsont.option (Jsont.list Schemas_live.Live_initial_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "audio"
+             (Jsont.option Schemas_live.Live_initial_session_audio_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.audio)
+        |> Jsont.Object.mem "delegation"
+             (Jsont.option
+                Schemas_live.Live_session_create_params_delegation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.delegation)
+        |> Jsont.Object.mem "triggers"
+             (Jsont.option
+                (Jsont.list Schemas_live.Live_decision_trigger_input_param.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.triggers)
+        |> Jsont.Object.mem "store" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.store)
+        |> Jsont.Object.mem "client"
+             (Jsont.option Schemas_live.Live_client_config_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client)
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "expires_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.expires_at)
+        |> Jsont.Object.mem "status" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~model ?safety_identifier ?instructions ?input ?audio ?delegation
       ?triggers ?store ?client ~id ~expires_at () =
@@ -1358,17 +1515,19 @@ module Live_session_started = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_started"
-      (fun event_id client_event_id session ->
-        { event_id; client_event_id; session })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "session" Live_session_resource_param.jsont
-         ~enc:(fun (r : t) -> r.session)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_started"
+           (fun event_id client_event_id session ->
+             { event_id; client_event_id; session })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "session" Live_session_resource_param.jsont
+             ~enc:(fun (r : t) -> r.session)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~session () =
     { event_id; client_event_id; session }
@@ -1382,17 +1541,19 @@ module Live_session_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_updated"
-      (fun event_id client_event_id session ->
-        { event_id; client_event_id; session })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "session" Live_session_resource_param.jsont
-         ~enc:(fun (r : t) -> r.session)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_updated"
+           (fun event_id client_event_id session ->
+             { event_id; client_event_id; session })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "session" Live_session_resource_param.jsont
+             ~enc:(fun (r : t) -> r.session)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~session () =
     { event_id; client_event_id; session }
@@ -1402,14 +1563,16 @@ module Live_session_resumed = struct
   type t = { event_id : string; client_event_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_resumed"
-      (fun event_id client_event_id -> { event_id; client_event_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_resumed"
+           (fun event_id client_event_id -> { event_id; client_event_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id () = { event_id; client_event_id }
 end
@@ -1418,14 +1581,16 @@ module Live_session_paused = struct
   type t = { event_id : string; client_event_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_paused"
-      (fun event_id client_event_id -> { event_id; client_event_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_paused"
+           (fun event_id client_event_id -> { event_id; client_event_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id () = { event_id; client_event_id }
 end
@@ -1434,14 +1599,16 @@ module Live_input_audio_muted = struct
   type t = { event_id : string; client_event_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_input_audio_muted"
-      (fun event_id client_event_id -> { event_id; client_event_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_input_audio_muted"
+           (fun event_id client_event_id -> { event_id; client_event_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id () = { event_id; client_event_id }
 end
@@ -1450,14 +1617,16 @@ module Live_input_audio_unmuted = struct
   type t = { event_id : string; client_event_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_input_audio_unmuted"
-      (fun event_id client_event_id -> { event_id; client_event_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_input_audio_unmuted"
+           (fun event_id client_event_id -> { event_id; client_event_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id () = { event_id; client_event_id }
 end
@@ -1466,14 +1635,16 @@ module Live_output_audio_fixture_playing = struct
   type t = { event_id : string; client_event_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_output_audio_fixture_playing"
-      (fun event_id client_event_id -> { event_id; client_event_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_output_audio_fixture_playing"
+           (fun event_id client_event_id -> { event_id; client_event_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id () = { event_id; client_event_id }
 end
@@ -1482,14 +1653,16 @@ module Live_output_audio_fixture_played = struct
   type t = { event_id : string; client_event_id : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_output_audio_fixture_played"
-      (fun event_id client_event_id -> { event_id; client_event_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_output_audio_fixture_played"
+           (fun event_id client_event_id -> { event_id; client_event_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id () = { event_id; client_event_id }
 end
@@ -1503,19 +1676,21 @@ module Live_instructions_appended = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_instructions_appended"
-      (fun event_id client_event_id start_ms end_ms ->
-        { event_id; client_event_id; start_ms; end_ms })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "start_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.start_ms)
-    |> Jsont.Object.mem "end_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.end_ms)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_instructions_appended"
+           (fun event_id client_event_id start_ms end_ms ->
+             { event_id; client_event_id; start_ms; end_ms })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "start_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.start_ms)
+        |> Jsont.Object.mem "end_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.end_ms)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~start_ms ~end_ms () =
     { event_id; client_event_id; start_ms; end_ms }
@@ -1530,19 +1705,21 @@ module Live_thinking_appended = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_thinking_appended"
-      (fun event_id client_event_id start_ms end_ms ->
-        { event_id; client_event_id; start_ms; end_ms })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "start_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.start_ms)
-    |> Jsont.Object.mem "end_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.end_ms)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_thinking_appended"
+           (fun event_id client_event_id start_ms end_ms ->
+             { event_id; client_event_id; start_ms; end_ms })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "start_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.start_ms)
+        |> Jsont.Object.mem "end_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.end_ms)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~start_ms ~end_ms () =
     { event_id; client_event_id; start_ms; end_ms }
@@ -1557,19 +1734,21 @@ module Live_commentary_appended = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_commentary_appended"
-      (fun event_id client_event_id start_ms end_ms ->
-        { event_id; client_event_id; start_ms; end_ms })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "start_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.start_ms)
-    |> Jsont.Object.mem "end_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.end_ms)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_commentary_appended"
+           (fun event_id client_event_id start_ms end_ms ->
+             { event_id; client_event_id; start_ms; end_ms })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "start_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.start_ms)
+        |> Jsont.Object.mem "end_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.end_ms)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~start_ms ~end_ms () =
     { event_id; client_event_id; start_ms; end_ms }
@@ -1579,10 +1758,13 @@ module Live_input_audio_append = struct
   type t = { audio : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_input_audio_append" (fun audio -> { audio })
-    |> Jsont.Object.mem "audio" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.audio)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_input_audio_append" (fun audio ->
+             { audio })
+        |> Jsont.Object.mem "audio" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.audio)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~audio () = { audio }
 end
@@ -1591,17 +1773,19 @@ module Live_output_audio_delta = struct
   type t = { delta : string; start_ms : int option; end_ms : int option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_output_audio_delta"
-      (fun delta start_ms end_ms -> { delta; start_ms; end_ms })
-    |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
-    |> Jsont.Object.mem "start_ms" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.start_ms)
-    |> Jsont.Object.mem "end_ms" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.end_ms)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_output_audio_delta"
+           (fun delta start_ms end_ms -> { delta; start_ms; end_ms })
+        |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
+        |> Jsont.Object.mem "start_ms" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.start_ms)
+        |> Jsont.Object.mem "end_ms" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.end_ms)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~delta ?start_ms ?end_ms () = { delta; start_ms; end_ms }
 end
@@ -1616,21 +1800,23 @@ module Live_input_transcript_delta = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_input_transcript_delta"
-      (fun event_id client_event_id start_ms end_ms delta ->
-        { event_id; client_event_id; start_ms; end_ms; delta })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "start_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.start_ms)
-    |> Jsont.Object.mem "end_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.end_ms)
-    |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_input_transcript_delta"
+           (fun event_id client_event_id start_ms end_ms delta ->
+             { event_id; client_event_id; start_ms; end_ms; delta })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "start_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.start_ms)
+        |> Jsont.Object.mem "end_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.end_ms)
+        |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~start_ms ~end_ms ~delta () =
     { event_id; client_event_id; start_ms; end_ms; delta }
@@ -1646,21 +1832,23 @@ module Live_output_transcript_delta = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_output_transcript_delta"
-      (fun event_id client_event_id start_ms end_ms delta ->
-        { event_id; client_event_id; start_ms; end_ms; delta })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "start_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.start_ms)
-    |> Jsont.Object.mem "end_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.end_ms)
-    |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_output_transcript_delta"
+           (fun event_id client_event_id start_ms end_ms delta ->
+             { event_id; client_event_id; start_ms; end_ms; delta })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "start_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.start_ms)
+        |> Jsont.Object.mem "end_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.end_ms)
+        |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~start_ms ~end_ms ~delta () =
     { event_id; client_event_id; start_ms; end_ms; delta }
@@ -1675,18 +1863,21 @@ module Live_delegation_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_delegation_item"
-      (fun id type_ target response_id -> { id; type_; target; response_id })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "target" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.target)
-    |> Jsont.Object.mem "response_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.response_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_delegation_item"
+           (fun id type_ target response_id ->
+             { id; type_; target; response_id })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "target" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.target)
+        |> Jsont.Object.mem "response_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.response_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~target ?response_id () =
     { id; type_ = "delegation"; target; response_id }
@@ -1701,19 +1892,21 @@ module Live_delegation_created = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_delegation_created"
-      (fun event_id client_event_id offset_ms delegation ->
-        { event_id; client_event_id; offset_ms; delegation })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "offset_ms" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.offset_ms)
-    |> Jsont.Object.mem "delegation" Live_delegation_item.jsont
-         ~enc:(fun (r : t) -> r.delegation)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_delegation_created"
+           (fun event_id client_event_id offset_ms delegation ->
+             { event_id; client_event_id; offset_ms; delegation })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "offset_ms" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.offset_ms)
+        |> Jsont.Object.mem "delegation" Live_delegation_item.jsont
+             ~enc:(fun (r : t) -> r.delegation)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~offset_ms ~delegation () =
     { event_id; client_event_id; offset_ms; delegation }
@@ -1723,13 +1916,15 @@ module Live_decision_completed = struct
   type t = { type_ : string; decision : Schemas_ef95e4cf.Decision_response.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_completed" (fun type_ decision ->
-        { type_; decision })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "decision" Schemas_ef95e4cf.Decision_response.jsont
-         ~enc:(fun (r : t) -> r.decision)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_completed" (fun type_ decision ->
+             { type_; decision })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "decision" Schemas_ef95e4cf.Decision_response.jsont
+             ~enc:(fun (r : t) -> r.decision)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~decision () = { type_ = "decision.completed"; decision }
 end
@@ -1745,37 +1940,41 @@ module Live_decision_event = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_event"
-      (fun
-        event_id
-        delegation_id
-        trigger_id
-        source_event_type
-        source_event_id
-        event
-      ->
-        {
-          event_id;
-          delegation_id;
-          trigger_id;
-          source_event_type;
-          source_event_id;
-          event;
-        })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "delegation_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.delegation_id)
-    |> Jsont.Object.mem "trigger_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.trigger_id)
-    |> Jsont.Object.mem "source_event_type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-           r.source_event_type)
-    |> Jsont.Object.mem "source_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.source_event_id)
-    |> Jsont.Object.mem "event" Live_decision_completed.jsont
-         ~enc:(fun (r : t) -> r.event)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_event"
+           (fun
+             event_id
+             delegation_id
+             trigger_id
+             source_event_type
+             source_event_id
+             event
+           ->
+             {
+               event_id;
+               delegation_id;
+               trigger_id;
+               source_event_type;
+               source_event_id;
+               event;
+             })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "delegation_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.delegation_id)
+        |> Jsont.Object.mem "trigger_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.trigger_id)
+        |> Jsont.Object.mem "source_event_type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.source_event_type)
+        |> Jsont.Object.mem "source_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.source_event_id)
+        |> Jsont.Object.mem "event" Live_decision_completed.jsont
+             ~enc:(fun (r : t) -> r.event)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?delegation_id ?trigger_id ?source_event_type
       ?source_event_id ~event () =
@@ -1800,25 +1999,28 @@ module Live_decision_stored_function_call_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_stored_function_call_param"
-      (fun id call_id status name namespace arguments ->
-        { id; call_id; status; name; namespace; arguments })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "status"
-         (Jsont.option Live_function_call_item_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.namespace)
-    |> Jsont.Object.mem "arguments" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.arguments)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_stored_function_call_param"
+           (fun id call_id status name namespace arguments ->
+             { id; call_id; status; name; namespace; arguments })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "status"
+             (Jsont.option Live_function_call_item_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.namespace)
+        |> Jsont.Object.mem "arguments"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.arguments)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~call_id ?status ~name ?namespace ~arguments () =
     { id; call_id; status; name; namespace; arguments }
@@ -1833,20 +2035,23 @@ module Live_decision_stored_function_call_output_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_stored_function_call_output_param"
-      (fun id call_id status output -> { id; call_id; status; output })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "status"
-         (Jsont.option Live_function_call_item_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "output"
-         Live_decision_function_call_output_param_output.jsont
-         ~enc:(fun (r : t) -> r.output)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Live_decision_stored_function_call_output_param"
+           (fun id call_id status output -> { id; call_id; status; output })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "status"
+             (Jsont.option Live_function_call_item_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "output"
+             Live_decision_function_call_output_param_output.jsont
+             ~enc:(fun (r : t) -> r.output)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~call_id ?status ~output () = { id; call_id; status; output }
 end
@@ -1862,25 +2067,27 @@ module Live_decision_stored_custom_tool_call_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_stored_custom_tool_call_param"
-      (fun id call_id status name namespace input ->
-        { id; call_id; status; name; namespace; input })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "status"
-         (Jsont.option Live_function_call_item_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.namespace)
-    |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_stored_custom_tool_call_param"
+           (fun id call_id status name namespace input ->
+             { id; call_id; status; name; namespace; input })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "status"
+             (Jsont.option Live_function_call_item_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.namespace)
+        |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~call_id ?status ~name ?namespace ~input () =
     { id; call_id; status; name; namespace; input }
@@ -1895,20 +2102,23 @@ module Live_decision_stored_custom_tool_call_output_param = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_stored_custom_tool_call_output_param"
-      (fun id call_id status output -> { id; call_id; status; output })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-    |> Jsont.Object.mem "status"
-         (Jsont.option Live_function_call_item_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "output"
-         Live_decision_function_call_output_param_output.jsont
-         ~enc:(fun (r : t) -> r.output)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Live_decision_stored_custom_tool_call_output_param"
+           (fun id call_id status output -> { id; call_id; status; output })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.mem "status"
+             (Jsont.option Live_function_call_item_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "output"
+             Live_decision_function_call_output_param_output.jsont
+             ~enc:(fun (r : t) -> r.output)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~call_id ?status ~output () = { id; call_id; status; output }
 end
@@ -1926,78 +2136,89 @@ module Live_decision_stored_input_item_param = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "message";
-        "function_call";
-        "function_call_output";
-        "custom_tool_call";
-        "custom_tool_call_output";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Message =
-      Jsont.Object.Case.map (Stdlib.Option.Some "message")
-        (Jsont.Object.map ~kind:"message" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Message)
-    in
-    let case_Function_call =
-      Jsont.Object.Case.map (Stdlib.Option.Some "function_call")
-        Live_decision_stored_function_call_param.jsont ~dec:(fun x ->
-          Function_call x)
-    in
-    let case_Function_call_output =
-      Jsont.Object.Case.map (Stdlib.Option.Some "function_call_output")
-        Live_decision_stored_function_call_output_param.jsont ~dec:(fun x ->
-          Function_call_output x)
-    in
-    let case_Custom_tool_call =
-      Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call")
-        Live_decision_stored_custom_tool_call_param.jsont ~dec:(fun x ->
-          Custom_tool_call x)
-    in
-    let case_Custom_tool_call_output =
-      Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call_output")
-        Live_decision_stored_custom_tool_call_output_param.jsont ~dec:(fun x ->
-          Custom_tool_call_output x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Live_decision_stored_input_item_param" (fun type_ ->
-        { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Message -> Jsont.Object.Case.value case_Message ()
-           | Function_call x -> Jsont.Object.Case.value case_Function_call x
-           | Function_call_output x ->
-               Jsont.Object.Case.value case_Function_call_output x
-           | Custom_tool_call x ->
-               Jsont.Object.Case.value case_Custom_tool_call x
-           | Custom_tool_call_output x ->
-               Jsont.Object.Case.value case_Custom_tool_call_output x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_Message;
-             make case_Function_call;
-             make case_Function_call_output;
-             make case_Custom_tool_call;
-             make case_Custom_tool_call_output;
-             make case_other;
+             "message";
+             "function_call";
+             "function_call_output";
+             "custom_tool_call";
+             "custom_tool_call_output";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Message =
+           Jsont.Object.Case.map (Stdlib.Option.Some "message")
+             (Jsont.Object.map ~kind:"message" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Message)
+         in
+         let case_Function_call =
+           Jsont.Object.Case.map (Stdlib.Option.Some "function_call")
+             (object_codec Live_decision_stored_function_call_param.jsont)
+             ~dec:(fun x -> Function_call x)
+         in
+         let case_Function_call_output =
+           Jsont.Object.Case.map (Stdlib.Option.Some "function_call_output")
+             (object_codec Live_decision_stored_function_call_output_param.jsont)
+             ~dec:(fun x -> Function_call_output x)
+         in
+         let case_Custom_tool_call =
+           Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call")
+             (object_codec Live_decision_stored_custom_tool_call_param.jsont)
+             ~dec:(fun x -> Custom_tool_call x)
+         in
+         let case_Custom_tool_call_output =
+           Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call_output")
+             (object_codec
+                Live_decision_stored_custom_tool_call_output_param.jsont)
+             ~dec:(fun x -> Custom_tool_call_output x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Live_decision_stored_input_item_param"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Message -> Jsont.Object.Case.value case_Message ()
+                | Function_call x ->
+                    Jsont.Object.Case.value case_Function_call x
+                | Function_call_output x ->
+                    Jsont.Object.Case.value case_Function_call_output x
+                | Custom_tool_call x ->
+                    Jsont.Object.Case.value case_Custom_tool_call x
+                | Custom_tool_call_output x ->
+                    Jsont.Object.Case.value case_Custom_tool_call_output x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Message;
+                  make case_Function_call;
+                  make case_Function_call_output;
+                  make case_Custom_tool_call;
+                  make case_Custom_tool_call_output;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -2010,16 +2231,19 @@ module Live_decision_item_created = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_item_created"
-      (fun event_id client_event_id item -> { event_id; client_event_id; item })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "item" Live_decision_stored_input_item_param.jsont
-         ~enc:(fun (r : t) -> r.item)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_item_created"
+           (fun event_id client_event_id item ->
+             { event_id; client_event_id; item })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "item" Live_decision_stored_input_item_param.jsont
+             ~enc:(fun (r : t) -> r.item)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~item () =
     { event_id; client_event_id; item }
@@ -2033,17 +2257,19 @@ module Live_decision_item_deleted = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_decision_item_deleted"
-      (fun event_id client_event_id item_id ->
-        { event_id; client_event_id; item_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_decision_item_deleted"
+           (fun event_id client_event_id item_id ->
+             { event_id; client_event_id; item_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~item_id () =
     { event_id; client_event_id; item_id }
@@ -2058,23 +2284,25 @@ module Live_response_event = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_response_event"
-      (fun event_id client_event_id delegation_id event ->
-        { event_id; client_event_id; delegation_id; event })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "delegation_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.delegation_id)
-    |> Jsont.Object.mem "event"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.json))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.event)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_response_event"
+           (fun event_id client_event_id delegation_id event ->
+             { event_id; client_event_id; delegation_id; event })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "delegation_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.delegation_id)
+        |> Jsont.Object.mem "event"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.json))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.event)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ?delegation_id ~event () =
     { event_id; client_event_id; delegation_id; event }
@@ -2088,18 +2316,20 @@ module Live_session_usage = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_usage"
-      (fun seconds active_seconds paused_seconds ->
-        { seconds; active_seconds; paused_seconds })
-    |> Jsont.Object.mem "seconds" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.seconds)
-    |> Jsont.Object.mem "active_seconds" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.active_seconds)
-    |> Jsont.Object.mem "paused_seconds" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.paused_seconds)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_usage"
+           (fun seconds active_seconds paused_seconds ->
+             { seconds; active_seconds; paused_seconds })
+        |> Jsont.Object.mem "seconds" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.seconds)
+        |> Jsont.Object.mem "active_seconds" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.active_seconds)
+        |> Jsont.Object.mem "paused_seconds" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.paused_seconds)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~seconds ?active_seconds ?paused_seconds () =
     { seconds; active_seconds; paused_seconds }
@@ -2109,11 +2339,14 @@ module Live_context_window_usage = struct
   type t = { usage_ratio : float }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_context_window_usage" (fun usage_ratio ->
-        { usage_ratio })
-    |> Jsont.Object.mem "usage_ratio" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.usage_ratio)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_context_window_usage" (fun usage_ratio ->
+             { usage_ratio })
+        |> Jsont.Object.mem "usage_ratio"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.usage_ratio)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~usage_ratio () = { usage_ratio }
 end
@@ -2127,21 +2360,23 @@ module Live_session_usage_updated = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_usage_updated"
-      (fun event_id client_event_id usage context_window ->
-        { event_id; client_event_id; usage; context_window })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "usage" Live_session_usage.jsont ~enc:(fun (r : t) ->
-        r.usage)
-    |> Jsont.Object.mem "context_window"
-         (Jsont.option Live_context_window_usage.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.context_window)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_usage_updated"
+           (fun event_id client_event_id usage context_window ->
+             { event_id; client_event_id; usage; context_window })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "usage" Live_session_usage.jsont
+             ~enc:(fun (r : t) -> r.usage)
+        |> Jsont.Object.mem "context_window"
+             (Jsont.option Live_context_window_usage.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.context_window)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~usage ?context_window () =
     { event_id; client_event_id; usage; context_window }
@@ -2157,21 +2392,23 @@ module Live_session_closed = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_closed"
-      (fun event_id client_event_id reason session usage ->
-        { event_id; client_event_id; reason; session; usage })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "reason" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.reason)
-    |> Jsont.Object.mem "session" Live_session_resource_param.jsont
-         ~enc:(fun (r : t) -> r.session)
-    |> Jsont.Object.mem "usage" Live_session_usage.jsont ~enc:(fun (r : t) ->
-        r.usage)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_closed"
+           (fun event_id client_event_id reason session usage ->
+             { event_id; client_event_id; reason; session; usage })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "reason" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.reason)
+        |> Jsont.Object.mem "session" Live_session_resource_param.jsont
+             ~enc:(fun (r : t) -> r.session)
+        |> Jsont.Object.mem "usage" Live_session_usage.jsont
+             ~enc:(fun (r : t) -> r.usage)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~reason ~session ~usage () =
     { event_id; client_event_id; reason; session; usage }
@@ -2187,22 +2424,24 @@ module Live_live_error = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_live_error"
-      (fun type_ code message param client_event_id ->
-        { type_; code; message; param; client_event_id })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
-    |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-    |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.param)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_live_error"
+           (fun type_ code message param client_event_id ->
+             { type_; code; message; param; client_event_id })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
+        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
+        |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.param)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ~code ~message ?param ?client_event_id () =
     { type_; code; message; param; client_event_id }
@@ -2216,17 +2455,19 @@ module Live_error_event = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_error_event"
-      (fun event_id client_event_id error ->
-        { event_id; client_event_id; error })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "error" Live_live_error.jsont ~enc:(fun (r : t) ->
-        r.error)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_error_event"
+           (fun event_id client_event_id error ->
+             { event_id; client_event_id; error })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "error" Live_live_error.jsont ~enc:(fun (r : t) ->
+            r.error)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~error () =
     { event_id; client_event_id; error }
@@ -2241,19 +2482,21 @@ module Live_info_event = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_info_event"
-      (fun event_id client_event_id code message ->
-        { event_id; client_event_id; code; message })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
-    |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_info_event"
+           (fun event_id client_event_id code message ->
+             { event_id; client_event_id; code; message })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
+        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ?client_event_id ~code ~message () =
     { event_id; client_event_id; code; message }
@@ -2263,13 +2506,15 @@ module Live_transport_dtmf_received = struct
   type t = { event_id : string; event : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_transport_dtmf_received" (fun event_id event ->
-        { event_id; event })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "event" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_transport_dtmf_received"
+           (fun event_id event -> { event_id; event })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "event" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ~event () = { event_id; event }
 end
@@ -2282,17 +2527,19 @@ module Live_transport_dtmf_sent = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_transport_dtmf_sent"
-      (fun event_id event client_event_id ->
-        { event_id; event; client_event_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "event" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event)
-    |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client_event_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_transport_dtmf_sent"
+           (fun event_id event client_event_id ->
+             { event_id; event; client_event_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "event" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event)
+        |> Jsont.Object.mem "client_event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client_event_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ~event ?client_event_id () =
     { event_id; event; client_event_id }
@@ -2302,13 +2549,16 @@ module Live_transport_ringing = struct
   type t = { event_id : string; session_id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_transport_ringing" (fun event_id session_id ->
-        { event_id; session_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "session_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.session_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_transport_ringing"
+           (fun event_id session_id -> { event_id; session_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "session_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.session_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ~session_id () = { event_id; session_id }
 end
@@ -2317,13 +2567,16 @@ module Live_transport_answered = struct
   type t = { event_id : string; session_id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_transport_answered" (fun event_id session_id ->
-        { event_id; session_id })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "session_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.session_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_transport_answered"
+           (fun event_id session_id -> { event_id; session_id })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "session_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.session_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ~session_id () = { event_id; session_id }
 end
@@ -2337,18 +2590,20 @@ module Live_transport_call_error = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_transport_call_error"
-      (fun type_ code message param -> { type_; code; message; param })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
-    |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-    |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.param)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_transport_call_error"
+           (fun type_ code message param -> { type_; code; message; param })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
+        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
+        |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.param)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~code ~message ?param () =
     { type_ = "call_error"; code; message; param }
@@ -2362,15 +2617,18 @@ module Live_transport_failed = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_transport_failed"
-      (fun event_id session_id error -> { event_id; session_id; error })
-    |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "session_id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.session_id)
-    |> Jsont.Object.mem "error" Live_transport_call_error.jsont
-         ~enc:(fun (r : t) -> r.error)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_transport_failed"
+           (fun event_id session_id error -> { event_id; session_id; error })
+        |> Jsont.Object.mem "event_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "session_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.session_id)
+        |> Jsont.Object.mem "error" Live_transport_call_error.jsont
+             ~enc:(fun (r : t) -> r.error)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~event_id ~session_id ~error () = { event_id; session_id; error }
 end
@@ -2412,273 +2670,315 @@ module Live_server_event = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "session.started";
-        "session.updated";
-        "session.resumed";
-        "session.paused";
-        "session.input_audio.muted";
-        "session.input_audio.unmuted";
-        "session.output_audio.fixture.playing";
-        "session.output_audio.fixture.played";
-        "session.instructions.appended";
-        "session.thinking.appended";
-        "session.commentary.appended";
-        "session.input_audio.append";
-        "session.output_audio.delta";
-        "session.input_transcript.delta";
-        "session.output_transcript.delta";
-        "session.delegation.created";
-        "decision.event";
-        "decision.item.created";
-        "decision.item.deleted";
-        "response.event";
-        "session.usage.updated";
-        "session.closed";
-        "error";
-        "info";
-        "transport.dtmf.received";
-        "transport.dtmf.sent";
-        "transport.ringing";
-        "transport.answered";
-        "transport.failed";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Session_started =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.started")
-        Live_session_started.jsont ~dec:(fun x -> Session_started x)
-    in
-    let case_Session_updated =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.updated")
-        Live_session_updated.jsont ~dec:(fun x -> Session_updated x)
-    in
-    let case_Session_resumed =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.resumed")
-        Live_session_resumed.jsont ~dec:(fun x -> Session_resumed x)
-    in
-    let case_Session_paused =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.paused")
-        Live_session_paused.jsont ~dec:(fun x -> Session_paused x)
-    in
-    let case_Session_input_audio_muted =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.muted")
-        Live_input_audio_muted.jsont ~dec:(fun x -> Session_input_audio_muted x)
-    in
-    let case_Session_input_audio_unmuted =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.unmuted")
-        Live_input_audio_unmuted.jsont ~dec:(fun x ->
-          Session_input_audio_unmuted x)
-    in
-    let case_Session_output_audio_fixture_playing =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.output_audio.fixture.playing")
-        Live_output_audio_fixture_playing.jsont ~dec:(fun x ->
-          Session_output_audio_fixture_playing x)
-    in
-    let case_Session_output_audio_fixture_played =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.output_audio.fixture.played")
-        Live_output_audio_fixture_played.jsont ~dec:(fun x ->
-          Session_output_audio_fixture_played x)
-    in
-    let case_Session_instructions_appended =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.instructions.appended")
-        Live_instructions_appended.jsont ~dec:(fun x ->
-          Session_instructions_appended x)
-    in
-    let case_Session_thinking_appended =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.thinking.appended")
-        Live_thinking_appended.jsont ~dec:(fun x -> Session_thinking_appended x)
-    in
-    let case_Session_commentary_appended =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.commentary.appended")
-        Live_commentary_appended.jsont ~dec:(fun x ->
-          Session_commentary_appended x)
-    in
-    let case_Session_input_audio_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.append")
-        Live_input_audio_append.jsont ~dec:(fun x ->
-          Session_input_audio_append x)
-    in
-    let case_Session_output_audio_delta =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.output_audio.delta")
-        Live_output_audio_delta.jsont ~dec:(fun x ->
-          Session_output_audio_delta x)
-    in
-    let case_Session_input_transcript_delta =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.input_transcript.delta")
-        Live_input_transcript_delta.jsont ~dec:(fun x ->
-          Session_input_transcript_delta x)
-    in
-    let case_Session_output_transcript_delta =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.output_transcript.delta")
-        Live_output_transcript_delta.jsont ~dec:(fun x ->
-          Session_output_transcript_delta x)
-    in
-    let case_Session_delegation_created =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.delegation.created")
-        Live_delegation_created.jsont ~dec:(fun x ->
-          Session_delegation_created x)
-    in
-    let case_Decision_event =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.event")
-        Live_decision_event.jsont ~dec:(fun x -> Decision_event x)
-    in
-    let case_Decision_item_created =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.created")
-        Live_decision_item_created.jsont ~dec:(fun x -> Decision_item_created x)
-    in
-    let case_Decision_item_deleted =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.deleted")
-        Live_decision_item_deleted.jsont ~dec:(fun x -> Decision_item_deleted x)
-    in
-    let case_Response_event =
-      Jsont.Object.Case.map (Stdlib.Option.Some "response.event")
-        Live_response_event.jsont ~dec:(fun x -> Response_event x)
-    in
-    let case_Session_usage_updated =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.usage.updated")
-        Live_session_usage_updated.jsont ~dec:(fun x -> Session_usage_updated x)
-    in
-    let case_Session_closed =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.closed")
-        Live_session_closed.jsont ~dec:(fun x -> Session_closed x)
-    in
-    let case_Error =
-      Jsont.Object.Case.map (Stdlib.Option.Some "error") Live_error_event.jsont
-        ~dec:(fun x -> Error x)
-    in
-    let case_Info =
-      Jsont.Object.Case.map (Stdlib.Option.Some "info") Live_info_event.jsont
-        ~dec:(fun x -> Info x)
-    in
-    let case_Transport_dtmf_received =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.dtmf.received")
-        Live_transport_dtmf_received.jsont ~dec:(fun x ->
-          Transport_dtmf_received x)
-    in
-    let case_Transport_dtmf_sent =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.dtmf.sent")
-        Live_transport_dtmf_sent.jsont ~dec:(fun x -> Transport_dtmf_sent x)
-    in
-    let case_Transport_ringing =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.ringing")
-        Live_transport_ringing.jsont ~dec:(fun x -> Transport_ringing x)
-    in
-    let case_Transport_answered =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.answered")
-        Live_transport_answered.jsont ~dec:(fun x -> Transport_answered x)
-    in
-    let case_Transport_failed =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.failed")
-        Live_transport_failed.jsont ~dec:(fun x -> Transport_failed x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Live_server_event" (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Session_started x -> Jsont.Object.Case.value case_Session_started x
-           | Session_updated x -> Jsont.Object.Case.value case_Session_updated x
-           | Session_resumed x -> Jsont.Object.Case.value case_Session_resumed x
-           | Session_paused x -> Jsont.Object.Case.value case_Session_paused x
-           | Session_input_audio_muted x ->
-               Jsont.Object.Case.value case_Session_input_audio_muted x
-           | Session_input_audio_unmuted x ->
-               Jsont.Object.Case.value case_Session_input_audio_unmuted x
-           | Session_output_audio_fixture_playing x ->
-               Jsont.Object.Case.value case_Session_output_audio_fixture_playing
-                 x
-           | Session_output_audio_fixture_played x ->
-               Jsont.Object.Case.value case_Session_output_audio_fixture_played
-                 x
-           | Session_instructions_appended x ->
-               Jsont.Object.Case.value case_Session_instructions_appended x
-           | Session_thinking_appended x ->
-               Jsont.Object.Case.value case_Session_thinking_appended x
-           | Session_commentary_appended x ->
-               Jsont.Object.Case.value case_Session_commentary_appended x
-           | Session_input_audio_append x ->
-               Jsont.Object.Case.value case_Session_input_audio_append x
-           | Session_output_audio_delta x ->
-               Jsont.Object.Case.value case_Session_output_audio_delta x
-           | Session_input_transcript_delta x ->
-               Jsont.Object.Case.value case_Session_input_transcript_delta x
-           | Session_output_transcript_delta x ->
-               Jsont.Object.Case.value case_Session_output_transcript_delta x
-           | Session_delegation_created x ->
-               Jsont.Object.Case.value case_Session_delegation_created x
-           | Decision_event x -> Jsont.Object.Case.value case_Decision_event x
-           | Decision_item_created x ->
-               Jsont.Object.Case.value case_Decision_item_created x
-           | Decision_item_deleted x ->
-               Jsont.Object.Case.value case_Decision_item_deleted x
-           | Response_event x -> Jsont.Object.Case.value case_Response_event x
-           | Session_usage_updated x ->
-               Jsont.Object.Case.value case_Session_usage_updated x
-           | Session_closed x -> Jsont.Object.Case.value case_Session_closed x
-           | Error x -> Jsont.Object.Case.value case_Error x
-           | Info x -> Jsont.Object.Case.value case_Info x
-           | Transport_dtmf_received x ->
-               Jsont.Object.Case.value case_Transport_dtmf_received x
-           | Transport_dtmf_sent x ->
-               Jsont.Object.Case.value case_Transport_dtmf_sent x
-           | Transport_ringing x ->
-               Jsont.Object.Case.value case_Transport_ringing x
-           | Transport_answered x ->
-               Jsont.Object.Case.value case_Transport_answered x
-           | Transport_failed x ->
-               Jsont.Object.Case.value case_Transport_failed x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_Session_started;
-             make case_Session_updated;
-             make case_Session_resumed;
-             make case_Session_paused;
-             make case_Session_input_audio_muted;
-             make case_Session_input_audio_unmuted;
-             make case_Session_output_audio_fixture_playing;
-             make case_Session_output_audio_fixture_played;
-             make case_Session_instructions_appended;
-             make case_Session_thinking_appended;
-             make case_Session_commentary_appended;
-             make case_Session_input_audio_append;
-             make case_Session_output_audio_delta;
-             make case_Session_input_transcript_delta;
-             make case_Session_output_transcript_delta;
-             make case_Session_delegation_created;
-             make case_Decision_event;
-             make case_Decision_item_created;
-             make case_Decision_item_deleted;
-             make case_Response_event;
-             make case_Session_usage_updated;
-             make case_Session_closed;
-             make case_Error;
-             make case_Info;
-             make case_Transport_dtmf_received;
-             make case_Transport_dtmf_sent;
-             make case_Transport_ringing;
-             make case_Transport_answered;
-             make case_Transport_failed;
-             make case_other;
+             "session.started";
+             "session.updated";
+             "session.resumed";
+             "session.paused";
+             "session.input_audio.muted";
+             "session.input_audio.unmuted";
+             "session.output_audio.fixture.playing";
+             "session.output_audio.fixture.played";
+             "session.instructions.appended";
+             "session.thinking.appended";
+             "session.commentary.appended";
+             "session.input_audio.append";
+             "session.output_audio.delta";
+             "session.input_transcript.delta";
+             "session.output_transcript.delta";
+             "session.delegation.created";
+             "decision.event";
+             "decision.item.created";
+             "decision.item.deleted";
+             "response.event";
+             "session.usage.updated";
+             "session.closed";
+             "error";
+             "info";
+             "transport.dtmf.received";
+             "transport.dtmf.sent";
+             "transport.ringing";
+             "transport.answered";
+             "transport.failed";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Session_started =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.started")
+             (object_codec Live_session_started.jsont) ~dec:(fun x ->
+               Session_started x)
+         in
+         let case_Session_updated =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.updated")
+             (object_codec Live_session_updated.jsont) ~dec:(fun x ->
+               Session_updated x)
+         in
+         let case_Session_resumed =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.resumed")
+             (object_codec Live_session_resumed.jsont) ~dec:(fun x ->
+               Session_resumed x)
+         in
+         let case_Session_paused =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.paused")
+             (object_codec Live_session_paused.jsont) ~dec:(fun x ->
+               Session_paused x)
+         in
+         let case_Session_input_audio_muted =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_audio.muted")
+             (object_codec Live_input_audio_muted.jsont) ~dec:(fun x ->
+               Session_input_audio_muted x)
+         in
+         let case_Session_input_audio_unmuted =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_audio.unmuted")
+             (object_codec Live_input_audio_unmuted.jsont) ~dec:(fun x ->
+               Session_input_audio_unmuted x)
+         in
+         let case_Session_output_audio_fixture_playing =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.output_audio.fixture.playing")
+             (object_codec Live_output_audio_fixture_playing.jsont)
+             ~dec:(fun x -> Session_output_audio_fixture_playing x)
+         in
+         let case_Session_output_audio_fixture_played =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.output_audio.fixture.played")
+             (object_codec Live_output_audio_fixture_played.jsont)
+             ~dec:(fun x -> Session_output_audio_fixture_played x)
+         in
+         let case_Session_instructions_appended =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.instructions.appended")
+             (object_codec Live_instructions_appended.jsont) ~dec:(fun x ->
+               Session_instructions_appended x)
+         in
+         let case_Session_thinking_appended =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.thinking.appended")
+             (object_codec Live_thinking_appended.jsont) ~dec:(fun x ->
+               Session_thinking_appended x)
+         in
+         let case_Session_commentary_appended =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.commentary.appended")
+             (object_codec Live_commentary_appended.jsont) ~dec:(fun x ->
+               Session_commentary_appended x)
+         in
+         let case_Session_input_audio_append =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_audio.append")
+             (object_codec Live_input_audio_append.jsont) ~dec:(fun x ->
+               Session_input_audio_append x)
+         in
+         let case_Session_output_audio_delta =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.output_audio.delta")
+             (object_codec Live_output_audio_delta.jsont) ~dec:(fun x ->
+               Session_output_audio_delta x)
+         in
+         let case_Session_input_transcript_delta =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_transcript.delta")
+             (object_codec Live_input_transcript_delta.jsont) ~dec:(fun x ->
+               Session_input_transcript_delta x)
+         in
+         let case_Session_output_transcript_delta =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.output_transcript.delta")
+             (object_codec Live_output_transcript_delta.jsont) ~dec:(fun x ->
+               Session_output_transcript_delta x)
+         in
+         let case_Session_delegation_created =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.delegation.created")
+             (object_codec Live_delegation_created.jsont) ~dec:(fun x ->
+               Session_delegation_created x)
+         in
+         let case_Decision_event =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.event")
+             (object_codec Live_decision_event.jsont) ~dec:(fun x ->
+               Decision_event x)
+         in
+         let case_Decision_item_created =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.created")
+             (object_codec Live_decision_item_created.jsont) ~dec:(fun x ->
+               Decision_item_created x)
+         in
+         let case_Decision_item_deleted =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.deleted")
+             (object_codec Live_decision_item_deleted.jsont) ~dec:(fun x ->
+               Decision_item_deleted x)
+         in
+         let case_Response_event =
+           Jsont.Object.Case.map (Stdlib.Option.Some "response.event")
+             (object_codec Live_response_event.jsont) ~dec:(fun x ->
+               Response_event x)
+         in
+         let case_Session_usage_updated =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.usage.updated")
+             (object_codec Live_session_usage_updated.jsont) ~dec:(fun x ->
+               Session_usage_updated x)
+         in
+         let case_Session_closed =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.closed")
+             (object_codec Live_session_closed.jsont) ~dec:(fun x ->
+               Session_closed x)
+         in
+         let case_Error =
+           Jsont.Object.Case.map (Stdlib.Option.Some "error")
+             (object_codec Live_error_event.jsont) ~dec:(fun x -> Error x)
+         in
+         let case_Info =
+           Jsont.Object.Case.map (Stdlib.Option.Some "info")
+             (object_codec Live_info_event.jsont) ~dec:(fun x -> Info x)
+         in
+         let case_Transport_dtmf_received =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.dtmf.received")
+             (object_codec Live_transport_dtmf_received.jsont) ~dec:(fun x ->
+               Transport_dtmf_received x)
+         in
+         let case_Transport_dtmf_sent =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.dtmf.sent")
+             (object_codec Live_transport_dtmf_sent.jsont) ~dec:(fun x ->
+               Transport_dtmf_sent x)
+         in
+         let case_Transport_ringing =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.ringing")
+             (object_codec Live_transport_ringing.jsont) ~dec:(fun x ->
+               Transport_ringing x)
+         in
+         let case_Transport_answered =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.answered")
+             (object_codec Live_transport_answered.jsont) ~dec:(fun x ->
+               Transport_answered x)
+         in
+         let case_Transport_failed =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.failed")
+             (object_codec Live_transport_failed.jsont) ~dec:(fun x ->
+               Transport_failed x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Live_server_event" (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Session_started x ->
+                    Jsont.Object.Case.value case_Session_started x
+                | Session_updated x ->
+                    Jsont.Object.Case.value case_Session_updated x
+                | Session_resumed x ->
+                    Jsont.Object.Case.value case_Session_resumed x
+                | Session_paused x ->
+                    Jsont.Object.Case.value case_Session_paused x
+                | Session_input_audio_muted x ->
+                    Jsont.Object.Case.value case_Session_input_audio_muted x
+                | Session_input_audio_unmuted x ->
+                    Jsont.Object.Case.value case_Session_input_audio_unmuted x
+                | Session_output_audio_fixture_playing x ->
+                    Jsont.Object.Case.value
+                      case_Session_output_audio_fixture_playing x
+                | Session_output_audio_fixture_played x ->
+                    Jsont.Object.Case.value
+                      case_Session_output_audio_fixture_played x
+                | Session_instructions_appended x ->
+                    Jsont.Object.Case.value case_Session_instructions_appended x
+                | Session_thinking_appended x ->
+                    Jsont.Object.Case.value case_Session_thinking_appended x
+                | Session_commentary_appended x ->
+                    Jsont.Object.Case.value case_Session_commentary_appended x
+                | Session_input_audio_append x ->
+                    Jsont.Object.Case.value case_Session_input_audio_append x
+                | Session_output_audio_delta x ->
+                    Jsont.Object.Case.value case_Session_output_audio_delta x
+                | Session_input_transcript_delta x ->
+                    Jsont.Object.Case.value case_Session_input_transcript_delta
+                      x
+                | Session_output_transcript_delta x ->
+                    Jsont.Object.Case.value case_Session_output_transcript_delta
+                      x
+                | Session_delegation_created x ->
+                    Jsont.Object.Case.value case_Session_delegation_created x
+                | Decision_event x ->
+                    Jsont.Object.Case.value case_Decision_event x
+                | Decision_item_created x ->
+                    Jsont.Object.Case.value case_Decision_item_created x
+                | Decision_item_deleted x ->
+                    Jsont.Object.Case.value case_Decision_item_deleted x
+                | Response_event x ->
+                    Jsont.Object.Case.value case_Response_event x
+                | Session_usage_updated x ->
+                    Jsont.Object.Case.value case_Session_usage_updated x
+                | Session_closed x ->
+                    Jsont.Object.Case.value case_Session_closed x
+                | Error x -> Jsont.Object.Case.value case_Error x
+                | Info x -> Jsont.Object.Case.value case_Info x
+                | Transport_dtmf_received x ->
+                    Jsont.Object.Case.value case_Transport_dtmf_received x
+                | Transport_dtmf_sent x ->
+                    Jsont.Object.Case.value case_Transport_dtmf_sent x
+                | Transport_ringing x ->
+                    Jsont.Object.Case.value case_Transport_ringing x
+                | Transport_answered x ->
+                    Jsont.Object.Case.value case_Transport_answered x
+                | Transport_failed x ->
+                    Jsont.Object.Case.value case_Transport_failed x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Session_started;
+                  make case_Session_updated;
+                  make case_Session_resumed;
+                  make case_Session_paused;
+                  make case_Session_input_audio_muted;
+                  make case_Session_input_audio_unmuted;
+                  make case_Session_output_audio_fixture_playing;
+                  make case_Session_output_audio_fixture_played;
+                  make case_Session_instructions_appended;
+                  make case_Session_thinking_appended;
+                  make case_Session_commentary_appended;
+                  make case_Session_input_audio_append;
+                  make case_Session_output_audio_delta;
+                  make case_Session_input_transcript_delta;
+                  make case_Session_output_transcript_delta;
+                  make case_Session_delegation_created;
+                  make case_Decision_event;
+                  make case_Decision_item_created;
+                  make case_Decision_item_deleted;
+                  make case_Response_event;
+                  make case_Session_usage_updated;
+                  make case_Session_closed;
+                  make case_Error;
+                  make case_Info;
+                  make case_Transport_dtmf_received;
+                  make case_Transport_dtmf_sent;
+                  make case_Transport_ringing;
+                  make case_Transport_answered;
+                  make case_Transport_failed;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -2687,14 +2987,16 @@ module Live_speech_wake_policy_param = struct
   type t = { type_ : string; vad_threshold : float option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_speech_wake_policy_param"
-      (fun type_ vad_threshold -> { type_; vad_threshold })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "vad_threshold" (Jsont.option Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.vad_threshold)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_speech_wake_policy_param"
+           (fun type_ vad_threshold -> { type_; vad_threshold })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "vad_threshold" (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.vad_threshold)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?vad_threshold () = { type_ = "speech"; vad_threshold }
 end
@@ -2715,74 +3017,77 @@ module Live_media_session_create_params = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_media_session_create_params"
-      (fun
-        model
-        safety_identifier
-        instructions
-        audio
-        delegation
-        triggers
-        store
-        input
-        client
-        wake_policy
-        idle_timeout_s
-      ->
-        {
-          model;
-          safety_identifier;
-          instructions;
-          audio;
-          delegation;
-          triggers;
-          store;
-          input;
-          client;
-          wake_policy;
-          idle_timeout_s;
-        })
-    |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-    |> Jsont.Object.mem "safety_identifier"
-         (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.safety_identifier)
-    |> Jsont.Object.mem "instructions" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.instructions)
-    |> Jsont.Object.mem "audio"
-         (Jsont.option Schemas_live.Live_media_session_audio_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.audio)
-    |> Jsont.Object.mem "delegation"
-         (Openapi_runtime.nullable Schemas_live.Delegation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.delegation)
-    |> Jsont.Object.mem "triggers"
-         (Jsont.option
-            (Jsont.list Schemas_live.Live_decision_trigger_input_param.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.triggers)
-    |> Jsont.Object.mem "store" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.store)
-    |> Jsont.Object.mem "input"
-         (Jsont.option (Jsont.list Schemas_live.Live_initial_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "client"
-         (Jsont.option Schemas_live.Live_client_config_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.client)
-    |> Jsont.Object.mem "wake_policy"
-         (Jsont.option Live_speech_wake_policy_param.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.wake_policy)
-    |> Jsont.Object.mem "idle_timeout_s" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.idle_timeout_s)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_media_session_create_params"
+           (fun
+             model
+             safety_identifier
+             instructions
+             audio
+             delegation
+             triggers
+             store
+             input
+             client
+             wake_policy
+             idle_timeout_s
+           ->
+             {
+               model;
+               safety_identifier;
+               instructions;
+               audio;
+               delegation;
+               triggers;
+               store;
+               input;
+               client;
+               wake_policy;
+               idle_timeout_s;
+             })
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "safety_identifier"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.safety_identifier)
+        |> Jsont.Object.mem "instructions"
+             (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.instructions)
+        |> Jsont.Object.mem "audio"
+             (Jsont.option Schemas_live.Live_media_session_audio_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.audio)
+        |> Jsont.Object.mem "delegation"
+             (Openapi_runtime.nullable Schemas_live.Delegation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.delegation)
+        |> Jsont.Object.mem "triggers"
+             (Jsont.option
+                (Jsont.list Schemas_live.Live_decision_trigger_input_param.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.triggers)
+        |> Jsont.Object.mem "store" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.store)
+        |> Jsont.Object.mem "input"
+             (Jsont.option (Jsont.list Schemas_live.Live_initial_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "client"
+             (Jsont.option Schemas_live.Live_client_config_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.client)
+        |> Jsont.Object.mem "wake_policy"
+             (Jsont.option Live_speech_wake_policy_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.wake_policy)
+        |> Jsont.Object.mem "idle_timeout_s" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.idle_timeout_s)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~model ?safety_identifier ?instructions ?audio ?delegation ?triggers
       ?store ?input ?client ?wake_policy ?idle_timeout_s () =
@@ -2805,10 +3110,12 @@ module Live_web_rtc_transport_2 = struct
   type t = { sdp : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_web_rtc_transport_2" (fun sdp -> { sdp })
-    |> Jsont.Object.mem "sdp" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.sdp)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_web_rtc_transport_2" (fun sdp -> { sdp })
+        |> Jsont.Object.mem "sdp" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.sdp)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~sdp () = { sdp }
 end
@@ -2817,15 +3124,17 @@ module Live_sip_trunk_auth = struct
   type t = { type_ : string; username : string; password : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_sip_trunk_auth" (fun type_ username password ->
-        { type_; username; password })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "username" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.username)
-    |> Jsont.Object.mem "password" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.password)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_sip_trunk_auth"
+           (fun type_ username password -> { type_; username; password })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "username" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.username)
+        |> Jsont.Object.mem "password" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.password)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~username ~password () = { type_ = "digest"; username; password }
 end
@@ -2839,21 +3148,24 @@ module Live_sip_trunk = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_sip_trunk"
-      (fun provider_url auth caller_number audio_codec_preferences ->
-        { provider_url; auth; caller_number; audio_codec_preferences })
-    |> Jsont.Object.mem "provider_url" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.provider_url)
-    |> Jsont.Object.mem "auth" Live_sip_trunk_auth.jsont ~enc:(fun (r : t) ->
-        r.auth)
-    |> Jsont.Object.mem "caller_number"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.caller_number)
-    |> Jsont.Object.mem "audio_codec_preferences"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.audio_codec_preferences)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_sip_trunk"
+           (fun provider_url auth caller_number audio_codec_preferences ->
+             { provider_url; auth; caller_number; audio_codec_preferences })
+        |> Jsont.Object.mem "provider_url"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.provider_url)
+        |> Jsont.Object.mem "auth" Live_sip_trunk_auth.jsont
+             ~enc:(fun (r : t) -> r.auth)
+        |> Jsont.Object.mem "caller_number"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.caller_number)
+        |> Jsont.Object.mem "audio_codec_preferences"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.audio_codec_preferences)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~provider_url ~auth ~caller_number ?audio_codec_preferences () =
     { provider_url; auth; caller_number; audio_codec_preferences }
@@ -2863,13 +3175,16 @@ module Live_sip_transport = struct
   type t = { destination : string; trunk : Live_sip_trunk.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_sip_transport" (fun destination trunk ->
-        { destination; trunk })
-    |> Jsont.Object.mem "destination" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.destination)
-    |> Jsont.Object.mem "trunk" Live_sip_trunk.jsont ~enc:(fun (r : t) ->
-        r.trunk)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_sip_transport" (fun destination trunk ->
+             { destination; trunk })
+        |> Jsont.Object.mem "destination"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.destination)
+        |> Jsont.Object.mem "trunk" Live_sip_trunk.jsont ~enc:(fun (r : t) ->
+            r.trunk)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~destination ~trunk () = { destination; trunk }
 end
@@ -2883,38 +3198,49 @@ module Live_session_create_request_transport = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "webrtc"; "sip" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Webrtc =
-      Jsont.Object.Case.map (Stdlib.Option.Some "webrtc")
-        Live_web_rtc_transport_2.jsont ~dec:(fun x -> Webrtc x)
-    in
-    let case_Sip =
-      Jsont.Object.Case.map (Stdlib.Option.Some "sip") Live_sip_transport.jsont
-        ~dec:(fun x -> Sip x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Live_session_create_request_transport" (fun type_ ->
-        { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Webrtc x -> Jsont.Object.Case.value case_Webrtc x
-           | Sip x -> Jsont.Object.Case.value case_Sip x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.[ make case_Webrtc; make case_Sip; make case_other ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "webrtc"; "sip" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Webrtc =
+           Jsont.Object.Case.map (Stdlib.Option.Some "webrtc")
+             (object_codec Live_web_rtc_transport_2.jsont) ~dec:(fun x ->
+               Webrtc x)
+         in
+         let case_Sip =
+           Jsont.Object.Case.map (Stdlib.Option.Some "sip")
+             (object_codec Live_sip_transport.jsont) ~dec:(fun x -> Sip x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Live_session_create_request_transport"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Webrtc x -> Jsont.Object.Case.value case_Webrtc x
+                | Sip x -> Jsont.Object.Case.value case_Sip x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [ make case_Webrtc; make case_Sip; make case_other ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -2926,13 +3252,16 @@ module Live_session_create_request = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_create_request"
-      (fun session transport -> { session; transport })
-    |> Jsont.Object.mem "session" Live_media_session_create_params.jsont
-         ~enc:(fun (r : t) -> r.session)
-    |> Jsont.Object.mem "transport" Live_session_create_request_transport.jsont
-         ~enc:(fun (r : t) -> r.transport)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_create_request"
+           (fun session transport -> { session; transport })
+        |> Jsont.Object.mem "session" Live_media_session_create_params.jsont
+             ~enc:(fun (r : t) -> r.session)
+        |> Jsont.Object.mem "transport"
+             Live_session_create_request_transport.jsont ~enc:(fun (r : t) ->
+               r.transport)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~session ~transport () = { session; transport }
 end
@@ -2941,10 +3270,12 @@ module Session = struct
   type t = { id : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Session" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Session" (fun id -> { id })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id () = { id }
 end
@@ -2954,40 +3285,51 @@ module Live_session_create_response_transport = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "webrtc"; "sip" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Webrtc =
-      Jsont.Object.Case.map (Stdlib.Option.Some "webrtc")
-        Live_web_rtc_transport_2.jsont ~dec:(fun x -> Webrtc x)
-    in
-    let case_Sip =
-      Jsont.Object.Case.map (Stdlib.Option.Some "sip")
-        (Jsont.Object.map ~kind:"sip" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Sip)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Live_session_create_response_transport"
-      (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Webrtc x -> Jsont.Object.Case.value case_Webrtc x
-           | Sip -> Jsont.Object.Case.value case_Sip ()
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.[ make case_Webrtc; make case_Sip; make case_other ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "webrtc"; "sip" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Webrtc =
+           Jsont.Object.Case.map (Stdlib.Option.Some "webrtc")
+             (object_codec Live_web_rtc_transport_2.jsont) ~dec:(fun x ->
+               Webrtc x)
+         in
+         let case_Sip =
+           Jsont.Object.Case.map (Stdlib.Option.Some "sip")
+             (Jsont.Object.map ~kind:"sip" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Sip)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Live_session_create_response_transport"
+           (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Webrtc x -> Jsont.Object.Case.value case_Webrtc x
+                | Sip -> Jsont.Object.Case.value case_Sip ()
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [ make case_Webrtc; make case_Sip; make case_other ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -2999,12 +3341,16 @@ module Live_session_create_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_session_create_response"
-      (fun session transport -> { session; transport })
-    |> Jsont.Object.mem "session" Session.jsont ~enc:(fun (r : t) -> r.session)
-    |> Jsont.Object.mem "transport" Live_session_create_response_transport.jsont
-         ~enc:(fun (r : t) -> r.transport)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_session_create_response"
+           (fun session transport -> { session; transport })
+        |> Jsont.Object.mem "session" Session.jsont ~enc:(fun (r : t) ->
+            r.session)
+        |> Jsont.Object.mem "transport"
+             Live_session_create_response_transport.jsont ~enc:(fun (r : t) ->
+               r.transport)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~session ~transport () = { session; transport }
 end
@@ -3013,14 +3359,16 @@ module Live_transport_dtmf_send_param = struct
   type t = { event_id : string option; event : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Live_transport_dtmf_send_param"
-      (fun event_id event -> { event_id; event })
-    |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.event_id)
-    |> Jsont.Object.mem "event" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.event)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Live_transport_dtmf_send_param"
+           (fun event_id event -> { event_id; event })
+        |> Jsont.Object.mem "event_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.event_id)
+        |> Jsont.Object.mem "event" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.event)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?event_id ~event () = { event_id; event }
 end
@@ -3047,152 +3395,174 @@ module Live_sideband_client_event = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "session.update";
-        "session.input_audio.mute";
-        "session.input_audio.unmute";
-        "session.output_audio.fixture.play";
-        "transport.dtmf.send";
-        "session.instructions.append";
-        "session.thinking.append";
-        "session.commentary.append";
-        "decision.create";
-        "decision.item.create";
-        "decision.item.delete";
-        "response.item.create";
-        "response.create";
-        "session.close";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Session_update =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.update")
-        Live_session_update_param.jsont ~dec:(fun x -> Session_update x)
-    in
-    let case_Session_input_audio_mute =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.mute")
-        Live_input_audio_mute_param.jsont ~dec:(fun x ->
-          Session_input_audio_mute x)
-    in
-    let case_Session_input_audio_unmute =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.unmute")
-        Live_input_audio_unmute_param.jsont ~dec:(fun x ->
-          Session_input_audio_unmute x)
-    in
-    let case_Session_output_audio_fixture_play =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.output_audio.fixture.play")
-        Live_output_audio_fixture_play_param.jsont ~dec:(fun x ->
-          Session_output_audio_fixture_play x)
-    in
-    let case_Transport_dtmf_send =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.dtmf.send")
-        Live_transport_dtmf_send_param.jsont ~dec:(fun x ->
-          Transport_dtmf_send x)
-    in
-    let case_Session_instructions_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.instructions.append")
-        Live_instructions_append_param.jsont ~dec:(fun x ->
-          Session_instructions_append x)
-    in
-    let case_Session_thinking_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.thinking.append")
-        Live_thinking_append_param.jsont ~dec:(fun x ->
-          Session_thinking_append x)
-    in
-    let case_Session_commentary_append =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.commentary.append")
-        Live_commentary_append_param.jsont ~dec:(fun x ->
-          Session_commentary_append x)
-    in
-    let case_Decision_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.create")
-        Live_decision_create_param.jsont ~dec:(fun x -> Decision_create x)
-    in
-    let case_Decision_item_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.create")
-        Live_decision_item_create_param.jsont ~dec:(fun x ->
-          Decision_item_create x)
-    in
-    let case_Decision_item_delete =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.delete")
-        Live_decision_item_delete_param.jsont ~dec:(fun x ->
-          Decision_item_delete x)
-    in
-    let case_Response_item_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "response.item.create")
-        Live_response_item_create_param.jsont ~dec:(fun x ->
-          Response_item_create x)
-    in
-    let case_Response_create =
-      Jsont.Object.Case.map (Stdlib.Option.Some "response.create")
-        Live_response_create_param.jsont ~dec:(fun x -> Response_create x)
-    in
-    let case_Session_close =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.close")
-        Live_session_close_param.jsont ~dec:(fun x -> Session_close x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Live_sideband_client_event" (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Session_update x -> Jsont.Object.Case.value case_Session_update x
-           | Session_input_audio_mute x ->
-               Jsont.Object.Case.value case_Session_input_audio_mute x
-           | Session_input_audio_unmute x ->
-               Jsont.Object.Case.value case_Session_input_audio_unmute x
-           | Session_output_audio_fixture_play x ->
-               Jsont.Object.Case.value case_Session_output_audio_fixture_play x
-           | Transport_dtmf_send x ->
-               Jsont.Object.Case.value case_Transport_dtmf_send x
-           | Session_instructions_append x ->
-               Jsont.Object.Case.value case_Session_instructions_append x
-           | Session_thinking_append x ->
-               Jsont.Object.Case.value case_Session_thinking_append x
-           | Session_commentary_append x ->
-               Jsont.Object.Case.value case_Session_commentary_append x
-           | Decision_create x -> Jsont.Object.Case.value case_Decision_create x
-           | Decision_item_create x ->
-               Jsont.Object.Case.value case_Decision_item_create x
-           | Decision_item_delete x ->
-               Jsont.Object.Case.value case_Decision_item_delete x
-           | Response_item_create x ->
-               Jsont.Object.Case.value case_Response_item_create x
-           | Response_create x -> Jsont.Object.Case.value case_Response_create x
-           | Session_close x -> Jsont.Object.Case.value case_Session_close x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_Session_update;
-             make case_Session_input_audio_mute;
-             make case_Session_input_audio_unmute;
-             make case_Session_output_audio_fixture_play;
-             make case_Transport_dtmf_send;
-             make case_Session_instructions_append;
-             make case_Session_thinking_append;
-             make case_Session_commentary_append;
-             make case_Decision_create;
-             make case_Decision_item_create;
-             make case_Decision_item_delete;
-             make case_Response_item_create;
-             make case_Response_create;
-             make case_Session_close;
-             make case_other;
+             "session.update";
+             "session.input_audio.mute";
+             "session.input_audio.unmute";
+             "session.output_audio.fixture.play";
+             "transport.dtmf.send";
+             "session.instructions.append";
+             "session.thinking.append";
+             "session.commentary.append";
+             "decision.create";
+             "decision.item.create";
+             "decision.item.delete";
+             "response.item.create";
+             "response.create";
+             "session.close";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Session_update =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.update")
+             (object_codec Live_session_update_param.jsont) ~dec:(fun x ->
+               Session_update x)
+         in
+         let case_Session_input_audio_mute =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.mute")
+             (object_codec Live_input_audio_mute_param.jsont) ~dec:(fun x ->
+               Session_input_audio_mute x)
+         in
+         let case_Session_input_audio_unmute =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_audio.unmute")
+             (object_codec Live_input_audio_unmute_param.jsont) ~dec:(fun x ->
+               Session_input_audio_unmute x)
+         in
+         let case_Session_output_audio_fixture_play =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.output_audio.fixture.play")
+             (object_codec Live_output_audio_fixture_play_param.jsont)
+             ~dec:(fun x -> Session_output_audio_fixture_play x)
+         in
+         let case_Transport_dtmf_send =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.dtmf.send")
+             (object_codec Live_transport_dtmf_send_param.jsont) ~dec:(fun x ->
+               Transport_dtmf_send x)
+         in
+         let case_Session_instructions_append =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.instructions.append")
+             (object_codec Live_instructions_append_param.jsont) ~dec:(fun x ->
+               Session_instructions_append x)
+         in
+         let case_Session_thinking_append =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.thinking.append")
+             (object_codec Live_thinking_append_param.jsont) ~dec:(fun x ->
+               Session_thinking_append x)
+         in
+         let case_Session_commentary_append =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.commentary.append")
+             (object_codec Live_commentary_append_param.jsont) ~dec:(fun x ->
+               Session_commentary_append x)
+         in
+         let case_Decision_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.create")
+             (object_codec Live_decision_create_param.jsont) ~dec:(fun x ->
+               Decision_create x)
+         in
+         let case_Decision_item_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.create")
+             (object_codec Live_decision_item_create_param.jsont) ~dec:(fun x ->
+               Decision_item_create x)
+         in
+         let case_Decision_item_delete =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.delete")
+             (object_codec Live_decision_item_delete_param.jsont) ~dec:(fun x ->
+               Decision_item_delete x)
+         in
+         let case_Response_item_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "response.item.create")
+             (object_codec Live_response_item_create_param.jsont) ~dec:(fun x ->
+               Response_item_create x)
+         in
+         let case_Response_create =
+           Jsont.Object.Case.map (Stdlib.Option.Some "response.create")
+             (object_codec Live_response_create_param.jsont) ~dec:(fun x ->
+               Response_create x)
+         in
+         let case_Session_close =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.close")
+             (object_codec Live_session_close_param.jsont) ~dec:(fun x ->
+               Session_close x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Live_sideband_client_event" (fun type_ ->
+             { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Session_update x ->
+                    Jsont.Object.Case.value case_Session_update x
+                | Session_input_audio_mute x ->
+                    Jsont.Object.Case.value case_Session_input_audio_mute x
+                | Session_input_audio_unmute x ->
+                    Jsont.Object.Case.value case_Session_input_audio_unmute x
+                | Session_output_audio_fixture_play x ->
+                    Jsont.Object.Case.value
+                      case_Session_output_audio_fixture_play x
+                | Transport_dtmf_send x ->
+                    Jsont.Object.Case.value case_Transport_dtmf_send x
+                | Session_instructions_append x ->
+                    Jsont.Object.Case.value case_Session_instructions_append x
+                | Session_thinking_append x ->
+                    Jsont.Object.Case.value case_Session_thinking_append x
+                | Session_commentary_append x ->
+                    Jsont.Object.Case.value case_Session_commentary_append x
+                | Decision_create x ->
+                    Jsont.Object.Case.value case_Decision_create x
+                | Decision_item_create x ->
+                    Jsont.Object.Case.value case_Decision_item_create x
+                | Decision_item_delete x ->
+                    Jsont.Object.Case.value case_Decision_item_delete x
+                | Response_item_create x ->
+                    Jsont.Object.Case.value case_Response_item_create x
+                | Response_create x ->
+                    Jsont.Object.Case.value case_Response_create x
+                | Session_close x ->
+                    Jsont.Object.Case.value case_Session_close x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Session_update;
+                  make case_Session_input_audio_mute;
+                  make case_Session_input_audio_unmute;
+                  make case_Session_output_audio_fixture_play;
+                  make case_Transport_dtmf_send;
+                  make case_Session_instructions_append;
+                  make case_Session_thinking_append;
+                  make case_Session_commentary_append;
+                  make case_Decision_create;
+                  make case_Decision_item_create;
+                  make case_Decision_item_delete;
+                  make case_Response_item_create;
+                  make case_Response_create;
+                  make case_Session_close;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -3232,255 +3602,296 @@ module Live_sideband_server_event = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known =
-      [
-        "transport.ringing";
-        "transport.answered";
-        "transport.failed";
-        "transport.dtmf.received";
-        "transport.dtmf.sent";
-        "session.started";
-        "session.updated";
-        "session.resumed";
-        "session.paused";
-        "session.input_audio.muted";
-        "session.input_audio.unmuted";
-        "session.output_audio.fixture.playing";
-        "session.output_audio.fixture.played";
-        "session.instructions.appended";
-        "session.thinking.appended";
-        "session.commentary.appended";
-        "session.input_transcript.delta";
-        "session.output_transcript.delta";
-        "session.delegation.created";
-        "decision.event";
-        "decision.item.created";
-        "decision.item.deleted";
-        "response.event";
-        "session.usage.updated";
-        "session.closed";
-        "error";
-        "info";
-      ]
-    in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Transport_ringing =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.ringing")
-        Live_transport_ringing.jsont ~dec:(fun x -> Transport_ringing x)
-    in
-    let case_Transport_answered =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.answered")
-        Live_transport_answered.jsont ~dec:(fun x -> Transport_answered x)
-    in
-    let case_Transport_failed =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.failed")
-        Live_transport_failed.jsont ~dec:(fun x -> Transport_failed x)
-    in
-    let case_Transport_dtmf_received =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.dtmf.received")
-        Live_transport_dtmf_received.jsont ~dec:(fun x ->
-          Transport_dtmf_received x)
-    in
-    let case_Transport_dtmf_sent =
-      Jsont.Object.Case.map (Stdlib.Option.Some "transport.dtmf.sent")
-        Live_transport_dtmf_sent.jsont ~dec:(fun x -> Transport_dtmf_sent x)
-    in
-    let case_Session_started =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.started")
-        Live_session_started.jsont ~dec:(fun x -> Session_started x)
-    in
-    let case_Session_updated =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.updated")
-        Live_session_updated.jsont ~dec:(fun x -> Session_updated x)
-    in
-    let case_Session_resumed =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.resumed")
-        Live_session_resumed.jsont ~dec:(fun x -> Session_resumed x)
-    in
-    let case_Session_paused =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.paused")
-        Live_session_paused.jsont ~dec:(fun x -> Session_paused x)
-    in
-    let case_Session_input_audio_muted =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.muted")
-        Live_input_audio_muted.jsont ~dec:(fun x -> Session_input_audio_muted x)
-    in
-    let case_Session_input_audio_unmuted =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.input_audio.unmuted")
-        Live_input_audio_unmuted.jsont ~dec:(fun x ->
-          Session_input_audio_unmuted x)
-    in
-    let case_Session_output_audio_fixture_playing =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.output_audio.fixture.playing")
-        Live_output_audio_fixture_playing.jsont ~dec:(fun x ->
-          Session_output_audio_fixture_playing x)
-    in
-    let case_Session_output_audio_fixture_played =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.output_audio.fixture.played")
-        Live_output_audio_fixture_played.jsont ~dec:(fun x ->
-          Session_output_audio_fixture_played x)
-    in
-    let case_Session_instructions_appended =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.instructions.appended")
-        Live_instructions_appended.jsont ~dec:(fun x ->
-          Session_instructions_appended x)
-    in
-    let case_Session_thinking_appended =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.thinking.appended")
-        Live_thinking_appended.jsont ~dec:(fun x -> Session_thinking_appended x)
-    in
-    let case_Session_commentary_appended =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.commentary.appended")
-        Live_commentary_appended.jsont ~dec:(fun x ->
-          Session_commentary_appended x)
-    in
-    let case_Session_input_transcript_delta =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.input_transcript.delta")
-        Live_input_transcript_delta.jsont ~dec:(fun x ->
-          Session_input_transcript_delta x)
-    in
-    let case_Session_output_transcript_delta =
-      Jsont.Object.Case.map
-        (Stdlib.Option.Some "session.output_transcript.delta")
-        Live_output_transcript_delta.jsont ~dec:(fun x ->
-          Session_output_transcript_delta x)
-    in
-    let case_Session_delegation_created =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.delegation.created")
-        Live_delegation_created.jsont ~dec:(fun x ->
-          Session_delegation_created x)
-    in
-    let case_Decision_event =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.event")
-        Live_decision_event.jsont ~dec:(fun x -> Decision_event x)
-    in
-    let case_Decision_item_created =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.created")
-        Live_decision_item_created.jsont ~dec:(fun x -> Decision_item_created x)
-    in
-    let case_Decision_item_deleted =
-      Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.deleted")
-        Live_decision_item_deleted.jsont ~dec:(fun x -> Decision_item_deleted x)
-    in
-    let case_Response_event =
-      Jsont.Object.Case.map (Stdlib.Option.Some "response.event")
-        Live_response_event.jsont ~dec:(fun x -> Response_event x)
-    in
-    let case_Session_usage_updated =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.usage.updated")
-        Live_session_usage_updated.jsont ~dec:(fun x -> Session_usage_updated x)
-    in
-    let case_Session_closed =
-      Jsont.Object.Case.map (Stdlib.Option.Some "session.closed")
-        Live_session_closed.jsont ~dec:(fun x -> Session_closed x)
-    in
-    let case_Error =
-      Jsont.Object.Case.map (Stdlib.Option.Some "error") Live_error_event.jsont
-        ~dec:(fun x -> Error x)
-    in
-    let case_Info =
-      Jsont.Object.Case.map (Stdlib.Option.Some "info") Live_info_event.jsont
-        ~dec:(fun x -> Info x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Live_sideband_server_event" (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Transport_ringing x ->
-               Jsont.Object.Case.value case_Transport_ringing x
-           | Transport_answered x ->
-               Jsont.Object.Case.value case_Transport_answered x
-           | Transport_failed x ->
-               Jsont.Object.Case.value case_Transport_failed x
-           | Transport_dtmf_received x ->
-               Jsont.Object.Case.value case_Transport_dtmf_received x
-           | Transport_dtmf_sent x ->
-               Jsont.Object.Case.value case_Transport_dtmf_sent x
-           | Session_started x -> Jsont.Object.Case.value case_Session_started x
-           | Session_updated x -> Jsont.Object.Case.value case_Session_updated x
-           | Session_resumed x -> Jsont.Object.Case.value case_Session_resumed x
-           | Session_paused x -> Jsont.Object.Case.value case_Session_paused x
-           | Session_input_audio_muted x ->
-               Jsont.Object.Case.value case_Session_input_audio_muted x
-           | Session_input_audio_unmuted x ->
-               Jsont.Object.Case.value case_Session_input_audio_unmuted x
-           | Session_output_audio_fixture_playing x ->
-               Jsont.Object.Case.value case_Session_output_audio_fixture_playing
-                 x
-           | Session_output_audio_fixture_played x ->
-               Jsont.Object.Case.value case_Session_output_audio_fixture_played
-                 x
-           | Session_instructions_appended x ->
-               Jsont.Object.Case.value case_Session_instructions_appended x
-           | Session_thinking_appended x ->
-               Jsont.Object.Case.value case_Session_thinking_appended x
-           | Session_commentary_appended x ->
-               Jsont.Object.Case.value case_Session_commentary_appended x
-           | Session_input_transcript_delta x ->
-               Jsont.Object.Case.value case_Session_input_transcript_delta x
-           | Session_output_transcript_delta x ->
-               Jsont.Object.Case.value case_Session_output_transcript_delta x
-           | Session_delegation_created x ->
-               Jsont.Object.Case.value case_Session_delegation_created x
-           | Decision_event x -> Jsont.Object.Case.value case_Decision_event x
-           | Decision_item_created x ->
-               Jsont.Object.Case.value case_Decision_item_created x
-           | Decision_item_deleted x ->
-               Jsont.Object.Case.value case_Decision_item_deleted x
-           | Response_event x -> Jsont.Object.Case.value case_Response_event x
-           | Session_usage_updated x ->
-               Jsont.Object.Case.value case_Session_usage_updated x
-           | Session_closed x -> Jsont.Object.Case.value case_Session_closed x
-           | Error x -> Jsont.Object.Case.value case_Error x
-           | Info x -> Jsont.Object.Case.value case_Info x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known =
            [
-             make case_Transport_ringing;
-             make case_Transport_answered;
-             make case_Transport_failed;
-             make case_Transport_dtmf_received;
-             make case_Transport_dtmf_sent;
-             make case_Session_started;
-             make case_Session_updated;
-             make case_Session_resumed;
-             make case_Session_paused;
-             make case_Session_input_audio_muted;
-             make case_Session_input_audio_unmuted;
-             make case_Session_output_audio_fixture_playing;
-             make case_Session_output_audio_fixture_played;
-             make case_Session_instructions_appended;
-             make case_Session_thinking_appended;
-             make case_Session_commentary_appended;
-             make case_Session_input_transcript_delta;
-             make case_Session_output_transcript_delta;
-             make case_Session_delegation_created;
-             make case_Decision_event;
-             make case_Decision_item_created;
-             make case_Decision_item_deleted;
-             make case_Response_event;
-             make case_Session_usage_updated;
-             make case_Session_closed;
-             make case_Error;
-             make case_Info;
-             make case_other;
+             "transport.ringing";
+             "transport.answered";
+             "transport.failed";
+             "transport.dtmf.received";
+             "transport.dtmf.sent";
+             "session.started";
+             "session.updated";
+             "session.resumed";
+             "session.paused";
+             "session.input_audio.muted";
+             "session.input_audio.unmuted";
+             "session.output_audio.fixture.playing";
+             "session.output_audio.fixture.played";
+             "session.instructions.appended";
+             "session.thinking.appended";
+             "session.commentary.appended";
+             "session.input_transcript.delta";
+             "session.output_transcript.delta";
+             "session.delegation.created";
+             "decision.event";
+             "decision.item.created";
+             "decision.item.deleted";
+             "response.event";
+             "session.usage.updated";
+             "session.closed";
+             "error";
+             "info";
            ]
-    |> Jsont.Object.finish
+         in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Transport_ringing =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.ringing")
+             (object_codec Live_transport_ringing.jsont) ~dec:(fun x ->
+               Transport_ringing x)
+         in
+         let case_Transport_answered =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.answered")
+             (object_codec Live_transport_answered.jsont) ~dec:(fun x ->
+               Transport_answered x)
+         in
+         let case_Transport_failed =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.failed")
+             (object_codec Live_transport_failed.jsont) ~dec:(fun x ->
+               Transport_failed x)
+         in
+         let case_Transport_dtmf_received =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.dtmf.received")
+             (object_codec Live_transport_dtmf_received.jsont) ~dec:(fun x ->
+               Transport_dtmf_received x)
+         in
+         let case_Transport_dtmf_sent =
+           Jsont.Object.Case.map (Stdlib.Option.Some "transport.dtmf.sent")
+             (object_codec Live_transport_dtmf_sent.jsont) ~dec:(fun x ->
+               Transport_dtmf_sent x)
+         in
+         let case_Session_started =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.started")
+             (object_codec Live_session_started.jsont) ~dec:(fun x ->
+               Session_started x)
+         in
+         let case_Session_updated =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.updated")
+             (object_codec Live_session_updated.jsont) ~dec:(fun x ->
+               Session_updated x)
+         in
+         let case_Session_resumed =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.resumed")
+             (object_codec Live_session_resumed.jsont) ~dec:(fun x ->
+               Session_resumed x)
+         in
+         let case_Session_paused =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.paused")
+             (object_codec Live_session_paused.jsont) ~dec:(fun x ->
+               Session_paused x)
+         in
+         let case_Session_input_audio_muted =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_audio.muted")
+             (object_codec Live_input_audio_muted.jsont) ~dec:(fun x ->
+               Session_input_audio_muted x)
+         in
+         let case_Session_input_audio_unmuted =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_audio.unmuted")
+             (object_codec Live_input_audio_unmuted.jsont) ~dec:(fun x ->
+               Session_input_audio_unmuted x)
+         in
+         let case_Session_output_audio_fixture_playing =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.output_audio.fixture.playing")
+             (object_codec Live_output_audio_fixture_playing.jsont)
+             ~dec:(fun x -> Session_output_audio_fixture_playing x)
+         in
+         let case_Session_output_audio_fixture_played =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.output_audio.fixture.played")
+             (object_codec Live_output_audio_fixture_played.jsont)
+             ~dec:(fun x -> Session_output_audio_fixture_played x)
+         in
+         let case_Session_instructions_appended =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.instructions.appended")
+             (object_codec Live_instructions_appended.jsont) ~dec:(fun x ->
+               Session_instructions_appended x)
+         in
+         let case_Session_thinking_appended =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.thinking.appended")
+             (object_codec Live_thinking_appended.jsont) ~dec:(fun x ->
+               Session_thinking_appended x)
+         in
+         let case_Session_commentary_appended =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.commentary.appended")
+             (object_codec Live_commentary_appended.jsont) ~dec:(fun x ->
+               Session_commentary_appended x)
+         in
+         let case_Session_input_transcript_delta =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.input_transcript.delta")
+             (object_codec Live_input_transcript_delta.jsont) ~dec:(fun x ->
+               Session_input_transcript_delta x)
+         in
+         let case_Session_output_transcript_delta =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.output_transcript.delta")
+             (object_codec Live_output_transcript_delta.jsont) ~dec:(fun x ->
+               Session_output_transcript_delta x)
+         in
+         let case_Session_delegation_created =
+           Jsont.Object.Case.map
+             (Stdlib.Option.Some "session.delegation.created")
+             (object_codec Live_delegation_created.jsont) ~dec:(fun x ->
+               Session_delegation_created x)
+         in
+         let case_Decision_event =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.event")
+             (object_codec Live_decision_event.jsont) ~dec:(fun x ->
+               Decision_event x)
+         in
+         let case_Decision_item_created =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.created")
+             (object_codec Live_decision_item_created.jsont) ~dec:(fun x ->
+               Decision_item_created x)
+         in
+         let case_Decision_item_deleted =
+           Jsont.Object.Case.map (Stdlib.Option.Some "decision.item.deleted")
+             (object_codec Live_decision_item_deleted.jsont) ~dec:(fun x ->
+               Decision_item_deleted x)
+         in
+         let case_Response_event =
+           Jsont.Object.Case.map (Stdlib.Option.Some "response.event")
+             (object_codec Live_response_event.jsont) ~dec:(fun x ->
+               Response_event x)
+         in
+         let case_Session_usage_updated =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.usage.updated")
+             (object_codec Live_session_usage_updated.jsont) ~dec:(fun x ->
+               Session_usage_updated x)
+         in
+         let case_Session_closed =
+           Jsont.Object.Case.map (Stdlib.Option.Some "session.closed")
+             (object_codec Live_session_closed.jsont) ~dec:(fun x ->
+               Session_closed x)
+         in
+         let case_Error =
+           Jsont.Object.Case.map (Stdlib.Option.Some "error")
+             (object_codec Live_error_event.jsont) ~dec:(fun x -> Error x)
+         in
+         let case_Info =
+           Jsont.Object.Case.map (Stdlib.Option.Some "info")
+             (object_codec Live_info_event.jsont) ~dec:(fun x -> Info x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Live_sideband_server_event" (fun type_ ->
+             { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Transport_ringing x ->
+                    Jsont.Object.Case.value case_Transport_ringing x
+                | Transport_answered x ->
+                    Jsont.Object.Case.value case_Transport_answered x
+                | Transport_failed x ->
+                    Jsont.Object.Case.value case_Transport_failed x
+                | Transport_dtmf_received x ->
+                    Jsont.Object.Case.value case_Transport_dtmf_received x
+                | Transport_dtmf_sent x ->
+                    Jsont.Object.Case.value case_Transport_dtmf_sent x
+                | Session_started x ->
+                    Jsont.Object.Case.value case_Session_started x
+                | Session_updated x ->
+                    Jsont.Object.Case.value case_Session_updated x
+                | Session_resumed x ->
+                    Jsont.Object.Case.value case_Session_resumed x
+                | Session_paused x ->
+                    Jsont.Object.Case.value case_Session_paused x
+                | Session_input_audio_muted x ->
+                    Jsont.Object.Case.value case_Session_input_audio_muted x
+                | Session_input_audio_unmuted x ->
+                    Jsont.Object.Case.value case_Session_input_audio_unmuted x
+                | Session_output_audio_fixture_playing x ->
+                    Jsont.Object.Case.value
+                      case_Session_output_audio_fixture_playing x
+                | Session_output_audio_fixture_played x ->
+                    Jsont.Object.Case.value
+                      case_Session_output_audio_fixture_played x
+                | Session_instructions_appended x ->
+                    Jsont.Object.Case.value case_Session_instructions_appended x
+                | Session_thinking_appended x ->
+                    Jsont.Object.Case.value case_Session_thinking_appended x
+                | Session_commentary_appended x ->
+                    Jsont.Object.Case.value case_Session_commentary_appended x
+                | Session_input_transcript_delta x ->
+                    Jsont.Object.Case.value case_Session_input_transcript_delta
+                      x
+                | Session_output_transcript_delta x ->
+                    Jsont.Object.Case.value case_Session_output_transcript_delta
+                      x
+                | Session_delegation_created x ->
+                    Jsont.Object.Case.value case_Session_delegation_created x
+                | Decision_event x ->
+                    Jsont.Object.Case.value case_Decision_event x
+                | Decision_item_created x ->
+                    Jsont.Object.Case.value case_Decision_item_created x
+                | Decision_item_deleted x ->
+                    Jsont.Object.Case.value case_Decision_item_deleted x
+                | Response_event x ->
+                    Jsont.Object.Case.value case_Response_event x
+                | Session_usage_updated x ->
+                    Jsont.Object.Case.value case_Session_usage_updated x
+                | Session_closed x ->
+                    Jsont.Object.Case.value case_Session_closed x
+                | Error x -> Jsont.Object.Case.value case_Error x
+                | Info x -> Jsont.Object.Case.value case_Info x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Transport_ringing;
+                  make case_Transport_answered;
+                  make case_Transport_failed;
+                  make case_Transport_dtmf_received;
+                  make case_Transport_dtmf_sent;
+                  make case_Session_started;
+                  make case_Session_updated;
+                  make case_Session_resumed;
+                  make case_Session_paused;
+                  make case_Session_input_audio_muted;
+                  make case_Session_input_audio_unmuted;
+                  make case_Session_output_audio_fixture_playing;
+                  make case_Session_output_audio_fixture_played;
+                  make case_Session_instructions_appended;
+                  make case_Session_thinking_appended;
+                  make case_Session_commentary_appended;
+                  make case_Session_input_transcript_delta;
+                  make case_Session_output_transcript_delta;
+                  make case_Session_delegation_created;
+                  make case_Decision_event;
+                  make case_Decision_item_created;
+                  make case_Decision_item_deleted;
+                  make case_Response_event;
+                  make case_Session_usage_updated;
+                  make case_Session_closed;
+                  make case_Error;
+                  make case_Info;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end

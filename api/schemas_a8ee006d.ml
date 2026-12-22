@@ -6,10 +6,13 @@ module Misalignment_steer = struct
   type t = { message : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Misalignment_steer" (fun message -> { message })
-    |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Misalignment_steer" (fun message ->
+             { message })
+        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~message () = { message }
 end
@@ -23,22 +26,24 @@ module Misalignment_error_details_resource = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Misalignment_error_details_resource"
-      (fun review_target error_type detailed_explanation steer ->
-        { review_target; error_type; detailed_explanation; steer })
-    |> Jsont.Object.mem "review_target" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.review_target)
-    |> Jsont.Object.mem "error_type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.error_type)
-    |> Jsont.Object.mem "detailed_explanation" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.detailed_explanation)
-    |> Jsont.Object.mem "steer" (Jsont.option Misalignment_steer.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.steer)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Misalignment_error_details_resource"
+           (fun review_target error_type detailed_explanation steer ->
+             { review_target; error_type; detailed_explanation; steer })
+        |> Jsont.Object.mem "review_target" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.review_target)
+        |> Jsont.Object.mem "error_type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.error_type)
+        |> Jsont.Object.mem "detailed_explanation" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.detailed_explanation)
+        |> Jsont.Object.mem "steer" (Jsont.option Misalignment_steer.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.steer)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?review_target ?error_type ?detailed_explanation ?steer () =
     { review_target; error_type; detailed_explanation; steer }

@@ -16,6 +16,8 @@ module Project_group_group_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Project_group_group_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_group_group_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end

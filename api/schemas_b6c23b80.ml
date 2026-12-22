@@ -16,19 +16,24 @@ module Api_key_spend_limit_enforcement_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Api_key_spend_limit_enforcement_status" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Api_key_spend_limit_enforcement_status" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Api_key_spend_limit_enforcement_body = struct
   type t = { status : Api_key_spend_limit_enforcement_status.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Api_key_spend_limit_enforcement_body" (fun status ->
-        { status })
-    |> Jsont.Object.mem "status" Api_key_spend_limit_enforcement_status.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Api_key_spend_limit_enforcement_body"
+           (fun status -> { status })
+        |> Jsont.Object.mem "status"
+             Api_key_spend_limit_enforcement_status.jsont ~enc:(fun (r : t) ->
+               r.status)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~status () = { status }
 end

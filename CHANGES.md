@@ -64,5 +64,8 @@ The first version.
   with an optional `~deadline`;
   and `upload_in_parts`, which uploads a large file in parts, read as
   they are sent, and cancels the upload if one fails.
+- A codec is built when it is first used, so that a program in
+  JavaScript or WebAssembly links only the codecs that it uses. A
+  program with Async links openapi-async's backend, `openapi-async-curl`.
 - `gen/update-spec.sh` and a weekly workflow, which follow the
   specification and open a pull request when it changes.
