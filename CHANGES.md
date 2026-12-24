@@ -70,5 +70,8 @@ The first version.
   is openapi-gen's default: a native program needs no backend of its own.
   With Eio, `Openapi_eio.make` takes a switch, which holds the
   connections.
+  Plain http only goes to this machine and its local link, unless the
+  client is made with `~allow_http:true`, as for a mock server on
+  another host.
 - `gen/update-spec.sh` and a weekly workflow, which follow the
   specification and open a pull request when it changes.

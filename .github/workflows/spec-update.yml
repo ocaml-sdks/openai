@@ -19,11 +19,11 @@ permissions:
 
 # The same commit as in ci.yml.
 env:
-  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#6500e74e1eb2d4e3d7faf2043a581631e4a426bb
+  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#f022f7c9e58011c129b589cb6ee635fcd76be64d
   # navette's packages, which openapi-gen's runtime and runners depend on,
   # are not on opam either: pinned at a commit, as the version 0.1 that
   # they ask for.
-  NAVETTE_KIT: git+https://github.com/ocaml-sdks/navette.git#cfa5d2721f63fee231a308793e2e1016c93c007a
+  NAVETTE_KIT: git+https://github.com/ocaml-sdks/navette.git#c6aaab2bcca2656af711fd644020076b22a693fb
 
 jobs:
   update:
