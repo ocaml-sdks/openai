@@ -10,7 +10,7 @@
 (executable
  (name check_lwt)
  (modules check_lwt)
- (libraries stream_check_common openai_lwt openapi-lwt-curl openapi-runtime.runner lwt lwt.unix))
+ (libraries stream_check_common openai_lwt openapi-runtime.runner lwt lwt.unix))
 
 (executable
  (name check_eio)
@@ -20,4 +20,4 @@
 (executable
  (name check_async)
  (modules check_async)
- (libraries openapi-async-curl stream_check_common openai_async openapi-runtime.runner async async_unix))
+ (libraries stream_check_common openai_async openapi-runtime.runner async async_unix))

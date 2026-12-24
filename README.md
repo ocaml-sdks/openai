@@ -23,15 +23,16 @@ The generator, the runtime and the runners are a separate project,
 ## Getting started
 
 The packages are not released yet. Pin them from this repository, from
-openapi-gen, and from navette, whose `navette-kit` openapi-gen's runtime
-uses:
+openapi-gen, and from navette, whose httpc sends the requests:
 
 <!-- $MDX skip -->
 ```sh
-opam pin add -n navette-kit.0.1 git+https://github.com/ocaml-sdks/navette.git
+for p in navette-kit navette-wire httpc httpd navette-lwt navette-eio navette-async; do
+  opam pin add -n $p.0.1 git+https://github.com/ocaml-sdks/navette.git
+done
 opam pin add -n git+https://github.com/ocaml-sdks/openapi-gen.git
 opam pin add -n git+https://github.com/ocaml-sdks/openai.git
-opam install openai-api-lwt openapi-lwt-curl
+opam install openai-api-lwt
 ```
 
 ### A first response
@@ -43,7 +44,7 @@ file:
 ```dune
 (executable
  (name main)
- (libraries openai-api openai-api-lwt openapi-lwt-curl lwt.unix))
+ (libraries openai-api openai-api-lwt lwt.unix))
 ```
 
 and `main.ml`:
@@ -268,13 +269,14 @@ used with several organizations or projects says which with the
 ### With Eio or Async
 
 `openai-api-eio` and `openai-api-async` have the same functions, in
-`Openai_eio` and `Openai_async`. With Eio, a client needs the network
-and a clock:
+`Openai_eio` and `Openai_async`. With Eio, a client needs a switch,
+which holds its connections, the network and a clock:
 
 ```ocaml
 let eio_models () =
   Eio_main.run @@ fun env ->
-  let conn = Openapi_eio.make ~net:(Eio.Stdenv.net env) ~clock:(Eio.Stdenv.clock env) () in
+  Eio.Switch.run @@ fun sw ->
+  let conn = Openapi_eio.make ~sw ~net:(Eio.Stdenv.net env) ~clock:(Eio.Stdenv.clock env) () in
   let client = Openai_eio.Client.from_env conn in
   let models = Openai_eio.run client (A.Models.list ()) in
   List.iter (fun (m : A.Models.Model.t) -> print_endline m.id) models.data
@@ -293,8 +295,8 @@ audio deltas that another receives. Here, a text answer:
 let realtime_hello () =
   Eio_main.run @@ fun env ->
   let net = Eio.Stdenv.net env in
-  let client = Openai_eio.Client.from_env (Openapi_eio.make ~net ~clock:(Eio.Stdenv.clock env) ()) in
   Eio.Switch.run @@ fun sw ->
+  let client = Openai_eio.Client.from_env (Openapi_eio.make ~sw ~net ~clock:(Eio.Stdenv.clock env) ()) in
   let session = Openai_websocket_eio.connect ~sw ~net client ~model:"gpt-realtime-mini" in
   Openai_websocket_eio.send session
     (Response_create
@@ -445,9 +447,9 @@ connection goes on. OpenAI ends a connection after 60 minutes.
 | Package | What it has |
 |---|---|
 | `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream; `openai-api.realtime`, `openai-api.live` and `openai-api.responses-ws`, the events of Realtime and Live sessions and of responses over WebSocket |
-| `openai-api-lwt` | The runner for Lwt: link `openapi-lwt-curl` or `openapi-lwt-cohttp` natively, or `openapi-lwt-js` in JavaScript |
+| `openai-api-lwt` | The runner for Lwt. Natively, it sends the requests with httpc; link `openapi-lwt-js` in JavaScript |
 | `openai-api-eio` | The runner for Eio (OCaml 5.1 or later) |
-| `openai-api-async` | The runner for Async (OCaml 5.1 or later): link `openapi-async-curl` |
+| `openai-api-async` | The runner for Async (OCaml 5.1 or later) |
 | `openai-api-websocket-eio` | A Realtime or Live session, or responses, over WebSocket, with Eio (OCaml 5.1 or later) |
 | `openai-api-websocket-lwt` | A Realtime or Live session, or responses, over WebSocket, with Lwt on Unix |
 | `openai-api-websocket-js` | A Realtime session over the WebSocket of a browser or of node, with js_of_ocaml or wasm_of_ocaml |

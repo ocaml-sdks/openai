@@ -9,7 +9,7 @@
 (executables
  (names models_check stream_check media_check agent_check)
  (modules models_check stream_check media_check agent_check)
- (libraries openai_api openai_lwt openapi-lwt-curl openapi-runtime openapi-runtime.runner jsont lwt lwt.unix))
+ (libraries openai_api openai_lwt openapi-runtime openapi-runtime.runner jsont lwt lwt.unix))
 
 (library
  (name realtime_common)
@@ -26,27 +26,27 @@
 (executable
  (name responses_ws_check)
  (modules responses_ws_check)
- (libraries openai_api openai_lwt openapi-lwt-curl openai_responses_ws
+ (libraries openai_api openai_lwt openai_responses_ws
   openai_websocket_lwt openapi-runtime.runner lwt lwt.unix))
 
 ; A Live session (GPT-Live), started and closed at once.
 (executable
  (name live_check)
  (modules live_check)
- (libraries openai_api openai_lwt openapi-lwt-curl openai_live
+ (libraries openai_api openai_lwt openai_live
   openai_websocket_lwt openapi-runtime.runner lwt lwt.unix))
 
 ; An ephemeral key, for realtime_check_js in a browser.
 (executable
  (name realtime_secret)
  (modules realtime_secret)
- (libraries realtime_common openai_api openai_lwt openapi-lwt-curl
+ (libraries realtime_common openai_api openai_lwt
   openapi-runtime.runner lwt lwt.unix))
 
 (executable
  (name realtime_check_lwt)
  (modules realtime_check_lwt)
- (libraries realtime_common openai_api openai_lwt openapi-lwt-curl
+ (libraries realtime_common openai_api openai_lwt
   openai_realtime openai_websocket_lwt openapi-runtime.runner lwt lwt.unix))
 
 ; Under node: node _build/default/checks/live/realtime_check_js.bc.js;

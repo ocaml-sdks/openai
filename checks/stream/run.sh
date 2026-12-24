@@ -2,7 +2,7 @@
 # checks/stream/run.sh [PORT]: streamed chat completions, responses,
 # speech, transcriptions, images and agent sessions, and uploads in
 # parts, through the
-# Lwt (libcurl), Eio and Async runners, against server.py, a local
+# Lwt, Eio and Async runners, against server.py, a local
 # stand-in for the API.
 # Each runner's output must be expected.txt.
 set -eu

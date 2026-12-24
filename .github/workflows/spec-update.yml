@@ -19,10 +19,11 @@ permissions:
 
 # The same commit as in ci.yml.
 env:
-  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#951d0c0a4acb628be089f53a879d8fe93b10cf80
-  # navette-kit, which openapi-runtime depends on, is not on opam
-  # either: pinned at a commit, as the version 0.1 that it asks for.
-  NAVETTE_KIT: git+https://github.com/ocaml-sdks/navette.git#8d679b129b5ed3a31637a7dc789bb6cb89d4b86b
+  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#6500e74e1eb2d4e3d7faf2043a581631e4a426bb
+  # navette's packages, which openapi-gen's runtime and runners depend on,
+  # are not on opam either: pinned at a commit, as the version 0.1 that
+  # they ask for.
+  NAVETTE_KIT: git+https://github.com/ocaml-sdks/navette.git#cfa5d2721f63fee231a308793e2e1016c93c007a
 
 jobs:
   update:
@@ -35,7 +36,10 @@ jobs:
       # What gen/update-spec.sh needs: the generator, openapi-gen-diff, and
       # the formatter.
       - run: opam pin add -n "$OPENAPI_GEN"
-      - run: opam pin add -n --yes navette-kit.0.1 "$NAVETTE_KIT"
+      - run: |
+          for p in navette-kit navette-wire httpc httpd navette-eio navette-lwt navette-async; do
+            opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
+          done
       - run: opam install dune openapi-gen yojson ocamlformat.0.30.0
       - id: update
         env:

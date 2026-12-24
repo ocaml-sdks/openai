@@ -1,4 +1,4 @@
-; The OpenAI API with openapi-async (libcurl).
+; The OpenAI API with openapi-async (httpc, by default).
 (library
  (name openai_async)
  (public_name openai-api-async)

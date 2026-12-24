@@ -25,7 +25,7 @@
  (modules test_websocket_lwt)
  (package openai-api-websocket-lwt)
  (libraries openai_api openai_realtime openai_live openai_responses_ws openai_websocket_lwt openapi-runtime.runner
-  openapi-lwt-curl lwt lwt.unix websocket cohttp jsont jsont.bytesrw
+  lwt lwt.unix websocket cohttp jsont jsont.bytesrw
   mirage-crypto-rng.unix))
 
 ; The Realtime events: the specification's examples of each, decoded

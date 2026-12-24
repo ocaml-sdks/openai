@@ -8,7 +8,8 @@
     response can take that long. {!Client.from_env} reads a key in
     [OPENAI_API_KEY] and a base URL in [OPENAI_BASE_URL], and
     [OPENAI_LOG=debug] logs every request on stderr.
-    [openapi-async] uses libcurl. *)
+    [openapi-async] sends the requests with httpc, unless the program
+    links [openapi-async-curl], for libcurl. *)
 
 open Async_kernel
 include Openapi_async.S

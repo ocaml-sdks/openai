@@ -2,7 +2,7 @@
 opam-version: "2.0"
 synopsis: "Run the OpenAI API's operations with Async"
 description:
-  "openapi-async with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses. A program links openapi-async's backend too: openapi-async-curl, with libcurl."
+  "openapi-async with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses. openapi-async sends the requests with httpc."
 maintainer: ["Jérôme Vouillon <jerome.vouillon@gmail.com>"]
 authors: ["Jérôme Vouillon"]
 license: "ISC"

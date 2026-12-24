@@ -1,4 +1,4 @@
-(* checks/stream with Openai_lwt and libcurl. *)
+(* checks/stream with Openai_lwt and httpc. *)
 
 open Common
 

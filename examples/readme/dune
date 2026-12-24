@@ -10,5 +10,5 @@
  (name readme_examples)
  (modules readme)
  (enabled_if (and (= %{profile} dev) %{bin-available:ocaml-mdx}))
- (libraries openai_api openai_lwt openai_eio openai_stream openapi-runtime openapi-runtime.runner openapi-lwt openapi-lwt-curl
-  openapi-eio openai_websocket_eio openai_websocket_lwt openai_live openai_responses_ws lwt lwt.unix eio eio_main))
+ (libraries openai_api openai_lwt openai_eio openai_stream openapi-runtime openapi-runtime.runner openapi-lwt
+  openapi-eio openai_websocket_eio openai_websocket_lwt openai_live openai_responses_ws lwt lwt.unix eio eio.core eio_main))

@@ -31,8 +31,10 @@ let upload client (name, filename, short) =
 
 let () =
   Eio_main.run @@ fun env ->
+  Eio.Switch.run @@ fun sw ->
   let conn =
-    Openapi_eio.make ~net:(Eio.Stdenv.net env) ~clock:(Eio.Stdenv.clock env) ()
+    Openapi_eio.make ~sw ~net:(Eio.Stdenv.net env) ~clock:(Eio.Stdenv.clock env)
+      ()
   in
   let client = Openai_eio.Client.from_env conn in
   print_endline "chat_stream";

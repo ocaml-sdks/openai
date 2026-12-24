@@ -3,7 +3,7 @@ opam-version: "2.0"
 synopsis:
   "Run the OpenAI API's operations with Lwt, natively and in JavaScript"
 description:
-  "openapi-lwt with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses. openapi-lwt is a dune virtual library: link one of openapi-lwt-curl, openapi-lwt-cohttp (native) or openapi-lwt-js (js_of_ocaml / wasm_of_ocaml)."
+  "openapi-lwt with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses. Natively, openapi-lwt sends the requests with httpc; a program compiled with js_of_ocaml or wasm_of_ocaml links openapi-lwt-js."
 maintainer: ["Jérôme Vouillon <jerome.vouillon@gmail.com>"]
 authors: ["Jérôme Vouillon"]
 license: "ISC"

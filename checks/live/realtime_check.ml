@@ -10,11 +10,11 @@ open Realtime_common
 let () =
   Eio_main.run @@ fun env ->
   let net = Eio.Stdenv.net env in
+  Eio.Switch.run @@ fun sw ->
   let client =
     Openai_eio.Client.from_env
-      (Openapi_eio.make ~net ~clock:(Eio.Stdenv.clock env) ())
+      (Openapi_eio.make ~sw ~net ~clock:(Eio.Stdenv.clock env) ())
   in
-  Eio.Switch.run @@ fun sw ->
   match Openai_websocket_eio.connect ~sw ~net client ~model with
   | exception Openapi_runner.Error e ->
       Format.printf "connect: error: %a@." Openapi_runner.pp_error e
