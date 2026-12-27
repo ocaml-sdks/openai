@@ -27,7 +27,7 @@ openapi-gen, and from navette, whose httpc sends the requests:
 
 <!-- $MDX skip -->
 ```sh
-for p in navette-kit navette-wire httpc httpd navette-lwt navette-eio navette-async; do
+for p in navette-kit navette-wire navette-httpc navette-httpd navette-lwt navette-eio navette-async; do
   opam pin add -n $p.0.1 git+https://github.com/ocaml-sdks/navette.git
 done
 opam pin add -n git+https://github.com/ocaml-sdks/openapi-gen.git

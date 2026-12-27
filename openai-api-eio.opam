@@ -2,7 +2,7 @@
 opam-version: "2.0"
 synopsis: "Run the OpenAI API's operations with Eio"
 description:
-  "openapi-eio (cohttp-eio, with TLS from tls-eio) with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses."
+  "openapi-eio (httpc) with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses."
 maintainer: ["Jérôme Vouillon <jerome.vouillon@gmail.com>"]
 authors: ["Jérôme Vouillon"]
 license: "ISC"

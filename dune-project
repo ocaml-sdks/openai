@@ -25,7 +25,7 @@
 (package
  (name openai-api-eio)
  (synopsis "Run the OpenAI API's operations with Eio")
- (description "openapi-eio (cohttp-eio, with TLS from tls-eio) with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses.")
+ (description "openapi-eio (httpc) with the OpenAI API's base URL, key, retry rules and timeout, and streamed chat completions and responses.")
  (tags (openai eio))
  (depends (ocaml (>= 5.1)) dune (openai-api (= :version)) (openapi-runtime (>= 0.1.0)) (openapi-eio (>= 0.1.0)) (eio (>= 1.0)) (cstruct (>= 6.0.1))))
 

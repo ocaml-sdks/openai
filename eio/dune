@@ -1,4 +1,4 @@
-; The OpenAI API with openapi-eio (cohttp-eio, TLS from tls-eio).
+; The OpenAI API with openapi-eio (httpc).
 (library
  (name openai_eio)
  (public_name openai-api-eio)
