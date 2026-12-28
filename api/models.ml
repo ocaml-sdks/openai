@@ -3,13 +3,43 @@
 [@@@warning "-30"]
 
 module Delete_model_response = Schemas_models.Delete_model_response
-module List_models_response = Schemas_models.List_models_response
 module Model = Schemas_models.Model
 
-let list () =
+module List_order = struct
+  type t = Asc | Desc | Other of string
+
+  let of_string = function "asc" -> Asc | "desc" -> Desc | s -> Other s
+  let to_string = function Asc -> "asc" | Desc -> "desc" | Other s -> s
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_order" ~dec:of_string ~enc:to_string Jsont.string))
+end
+
+let list ?limit ?order ?after () =
   Openapi_runtime.make ~meth:`GET
     ~path:(Stdlib.String.concat "" [ "/models" ])
-    ~response:(Openapi_runtime.Json List_models_response.jsont) ()
+    ~query:
+      (Stdlib.List.concat
+         [
+           Openapi_runtime.Query.opt "limit" Stdlib.string_of_int limit;
+           Openapi_runtime.Query.opt "order" List_order.to_string order;
+           Openapi_runtime.Query.opt "after" Stdlib.Fun.id after;
+         ])
+    ~paging:
+      {
+        Openapi_runtime.default_paging with
+        cursor_param = Stdlib.Option.Some "after";
+        page_param = Stdlib.Option.None;
+        offset_param = Stdlib.Option.None;
+        backward = Stdlib.Option.None;
+      }
+    ~response:
+      (Openapi_runtime.Json
+         (Openapi_runtime.list_page_jsont ~items:"data" ~next:"last_id"
+            ~more:"has_more" Model.jsont))
+    ()
 
 let retrieve ~model () =
   Openapi_runtime.make ~meth:`GET

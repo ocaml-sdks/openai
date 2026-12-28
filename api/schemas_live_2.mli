@@ -2,6 +2,70 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
+(** Updates to the Responses backend of an existing Live session. Omitted settings retain their current values.
+
+@canonical Openai_api.Live_responses_delegation_settings_update_input_param *)
+module Live_responses_delegation_settings_update_input_param : sig
+  type t = {
+    model : string option;
+        (** The Responses backend model to use for subsequent delegated requests. Omit to keep the current backend model. *)
+    instructions : string option option;
+        (** Instructions for the delegated Responses model, separate from Live instructions. See {{:https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt} backend prompting}.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with instructions = Some None }]. *)
+    max_output_tokens : int option option;
+        (** Maximum number of output tokens for each delegated response.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_output_tokens = Some None }]. *)
+    service_tier : Schemas_live.Live_responses_service_tier.t option option;
+        (** Service tier for delegated Responses requests.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with service_tier = Some None }]. *)
+    reasoning :
+      Schemas_live.Live_delegation_reasoning_input_param.t option option;
+        (** Reasoning settings passed to each delegated Responses request.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning = Some None }]. *)
+    text : Schemas_live.Live_delegation_text_input_param.t option option;
+        (** Text generation settings passed to each delegated Responses request.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with text = Some None }]. *)
+    tools :
+      Schemas_live.Live_responses_delegation_settings_input_param_tools_item.t
+      list
+      option;
+        (** Tools available to the Responses backend while it handles tasks delegated by the Live model. *)
+    tool_choice :
+      Schemas_live.Live_responses_delegation_settings_input_param_tool_choice.t
+      option;
+        (** Controls which tool the Responses backend uses when handling a task delegated by the Live model. *)
+    parallel_tool_calls : bool option option;
+        (** Whether the delegated Responses model may request multiple tool calls in a single response.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with parallel_tool_calls = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?model:string ->
+    ?instructions:string ->
+    ?max_output_tokens:int ->
+    ?service_tier:Schemas_live.Live_responses_service_tier.t ->
+    ?reasoning:Schemas_live.Live_delegation_reasoning_input_param.t ->
+    ?text:Schemas_live.Live_delegation_text_input_param.t ->
+    ?tools:
+      Schemas_live.Live_responses_delegation_settings_input_param_tools_item.t
+      list ->
+    ?tool_choice:
+      Schemas_live.Live_responses_delegation_settings_input_param_tool_choice.t ->
+    ?parallel_tool_calls:bool ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Update the Responses backend for an existing Live session without changing delegation ownership.
 
 @canonical Openai_api.Live_responses_delegation_update_param *)
@@ -13,9 +77,7 @@ module Live_responses_delegation_update_param : sig
         (** The delegation owner. Always [responses] for tasks handled by the Responses API.
 
 Always ["responses"]: [make] sets it. *)
-    responses :
-      Schemas_live.Live_responses_delegation_settings_update_input_param.t
-      option;
+    responses : Live_responses_delegation_settings_update_input_param.t option;
         (** Responses backend settings to update. Omitted settings keep their existing values. *)
   }
 
@@ -24,8 +86,7 @@ Always ["responses"]: [make] sets it. *)
 
   val make :
     ?acknowledgement_delay_ms:int ->
-    ?responses:
-      Schemas_live.Live_responses_delegation_settings_update_input_param.t ->
+    ?responses:Live_responses_delegation_settings_update_input_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -547,15 +608,14 @@ module Live_response_item_create_param : sig
         (** The Live client event type. Always [response.item.create].
 
 Always ["response.item.create"]: [make] sets it. *)
-    item : Schemas_a79e7e74_2.Input_item.t;
+    item : Schemas_fb06e288.Input_item.t;
         (** An input item to append to the Responses backend conversation, such as a user message or a function tool result. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make :
-    ?event_id:string -> item:Schemas_a79e7e74_2.Input_item.t -> unit -> t
+  val make : ?event_id:string -> item:Schemas_fb06e288.Input_item.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -669,7 +729,7 @@ module Live_web_rtc_transport : sig
 
 Always ["webrtc"]: [make] sets it. *)
     sdp : string;
-        (** Session Description Protocol message for the WebRTC connection. *)
+        (** SDP offer in the request or SDP answer in the response. The offer must include audio. For video input, include a video media section with H.264 enabled in the initial offer. *)
   }
 
   val jsont : t Jsont.t
@@ -867,15 +927,17 @@ module Live_session_resource_param : sig
     model : string;
         (** The Live model. Required in the session configuration for every transport; do not pass it as a URL query parameter.
 
-Example: [gpt-live-1.1]. *)
+Example: [gpt-live-1.2]. *)
     safety_identifier : string option;
         (** A stable identifier for your end user, used for safety monitoring and abuse detection. *)
     instructions : string option;
         (** Frontend instructions for voice, conversation, interruptions, and when to delegate. Start with the {{:https://developers.openai.com/api/docs/guides/live-prompting} Live prompting guide}; put business rules and tool workflows in a separate {{:https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt} backend prompt}. Limited to 16,384 client-supplied tokens. Omitted or blank instructions use server defaults. Immutable after startup. *)
+    speech_eagerness : Schemas_live.Live_speech_eagerness.t;
+        (** The speech eagerness resolved at session startup. *)
     input : Schemas_live.Live_initial_item.t list option;
         (** Ordered text-only history supplied before startup. Supports developer, user, and assistant messages with one text part each; at most 128 messages and a configured rendered-token limit (8,192 by default). *)
     audio : Schemas_live.Live_initial_session_audio_param.t option;
-        (** Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP negotiate their media format. Voice and format are immutable after startup. *)
+        (** Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP negotiate their media format. Voice, gain, and format are immutable after startup. *)
     delegation : Schemas_live.Live_session_create_params_delegation.t option;
         (** Who handles tasks delegated by the Live model. Omitted or null selects your application; use [responses] or [decisions] to delegate to the corresponding API. *)
     triggers : Schemas_live.Live_decision_trigger_input_param.t list option;
@@ -901,6 +963,7 @@ Always ["active"]: [make] sets it. *)
     model:string ->
     ?safety_identifier:string ->
     ?instructions:string ->
+    speech_eagerness:Schemas_live.Live_speech_eagerness.t ->
     ?input:Schemas_live.Live_initial_item.t list ->
     ?audio:Schemas_live.Live_initial_session_audio_param.t ->
     ?delegation:Schemas_live.Live_session_create_params_delegation.t ->
@@ -1306,12 +1369,20 @@ Always ["delegation"]: [make] sets it. *)
         (** Where the Live model delegated the work: [client], [responses], or [decisions]. *)
     response_id : string option;
         (** The ID of the Responses API response associated with a Responses delegation. Omitted for client delegations. *)
+    video_frame_count : int option;
+        (** Number of camera frames sent in session.delegation.video.delta events for this client delegation. Omitted when there are no frames. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : id:string -> target:string -> ?response_id:string -> unit -> t
+  val make :
+    id:string ->
+    target:string ->
+    ?response_id:string ->
+    ?video_frame_count:int ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1341,6 +1412,43 @@ Always ["session.delegation.created"]: [make] sets it. *)
     ?client_event_id:string ->
     offset_ms:int ->
     delegation:Live_delegation_item.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A chunk of a camera frame for client-owned work. Follows session.delegation.created. Concatenate the deltas for each frame in chunk order and decode as base64.
+
+@canonical Openai_api.Live_delegation_video_delta *)
+module Live_delegation_video_delta : sig
+  type t = {
+    event_id : string;  (** The unique ID of the Live server event. *)
+    client_event_id : string option;
+        (** The event_id of the client command associated with this server event, when supplied. *)
+    type_ : string;
+        (** Always ["session.delegation.video.delta"]: [make] sets it. *)
+    delegation_id : string;  (** The client delegation ID. *)
+    frame_index : int;  (** Zero-based frame index in this delegation. *)
+    offset_ms : int;  (** Frame time in milliseconds on the media timeline. *)
+    mime_type : string;  (** Image media type, image/jpeg or image/png. *)
+    chunk_index : int;  (** Zero-based chunk index within this frame. *)
+    chunk_count : int;  (** Total chunks in this frame. *)
+    delta : string;  (** Chunk of the base64-encoded image. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    event_id:string ->
+    ?client_event_id:string ->
+    delegation_id:string ->
+    frame_index:int ->
+    offset_ms:int ->
+    mime_type:string ->
+    chunk_index:int ->
+    chunk_count:int ->
+    delta:string ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1613,6 +1721,8 @@ module Live_session_usage : sig
   type t = {
     seconds : int;
         (** The cumulative billable duration in whole seconds. When present, the active and paused breakdown adds up to this total. *)
+    video_seconds : int option;
+        (** Cumulative billable video duration in whole seconds. Video overlaps [seconds] and is charged separately. Omitted when video metering does not apply. *)
     active_seconds : int option;
         (** The remaining billable seconds attributed to active audio and any unused prepaid duration. *)
     paused_seconds : int option;
@@ -1623,7 +1733,12 @@ module Live_session_usage : sig
   (** JSON codec. *)
 
   val make :
-    seconds:int -> ?active_seconds:int -> ?paused_seconds:int -> unit -> t
+    seconds:int ->
+    ?video_seconds:int ->
+    ?active_seconds:int ->
+    ?paused_seconds:int ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1643,7 +1758,7 @@ module Live_context_window_usage : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Reports cumulative Live audio usage and, when available, the most recent context-window usage. Delegated Responses token usage is reported separately in response.event events.
+(** Reports cumulative Live usage and, when available, the most recent context-window usage. Delegated Responses token usage is reported separately in response.event events.
 
 @canonical Openai_api.Live_session_usage_updated *)
 module Live_session_usage_updated : sig
@@ -1655,8 +1770,7 @@ module Live_session_usage_updated : sig
         (** The event type, always [session.usage.updated].
 
 Always ["session.usage.updated"]: [make] sets it. *)
-    usage : Live_session_usage.t;
-        (** The cumulative Live audio usage so far. *)
+    usage : Live_session_usage.t;  (** The cumulative Live usage so far. *)
     context_window : Live_context_window_usage.t option;
         (** The latest measured Live context-window usage. Omitted when the context limit is unknown. *)
   }
@@ -1674,7 +1788,7 @@ Always ["session.usage.updated"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Returned after the Live session finishes finalizing, with the close reason, final session snapshot, and cumulative audio usage. A connection closing without this event does not confirm successful finalization.
+(** Returned after the Live session finishes finalizing, with the close reason, final session snapshot, and cumulative Live usage. A connection closing without this event does not confirm successful finalization.
 
 @canonical Openai_api.Live_session_closed *)
 module Live_session_closed : sig
@@ -1691,7 +1805,7 @@ Always ["session.closed"]: [make] sets it. *)
     session : Live_session_resource_param.t;
         (** The resolved Live session configuration and server-assigned session metadata. *)
     usage : Live_session_usage.t;
-        (** The final cumulative Live audio usage after session finalization. *)
+        (** The final cumulative Live usage after session finalization. *)
   }
 
   val jsont : t Jsont.t
@@ -1947,6 +2061,8 @@ module Live_server_event : sig
         (** [type = "session.output_transcript.delta"] *)
     | Session_delegation_created of Live_delegation_created.t
         (** [type = "session.delegation.created"] *)
+    | Session_delegation_video_delta of Live_delegation_video_delta.t
+        (** [type = "session.delegation.video.delta"] *)
     | Decision_event of Live_decision_event.t  (** [type = "decision.event"] *)
     | Decision_item_created of Live_decision_item_created.t
         (** [type = "decision.item.created"] *)
@@ -2004,7 +2120,7 @@ module Live_media_session_create_params : sig
     model : string;
         (** The Live model. Required in the session configuration for every transport; do not pass it as a URL query parameter.
 
-Example: [gpt-live-1.1]. *)
+Example: [gpt-live-1.2]. *)
     safety_identifier : string option option;
         (** A stable identifier for your end user, used for safety monitoring and abuse detection.
 
@@ -2013,6 +2129,8 @@ Example: [gpt-live-1.1]. *)
         (** Frontend instructions for voice, conversation, interruptions, and when to delegate. Start with the {{:https://developers.openai.com/api/docs/guides/live-prompting} Live prompting guide}; put business rules and tool workflows in a separate {{:https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt} backend prompt}. Limited to 16,384 client-supplied tokens. Omitted or blank instructions use server defaults. Immutable after startup.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with instructions = Some None }]. *)
+    speech_eagerness : Schemas_live.Live_speech_eagerness.t option;
+        (** How readily the model starts speaking during a pause. Defaults to [medium]. With [low], the model gives the caller more time to continue speaking. With [high], the model may reply sooner or interrupt a caller who pauses to think. Immutable after startup. *)
     audio : Schemas_live.Live_media_session_audio_param.t option;
         (** Startup audio configuration. WebRTC and SIP negotiate their audio format on the media transport. *)
     delegation : Schemas_live.Delegation.t option option;
@@ -2040,6 +2158,7 @@ Example: [gpt-live-1.1]. *)
     model:string ->
     ?safety_identifier:string ->
     ?instructions:string ->
+    ?speech_eagerness:Schemas_live.Live_speech_eagerness.t ->
     ?audio:Schemas_live.Live_media_session_audio_param.t ->
     ?delegation:Schemas_live.Delegation.t ->
     ?triggers:Schemas_live.Live_decision_trigger_input_param.t list ->

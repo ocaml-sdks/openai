@@ -53,22 +53,3 @@ module Model = struct
   let make ~id ~created ~owned_by ?shutdown_date () =
     { id; created; object_ = "model"; owned_by; shutdown_date }
 end
-
-module List_models_response = struct
-  type t = { object_ : string; data : Model.t list }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"List_models_response" (fun object_ data ->
-             { object_; data })
-        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-        |> Jsont.Object.mem "data"
-             (Openapi_runtime.lenient [] (Jsont.list Model.jsont))
-             ~dec_absent:[]
-             ~enc:(fun (r : t) -> r.data)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~data () = { object_ = "list"; data }
-end

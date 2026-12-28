@@ -44,8 +44,8 @@ val create :
   Create_completion_response.t Openapi_runtime.op
 (** Create completion.
 
-Creates a completion for the provided prompt and parameters.
+All listed base models for this legacy endpoint shut down on September 28, 2026. {{:https://developers.openai.com/api/docs/guides/migrate-to-responses} Migrate to Responses}. For short text tasks, send [input] instead of [prompt] to [POST /v1/responses] with [gpt-6-luna]. Read [output_text] in the SDK or handle [response.output_text.delta] events when streaming. The legacy [suffix] parameter has no direct equivalent.
 
-Returns a completion object, or a sequence of completion objects if the request is streamed.
+{b Request:} [POST /completions]
 
-{b Request:} [POST /completions] *)
+@deprecated *)

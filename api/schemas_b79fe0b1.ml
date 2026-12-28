@@ -644,7 +644,7 @@ module Tool_search_output = struct
     id : string;
     call_id : string option;
     execution : Schemas_c650895d.Tool_search_execution_type.t;
-    tools : Schemas_c650895d.Tool.t list;
+    tools : Schemas_a79e7e74.Replay_tool.t list;
     status : Function_call_output_status_enum.t;
     created_by : string option;
   }
@@ -666,7 +666,7 @@ module Tool_search_output = struct
              ~enc:(fun (r : t) -> r.execution)
         |> Jsont.Object.mem "tools"
              (Openapi_runtime.lenient []
-                (Jsont.list Schemas_c650895d.Tool.jsont))
+                (Jsont.list Schemas_a79e7e74.Replay_tool.jsont))
              ~dec_absent:[]
              ~enc:(fun (r : t) -> r.tools)
         |> Jsont.Object.mem "status" Function_call_output_status_enum.jsont
@@ -693,7 +693,7 @@ module Additional_tools = struct
     type_ : string;
     id : string;
     role : Message_role.t;
-    tools : Schemas_c650895d.Tool.t list;
+    tools : Schemas_a79e7e74.Replay_tool.t list;
   }
 
   let jsont =
@@ -709,7 +709,7 @@ module Additional_tools = struct
             r.role)
         |> Jsont.Object.mem "tools"
              (Openapi_runtime.lenient []
-                (Jsont.list Schemas_c650895d.Tool.jsont))
+                (Jsont.list Schemas_a79e7e74.Replay_tool.jsont))
              ~dec_absent:[]
              ~enc:(fun (r : t) -> r.tools)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
@@ -717,21 +717,58 @@ module Additional_tools = struct
   let make ~id ~role ~tools () = { type_ = "additional_tools"; id; role; tools }
 end
 
+module Persistent_reasoning = struct
+  type t = { deadline : string }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Persistent_reasoning" (fun deadline ->
+             { deadline })
+        |> Jsont.Object.mem "deadline" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.deadline)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make () = { deadline = "24h" }
+end
+
+module Experimental_reasoning = struct
+  type t = { persistent : Persistent_reasoning.t }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Experimental_reasoning" (fun persistent ->
+             { persistent })
+        |> Jsont.Object.mem "persistent" Persistent_reasoning.jsont
+             ~enc:(fun (r : t) -> r.persistent)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~persistent () = { persistent }
+end
+
 module Response_configuration_update_reasoning = struct
-  type t = { effort : Schemas_4e8922b2.Reasoning_effort.t option }
+  type t = {
+    experimental : Experimental_reasoning.t option;
+    effort : Schemas_4e8922b2.Reasoning_effort.t option;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Response_configuration_update_reasoning"
-           (fun effort -> { effort })
+           (fun experimental effort -> { experimental; effort })
+        |> Jsont.Object.mem "experimental"
+             (Jsont.option Experimental_reasoning.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.experimental)
         |> Jsont.Object.mem "effort"
              (Jsont.option Schemas_4e8922b2.Reasoning_effort.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.effort)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?effort () = { effort }
+  let make ?experimental ?effort () = { experimental; effort }
 end
 
 module Response_configuration_update = struct
@@ -740,13 +777,15 @@ module Response_configuration_update = struct
     type_ : string;
     reasoning : Response_configuration_update_reasoning.t option;
     text : Schemas_a79e7e74.Response_configuration_update_text.t option;
+    tools : Schemas_a79e7e74.Configuration_tool_update.t option;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Response_configuration_update"
-           (fun id type_ reasoning text -> { id; type_; reasoning; text })
+           (fun id type_ reasoning text tools ->
+             { id; type_; reasoning; text; tools })
         |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
         |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
@@ -760,10 +799,14 @@ module Response_configuration_update = struct
                 Schemas_a79e7e74.Response_configuration_update_text.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.text)
+        |> Jsont.Object.mem "tools"
+             (Jsont.option Schemas_a79e7e74.Configuration_tool_update.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.tools)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~id ?reasoning ?text () =
-    { id; type_ = "configuration_update"; reasoning; text }
+  let make ~id ?reasoning ?text ?tools () =
+    { id; type_ = "configuration_update"; reasoning; text; tools }
 end
 
 module Program = struct

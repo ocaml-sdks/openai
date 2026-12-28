@@ -34,6 +34,43 @@ module Public_project_residency : sig
   (** JSON codec. *)
 end
 
+(** Type of the [cyber] member of {!Openai_api.Public_project_access_programs.t}.
+
+@canonical Openai_api.Public_project_cyber_access *)
+module Public_project_cyber_access : sig
+  type t =
+    | Standard
+    | Daybreak_blue
+    | Daybreak_red
+    | Organization_managed
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Type of the [access_programs] member of {!Openai_api.Project.t}.
+
+@canonical Openai_api.Public_project_access_programs *)
+module Public_project_access_programs : sig
+  type t = {
+    cyber : Public_project_cyber_access.t;
+        (** Saved project Cyber access, or organization_managed when the organization manages access. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : cyber:Public_project_cyber_access.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Represents an individual project.
 
 @canonical Openai_api.Project *)
@@ -56,6 +93,8 @@ Always ["organization.project"]: [make] sets it. *)
         (** The external key associated with the project. *)
     residency : Public_project_residency.t option;
         (** The residency configuration for the project. *)
+    access_programs : Public_project_access_programs.t option;
+        (** The project's saved access settings. For the default project and projects where the organization manages Daybreak access, [cyber] is read-only and returns [organization_managed]. *)
   }
 
   val jsont : t Jsont.t
@@ -69,6 +108,7 @@ Always ["organization.project"]: [make] sets it. *)
     ?status:string ->
     ?external_key_id:string ->
     ?residency:Public_project_residency.t ->
+    ?access_programs:Public_project_access_programs.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -705,9 +745,46 @@ module Project_service_account_delete_response : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** Type of the [cyber] member of {!Openai_api.Update_project_access_programs_param.t}.
+
+@canonical Openai_api.Project_cyber_access_param *)
+module Project_cyber_access_param : sig
+  type t =
+    | Standard
+    | Daybreak_blue
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Project access programs to update. Omitted programs keep their settings.
+
+@canonical Openai_api.Update_project_access_programs_param *)
+module Update_project_access_programs_param : sig
+  type t = {
+    cyber : Project_cyber_access_param.t option;
+        (** Use [standard] or [daybreak_blue] to disable or enable Daybreak Blue. The API rejects [daybreak_red] and changes to Cyber access on Red projects. Log into the dashboard using SSO or phishing-resistant MFA to change Daybreak Red access. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?cyber:Project_cyber_access_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** @canonical Openai_api.Project_update_request *)
 module Project_update_request : sig
   type t = {
+    access_programs : Update_project_access_programs_param.t option;
+        (** Access settings for an existing project. Omit this field to keep the current settings. Send changes to [external_key_id] in a separate request. *)
     name : string option option;
         (** The updated name of the project, this name appears in reports.
 
@@ -728,7 +805,12 @@ module Project_update_request : sig
   (** JSON codec. *)
 
   val make :
-    ?name:string -> ?external_key_id:string -> ?geography:string -> unit -> t
+    ?access_programs:Update_project_access_programs_param.t ->
+    ?name:string ->
+    ?external_key_id:string ->
+    ?geography:string ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 

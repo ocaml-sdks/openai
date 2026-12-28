@@ -2,6 +2,586 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
+(** A file input to the model.
+
+@canonical Openai_api.Input_file_content_param *)
+module Input_file_content_param : sig
+  type t = {
+    type_ : string;
+        (** The type of the input item. Always [input_file].
+
+Always ["input_file"]: [make] sets it. *)
+    file_id : string option option;
+        (** The ID of the file to be sent to the model.
+
+Example: [file-123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
+    filename : string option option;
+        (** The name of the file to be sent to the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with filename = Some None }]. *)
+    file_data : string option option;
+        (** The base64-encoded data of the file to be sent to the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_data = Some None }]. *)
+    file_url : string option option;
+        (** The URL of the file to be sent to the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_url = Some None }]. *)
+    detail : Schemas_a79e7e74.File_detail_enum.t option;
+        (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_breakpoint = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?file_id:string ->
+    ?filename:string ->
+    ?file_data:string ->
+    ?file_url:string ->
+    ?detail:Schemas_a79e7e74.File_detail_enum.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A piece of message content, such as text, an image, or a file.
+
+@canonical Openai_api.User_message_item_param_content_1_item *)
+module User_message_item_param_content_1_item : sig
+  type t =
+    | Input_text of Schemas_a79e7e74.Input_text_content_param.t
+        (** [type = "input_text"] *)
+    | Input_image of Schemas_a79e7e74.Input_image_content_param_auto_param.t
+        (** [type = "input_image"] *)
+    | Input_file of Input_file_content_param.t  (** [type = "input_file"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val prompt_cache_breakpoint :
+    t -> Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option option
+  (** The member [prompt_cache_breakpoint], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
+end
+
+(** Text, image, or file output of the function tool call.
+
+@canonical Openai_api.Function_call_output_item_param_output *)
+module Function_call_output_item_param_output : sig
+  type t =
+    | String of string
+        (** A JSON string of the output of the function tool call. *)
+    | List of User_message_item_param_content_1_item.t list
+        (** An array of content outputs (text, image, file) for the function tool call. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** The output of a function tool call.
+
+@canonical Openai_api.Function_call_output_item_param *)
+module Function_call_output_item_param : sig
+  type t = {
+    id : string option option;
+        (** The unique ID of the function tool call output. Populated when this item is returned via API.
+
+Example: [fc_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    call_id : string option option;
+        (** The unique ID of the function tool call generated by the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with call_id = Some None }]. *)
+    type_ : string;
+        (** The type of the function tool call output. Always [function_call_output].
+
+Always ["function_call_output"]: [make] sets it. *)
+    output : Function_call_output_item_param_output.t;
+        (** Text, image, or file output of the function tool call. *)
+    name : string option option;
+        (** The name of the tool that produced the output.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with name = Some None }]. *)
+    namespace : string option option;
+        (** The namespace of the tool that produced the output.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with namespace = Some None }]. *)
+    caller : Schemas_a79e7e74.Tool_call_caller_param.t option option;
+        (** The execution context that produced this tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caller = Some None }]. *)
+    status : Schemas_a79e7e74.Function_call_item_status.t option option;
+        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    ?call_id:string ->
+    output:Function_call_output_item_param_output.t ->
+    ?name:string ->
+    ?namespace:string ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller_param.t ->
+    ?status:Schemas_a79e7e74.Function_call_item_status.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Input_item.t}.
+
+@canonical Openai_api.Tool_search_call_item_param *)
+module Tool_search_call_item_param : sig
+  type t = {
+    id : string option option;
+        (** The unique ID of this tool search call.
+
+Example: [tsc_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    call_id : string option option;
+        (** The unique ID of the tool search call generated by the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with call_id = Some None }]. *)
+    type_ : string;
+        (** The item type. Always [tool_search_call].
+
+Always ["tool_search_call"]: [make] sets it. *)
+    execution : Schemas_c650895d.Tool_search_execution_type.t option;
+        (** Whether tool search was executed by the server or by the client. *)
+    arguments : Schemas_c650895d.Empty_model_param.t;
+        (** The arguments supplied to the tool search call. *)
+    status : Schemas_a79e7e74.Function_call_item_status.t option option;
+        (** The status of the tool search call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    ?call_id:string ->
+    ?execution:Schemas_c650895d.Tool_search_execution_type.t ->
+    arguments:Schemas_c650895d.Empty_model_param.t ->
+    ?status:Schemas_a79e7e74.Function_call_item_status.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Tool_search_output_function_tool_param *)
+module Tool_search_output_function_tool_param : sig
+  type t = {
+    name : string;  (** The name of the loaded function tool. *)
+    description : string option option;
+        (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with description = Some None }]. *)
+    parameters : Schemas_c650895d.Empty_model_param.t option option;
+        (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with parameters = Some None }]. *)
+    strict : bool option option;
+        (** Whether to enforce strict parameter validation. If omitted, Responses attempts to use strict validation when the schema is compatible, and falls back to non-strict validation otherwise.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with strict = Some None }]. *)
+    type_ : string;  (** Always ["function"]: [make] sets it. *)
+    async : bool option;
+        (** Whether the tool response can be returned asynchronously versus immediately returned on next response creation. *)
+    output_schema : Jsont.json Openapi_runtime.String_map.t option option;
+        (** A JSON Schema describing the JSON value encoded in string outputs for this function tool. This does not describe content-array outputs.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with output_schema = Some None }]. *)
+    defer_loading : bool option;
+        (** Whether this function should be deferred and discovered via tool search. *)
+    allowed_callers :
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
+        (** The tool invocation context(s).
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    name:string ->
+    ?description:string ->
+    ?parameters:Schemas_c650895d.Empty_model_param.t ->
+    ?strict:bool ->
+    ?async:bool ->
+    ?output_schema:Jsont.json Openapi_runtime.String_map.t ->
+    ?defer_loading:bool ->
+    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A function or custom tool loaded into a namespace by tool search.
+
+@canonical Openai_api.Tool_search_output_namespace_tool_param_tools_item *)
+module Tool_search_output_namespace_tool_param_tools_item : sig
+  type t =
+    | Function of Tool_search_output_function_tool_param.t
+        (** [type = "function"] *)
+    | Custom of Schemas_c650895d.Custom_tool_param.t  (** [type = "custom"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val async : t -> bool option
+  (** The member [async], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Whether the tool response can be returned asynchronously versus immediately returned on next response creation. *)
+
+  val allowed_callers :
+    t -> Schemas_967c5751.Callable_tool_allowed_caller.t list option option
+  (** The member [allowed_callers], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The tool invocation context(s). *)
+end
+
+(** Groups function/custom tools under a shared namespace.
+
+@canonical Openai_api.Tool_search_output_namespace_tool_param *)
+module Tool_search_output_namespace_tool_param : sig
+  type t = {
+    type_ : string;
+        (** The type of the tool. Always [namespace].
+
+Always ["namespace"]: [make] sets it. *)
+    name : string;
+        (** The namespace name used in tool calls (for example, [crm]). *)
+    description : string;
+        (** A description of the namespace shown to the model. *)
+    tools : Tool_search_output_namespace_tool_param_tools_item.t list;
+        (** The function/custom tools loaded inside this namespace. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    name:string ->
+    description:string ->
+    tools:Tool_search_output_namespace_tool_param_tools_item.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A tool definition returned by a tool search output.
+
+@canonical Openai_api.Tool_search_output_tool *)
+module Tool_search_output_tool : sig
+  type t =
+    | Function_tool of Schemas_c650895d.Function_tool.t
+        (** Defines a function in your own code the model can choose to call. Learn more about {{:https://developers.openai.com/api/docs/guides/function-calling} function calling}. *)
+    | File_search_tool of Schemas_c650895d.File_search_tool.t
+        (** A tool that searches for relevant content from uploaded files. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search tool}. *)
+    | Computer_tool of Schemas_c650895d.Computer_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Computer_use_preview_tool of Schemas_c650895d.Computer_use_preview_tool.t
+        (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
+    | Web_search_tool of Schemas_c650895d.Web_search_tool.t
+        (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Mcp_tool of Schemas_967c5751.Mcp_tool.t
+        (** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}. *)
+    | Code_interpreter_tool of Schemas_c650895d.Code_interpreter_tool.t
+        (** A tool that runs Python code to help generate a response to a prompt. *)
+    | Programmatic_tool_calling_param of
+        Schemas_c650895d.Programmatic_tool_calling_param.t
+    | Image_gen_tool of Schemas_c650895d.Image_gen_tool.t
+        (** A tool that generates images using the GPT image models. *)
+    | Function_shell_tool_param of Schemas_c650895d.Function_shell_tool_param.t
+        (** A tool that allows the model to execute shell commands. *)
+    | Custom_tool_param of Schemas_c650895d.Custom_tool_param.t
+        (** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools} *)
+    | Tool_search_output_namespace_tool_param of
+        Tool_search_output_namespace_tool_param.t
+        (** Groups function/custom tools under a shared namespace. *)
+    | Tool_search_tool_param of Schemas_c650895d.Tool_search_tool_param.t
+        (** Hosted or BYOT tool search configuration for deferred tools. *)
+    | Web_search_preview_tool of Schemas_c650895d.Web_search_preview_tool.t
+        (** This tool searches the web for relevant results to use in a response. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
+    | Apply_patch_tool_param of Schemas_c650895d.Apply_patch_tool_param.t
+        (** Allows the assistant to create, delete, or update files using unified diffs. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An alternative of {!Openai_api.Input_item.t}.
+
+@canonical Openai_api.Tool_search_output_item_param *)
+module Tool_search_output_item_param : sig
+  type t = {
+    id : string option option;
+        (** The unique ID of this tool search output.
+
+Example: [tso_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    call_id : string option option;
+        (** The unique ID of the tool search call generated by the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with call_id = Some None }]. *)
+    type_ : string;
+        (** The item type. Always [tool_search_output].
+
+Always ["tool_search_output"]: [make] sets it. *)
+    execution : Schemas_c650895d.Tool_search_execution_type.t option;
+        (** Whether tool search was executed by the server or by the client. *)
+    tools : Tool_search_output_tool.t list;
+        (** The loaded tool definitions returned by the tool search output. *)
+    status : Schemas_a79e7e74.Function_call_item_status.t option option;
+        (** The status of the tool search output.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    ?call_id:string ->
+    ?execution:Schemas_c650895d.Tool_search_execution_type.t ->
+    tools:Tool_search_output_tool.t list ->
+    ?status:Schemas_a79e7e74.Function_call_item_status.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Input_item.t}.
+
+@canonical Openai_api.Additional_tools_item_param *)
+module Additional_tools_item_param : sig
+  type t = {
+    id : string option option;
+        (** The unique ID of this additional tools item.
+
+Example: [at_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    type_ : string;
+        (** The item type. Always [additional_tools].
+
+Always ["additional_tools"]: [make] sets it. *)
+    role : string;
+        (** The role that provided the additional tools. Only [developer] is supported.
+
+Always ["developer"]: [make] sets it. *)
+    tools : Schemas_a79e7e74.Replay_tool.t list;
+        (** A list of additional tools made available at this item. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string -> tools:Schemas_a79e7e74.Replay_tool.t list -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A compaction item generated by the {{:https://developers.openai.com/api/reference/resources/responses/methods/compact} [v1/responses/compact] API}.
+
+@canonical Openai_api.Compaction_summary_item_param *)
+module Compaction_summary_item_param : sig
+  type t = {
+    id : string option option;
+        (** The ID of the compaction item.
+
+Example: [cmp_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    type_ : string;
+        (** The type of the item. Always [compaction].
+
+Always ["compaction"]: [make] sets it. *)
+    encrypted_content : string;
+        (** The encrypted content of the compaction summary. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?id:string -> encrypted_content:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Commands and limits describing how to run the shell tool call.
+
+@canonical Openai_api.Function_shell_action_param *)
+module Function_shell_action_param : sig
+  type t = {
+    commands : string list;
+        (** Ordered shell commands for the execution environment to run. *)
+    timeout_ms : int option option;
+        (** Maximum wall-clock time in milliseconds to allow the shell commands to run.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with timeout_ms = Some None }]. *)
+    max_output_length : int option option;
+        (** Maximum number of UTF-8 characters to capture from combined stdout and stderr output.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_output_length = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    commands:string list ->
+    ?timeout_ms:int ->
+    ?max_output_length:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Status values reported for shell tool calls.
+
+@canonical Openai_api.Function_shell_call_item_status *)
+module Function_shell_call_item_status : sig
+  type t =
+    | In_progress
+    | Completed
+    | Incomplete
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** The environment to execute the shell commands in.
+
+@canonical Openai_api.Function_shell_call_item_param_environment *)
+module Function_shell_call_item_param_environment : sig
+  type t =
+    | Local of Schemas_c650895d.Local_environment_param.t
+        (** [type = "local"] *)
+    | Container_reference of Schemas_c650895d.Container_reference_param.t
+        (** [type = "container_reference"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** A tool representing a request to execute one or more shell commands.
+
+@canonical Openai_api.Function_shell_call_item_param *)
+module Function_shell_call_item_param : sig
+  type t = {
+    id : string option option;
+        (** The unique ID of the shell tool call. Populated when this item is returned via API.
+
+Example: [sh_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    call_id : string;
+        (** The unique ID of the shell tool call generated by the model. *)
+    caller : Schemas_a79e7e74.Tool_call_caller_param.t option option;
+        (** The execution context that produced this tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caller = Some None }]. *)
+    type_ : string;
+        (** The type of the item. Always [shell_call].
+
+Always ["shell_call"]: [make] sets it. *)
+    action : Function_shell_action_param.t;
+        (** The shell commands and limits that describe how to run the tool call. *)
+    status : Function_shell_call_item_status.t option option;
+        (** The status of the shell call. One of [in_progress], [completed], or [incomplete].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
+    environment : Function_shell_call_item_param_environment.t option option;
+        (** The environment to execute the shell commands in.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with environment = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    call_id:string ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller_param.t ->
+    action:Function_shell_action_param.t ->
+    ?status:Function_shell_call_item_status.t ->
+    ?environment:Function_shell_call_item_param_environment.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Indicates that the shell commands finished and returned an exit code.
+
+@canonical Openai_api.Function_shell_call_output_exit_outcome_param *)
+module Function_shell_call_output_exit_outcome_param : sig
+  type t = {
+    type_ : string;
+        (** The outcome type. Always [exit].
+
+Always ["exit"]: [make] sets it. *)
+    exit_code : int;  (** The exit code returned by the shell process. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : exit_code:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The exit or timeout outcome associated with this shell call.
+
+@canonical Openai_api.Function_shell_call_output_outcome_param *)
+module Function_shell_call_output_outcome_param : sig
+  type t =
+    | Timeout  (** [type = "timeout"] *)
+    | Exit of Function_shell_call_output_exit_outcome_param.t
+        (** [type = "exit"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
 (** Captured stdout and stderr for a portion of a shell tool call output.
 
 @canonical Openai_api.Function_shell_call_output_content_param *)
@@ -9,7 +589,7 @@ module Function_shell_call_output_content_param : sig
   type t = {
     stdout : string;  (** Captured stdout output for the shell call. *)
     stderr : string;  (** Captured stderr output for the shell call. *)
-    outcome : Schemas_a79e7e74.Function_shell_call_output_outcome_param.t;
+    outcome : Function_shell_call_output_outcome_param.t;
         (** The exit or timeout outcome associated with this shell call. *)
   }
 
@@ -19,7 +599,7 @@ module Function_shell_call_output_content_param : sig
   val make :
     stdout:string ->
     stderr:string ->
-    outcome:Schemas_a79e7e74.Function_shell_call_output_outcome_param.t ->
+    outcome:Function_shell_call_output_outcome_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -48,7 +628,7 @@ Example: [sho_123].
 Always ["shell_call_output"]: [make] sets it. *)
     output : Function_shell_call_output_content_param.t list;
         (** Captured chunks of stdout and stderr output, along with their associated outcomes. *)
-    status : Schemas_a79e7e74.Function_shell_call_item_status.t option option;
+    status : Function_shell_call_item_status.t option option;
         (** The status of the shell call output.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
@@ -66,7 +646,7 @@ Always ["shell_call_output"]: [make] sets it. *)
     call_id:string ->
     ?caller:Schemas_a79e7e74.Tool_call_caller_param.t ->
     output:Function_shell_call_output_content_param.t list ->
-    ?status:Schemas_a79e7e74.Function_shell_call_item_status.t ->
+    ?status:Function_shell_call_item_status.t ->
     ?max_output_length:int ->
     unit ->
     t
@@ -435,83 +1015,4 @@ Always ["program_output"]: [make] sets it. *)
     unit ->
     t
   (** A {!type-t}, from its fields. *)
-end
-
-(** An alternative of {!Openai_api.Input_param.t}.
-
-@canonical Openai_api.Input_item *)
-module Input_item : sig
-  type t =
-    | Easy_input_message of Schemas_c650895d.Easy_input_message.t
-        (** A message input to the model with a role indicating instruction following hierarchy. Instructions given with the [developer] or [system] role take precedence over instructions given with the [user] role. Messages with the [assistant] role are presumed to have been generated by the model in previous interactions. *)
-    | Input_message of Schemas_a79e7e74.Input_message.t
-        (** A message input to the model with a role indicating instruction following hierarchy. Instructions given with the [developer] or [system] role take precedence over instructions given with the [user] role. *)
-    | Output_message of Schemas_a79e7e74.Output_message.t
-        (** An output message from the model. *)
-    | File_search_tool_call of Schemas_a79e7e74.File_search_tool_call.t
-        (** The results of a file search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search guide} for more information. *)
-    | Computer_tool_call of Schemas_a79e7e74.Computer_tool_call.t
-        (** A tool call to a computer use tool. See the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer use guide} for more information. *)
-    | Computer_call_output_item_param of
-        Schemas_a79e7e74.Computer_call_output_item_param.t
-        (** The output of a computer tool call. *)
-    | Web_search_tool_call of Schemas_a79e7e74.Web_search_tool_call.t
-        (** The results of a web search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search guide} for more information. *)
-    | Function_tool_call of Schemas_a79e7e74.Function_tool_call.t
-        (** A tool call to run a function. See the {{:https://developers.openai.com/api/docs/guides/function-calling} function calling guide} for more information. *)
-    | Function_call_output_item_param of
-        Schemas_a79e7e74.Function_call_output_item_param.t
-        (** The output of a function tool call. *)
-    | Tool_search_call_item_param of
-        Schemas_a79e7e74.Tool_search_call_item_param.t
-    | Tool_search_output_item_param of
-        Schemas_a79e7e74.Tool_search_output_item_param.t
-    | Additional_tools_item_param of
-        Schemas_a79e7e74.Additional_tools_item_param.t
-    | Response_configuration_update_item_param of
-        Schemas_a79e7e74.Response_configuration_update_item_param.t
-        (** An update to the conversation's response configuration. Supply reasoning, text, or both. Each setting stays in effect until a later update replaces it. *)
-    | Reasoning_item of Schemas_a79e7e74.Reasoning_item.t
-        (** A description of the chain of thought used by a reasoning model while generating a response. Be sure to include these items in your [input] to the Responses API for subsequent turns of a conversation if you are manually {{:https://developers.openai.com/api/docs/guides/conversation-state} managing context}. *)
-    | Compaction_summary_item_param of
-        Schemas_a79e7e74.Compaction_summary_item_param.t
-        (** A compaction item generated by the {{:https://developers.openai.com/api/reference/resources/responses/methods/compact} [v1/responses/compact] API}. *)
-    | Image_gen_tool_call of Schemas_a79e7e74.Image_gen_tool_call.t
-        (** An image generation request made by the model. *)
-    | Code_interpreter_tool_call of
-        Schemas_a79e7e74.Code_interpreter_tool_call.t
-        (** A tool call to run code. *)
-    | Function_shell_call_item_param of
-        Schemas_a79e7e74.Function_shell_call_item_param.t
-        (** A tool representing a request to execute one or more shell commands. *)
-    | Function_shell_call_output_item_param of
-        Function_shell_call_output_item_param.t
-        (** The streamed output items emitted by a shell tool call. *)
-    | Apply_patch_tool_call_item_param of Apply_patch_tool_call_item_param.t
-        (** A tool call representing a request to create, delete, or update files using diff patches. *)
-    | Apply_patch_tool_call_output_item_param of
-        Apply_patch_tool_call_output_item_param.t
-        (** The streamed output emitted by an apply patch tool call. *)
-    | Mcp_list_tools of Schemas_a79e7e74.Mcp_list_tools.t
-        (** A list of tools available on an MCP server. *)
-    | Mcp_approval_request of Schemas_a79e7e74.Mcp_approval_request.t
-        (** A request for human approval of a tool invocation. *)
-    | Mcp_approval_response of Mcp_approval_response.t
-        (** A response to an MCP approval request. *)
-    | Mcp_tool_call of Schemas_a79e7e74.Mcp_tool_call.t
-        (** An invocation of a tool on an MCP server. *)
-    | Custom_tool_call_output of Schemas_a79e7e74.Custom_tool_call_output.t
-        (** The output of a custom tool call from your code, being sent back to the model. *)
-    | Custom_tool_call of Schemas_a79e7e74.Custom_tool_call.t
-        (** A call to a custom tool created by the model. *)
-    | Compaction_trigger_item_param of Compaction_trigger_item_param.t
-        (** Compacts the current context. Must be the final input item. *)
-    | Item_reference_param of Item_reference_param.t
-        (** An internal identifier for an item to reference. *)
-    | Program_item_param of Program_item_param.t
-    | Program_output_item_param of Program_output_item_param.t
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
 end

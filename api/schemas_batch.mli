@@ -138,7 +138,7 @@ module Batch : sig
 Always ["batch"]: [make] sets it. *)
     endpoint : string;  (** The OpenAI API endpoint used by the batch. *)
     model : string option;
-        (** Model ID used to process the batch, like [gpt-6.2-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models. *)
+        (** Model ID used to process the batch, like [gpt-6.3-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models. *)
     errors : Batch_errors.t option;
     input_file_id : string;  (** The ID of the input file for the batch. *)
     completion_window : string;

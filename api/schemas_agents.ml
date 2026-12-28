@@ -11,6 +11,7 @@ module Reasoning_effort_resource = struct
     | High
     | Xhigh
     | Max
+    | Persistent
     | Other of string
 
   let of_string = function
@@ -21,6 +22,7 @@ module Reasoning_effort_resource = struct
     | "high" -> High
     | "xhigh" -> Xhigh
     | "max" -> Max
+    | "persistent" -> Persistent
     | s -> Other s
 
   let to_string = function
@@ -31,6 +33,7 @@ module Reasoning_effort_resource = struct
     | High -> "high"
     | Xhigh -> "xhigh"
     | Max -> "max"
+    | Persistent -> "persistent"
     | Other s -> s
 
   let jsont =
@@ -2020,6 +2023,7 @@ module Reasoning_effort_param = struct
     | High
     | Xhigh
     | Max
+    | Persistent
     | Other of string
 
   let of_string = function
@@ -2030,6 +2034,7 @@ module Reasoning_effort_param = struct
     | "high" -> High
     | "xhigh" -> Xhigh
     | "max" -> Max
+    | "persistent" -> Persistent
     | s -> Other s
 
   let to_string = function
@@ -2040,6 +2045,7 @@ module Reasoning_effort_param = struct
     | High -> "high"
     | Xhigh -> "xhigh"
     | Max -> "max"
+    | Persistent -> "persistent"
     | Other s -> s
 
   let jsont =

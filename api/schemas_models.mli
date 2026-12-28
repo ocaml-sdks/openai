@@ -43,17 +43,3 @@ Always ["model"]: [make] sets it. *)
     t
   (** A {!type-t}, from its fields. *)
 end
-
-(** @canonical Openai_api.List_models_response *)
-module List_models_response : sig
-  type t = {
-    object_ : string;  (** Always ["list"]: [make] sets it. *)
-    data : Model.t list;
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : data:Model.t list -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end

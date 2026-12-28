@@ -9,6 +9,7 @@ module Model_ids_responses_2 : sig
   type t =
     | Gpt_6_astra
     | Gpt_6_2_astra
+    | Gpt_6_3_astra
     | Gpt_6_1_sol
     | Gpt_6_2_sol
     | Gpt_6_1_terra
@@ -136,13 +137,18 @@ module Model_ids_responses_responses_only_model : sig
     | Gpt_daybreak_red_latest
     | Gpt_5_6_cyber
     | Gpt_6_cyber
+    | Gpt_6_2_cyber
     | Gpt_rosalind_research
     | Gpt_6_rosalind
     | Gpt_6_2_astra_law
+    | Gpt_6_3_astra_law
     | Gpt_6_astra_healthcare
     | Gpt_6_1_sol_healthcare
     | Gpt_6_2_astra_healthcare
     | Gpt_6_2_sol_healthcare
+    | Gpt_6_3_astra_healthcare
+    | Gpt_6_1_terra_healthcare
+    | Gpt_6_luna_healthcare
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -185,8 +191,6 @@ module Response_text_param : sig
 Configuring [{ "type": "json_schema" }] enables Structured Outputs, which ensures the model will match your supplied JSON schema. Learn more in the {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs guide}.
 
 The default format is [{ "type": "text" }] with no additional options.
-
-{b Not recommended for gpt-4o and newer models:}
 
 Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensures the message the model generates is valid JSON. Using [json_schema] is preferred for models that support it. *)
     verbosity : Schemas_9e5aebac.Verbosity.t option option;
@@ -417,6 +421,48 @@ module Tool_choice_param : sig
   (** JSON codec. *)
 end
 
+(** Type of the [completion_window] member of {!Openai_api.Background_options_param.t}.
+
+@canonical Openai_api.Background_completion_window_enum *)
+module Background_completion_window_enum : sig
+  type t =
+    | Soonest
+    | M2h
+    | M8h
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Options for background execution.
+
+@canonical Openai_api.Background_options_param *)
+module Background_options_param : sig
+  type t = {
+    completion_window : Background_completion_window_enum.t option;
+        (** The completion window for background execution. Defaults to [soonest]; [2h] and [8h] select discounted background execution. *)
+    continuation_id : string option;
+        (** A customer-provided opaque identifier used to prioritize related background requests. It does not add prior history to the input. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?completion_window:Background_completion_window_enum.t ->
+    ?continuation_id:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Type of the [cyber] member of {!Openai_api.Access_programs_param.t}.
 
 @canonical Openai_api.Cyber_access_program_enum *)
@@ -565,7 +611,7 @@ end
 {- If set to 'default', then the request will be processed with the standard pricing and performance for the selected model.}
 {- If set to '{{:https://developers.openai.com/api/docs/guides/flex-processing} flex}', then the request will be processed with the Flex Processing service tier.}
 {- To opt-in to {{:https://developers.openai.com/api/docs/guides/fast-mode} Fast mode} at the request level, include the [service_tier=fast] or [service_tier=priority] parameter for Responses or Chat Completions. The response will show [service_tier=priority] regardless of if you specify [service_tier=fast] or [priority] in your request.}
-{- If set to 'ultrafast', then the request will be processed with the access-controlled Ultrafast Processing service tier. This tier is currently available for [gpt-5.6-sol]; a response served through it will show [service_tier=ultrafast].}
+{- If set to 'ultrafast', then the request will be processed with the access-controlled Ultrafast Processing service tier. Check {{:https://developers.openai.com/api/docs/guides/ultrafast-mode} Ultrafast mode} for eligible models and access requirements. A response served through this tier shows [service_tier=ultrafast].}
 {- When not set, the default behavior is 'auto'.}}
 
 When the [service_tier] parameter is set, the response body will include the [service_tier] value based on the processing mode actually used to serve the request. This response value may be different from the value set in the parameter.
@@ -617,7 +663,7 @@ end
 
 (** A summary of the reasoning performed by the model. This can be useful for debugging and understanding the model's reasoning process. One of [auto], [concise], or [detailed].
 
-[concise] is supported for [computer-use-preview] models and all reasoning models after [gpt-5].
+Summary formats vary by model. Use [auto] to select the most detailed supported summary.
 
 @canonical Openai_api.Reasoning_summary *)
 module Reasoning_summary : sig
@@ -687,17 +733,23 @@ end
 module Reasoning : sig
   type t = {
     mode : string option;
-        (** Controls the reasoning execution mode for the request.
+        (** Controls the reasoning execution mode for the request. Some models support only [standard]. With those models, omit [reasoning.mode] to use the default. See {{:https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode} reasoning modes}.
 
 When returned on a response, this is the effective execution mode. *)
     effort : Schemas_4e8922b2.Reasoning_effort.t option option;
-        (** Constrains effort on reasoning for reasoning models. Currently supported values are [none], [minimal], [low], [medium], [high], [xhigh], and [max]. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response. Not all reasoning models support every value. See the {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning guide} for model-specific support.
+        (** Controls how much the model reasons. Lower effort can reduce latency and reasoning token use. Supported values and defaults depend on the model and API. Values can include [none], [minimal], [low], [medium], [high], [xhigh], and [max].
+
+The schema lists [medium] as the default. If you omit this field, the model's default can be [none]. If you need [medium], set it explicitly when supported. A client that inserts [medium] can enable reasoning and cause the API to reject a custom [temperature] or [top_p].
+
+When creating a response, use [reasoning.effort]. In Chat Completions, use [reasoning_effort]. The same model can accept [max] on Responses and reject it on Chat Completions. Chat Completions can reject an explicit [null]. See the {{:https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort} reasoning effort examples}.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with effort = Some None }]. *)
+    experimental : Schemas_fb06e288.Experimental_reasoning_param.t option;
+        (** Experimental reasoning capabilities. *)
     summary : Reasoning_summary.t option option;
         (** A summary of the reasoning performed by the model. This can be useful for debugging and understanding the model's reasoning process. One of [auto], [concise], or [detailed].
 
-[concise] is supported for [computer-use-preview] models and all reasoning models after [gpt-5].
+Summary formats vary by model. Use [auto] to select the most detailed supported summary.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with summary = Some None }]. *)
     context : Reasoning_context.t option option;
@@ -722,75 +774,10 @@ A summary of the reasoning performed by the model. This can be useful for debugg
   val make :
     ?mode:string ->
     ?effort:Schemas_4e8922b2.Reasoning_effort.t ->
+    ?experimental:Schemas_fb06e288.Experimental_reasoning_param.t ->
     ?summary:Reasoning_summary.t ->
     ?context:Reasoning_context.t ->
     ?generate_summary:Reasoning_generate_summary.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Text, image, or file inputs to the model, used to generate a response.
-
-Learn more:
-
-{ul
-{- {{:https://developers.openai.com/api/docs/guides/text} Text inputs and outputs}}
-{- {{:https://developers.openai.com/api/docs/guides/images-vision} Image inputs}}
-{- {{:https://developers.openai.com/api/docs/guides/file-inputs} File inputs}}
-{- {{:https://developers.openai.com/api/docs/guides/conversation-state} Conversation state}}
-{- {{:https://developers.openai.com/api/docs/guides/function-calling} Function calling}}}
-
-@canonical Openai_api.Input_param *)
-module Input_param : sig
-  type t =
-    | Text_input of string
-        (** A text input to the model, equivalent to a text input with the [user] role. *)
-    | Input_item_list of Schemas_a79e7e74_2.Input_item.t list
-        (** A list of one or many input items to the model, containing different content types. *)
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Type of the [completion_window] member of {!Openai_api.Background_options_param.t}.
-
-@canonical Openai_api.Background_completion_window_enum *)
-module Background_completion_window_enum : sig
-  type t =
-    | Soonest
-    | M2h
-    | M8h
-    | Other of string
-        (** A value that was not known when these bindings were generated. *)
-
-  val to_string : t -> string
-  (** The JSON (and query string) representation. *)
-
-  val of_string : string -> t
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Options for background execution.
-
-@canonical Openai_api.Background_options_param *)
-module Background_options_param : sig
-  type t = {
-    completion_window : Background_completion_window_enum.t option;
-        (** The completion window for background execution. Defaults to [soonest]; [2h] and [8h] select discounted background execution. *)
-    continuation_id : string option;
-        (** A customer-provided opaque identifier used to prioritize related background requests. It does not add prior history to the input. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?completion_window:Background_completion_window_enum.t ->
-    ?continuation_id:string ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -863,6 +850,810 @@ module Context_management_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** Type of the [type] member of {!Openai_api.Encoded_audio_format_param.t}.
+
+@canonical Openai_api.Encoded_audio_format_type *)
+module Encoded_audio_format_type : sig
+  type t =
+    | Audio_wav
+    | Audio_mpeg
+    | Audio_mp4
+    | Audio_webm
+    | Audio_ogg
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** A WAV, MP3, M4A, WebM, or Ogg container. Omit [sample_rate]; the container carries its audio metadata.
+
+@canonical Openai_api.Encoded_audio_format_param *)
+module Encoded_audio_format_param : sig
+  type t = { type_ : Encoded_audio_format_type.t }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : type_:Encoded_audio_format_type.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Headerless mono, signed 16-bit little-endian PCM. Declare the actual source sample rate.
+
+@canonical Openai_api.Raw_audio_format_param *)
+module Raw_audio_format_param : sig
+  type t = {
+    type_ : string;  (** Always ["audio/pcm"]: [make] sets it. *)
+    sample_rate : int;
+        (** Source sample rate in Hz, as an integer from 8,000 through 48,000. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : sample_rate:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit [sample_rate]. For raw PCM, use [audio/pcm] with an integer [sample_rate] from 8,000 to 48,000 Hz. Raw PCM must be mono, signed 16-bit little-endian.
+
+@canonical Openai_api.Input_audio_format *)
+module Input_audio_format : sig
+  type t =
+    | Encoded_audio_format_param of Encoded_audio_format_param.t
+        (** A WAV, MP3, M4A, WebM, or Ogg container. Omit [sample_rate]; the container carries its audio metadata. *)
+    | Raw_audio_format_param of Raw_audio_format_param.t
+        (** Headerless mono, signed 16-bit little-endian PCM. Declare the actual source sample rate. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Audio in a user message or tool result, supplied as a base64 data URL. The complete clip must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64 payload. Remote URLs are not supported. Container formats may omit [format]; raw PCM requires it.
+
+@canonical Openai_api.Input_audio_url_param *)
+module Input_audio_url_param : sig
+  type t = {
+    type_ : string;
+        (** The type of the input item. Always [input_audio].
+
+Always ["input_audio"]: [make] sets it. *)
+    audio_url : string;
+        (** A base64-encoded audio file in a data URL. Remote URLs are not supported. *)
+    format : Input_audio_format.t option;
+        (** Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit [sample_rate]. For raw PCM, use [audio/pcm] with an integer [sample_rate] from 8,000 to 48,000 Hz. Raw PCM must be mono, signed 16-bit little-endian. *)
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_breakpoint = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    audio_url:string ->
+    ?format:Input_audio_format.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Audio in a user message or tool result, supplied through the Files API. The uploaded file must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may omit [format]; raw PCM requires it.
+
+@canonical Openai_api.Input_audio_file_param *)
+module Input_audio_file_param : sig
+  type t = {
+    type_ : string;
+        (** The type of the input item. Always [input_audio].
+
+Always ["input_audio"]: [make] sets it. *)
+    file_id : string;  (** The ID of an uploaded audio file. *)
+    format : Input_audio_format.t option;
+        (** Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit [sample_rate]. For raw PCM, use [audio/pcm] with an integer [sample_rate] from 8,000 to 48,000 Hz. Raw PCM must be mono, signed 16-bit little-endian. *)
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_breakpoint = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    file_id:string ->
+    ?format:Input_audio_format.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A video the client reads locally.
+
+@canonical Openai_api.Client_video_reference_param *)
+module Client_video_reference_param : sig
+  type t = {
+    type_ : string;  (** Always ["input_video_reference"]: [make] sets it. *)
+    execution : string;  (** Always ["client"]: [make] sets it. *)
+    video_id : string;  (** The client video ID, 1 to 64 UTF-8 bytes. *)
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option option;
+        (** Marks the end of the prompt prefix through this reference, before any reads.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_breakpoint = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    video_id:string ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An uploaded video the server reads through the Files API.
+
+@canonical Openai_api.Hosted_video_reference_param *)
+module Hosted_video_reference_param : sig
+  type t = {
+    type_ : string;  (** Always ["input_video_reference"]: [make] sets it. *)
+    execution : string;  (** Always ["server"]: [make] sets it. *)
+    file_id : string;
+        (** The ID of the uploaded video file, 1 to 64 UTF-8 bytes.
+
+Example: [file-123]. *)
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option option;
+        (** Marks the end of the prompt prefix through this reference, before any reads.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_breakpoint = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    file_id:string ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A piece of user-message content, including audio and video references.
+
+@canonical Openai_api.Responses_user_input_content *)
+module Responses_user_input_content : sig
+  type t =
+    | Input_text_content_param of Schemas_a79e7e74.Input_text_content_param.t
+        (** A text input to the model. *)
+    | Input_image_content_param_auto_param of
+        Schemas_a79e7e74.Input_image_content_param_auto_param.t
+        (** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs} *)
+    | Input_file_content_param of Schemas_a79e7e74_2.Input_file_content_param.t
+        (** A file input to the model. *)
+    | Input_audio_url_param of Input_audio_url_param.t
+        (** Audio in a user message or tool result, supplied as a base64 data URL. The complete clip must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64 payload. Remote URLs are not supported. Container formats may omit [format]; raw PCM requires it. *)
+    | Input_audio_file_param of Input_audio_file_param.t
+        (** Audio in a user message or tool result, supplied through the Files API. The uploaded file must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may omit [format]; raw PCM requires it. *)
+    | Client_video_reference_param of Client_video_reference_param.t
+        (** A video the client reads locally. *)
+    | Hosted_video_reference_param of Hosted_video_reference_param.t
+        (** An uploaded video the server reads through the Files API. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** A user message containing text, images, files, audio, or video references. Each [input_audio] part requires exactly one source, either a base64 data URL in [audio_url] or an uploaded file ID in [file_id].
+
+@canonical Openai_api.Responses_audio_user_message *)
+module Responses_audio_user_message : sig
+  type t = {
+    type_ : string option;
+    role : string;  (** Always ["user"]: [make] sets it. *)
+    content : Responses_user_input_content.t list;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?type_:string -> content:Responses_user_input_content.t list -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [output] member of {!Openai_api.Responses_function_call_output_item_param.t}.
+
+@canonical Openai_api.Responses_function_call_output_item_param_output_item *)
+module Responses_function_call_output_item_param_output_item : sig
+  type t =
+    | Input_text of Schemas_a79e7e74.Input_text_content_param.t
+        (** [type = "input_text"] *)
+    | Input_image of Schemas_a79e7e74.Input_image_content_param_auto_param.t
+        (** [type = "input_image"] *)
+    | Input_file of Schemas_a79e7e74_2.Input_file_content_param.t
+        (** [type = "input_file"] *)
+    | Input_audio  (** [type = "input_audio"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** The output of a function tool call.
+
+@canonical Openai_api.Responses_function_call_output_item_param *)
+module Responses_function_call_output_item_param : sig
+  type t = {
+    id : string option option;
+        (** The unique ID of the function tool call output. Populated when this item is returned via API.
+
+Example: [fc_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    call_id : string option option;
+        (** The unique ID of the function tool call generated by the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with call_id = Some None }]. *)
+    type_ : string;
+        (** The type of the function tool call output. Always [function_call_output].
+
+Always ["function_call_output"]: [make] sets it. *)
+    output : Responses_function_call_output_item_param_output_item.t list;
+        (** Tool output can mix text, images, files, and audio. Each audio part requires either an uploaded file ID in [file_id] or a base64 data URL in [audio_url], never both. Submit tool audio when creating a response over HTTP or WebSocket ([response.create]), counting input tokens, or compacting. [response.steer] and direct Conversations writes do not support tool audio. *)
+    name : string option option;
+        (** The name of the tool that produced the output.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with name = Some None }]. *)
+    namespace : string option option;
+        (** The namespace of the tool that produced the output.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with namespace = Some None }]. *)
+    caller : Schemas_a79e7e74.Tool_call_caller_param.t option option;
+        (** The execution context that produced this tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caller = Some None }]. *)
+    status : Schemas_a79e7e74.Function_call_item_status.t option option;
+        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    ?call_id:string ->
+    output:Responses_function_call_output_item_param_output_item.t list ->
+    ?name:string ->
+    ?namespace:string ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller_param.t ->
+    ?status:Schemas_a79e7e74.Function_call_item_status.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Responses_audio_input_item.t}.
+
+@canonical Openai_api.Responses_custom_tool_call_output_item_param *)
+module Responses_custom_tool_call_output_item_param : sig
+  type t = {
+    id : string option;  (** Example: [ctco_123]. *)
+    call_id : string;
+        (** The unique ID of the custom tool call generated by the model. *)
+    type_ : string;
+        (** The item type. Always [custom_tool_call_output].
+
+Always ["custom_tool_call_output"]: [make] sets it. *)
+    caller : Schemas_a79e7e74.Tool_call_caller_param.t option option;
+        (** The execution context that produced this tool call.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with caller = Some None }]. *)
+    output : Responses_function_call_output_item_param_output_item.t list;
+        (** Tool output can mix text, images, files, and audio. Each audio part requires either an uploaded file ID in [file_id] or a base64 data URL in [audio_url], never both. Submit tool audio when creating a response over HTTP or WebSocket ([response.create]), counting input tokens, or compacting. [response.steer] and direct Conversations writes do not support tool audio. *)
+    status : Schemas_a79e7e74.Function_call_item_status.t option option;
+        (** The status of the custom tool call output item.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    call_id:string ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller_param.t ->
+    output:Responses_function_call_output_item_param_output_item.t list ->
+    ?status:Schemas_a79e7e74.Function_call_item_status.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A request to return the source video's metadata.
+
+@canonical Openai_api.Video_metadata_call_item_param *)
+module Video_metadata_call_item_param : sig
+  type t = {
+    call_id : string;
+    type_ : string;  (** Always ["video_metadata_call"]: [make] sets it. *)
+    id : string;  (** Example: [vmc_123]. *)
+    execution : Schemas_c650895d.Video_execution.t;
+    video_id : string option option;
+        (** The client video ID, 1 to 64 UTF-8 bytes.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with video_id = Some None }]. *)
+    file_id : string option option;
+        (** The uploaded video file ID for server execution, 1 to 64 UTF-8 bytes.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    call_id:string ->
+    id:string ->
+    execution:Schemas_c650895d.Video_execution.t ->
+    ?video_id:string ->
+    ?file_id:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The output frame dimensions in pixels after cropping.
+
+@canonical Openai_api.Video_dimensions_param *)
+module Video_dimensions_param : sig
+  type t = { width : int64; height : int64 }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : width:int64 -> height:int64 -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A rectangle in full-resolution display pixels measured from the top-left corner of the source. Apply the crop before resizing.
+
+@canonical Openai_api.Video_crop_param *)
+module Video_crop_param : sig
+  type t = { width : int64; height : int64; x : int64; y : int64 }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : width:int64 -> height:int64 -> x:int64 -> y:int64 -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Frame sampling, resizing, and crop options for a video read.
+
+@canonical Openai_api.Video_frame_options_param *)
+module Video_frame_options_param : sig
+  type t = {
+    fps : float;  (** The requested frame sampling rate in frames per second. *)
+    size : Video_dimensions_param.t option option;
+        (** The output frame dimensions in pixels after cropping.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with size = Some None }]. *)
+    crop : Video_crop_param.t option option;
+        (** A rectangle in full-resolution display pixels measured from the top-left corner of the source. Apply the crop before resizing.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with crop = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    fps:float ->
+    ?size:Video_dimensions_param.t ->
+    ?crop:Video_crop_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [modalities] member of {!Openai_api.Video_read_call_item_param.t}.
+
+@canonical Openai_api.Video_modality *)
+module Video_modality : sig
+  type t =
+    | Frames
+    | Audio
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** A request to read an interval of video. Only completed calls can be replayed.
+
+@canonical Openai_api.Video_read_call_item_param *)
+module Video_read_call_item_param : sig
+  type t = {
+    call_id : string;
+    type_ : string;  (** Always ["video_read_call"]: [make] sets it. *)
+    id : string;  (** Example: [vrc_123]. *)
+    video_id : string option option;
+        (** The client video ID, 1 to 64 UTF-8 bytes.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with video_id = Some None }]. *)
+    file_id : string option option;
+        (** The uploaded video file ID for server execution, 1 to 64 UTF-8 bytes.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
+    compression : float option option;
+        (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with compression = Some None }]. *)
+    frames : Video_frame_options_param.t option option;
+        (** Frame sampling, resizing, and crop options for a video read.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with frames = Some None }]. *)
+    status : string;  (** Always ["completed"]: [make] sets it. *)
+    execution : Schemas_c650895d.Video_execution.t;
+    start_seconds : float;
+    end_seconds : float;
+    modalities : Video_modality.t list;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    call_id:string ->
+    id:string ->
+    ?video_id:string ->
+    ?file_id:string ->
+    ?compression:float ->
+    ?frames:Video_frame_options_param.t ->
+    execution:Schemas_c650895d.Video_execution.t ->
+    start_seconds:float ->
+    end_seconds:float ->
+    modalities:Video_modality.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Properties of the source video.
+
+@canonical Openai_api.Video_metadata_param *)
+module Video_metadata_param : sig
+  type t = {
+    width : int64;
+    height : int64;
+    duration_seconds : float;
+    source_fps : float option option;
+        (** The source frame rate. Required for client-executed metadata calls.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with source_fps = Some None }]. *)
+    has_audio : bool;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    width:int64 ->
+    height:int64 ->
+    duration_seconds:float ->
+    ?source_fps:float ->
+    has_audio:bool ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [output] member of {!Openai_api.Video_metadata_call_output_item_param.t}.
+
+@canonical Openai_api.Video_metadata_call_output_item_param_output *)
+module Video_metadata_call_output_item_param_output : sig
+  type t =
+    | Video_metadata_param of Video_metadata_param.t
+        (** Properties of the source video. *)
+    | String of string
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Source video metadata or a diagnostic from a server metadata call.
+
+@canonical Openai_api.Video_metadata_call_output_item_param *)
+module Video_metadata_call_output_item_param : sig
+  type t = {
+    call_id : string;
+    type_ : string;
+        (** Always ["video_metadata_call_output"]: [make] sets it. *)
+    id : string option option;
+        (** Example: [vmco_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    execution : Schemas_c650895d.Video_execution.t option;
+    output : Video_metadata_call_output_item_param_output.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    call_id:string ->
+    ?id:string ->
+    ?execution:Schemas_c650895d.Video_execution.t ->
+    output:Video_metadata_call_output_item_param_output.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [frames] member of {!Openai_api.Video_media_param.t}.
+
+@canonical Openai_api.Video_frame_param *)
+module Video_frame_param : sig
+  type t = {
+    timestamp_seconds : float;
+        (** The decoded frame's timestamp in source seconds. It must fall in the requested interval, inclusive of the start and exclusive of the end, with the end capped at the source duration. *)
+    image_url : string;
+        (** A PNG or JPEG frame as an inline base64 data URL. Each image may be up to 50 MiB before base64 encoding. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : timestamp_seconds:float -> image_url:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [audio] member of {!Openai_api.Video_media_param.t}.
+
+@canonical Openai_api.Video_audio_param *)
+module Video_audio_param : sig
+  type t = {
+    start_seconds : float;
+        (** The recording's start time in source seconds. For a client-executed read, match the requested start. A server read may start at the first available sample. *)
+    audio_url : string;
+        (** For a client read, supply one WAV or M4A recording at least 12.5 milliseconds long as an inline base64 data URL. When replaying a server read, pass back the original [audio/pcm] data URL unchanged. It contains mono 24 kHz PCM16 audio. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : start_seconds:float -> audio_url:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Timestamped frames and audio for a requested video interval.
+
+@canonical Openai_api.Video_media_param *)
+module Video_media_param : sig
+  type t = {
+    frames : Video_frame_param.t list option option;
+        (** Frames in strictly increasing timestamp order. For a client read, supply at least one frame if frames were requested. For a server read, replay the returned media unchanged. The requested interval may contain only audio or only frames, even when both were requested.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with frames = Some None }]. *)
+    audio : Video_audio_param.t option option;
+        (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with audio = Some None }]. *)
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option option;
+        (** Marks the end of the prompt prefix through all frames and audio in this read.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_breakpoint = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?frames:Video_frame_param.t list ->
+    ?audio:Video_audio_param.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Return a diagnostic string if the requested media could not be read.
+
+@canonical Openai_api.Video_read_call_output_item_param_output *)
+module Video_read_call_output_item_param_output : sig
+  type t =
+    | Video_media_param of Video_media_param.t
+        (** Timestamped frames and audio for a requested video interval. *)
+    | String of string
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Media or a diagnostic supplied in response to a video read call.
+
+@canonical Openai_api.Video_read_call_output_item_param *)
+module Video_read_call_output_item_param : sig
+  type t = {
+    call_id : string;
+    type_ : string;  (** Always ["video_read_call_output"]: [make] sets it. *)
+    id : string option option;
+        (** Example: [vrco_123].
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    execution : Schemas_c650895d.Video_execution.t;
+    status : string;
+        (** The tool finished processing the call and returned media or a diagnostic.
+
+Always ["completed"]: [make] sets it. *)
+    output : Video_read_call_output_item_param_output.t;
+        (** Return a diagnostic string if the requested media could not be read. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    call_id:string ->
+    ?id:string ->
+    execution:Schemas_c650895d.Video_execution.t ->
+    output:Video_read_call_output_item_param_output.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An input item for response creation or compaction, including user media, tool audio, and replay of client or hosted video reads.
+
+@canonical Openai_api.Responses_audio_input_item *)
+module Responses_audio_input_item : sig
+  type t =
+    | Responses_audio_user_message of Responses_audio_user_message.t
+        (** A user message containing text, images, files, audio, or video references. Each [input_audio] part requires exactly one source, either a base64 data URL in [audio_url] or an uploaded file ID in [file_id]. *)
+    | Responses_function_call_output_item_param of
+        Responses_function_call_output_item_param.t
+        (** The output of a function tool call. *)
+    | Responses_custom_tool_call_output_item_param of
+        Responses_custom_tool_call_output_item_param.t
+    | Easy_input_message of Schemas_c650895d.Easy_input_message.t
+        (** A message input to the model with a role indicating instruction following hierarchy. Instructions given with the [developer] or [system] role take precedence over instructions given with the [user] role. Messages with the [assistant] role are presumed to have been generated by the model in previous interactions. *)
+    | Input_message of Schemas_a79e7e74.Input_message.t
+        (** A message input to the model with a role indicating instruction following hierarchy. Instructions given with the [developer] or [system] role take precedence over instructions given with the [user] role. *)
+    | Output_message of Schemas_a79e7e74.Output_message.t
+        (** An output message from the model. *)
+    | File_search_tool_call of Schemas_a79e7e74.File_search_tool_call.t
+        (** The results of a file search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search guide} for more information. *)
+    | Computer_tool_call of Schemas_a79e7e74.Computer_tool_call.t
+        (** A tool call to a computer use tool. See the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer use guide} for more information. *)
+    | Computer_call_output_item_param of
+        Schemas_a79e7e74.Computer_call_output_item_param.t
+        (** The output of a computer tool call. *)
+    | Web_search_tool_call of Schemas_a79e7e74.Web_search_tool_call.t
+        (** The results of a web search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search guide} for more information. *)
+    | Function_tool_call of Schemas_a79e7e74.Function_tool_call.t
+        (** A tool call to run a function. See the {{:https://developers.openai.com/api/docs/guides/function-calling} function calling guide} for more information. *)
+    | Function_call_output_item_param of
+        Schemas_a79e7e74_2.Function_call_output_item_param.t
+        (** The output of a function tool call. *)
+    | Tool_search_call_item_param of
+        Schemas_a79e7e74_2.Tool_search_call_item_param.t
+    | Tool_search_output_item_param of
+        Schemas_a79e7e74_2.Tool_search_output_item_param.t
+    | Additional_tools_item_param of
+        Schemas_a79e7e74_2.Additional_tools_item_param.t
+    | Response_configuration_update_item_param of
+        Schemas_fb06e288.Response_configuration_update_item_param.t
+        (** An update to the conversation's response configuration. Supply one or more of [reasoning], [text], and [tools]. Each setting stays in effect until a later update changes it. *)
+    | Reasoning_item of Schemas_a79e7e74.Reasoning_item.t
+        (** A description of the chain of thought used by a reasoning model while generating a response. Be sure to include these items in your [input] to the Responses API for subsequent turns of a conversation if you are manually {{:https://developers.openai.com/api/docs/guides/conversation-state} managing context}. *)
+    | Reasoning_deadline_item_param of
+        Schemas_fb06e288.Reasoning_deadline_item_param.t
+    | Current_time_reminder_item_param of
+        Schemas_fb06e288.Current_time_reminder_item_param.t
+    | Clock_call_item_param of Schemas_fb06e288.Clock_call_item_param.t
+    | Clock_call_output_item_param of
+        Schemas_fb06e288.Clock_call_output_item_param.t
+    | Compaction_summary_item_param of
+        Schemas_a79e7e74_2.Compaction_summary_item_param.t
+        (** A compaction item generated by the {{:https://developers.openai.com/api/reference/resources/responses/methods/compact} [v1/responses/compact] API}. *)
+    | Image_gen_tool_call of Schemas_a79e7e74.Image_gen_tool_call.t
+        (** An image generation request made by the model. *)
+    | Code_interpreter_tool_call of
+        Schemas_a79e7e74.Code_interpreter_tool_call.t
+        (** A tool call to run code. *)
+    | Function_shell_call_item_param of
+        Schemas_a79e7e74_2.Function_shell_call_item_param.t
+        (** A tool representing a request to execute one or more shell commands. *)
+    | Function_shell_call_output_item_param of
+        Schemas_a79e7e74_2.Function_shell_call_output_item_param.t
+        (** The streamed output items emitted by a shell tool call. *)
+    | Apply_patch_tool_call_item_param of
+        Schemas_a79e7e74_2.Apply_patch_tool_call_item_param.t
+        (** A tool call representing a request to create, delete, or update files using diff patches. *)
+    | Apply_patch_tool_call_output_item_param of
+        Schemas_a79e7e74_2.Apply_patch_tool_call_output_item_param.t
+        (** The streamed output emitted by an apply patch tool call. *)
+    | Mcp_list_tools of Schemas_a79e7e74.Mcp_list_tools.t
+        (** A list of tools available on an MCP server. *)
+    | Mcp_approval_request of Schemas_a79e7e74.Mcp_approval_request.t
+        (** A request for human approval of a tool invocation. *)
+    | Mcp_approval_response of Schemas_a79e7e74_2.Mcp_approval_response.t
+        (** A response to an MCP approval request. *)
+    | Mcp_tool_call of Schemas_a79e7e74.Mcp_tool_call.t
+        (** An invocation of a tool on an MCP server. *)
+    | Custom_tool_call_output of Schemas_a79e7e74.Custom_tool_call_output.t
+        (** The output of a custom tool call from your code, being sent back to the model. *)
+    | Custom_tool_call of Schemas_a79e7e74.Custom_tool_call.t
+        (** A call to a custom tool created by the model. *)
+    | Compaction_trigger_item_param of
+        Schemas_a79e7e74_2.Compaction_trigger_item_param.t
+        (** Compacts the current context. Must be the final input item. *)
+    | Item_reference_param of Schemas_a79e7e74_2.Item_reference_param.t
+        (** An internal identifier for an item to reference. *)
+    | Program_item_param of Schemas_a79e7e74_2.Program_item_param.t
+    | Program_output_item_param of
+        Schemas_a79e7e74_2.Program_output_item_param.t
+    | Video_metadata_call_item_param of Video_metadata_call_item_param.t
+        (** A request to return the source video's metadata. *)
+    | Video_read_call_item_param of Video_read_call_item_param.t
+        (** A request to read an interval of video. Only completed calls can be replayed. *)
+    | Video_metadata_call_output_item_param of
+        Video_metadata_call_output_item_param.t
+        (** Source video metadata or a diagnostic from a server metadata call. *)
+    | Video_read_call_output_item_param of Video_read_call_output_item_param.t
+        (** Media or a diagnostic supplied in response to a video read call. *)
+    | Easy_input_message_2 of Schemas_c650895d.Easy_input_message.t
+        (** A message input to the model with a role indicating instruction following hierarchy. Instructions given with the [developer] or [system] role take precedence over instructions given with the [user] role. Messages with the [assistant] role are presumed to have been generated by the model in previous interactions. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Text, image, file, audio, or video inputs used to generate a response. You can include audio in user messages and in function and custom tool outputs. For each [input_audio] part, supply exactly one of [audio_url] (a base64 data URL) or [file_id] (an uploaded audio file). Remote audio URLs are not supported. For video, set the same [execution] on [video_read] and each new [input_video_reference]. Use [file_id] for server execution or [video_id] for client execution.
+
+@canonical Openai_api.Input_param *)
+module Input_param : sig
+  type t =
+    | Text_input of string  (** Text input *)
+    | Input_item_list of Schemas_fb06e288.Input_item.t list
+        (** Input item list *)
+    | Media_input_item_list of Responses_audio_input_item.t list
+        (** Media input item list *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
 (** @canonical Openai_api.Create_response *)
 module Create_response : sig
   type t = {
@@ -875,7 +1666,7 @@ Keys are strings with a maximum length of 64 characters. Values are strings with
     top_logprobs : int option;
         (** An integer between 0 and 20 specifying the maximum number of most likely tokens to return at each token position, each with an associated log probability. In some cases, the number of returned tokens may be fewer than requested. *)
     temperature : float option option;
-        (** What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or [top_p] but not both.
+        (** What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or [top_p] but not both. When creating a response or chat completion, omit [temperature] if your model and reasoning effort require the default of [1].
 
 Example: [1].
 
@@ -883,7 +1674,7 @@ Example: [1].
     top_p : float option option;
         (** An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered.
 
-We generally recommend altering this or [temperature] but not both.
+We generally recommend altering this or [temperature] but not both. The schema lists [1] as the default. When creating a response or chat completion, omit [top_p] to use the default for your model and API. Responses can reject an explicit [1] with reasoning enabled. Chat Completions can reject [0] even with reasoning disabled. See the {{:https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort} reasoning effort examples}.
 
 Example: [1].
 
@@ -928,9 +1719,11 @@ For older models that support both [in_memory] and [24h], the default depends on
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with previous_response_id = Some None }]. *)
     model : Model_ids_responses.t option;
-        (** Model ID used to generate the response, like [gpt-6.2-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models.
+        (** Model ID used to generate the response, like [gpt-6.3-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models.
 
-Example: [gpt-6.2-astra]. *)
+For {{:https://developers.openai.com/api/docs/guides/daybreak} Daybreak}, use an explicit model ID approved for your project. Set [access_programs.cyber] to match your approved access.
+
+Example: [gpt-6.3-astra]. *)
     background : bool option option;
         (** Whether to run the model response in the background. {{:https://developers.openai.com/api/docs/guides/background} Learn more}.
 
@@ -945,7 +1738,7 @@ Example: [gpt-6.2-astra]. *)
 {ul
 {- {{:https://developers.openai.com/api/docs/guides/text} Text inputs and outputs}}
 {- {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs}}} *)
-    tools : Schemas_c650895d.Tool.t list option;
+    tools : Schemas_b8f7ed2e.Tool.t list option;
         (** An array of tools the model may call while generating a response. You can specify which tool to use by setting the [tool_choice] parameter.
 
 We support the following categories of tools:
@@ -957,13 +1750,13 @@ We support the following categories of tools:
     tool_choice : Tool_choice_param.t option;
         (** How the model should select which tool (or tools) to use when generating a response. See the [tools] parameter to see how to specify which tools the model can call. *)
     prompt : Schemas_22fa738d.Prompt.t option option;
-        (** Reference to a prompt template and its variables.
-
-This field is deprecated in favor of {{:https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object} prompts in application code}. OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+        (** You can no longer use a saved prompt to create a response. If the API returns HTTP 400 with [error.code] set to [saved_prompts_deprecated] and [error.param] set to [prompt], {{:https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object} move the prompt into your application}. Remove [prompt], fill in the template variables, and send [model] and [input] explicitly. Preserve the message roles, instructions, tools, and other settings.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt = Some None }].
 
 {b Deprecated.} *)
+    background_options : Background_options_param.t option;
+        (** Options for background execution on HTTP requests. The [2h] and [8h] completion windows require [background: true], Standard processing, and [stream: false] or omitted. *)
     access_programs : Access_programs_param.t option;
         (** Domain-specific access programs to use for this request. *)
     storage_routing : Storage_routing.t option;
@@ -979,7 +1772,7 @@ This field is deprecated in favor of {{:https://developers.openai.com/api/docs/g
 {- If set to 'default', then the request will be processed with the standard pricing and performance for the selected model.}
 {- If set to '{{:https://developers.openai.com/api/docs/guides/flex-processing} flex}', then the request will be processed with the Flex Processing service tier.}
 {- To opt-in to {{:https://developers.openai.com/api/docs/guides/fast-mode} Fast mode} at the request level, include the [service_tier=fast] or [service_tier=priority] parameter for Responses or Chat Completions. The response will show [service_tier=priority] regardless of if you specify [service_tier=fast] or [priority] in your request.}
-{- If set to 'ultrafast', then the request will be processed with the access-controlled Ultrafast Processing service tier. This tier is currently available for [gpt-5.6-sol]; a response served through it will show [service_tier=ultrafast].}
+{- If set to 'ultrafast', then the request will be processed with the access-controlled Ultrafast Processing service tier. Check {{:https://developers.openai.com/api/docs/guides/ultrafast-mode} Ultrafast mode} for eligible models and access requirements. A response served through this tier shows [service_tier=ultrafast].}
 {- When not set, the default behavior is 'auto'.}}
 
 When the [service_tier] parameter is set, the response body will include the [service_tier] value based on the processing mode actually used to serve the request. This response value may be different from the value set in the parameter.
@@ -999,17 +1792,6 @@ When the [service_tier] parameter is set, the response body will include the [se
         (** Configuration options for {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning models}.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning = Some None }]. *)
-    input : Input_param.t option;
-        (** Text, image, or file inputs to the model, used to generate a response.
-
-Learn more:
-
-{ul
-{- {{:https://developers.openai.com/api/docs/guides/text} Text inputs and outputs}}
-{- {{:https://developers.openai.com/api/docs/guides/images-vision} Image inputs}}
-{- {{:https://developers.openai.com/api/docs/guides/file-inputs} File inputs}}
-{- {{:https://developers.openai.com/api/docs/guides/conversation-state} Conversation state}}
-{- {{:https://developers.openai.com/api/docs/guides/function-calling} Function calling}}} *)
     include_ : Schemas_b79fe0b1.Include_enum.t list option option;
         (** Specify additional output data to include in the model response. Currently supported values are:
 
@@ -1041,8 +1823,6 @@ When using along with [previous_response_id], the instructions from a previous r
         (** Configuration for running moderation on the input and output of this response.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with moderation = Some None }]. *)
-    background_options : Background_options_param.t option;
-        (** Options for background execution on HTTP requests. The [2h] and [8h] completion windows require [background: true], Standard processing, and [stream: false] or omitted. *)
     stream : bool option option;
         (** If set to true, the model response data will be streamed to the client as it is generated using {{:https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#Event_stream_format} server-sent events}. See the {{:https://developers.openai.com/api/reference/resources/responses/streaming-events} Streaming section below} for more information.
 
@@ -1065,6 +1845,8 @@ Example: [[{"type":"compaction","compact_threshold":1000}]].
         (** An upper bound for the number of tokens that can be generated for a response, including visible output tokens and {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning tokens}.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with max_output_tokens = Some None }]. *)
+    input : Input_param.t option;
+        (** Text, image, file, audio, or video inputs used to generate a response. You can include audio in user messages and in function and custom tool outputs. For each [input_audio] part, supply exactly one of [audio_url] (a base64 data URL) or [file_id] (an uploaded audio file). Remote audio URLs are not supported. For video, set the same [execution] on [video_read] and each new [input_video_reference]. Use [file_id] for server execution or [video_id] for client execution. *)
   }
 
   val jsont : t Jsont.t
@@ -1084,9 +1866,10 @@ Example: [[{"type":"compaction","compact_threshold":1000}]].
     ?background:bool ->
     ?max_tool_calls:int ->
     ?text:Response_text_param.t ->
-    ?tools:Schemas_c650895d.Tool.t list ->
+    ?tools:Schemas_b8f7ed2e.Tool.t list ->
     ?tool_choice:Tool_choice_param.t ->
     ?prompt:Schemas_22fa738d.Prompt.t ->
+    ?background_options:Background_options_param.t ->
     ?access_programs:Access_programs_param.t ->
     ?storage_routing:Storage_routing.t ->
     ?image:Image_options_param.t ->
@@ -1094,21 +1877,107 @@ Example: [[{"type":"compaction","compact_threshold":1000}]].
     ?service_tier:Service_tier_responses.t ->
     ?truncation:Create_response_truncation.t ->
     ?reasoning:Reasoning.t ->
-    ?input:Input_param.t ->
     ?include_:Schemas_b79fe0b1.Include_enum.t list ->
     ?parallel_tool_calls:bool ->
     ?store:bool ->
     ?instructions:string ->
     ?moderation:Schemas_9e5aebac.Moderation_param.t ->
-    ?background_options:Background_options_param.t ->
     ?stream:bool ->
     ?stream_options:Response_stream_options.t ->
     ?conversation:Conversation_param.t ->
     ?context_management:Context_management_param.t list ->
     ?max_output_tokens:int ->
+    ?input:Input_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
+end
+
+(** An audio input to the model.
+
+@canonical Openai_api.Input_audio_content *)
+module Input_audio_content : sig
+  type t = {
+    type_ : string;
+        (** The type of the input item. Always [input_audio].
+
+Always ["input_audio"]: [make] sets it. *)
+    audio_url : string option;  (** The base64-encoded audio data URL. *)
+    file_id : string option;  (** The ID of the uploaded audio file. *)
+    format : Schemas_a79e7e74.Returned_input_audio_format.t option;
+    prompt_cache_breakpoint :
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?audio_url:string ->
+    ?file_id:string ->
+    ?format:Schemas_a79e7e74.Returned_input_audio_format.t ->
+    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A stored video reference with its resolved execution mode and source ID.
+
+@canonical Openai_api.Input_video_reference *)
+module Input_video_reference : sig
+  type t = {
+    type_ : string;  (** Always ["input_video_reference"]: [make] sets it. *)
+    execution : Schemas_c650895d.Video_execution.t;
+    video_id : string option;
+        (** The local identifier returned for client execution. *)
+    file_id : string option;
+        (** The uploaded file ID returned for server execution. *)
+    prompt_cache_breakpoint :
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    execution:Schemas_c650895d.Video_execution.t ->
+    ?video_id:string ->
+    ?file_id:string ->
+    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [content] member of {!Openai_api.Input_message_resource.t}.
+
+@canonical Openai_api.Returned_input_content *)
+module Returned_input_content : sig
+  type t =
+    | Input_text of Schemas_afa3a584.Input_text_content.t
+        (** [type = "input_text"] *)
+    | Input_image of Schemas_967c5751.Input_image_content.t
+        (** [type = "input_image"] *)
+    | Input_file of Schemas_967c5751.Input_file_content.t
+        (** [type = "input_file"] *)
+    | Input_audio of Input_audio_content.t  (** [type = "input_audio"] *)
+    | Input_video_reference of Input_video_reference.t
+        (** [type = "input_video_reference"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val prompt_cache_breakpoint :
+    t -> Schemas_afa3a584.Prompt_cache_breakpoint_config.t option
+  (** The member [prompt_cache_breakpoint], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
 end
 
 (** A message input to the model with a role indicating instruction following hierarchy. Instructions given with the [developer] or [system] role take precedence over instructions given with the [user] role.
@@ -1116,6 +1985,7 @@ end
 @canonical Openai_api.Input_message_resource *)
 module Input_message_resource : sig
   type t = {
+    id : string;  (** The unique ID of the message input. *)
     type_ : string;
         (** The type of the message input. Always set to [message].
 
@@ -1124,21 +1994,95 @@ Always ["message"]: [make] sets it. *)
         (** The role of the message input. One of [user], [system], or [developer]. *)
     status : Schemas_a79e7e74.Input_message_status.t option;
         (** The status of item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-    content : Schemas_c650895d.Input_content.t list;
-        (** A list of one or many input items to the model, containing different content types. *)
-    id : string;  (** The unique ID of the message input. *)
+    content : Returned_input_content.t list;
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
+    id:string ->
     role:Schemas_a79e7e74.Input_message_role.t ->
     ?status:Schemas_a79e7e74.Input_message_status.t ->
-    content:Schemas_c650895d.Input_content.t list ->
-    id:string ->
+    content:Returned_input_content.t list ->
     unit ->
     t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The UTC deadline for the current turn of persistent reasoning.
+
+@canonical Openai_api.Reasoning_deadline *)
+module Reasoning_deadline : sig
+  type t = {
+    type_ : string;  (** Always ["reasoning_deadline"]: [make] sets it. *)
+    id : string;
+    deadline : string;  (** RFC 3339 timestamp in UTC. *)
+    reason : Schemas_fb06e288.Reasoning_deadline_reason.t;
+        (** [activated] starts persistent reasoning, [turn_start] renews it for a new user turn after a final answer, and [updated] records an explicit renewal. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    deadline:string ->
+    reason:Schemas_fb06e288.Reasoning_deadline_reason.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A reminder of the current UTC time that the server supplied to the model.
+
+@canonical Openai_api.Current_time_reminder *)
+module Current_time_reminder : sig
+  type t = {
+    type_ : string;  (** Always ["current_time_reminder"]: [make] sets it. *)
+    id : string;
+    current_time : string;  (** RFC 3339 timestamp in UTC. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> current_time:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A call to the hosted clock. The server provides the result automatically.
+
+@canonical Openai_api.Clock_call *)
+module Clock_call : sig
+  type t = {
+    type_ : string;  (** Always ["clock_call"]: [make] sets it. *)
+    id : string;
+    call_id : string;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> call_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The UTC time returned by the hosted clock for the matching [call_id].
+
+@canonical Openai_api.Clock_call_output *)
+module Clock_call_output : sig
+  type t = {
+    type_ : string;  (** Always ["clock_call_output"]: [make] sets it. *)
+    id : string;
+    call_id : string;
+    output : string;  (** RFC 3339 timestamp in UTC. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> call_id:string -> output:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1202,7 +2146,7 @@ Always ["custom_tool_call_output"]: [make] sets it. *)
     caller : Schemas_a79e7e74.Tool_call_caller_param.t option;
         (** The execution context that produced this tool call. *)
     output : Schemas_a79e7e74.Custom_tool_call_output_output.t;
-        (** The output from the custom tool call generated by your code. Can be a string or an list of output content. *)
+        (** The output from the custom tool call generated by your code. Can be a string or a list of text, image, file, or audio parts. Each audio part contains exactly one file ID or base64 data URL. Submit audio when creating a response over HTTP or WebSocket, counting input tokens, or compacting. Steering and direct Conversations writes do not support tool audio. *)
     status : Schemas_b79fe0b1.Function_call_output_status_enum.t;
         (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
     created_by : string option;
@@ -1224,12 +2168,282 @@ Always ["custom_tool_call_output"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
+(** A request to return the source video's metadata.
+
+@canonical Openai_api.Video_metadata_call *)
+module Video_metadata_call : sig
+  type t = {
+    type_ : string;  (** Always ["video_metadata_call"]: [make] sets it. *)
+    id : string;
+    call_id : string;
+    execution : Schemas_c650895d.Video_execution.t;
+    file_id : string option;
+        (** The uploaded video file ID for a server read. *)
+    video_id : string option;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    call_id:string ->
+    execution:Schemas_c650895d.Video_execution.t ->
+    ?file_id:string ->
+    ?video_id:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [size] member of {!Openai_api.Video_frame_options.t}.
+
+@canonical Openai_api.Video_dimensions *)
+module Video_dimensions : sig
+  type t = { width : int; height : int }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : width:int -> height:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [crop] member of {!Openai_api.Video_frame_options.t}.
+
+@canonical Openai_api.Video_crop *)
+module Video_crop : sig
+  type t = { width : int; height : int; x : int; y : int }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : width:int -> height:int -> x:int -> y:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Frame sampling, resizing, and crop options for a video read.
+
+@canonical Openai_api.Video_frame_options *)
+module Video_frame_options : sig
+  type t = {
+    fps : float;
+    size : Video_dimensions.t option;
+    crop : Video_crop.t option;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    fps:float -> ?size:Video_dimensions.t -> ?crop:Video_crop.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A request to read an interval of video.
+
+@canonical Openai_api.Video_read_call *)
+module Video_read_call : sig
+  type t = {
+    type_ : string;  (** Always ["video_read_call"]: [make] sets it. *)
+    id : string;
+    call_id : string;
+    status : Schemas_b79fe0b1.Function_call_status.t;
+    execution : Schemas_c650895d.Video_execution.t option;
+    file_id : string option;
+        (** The uploaded video file ID for a server read. *)
+    video_id : string option;
+    start_seconds : float option;
+    end_seconds : float option;
+    compression : float option;
+    modalities : Video_modality.t list option;
+    frames : Video_frame_options.t option;
+        (** Frame sampling, resizing, and crop options for a video read. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    call_id:string ->
+    status:Schemas_b79fe0b1.Function_call_status.t ->
+    ?execution:Schemas_c650895d.Video_execution.t ->
+    ?file_id:string ->
+    ?video_id:string ->
+    ?start_seconds:float ->
+    ?end_seconds:float ->
+    ?compression:float ->
+    ?modalities:Video_modality.t list ->
+    ?frames:Video_frame_options.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Properties of the source video.
+
+@canonical Openai_api.Video_metadata *)
+module Video_metadata : sig
+  type t = {
+    width : int;
+    height : int;
+    duration_seconds : float;
+    source_fps : float option;
+    has_audio : bool;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    width:int ->
+    height:int ->
+    duration_seconds:float ->
+    ?source_fps:float ->
+    has_audio:bool ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [output] member of {!Openai_api.Video_metadata_call_output.t}.
+
+@canonical Openai_api.Video_metadata_call_output_output *)
+module Video_metadata_call_output_output : sig
+  type t =
+    | Video_metadata of Video_metadata.t  (** Properties of the source video. *)
+    | String of string
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Metadata returned in response to a video call.
+
+@canonical Openai_api.Video_metadata_call_output *)
+module Video_metadata_call_output : sig
+  type t = {
+    type_ : string;
+        (** Always ["video_metadata_call_output"]: [make] sets it. *)
+    id : string;
+    call_id : string;
+    execution : Schemas_c650895d.Video_execution.t;
+    output : Video_metadata_call_output_output.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    call_id:string ->
+    execution:Schemas_c650895d.Video_execution.t ->
+    output:Video_metadata_call_output_output.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [frames] member of {!Openai_api.Video_media.t}.
+
+@canonical Openai_api.Video_frame *)
+module Video_frame : sig
+  type t = { timestamp_seconds : float; image_url : string option }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : timestamp_seconds:float -> ?image_url:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [audio] member of {!Openai_api.Video_media.t}.
+
+@canonical Openai_api.Video_audio *)
+module Video_audio : sig
+  type t = { start_seconds : float; audio_url : string option }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : start_seconds:float -> ?audio_url:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Timestamped frames and audio for a requested video interval.
+
+@canonical Openai_api.Video_media *)
+module Video_media : sig
+  type t = {
+    frames : Video_frame.t list option;
+    audio : Video_audio.t option;
+    prompt_cache_breakpoint :
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?frames:Video_frame.t list ->
+    ?audio:Video_audio.t ->
+    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [output] member of {!Openai_api.Video_read_call_output.t}.
+
+@canonical Openai_api.Video_read_call_output_output *)
+module Video_read_call_output_output : sig
+  type t =
+    | Video_media of Video_media.t
+        (** Timestamped frames and audio for a requested video interval. *)
+    | String of string
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Frames, audio, or a diagnostic returned in response to a video read call.
+
+@canonical Openai_api.Video_read_call_output *)
+module Video_read_call_output : sig
+  type t = {
+    type_ : string;  (** Always ["video_read_call_output"]: [make] sets it. *)
+    id : string;
+    call_id : string;
+    execution : Schemas_c650895d.Video_execution.t;
+    status : Schemas_b79fe0b1.Function_call_status.t;
+    output : Video_read_call_output_output.t option;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    call_id:string ->
+    execution:Schemas_c650895d.Video_execution.t ->
+    status:Schemas_b79fe0b1.Function_call_status.t ->
+    ?output:Video_read_call_output_output.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Content item used to generate a response.
 
 @canonical Openai_api.Item_resource *)
 module Item_resource : sig
   type t =
     | Input_message_resource of Input_message_resource.t
+        (** A message input to the model with a role indicating instruction following hierarchy. Instructions given with the [developer] or [system] role take precedence over instructions given with the [user] role. *)
     | Output_message of Schemas_a79e7e74.Output_message.t
         (** An output message from the model. *)
     | File_search_tool_call of Schemas_a79e7e74.File_search_tool_call.t
@@ -1249,9 +2463,17 @@ module Item_resource : sig
     | Additional_tools of Schemas_b79fe0b1.Additional_tools.t
     | Response_configuration_update of
         Schemas_b79fe0b1.Response_configuration_update.t
-        (** A configuration update for subsequent responses. Each setting stays in effect until a later update replaces that setting. *)
+        (** A configuration update for subsequent responses. Each setting stays in effect until a later update changes it. *)
     | Reasoning_item of Schemas_a79e7e74.Reasoning_item.t
         (** A description of the chain of thought used by a reasoning model while generating a response. Be sure to include these items in your [input] to the Responses API for subsequent turns of a conversation if you are manually {{:https://developers.openai.com/api/docs/guides/conversation-state} managing context}. *)
+    | Reasoning_deadline of Reasoning_deadline.t
+        (** The UTC deadline for the current turn of persistent reasoning. *)
+    | Current_time_reminder of Current_time_reminder.t
+        (** A reminder of the current UTC time that the server supplied to the model. *)
+    | Clock_call of Clock_call.t
+        (** A call to the hosted clock. The server provides the result automatically. *)
+    | Clock_call_output of Clock_call_output.t
+        (** The UTC time returned by the hosted clock for the matching [call_id]. *)
     | Program of Schemas_b79fe0b1.Program.t
     | Program_output of Schemas_b79fe0b1.Program_output.t
     | Compaction_body of Schemas_b79fe0b1.Compaction_body.t
@@ -1284,6 +2506,14 @@ module Item_resource : sig
         (** ResponseCustomToolCallItem *)
     | Custom_tool_call_output_resource of Custom_tool_call_output_resource.t
         (** ResponseCustomToolCallOutputItem *)
+    | Video_metadata_call of Video_metadata_call.t
+        (** A request to return the source video's metadata. *)
+    | Video_read_call of Video_read_call.t
+        (** A request to read an interval of video. *)
+    | Video_metadata_call_output of Video_metadata_call_output.t
+        (** Metadata returned in response to a video call. *)
+    | Video_read_call_output of Video_read_call_output.t
+        (** Frames, audio, or a diagnostic returned in response to a video read call. *)
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
   val jsont : t Jsont.t
@@ -1463,6 +2693,7 @@ module Response_incomplete_details_reason : sig
     | Max_messages
     | Content_filter
     | Steered
+    | Reasoning_deadline_exceeded
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -1553,6 +2784,13 @@ module Output_item : sig
         (** [type = "computer_call_output"] *)
     | Reasoning of Schemas_a79e7e74.Reasoning_item.t
         (** [type = "reasoning"] *)
+    | Reasoning_deadline of Reasoning_deadline.t
+        (** [type = "reasoning_deadline"] *)
+    | Current_time_reminder of Current_time_reminder.t
+        (** [type = "current_time_reminder"] *)
+    | Clock_call of Clock_call.t  (** [type = "clock_call"] *)
+    | Clock_call_output of Clock_call_output.t
+        (** [type = "clock_call_output"] *)
     | Program of Schemas_b79fe0b1.Program.t  (** [type = "program"] *)
     | Program_output of Schemas_b79fe0b1.Program_output.t
         (** [type = "program_output"] *)
@@ -1587,6 +2825,15 @@ module Output_item : sig
         (** [type = "custom_tool_call"] *)
     | Custom_tool_call_output of Custom_tool_call_output_resource.t
         (** [type = "custom_tool_call_output"] *)
+    | Video_metadata_call of Video_metadata_call.t
+        (** [type = "video_metadata_call"] *)
+    | Video_metadata_call_output of Video_metadata_call_output.t
+        (** [type = "video_metadata_call_output"] *)
+    | Video_read_call of Video_read_call.t  (** [type = "video_read_call"] *)
+    | Video_read_call_output of Video_read_call_output.t
+        (** [type = "video_read_call_output"] *)
+    | Configuration_update of Schemas_b79fe0b1.Response_configuration_update.t
+        (** [type = "configuration_update"] *)
     | Other of Jsont.json
         (** An object whose [type] was not known when these bindings were
             generated, whole. *)
@@ -1595,188 +2842,19 @@ module Output_item : sig
   (** JSON codec. *)
 end
 
-(** A system (or developer) message inserted into the model's context.
+module Effort = Schemas_c489fd2c.Reasoning_effort_enum
+(** The reasoning effort that was requested for the model, if specified.
 
-When using along with [previous_response_id], the instructions from a previous response will not be carried over to the next response. This makes it simple to swap out system (or developer) messages in new responses.
+@canonical Openai_api.Effort *)
 
-@canonical Openai_api.Response_instructions *)
-module Response_instructions : sig
+(** Type of the [summary] member of {!Openai_api.Resolved_reasoning.t}.
+
+@canonical Openai_api.Summary *)
+module Summary : sig
   type t =
-    | String of string
-        (** A text input to the model, equivalent to a text input with the [developer] role. *)
-    | Input_item_list of Schemas_a79e7e74_2.Input_item.t list
-        (** A list of one or many input items to the model, containing different content types. *)
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Type of the [cache_write_tokens_details] member of {!Openai_api.Response_usage_input_tokens_details.t}.
-
-@canonical Openai_api.Cache_write_tokens_details *)
-module Cache_write_tokens_details : sig
-  type t = {
-    ttl_30m_tokens : int;
-        (** The number of input tokens written with 30-minute retention. *)
-    ttl_12h_tokens : int;
-        (** The number of input tokens written with 12-hour retention. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : ttl_30m_tokens:int -> ttl_12h_tokens:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A detailed breakdown of the input tokens.
-
-@canonical Openai_api.Response_usage_input_tokens_details *)
-module Response_usage_input_tokens_details : sig
-  type t = {
-    cached_tokens : int;
-        (** The number of tokens that were retrieved from the cache. {{:https://developers.openai.com/api/docs/guides/prompt-caching} More on prompt caching}. *)
-    cache_write_tokens : int;
-        (** The number of input tokens that were written to the cache. *)
-    cache_write_tokens_details : Cache_write_tokens_details.t option;
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    cached_tokens:int ->
-    cache_write_tokens:int ->
-    ?cache_write_tokens_details:Cache_write_tokens_details.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Represents token usage details including input tokens, output tokens, a breakdown of output tokens, and the total tokens used.
-
-@canonical Openai_api.Response_usage *)
-module Response_usage : sig
-  type t = {
-    input_tokens : int;  (** The number of input tokens. *)
-    input_tokens_details : Response_usage_input_tokens_details.t;
-        (** A detailed breakdown of the input tokens. *)
-    output_tokens : int;  (** The number of output tokens. *)
-    output_tokens_details :
-      Schemas_edb4493a.Batch_usage_output_tokens_details.t;
-        (** A detailed breakdown of the output tokens. *)
-    total_tokens : int;  (** The total number of tokens used. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    input_tokens:int ->
-    input_tokens_details:Response_usage_input_tokens_details.t ->
-    output_tokens:int ->
-    output_tokens_details:Schemas_edb4493a.Batch_usage_output_tokens_details.t ->
-    total_tokens:int ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [cached_tokens_details] member of {!Openai_api.Image_gen_tool_usage.t}.
-
-@canonical Openai_api.Cached_usage_details *)
-module Cached_usage_details : sig
-  type t = { cached_text_tokens : int; cached_image_tokens : int }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : cached_text_tokens:int -> cached_image_tokens:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Token usage for image generation tool calls in a response.
-
-@canonical Openai_api.Image_gen_tool_usage *)
-module Image_gen_tool_usage : sig
-  type t = {
-    input_tokens : int;
-        (** The number of tokens (images and text) in the input prompt. *)
-    total_tokens : int;
-        (** The total number of tokens (images and text) used for the image generation. *)
-    output_tokens : int;
-        (** The number of output tokens generated by the model. *)
-    output_tokens_details :
-      Schemas_7cf87f94.Image_gen_output_tokens_details.t option;
-        (** The output token details for the image generation. *)
-    input_tokens_details : Schemas_7cf87f94.Image_gen_input_usage_details.t;
-        (** The input tokens detailed information for the image generation. *)
-    cached_tokens : int option;
-    cached_tokens_details : Cached_usage_details.t option;
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    input_tokens:int ->
-    total_tokens:int ->
-    output_tokens:int ->
-    ?output_tokens_details:Schemas_7cf87f94.Image_gen_output_tokens_details.t ->
-    input_tokens_details:Schemas_7cf87f94.Image_gen_input_usage_details.t ->
-    ?cached_tokens:int ->
-    ?cached_tokens_details:Cached_usage_details.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Usage details for web search requests that ran while generating the response.
-
-@canonical Openai_api.Web_search_usage *)
-module Web_search_usage : sig
-  type t = {
-    num_requests : int;
-        (** The number of billable web search requests issued. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : num_requests:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Aggregated usage details for billable tools that ran while generating the response.
-
-@canonical Openai_api.Response_tool_usage *)
-module Response_tool_usage : sig
-  type t = {
-    image_gen : Image_gen_tool_usage.t;
-        (** Aggregated usage statistics for image generation tool calls. *)
-    web_search : Web_search_usage.t;
-        (** Aggregated billable usage statistics for web search tool calls. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    image_gen:Image_gen_tool_usage.t ->
-    web_search:Web_search_usage.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The minimum lifetime applied to each cache breakpoint.
-
-@canonical Openai_api.Prompt_cache_options_ttl *)
-module Prompt_cache_options_ttl : sig
-  type t =
-    | M30m
-    | M12h
+    | Concise
+    | Detailed
+    | Auto
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -1789,45 +2867,13 @@ module Prompt_cache_options_ttl : sig
   (** JSON codec. *)
 end
 
-(** The prompt-caching options that were applied to the response. Supported for [gpt-5.6] and later models.
+(** Type of the [context] member of {!Openai_api.Resolved_reasoning.t}.
 
-@canonical Openai_api.Prompt_cache_options *)
-module Prompt_cache_options : sig
-  type t = {
-    ttl : Prompt_cache_options_ttl.t;
-        (** The minimum lifetime applied to each cache breakpoint. *)
-    mode : Schemas_9e5aebac.Prompt_cache_mode_enum.t;
-        (** Whether implicit prompt-cache breakpoints were enabled. *)
-    comparison_response_id : string option;
-        (** The response ID supplied as the prompt cache diagnostics comparison. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ttl:Prompt_cache_options_ttl.t ->
-    mode:Schemas_9e5aebac.Prompt_cache_mode_enum.t ->
-    ?comparison_response_id:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [reason] member of {!Openai_api.Prompt_cache_miss_diagnostics_body.t}.
-
-@canonical Openai_api.Cache_miss_reason_type_enum *)
-module Cache_miss_reason_type_enum : sig
+@canonical Openai_api.Context *)
+module Context : sig
   type t =
-    | Model_changed
-    | Prompt_cache_key_changed
-    | Tools_changed
-    | Text_format_changed
-    | Reasoning_effort_changed
-    | Verbosity_changed
-    | Context_compacted
-    | Input_changed
-    | Service_tier_changed
+    | Current_turn
+    | All_turns
     | Other of string
         (** A value that was not known when these bindings were generated. *)
 
@@ -1838,1043 +2884,4 @@ module Cache_miss_reason_type_enum : sig
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-end
-
-(** @canonical Openai_api.Prompt_cache_miss_diagnostics_body *)
-module Prompt_cache_miss_diagnostics_body : sig
-  type t = {
-    type_ : string;  (** Always ["cache_miss"]: [make] sets it. *)
-    reason : Cache_miss_reason_type_enum.t;
-        (** The reason prompt cache reuse did not occur. *)
-    cache_missed_tokens : int;
-        (** The estimated number of input tokens affected after the first detected divergence. *)
-    comparison_reusable_tokens : int option;
-        (** The raw token count of the reusable prefix in the compared response. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    reason:Cache_miss_reason_type_enum.t ->
-    cache_missed_tokens:int ->
-    ?comparison_reusable_tokens:int ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Prompt cache diagnostics requested for this response.
-
-@canonical Openai_api.Prompt_cache_diagnostics *)
-module Prompt_cache_diagnostics : sig
-  type t =
-    | Cache_miss of Prompt_cache_miss_diagnostics_body.t
-        (** [type = "cache_miss"] *)
-    | Cache_hit  (** [type = "cache_hit"] *)
-    | Comparison_response_not_found
-        (** [type = "comparison_response_not_found"] *)
-    | Unavailable  (** [type = "unavailable"] *)
-    | Other of Jsont.json
-        (** An object whose [type] was not known when these bindings were
-            generated, whole. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** An error produced while attempting moderation for the response input or output.
-
-@canonical Openai_api.Moderation_error_body *)
-module Moderation_error_body : sig
-  type t = {
-    type_ : string;
-        (** The object type, which was always [error] for moderation failures.
-
-Always ["error"]: [make] sets it. *)
-    code : string;  (** The error code. *)
-    message : string;  (** The error message. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : code:string -> message:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Moderation for the response input.
-
-@canonical Openai_api.Moderation_input *)
-module Moderation_input : sig
-  type t =
-    | Moderation_result of Schemas_9e5aebac.Moderation_result_body.t
-        (** [type = "moderation_result"] *)
-    | Error of Moderation_error_body.t  (** [type = "error"] *)
-    | Other of Jsont.json
-        (** An object whose [type] was not known when these bindings were
-            generated, whole. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Moderation for the response output.
-
-@canonical Openai_api.Moderation_output *)
-module Moderation_output : sig
-  type t =
-    | Moderation_result of Schemas_9e5aebac.Moderation_result_body.t
-        (** [type = "moderation_result"] *)
-    | Error of Moderation_error_body.t  (** [type = "error"] *)
-    | Other of Jsont.json
-        (** An object whose [type] was not known when these bindings were
-            generated, whole. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Moderation results or errors for the response input and output.
-
-@canonical Openai_api.Moderation *)
-module Moderation : sig
-  type t = {
-    input : Moderation_input.t;  (** Moderation for the response input. *)
-    output : Moderation_output.t;  (** Moderation for the response output. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : input:Moderation_input.t -> output:Moderation_output.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The conversation that this response belonged to. Input items and output items from this response were automatically added to this conversation.
-
-@canonical Openai_api.Response_conversation *)
-module Response_conversation : sig
-  type t = {
-    id : string;
-        (** The unique ID of the conversation that this response was associated with. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [response] member of {!Openai_api.Response_completed_event.t}.
-
-@canonical Openai_api.Response *)
-module Response : sig
-  type t = {
-    metadata : string Openapi_runtime.String_map.t option;
-        (** Set of 16 key-value pairs that can be attached to an object. This can be useful for storing additional information about the object in a structured format.
-
-Keys are strings with a maximum length of 64 characters. Values are strings with a maximum length of 512 characters. *)
-    top_logprobs : int option;
-        (** An integer between 0 and 20 specifying the maximum number of most likely tokens to return at each token position, each with an associated log probability. In some cases, the number of returned tokens may be fewer than requested. *)
-    temperature : float option;
-        (** What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or [top_p] but not both.
-
-Example: [1]. *)
-    top_p : float option;
-        (** An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered.
-
-We generally recommend altering this or [temperature] but not both.
-
-Example: [1]. *)
-    user : string option;
-        (** This field is being replaced by [safety_identifier] and [prompt_cache_key]. Use [prompt_cache_key] instead to maintain caching optimizations. A stable identifier for your end-users. Used to boost cache hit rates by better bucketing similar requests and  to help OpenAI detect and prevent abuse. {{:https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers} Learn more}.
-
-Example: [user-1234].
-
-{b Deprecated.} *)
-    safety_identifier : string option;
-        (** A stable identifier used to help detect users of your application that may be violating OpenAI's usage policies. The IDs should be a string that uniquely identifies each user, with a maximum length of 128 characters. We recommend hashing their username or email address, in order to avoid sending us any identifying information. {{:https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers} Learn more}.
-
-Example: [safety-identifier-1234]. *)
-    prompt_cache_key : string option;
-        (** Used by OpenAI to cache responses for similar requests to optimize your cache hit rates. Replaces the [user] field. {{:https://developers.openai.com/api/docs/guides/prompt-caching} Learn more}.
-
-Example: [prompt-cache-key-1234]. *)
-    prompt_cache_retention :
-      Schemas_9e5aebac.Response_prompt_cache_retention.t option;
-        (** Deprecated. Use [prompt_cache_options.ttl] instead.
-
-The retention policy for the prompt cache. Set to [24h] to enable extended prompt caching, which keeps cached prefixes active for longer, up to a maximum of 24 hours. {{:https://developers.openai.com/api/docs/guides/prompt-caching#prompt-cache-retention} Learn more}. This field expresses a maximum retention policy, while [prompt_cache_options.ttl] expresses a minimum cache lifetime. The two fields are independent and do not interact. For [gpt-5.5], [gpt-5.5-pro], and future models, only [24h] is supported.
-
-For older models that support both [in_memory] and [24h], the default depends on your organization's data retention policy:
-
-{ul
-{- Organizations without ZDR enabled default to [24h].}
-{- Organizations with ZDR enabled default to [in_memory] when [prompt_cache_retention] is not specified.}}
-
-{b Deprecated.} *)
-    previous_response_id : string option;
-        (** The unique ID of the previous response to the model. Use this to create multi-turn conversations. Learn more about {{:https://developers.openai.com/api/docs/guides/conversation-state} conversation state}. Cannot be used in conjunction with [conversation]. *)
-    model : Model_ids_responses.t;
-        (** Model ID used to generate the response, like [gpt-6.2-astra]. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the {{:https://developers.openai.com/api/docs/models} model guide} to browse and compare available models.
-
-Example: [gpt-6.2-astra]. *)
-    background : bool option;
-        (** Whether to run the model response in the background. {{:https://developers.openai.com/api/docs/guides/background} Learn more}. *)
-    max_tool_calls : int option;
-        (** The maximum number of total calls to built-in tools that can be processed in a response. This maximum number applies across all built-in tool calls, not per individual tool. Any further attempts to call a tool by the model will be ignored. *)
-    text : Response_text_param.t option;
-        (** Configuration options for a text response from the model. Can be plain text or structured JSON data. Learn more:
-
-{ul
-{- {{:https://developers.openai.com/api/docs/guides/text} Text inputs and outputs}}
-{- {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs}}} *)
-    tools : Schemas_c650895d.Tool.t list;
-        (** An array of tools the model may call while generating a response. You can specify which tool to use by setting the [tool_choice] parameter.
-
-We support the following categories of tools:
-
-{ul
-{- {b Built-in tools}: Tools that are provided by OpenAI that extend the model's capabilities, like {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search} or {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search}. Learn more about {{:https://developers.openai.com/api/docs/guides/tools} built-in tools}.}
-{- {b MCP Tools}: Integrations with third-party systems via custom MCP servers or predefined connectors such as Google Drive and SharePoint. Learn more about {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} MCP Tools}.}
-{- {b Function calls (custom tools)}: Functions that are defined by you, enabling the model to call your own code with strongly typed arguments and outputs. Learn more about {{:https://developers.openai.com/api/docs/guides/function-calling} function calling}. You can also use custom tools to call your own code.}} *)
-    tool_choice : Tool_choice_param.t;
-        (** How the model should select which tool (or tools) to use when generating a response. See the [tools] parameter to see how to specify which tools the model can call. *)
-    prompt : Schemas_22fa738d.Prompt.t option;
-        (** Reference to a prompt template and its variables.
-
-This field is deprecated in favor of {{:https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object} prompts in application code}. OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
-
-{b Deprecated.} *)
-    image : Resolved_image_options.t option;
-    service_tier : Service_tier_responses.t option;
-        (** Specifies the processing type used for serving the request.
-
-{ul
-{- If set to 'auto', then the request will be processed with the service tier configured in the Project settings. Unless otherwise configured, the Project will use 'default'.}
-{- If set to 'default', then the request will be processed with the standard pricing and performance for the selected model.}
-{- If set to '{{:https://developers.openai.com/api/docs/guides/flex-processing} flex}', then the request will be processed with the Flex Processing service tier.}
-{- To opt-in to {{:https://developers.openai.com/api/docs/guides/fast-mode} Fast mode} at the request level, include the [service_tier=fast] or [service_tier=priority] parameter for Responses or Chat Completions. The response will show [service_tier=priority] regardless of if you specify [service_tier=fast] or [priority] in your request.}
-{- If set to 'ultrafast', then the request will be processed with the access-controlled Ultrafast Processing service tier. This tier is currently available for [gpt-5.6-sol]; a response served through it will show [service_tier=ultrafast].}
-{- When not set, the default behavior is 'auto'.}}
-
-When the [service_tier] parameter is set, the response body will include the [service_tier] value based on the processing mode actually used to serve the request. This response value may be different from the value set in the parameter. *)
-    truncation : Response_truncation.t option;
-        (** The truncation strategy to use for the model response.
-
-{ul
-{- [auto]: If the input to this Response exceeds the model's context window size, the model will truncate the response to fit the context window by dropping items from the beginning of the conversation. On some models, trimming can begin earlier because the API subtracts the model's maximum output allowance from its input limit, even if you set a lower [max_output_tokens].}
-{- [disabled] (default): If the input size will exceed the context window size for a model, the request will fail with a 400 error.}} *)
-    id : string;  (** Unique identifier for this Response. *)
-    object_ : string;
-        (** The object type of this resource - always set to [response].
-
-Always ["response"]: [make] sets it. *)
-    status : Response_status.t option;
-        (** The status of the response generation. One of [completed], [failed], [in_progress], [cancelled], [queued], or [incomplete]. *)
-    access_programs : Access_programs_body.t option;
-    created_at : float;
-        (** Unix timestamp (in seconds) of when this Response was created. *)
-    completed_at : float option;
-        (** Unix timestamp (in seconds) of when this Response was completed. Only present when the status is [completed]. *)
-    error : Response_error.t option;
-        (** An error object returned when the model fails to generate a Response. *)
-    incomplete_details : Response_incomplete_details.t option;
-        (** Details about why the response is incomplete. *)
-    input_transformations : Reasoning_input_transformation.t list option;
-        (** Reasoning inputs withheld from the model, in input order. *)
-    output : Output_item.t list;
-        (** An array of content items generated by the model.
-
-{ul
-{- The length and order of items in the [output] array is dependent on the model's response.}
-{- Rather than accessing the first item in the [output] array and assuming it's an [assistant] message with the content generated by the model, you might consider using the [output_text] property where supported in SDKs.}} *)
-    reasoning : Reasoning.t option;
-        (** Configuration options for {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning models}. *)
-    instructions : Response_instructions.t option;
-        (** A system (or developer) message inserted into the model's context.
-
-When using along with [previous_response_id], the instructions from a previous response will not be carried over to the next response. This makes it simple to swap out system (or developer) messages in new responses. *)
-    output_text : string option;
-        (** SDK-only convenience property that contains the aggregated text output from all [output_text] items in the [output] array, if any are present. Supported in the Python and JavaScript SDKs. *)
-    usage : Response_usage.t option;
-        (** Represents token usage details including input tokens, output tokens, a breakdown of output tokens, and the total tokens used. *)
-    tool_usage : Response_tool_usage.t option;
-        (** Usage reported by hosted tools, separate from base model [usage]. The field can be omitted when tool usage is unavailable. When present, tool families with no recorded usage have zero counts.
-
-[image_gen] sums available token counts across image generation calls. Calls with missing or incomplete usage records may be skipped. Output token details and cached input counts can be omitted. An omitted cache count means cache usage is unknown.
-
-[web_search.num_requests] counts billable searches. Discounted searches and actions such as opening a page are excluded. Use billing records to reconcile final charges. *)
-    prompt_cache_options : Prompt_cache_options.t option;
-        (** The prompt-caching options that were applied to the response. Supported for [gpt-5.6] and later models. *)
-    prompt_cache_diagnostics : Prompt_cache_diagnostics.t option;
-        (** Prompt cache diagnostics requested for this response. *)
-    moderation : Moderation.t option;
-        (** Moderation results for the response input and output, if moderated completions were requested. *)
-    parallel_tool_calls : bool;
-        (** Whether to allow the model to run tool calls in parallel.
-
-Default: [true]. *)
-    conversation : Response_conversation.t option;
-        (** The conversation that this response belonged to. Input items and output items from this response were automatically added to this conversation. *)
-    max_output_tokens : int option;
-        (** An upper bound for the number of tokens that can be generated for a response, including visible output tokens and {{:https://developers.openai.com/api/docs/guides/reasoning} reasoning tokens}. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?metadata:string Openapi_runtime.String_map.t ->
-    ?top_logprobs:int ->
-    ?temperature:float ->
-    ?top_p:float ->
-    ?user:string ->
-    ?safety_identifier:string ->
-    ?prompt_cache_key:string ->
-    ?prompt_cache_retention:Schemas_9e5aebac.Response_prompt_cache_retention.t ->
-    ?previous_response_id:string ->
-    model:Model_ids_responses.t ->
-    ?background:bool ->
-    ?max_tool_calls:int ->
-    ?text:Response_text_param.t ->
-    tools:Schemas_c650895d.Tool.t list ->
-    tool_choice:Tool_choice_param.t ->
-    ?prompt:Schemas_22fa738d.Prompt.t ->
-    ?image:Resolved_image_options.t ->
-    ?service_tier:Service_tier_responses.t ->
-    ?truncation:Response_truncation.t ->
-    id:string ->
-    ?status:Response_status.t ->
-    ?access_programs:Access_programs_body.t ->
-    created_at:float ->
-    ?completed_at:float ->
-    ?error:Response_error.t ->
-    ?incomplete_details:Response_incomplete_details.t ->
-    ?input_transformations:Reasoning_input_transformation.t list ->
-    output:Output_item.t list ->
-    ?reasoning:Reasoning.t ->
-    ?instructions:Response_instructions.t ->
-    ?output_text:string ->
-    ?usage:Response_usage.t ->
-    ?tool_usage:Response_tool_usage.t ->
-    ?prompt_cache_options:Prompt_cache_options.t ->
-    ?prompt_cache_diagnostics:Prompt_cache_diagnostics.t ->
-    ?moderation:Moderation.t ->
-    ?parallel_tool_calls:bool ->
-    ?conversation:Response_conversation.t ->
-    ?max_output_tokens:int ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The accepted steering submission.
-
-@canonical Openai_api.Response_steer_accepted_event_steer *)
-module Response_steer_accepted_event_steer : sig
-  type t = {
-    id : string;  (** The ID assigned to the steering submission. *)
-    previous_response_id : string;  (** The ID of the response being steered. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : id:string -> previous_response_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when steering input has been validated and queued. Acceptance means the server owns the input, not that it has been applied. The successor's [response.created] event is the commit point. If accepted input cannot be committed, [response.steer.failed] returns it with the same steering ID.
-
-When the response stops for client-owned tool output or approval, the input remains queued and [response.steer.pending] is emitted after [response.completed]. Fill the pending event's [required_input] stubs with saved results and send one matching explicit [response.create] per parent. Do not resend accepted input while it is still queued.
-
-@canonical Openai_api.Response_steer_accepted_event *)
-module Response_steer_accepted_event : sig
-  type t = {
-    type_ : string;
-        (** The event discriminator. Always [response.steer.accepted].
-
-Always ["response.steer.accepted"]: [make] sets it. *)
-    sequence_number : int;  (** The sequence number for this event. *)
-    steer : Response_steer_accepted_event_steer.t;
-        (** The accepted steering submission. *)
-    stream_id : string option;
-        (** The WebSocket lane that emitted this event. This field is present when the target response's [response.create] event supplied a [stream_id]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    sequence_number:int ->
-    steer:Response_steer_accepted_event_steer.t ->
-    ?stream_id:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The message content, as an array of content parts.
-
-@canonical Openai_api.User_message_item_param_content *)
-module User_message_item_param_content : sig
-  type t =
-    | List of Schemas_a79e7e74.User_message_item_param_content_1_item.t list
-    | String of string  (** The message content, as a single string. *)
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** @canonical Openai_api.User_message_item_param *)
-module User_message_item_param : sig
-  type t = {
-    id : string option;
-        (** The unique ID of this message item.
-
-Example: [msg_123]. *)
-    type_ : string;
-        (** The item type. Always [message].
-
-Always ["message"]: [make] sets it. *)
-    role : string;
-        (** The message role. Always [user].
-
-Always ["user"]: [make] sets it. *)
-    content : User_message_item_param_content.t;
-        (** The message content, as an array of content parts. *)
-    status : string option;  (** The status of the message item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?id:string ->
-    content:User_message_item_param_content.t ->
-    ?status:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An alternative of {!Openai_api.Response_steer_input.t}.
-
-@canonical Openai_api.Response_steer_input_item *)
-module Response_steer_input_item : sig
-  type t =
-    | Message of User_message_item_param.t  (** [type = "message"] *)
-    | Function_call_output of Schemas_a79e7e74.Function_call_output_item_param.t
-        (** [type = "function_call_output"] *)
-    | Other of Jsont.json
-        (** An object whose [type] was not known when these bindings were
-            generated, whole. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Input to queue for a continuation of the response. Uses the same string or input-item shape as [response.create.input], with a non-empty array when supplying input items.
-
-Steering accepts only messages with the [user] role. Each message may contain only [type], [role], and [content], with [content] as a string or an array of [input_text], [input_image], and [input_file] parts. The optional [type] must be [message]. Other roles, tool outputs, and item types are not supported for steering.
-
-@canonical Openai_api.Response_steer_input *)
-module Response_steer_input : sig
-  type t =
-    | Text_input of string
-        (** A text input, equivalent to a message with the [user] role. *)
-    | List of Response_steer_input_item.t list
-        (** A non-empty list of message inputs to queue for the response. *)
-    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** The steering submission that could not be committed.
-
-@canonical Openai_api.Response_steer_failed_event_steer *)
-module Response_steer_failed_event_steer : sig
-  type t = {
-    id : string option;
-        (** The ID assigned to the steering submission, if one was allocated. *)
-    previous_response_id : string;
-        (** The ID of the response that was targeted for steering. *)
-    input : Response_steer_input.t;
-        (** Input to queue for a continuation of the response. Uses the same string or input-item shape as [response.create.input], with a non-empty array when supplying input items.
-
-Steering accepts only messages with the [user] role. Each message may contain only [type], [role], and [content], with [content] as a string or an array of [input_text], [input_image], and [input_file] parts. The optional [type] must be [message]. Other roles, tool outputs, and item types are not supported for steering. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?id:string ->
-    previous_response_id:string ->
-    input:Response_steer_input.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Information about why the input could not be committed.
-
-@canonical Openai_api.Response_steer_failed_event_error *)
-module Response_steer_failed_event_error : sig
-  type t = {
-    type_ : string;
-        (** The error type. Always [invalid_request_error].
-
-Always ["invalid_request_error"]: [make] sets it. *)
-    code : string;
-        (** A machine-readable steering error code. Clients should handle unknown values because additional codes may be introduced. Known values include:
-
-{ul
-{- [response_not_found]: The target response is not available on this connection.}
-{- [invalid_input]: The event or input failed validation.}
-{- [steering_not_supported]: The model or response execution mode does not support steering.}
-{- [too_many_pending_steers]: Too much steering input is pending for the response.}
-{- [response_already_completed]: The response completed and is no longer accepting steering input.}
-{- [response_not_active]: The response is no longer accepting steering input.}
-{- [successor_creation_failed]: The successor response could not be created.}} *)
-    message : string;  (** A human-readable description of the error. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : code:string -> message:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when steering input is rejected or cannot be committed to a successor response. Returns the original, uncommitted input so the client can carry it into [response.create] when appropriate. Invalid input must be corrected before retrying.
-
-Failures after acceptance include the same steering ID. Failures before an ID is allocated omit [steer.id]. A lost connection or missing acknowledgement leaves the outcome unknown; it is not proof that the input was rejected.
-
-@canonical Openai_api.Response_steer_failed_event *)
-module Response_steer_failed_event : sig
-  type t = {
-    type_ : string;
-        (** The event discriminator. Always [response.steer.failed].
-
-Always ["response.steer.failed"]: [make] sets it. *)
-    sequence_number : int;  (** The sequence number for this event. *)
-    steer : Response_steer_failed_event_steer.t;
-        (** The steering submission that could not be committed. *)
-    error : Response_steer_failed_event_error.t;
-        (** Information about why the input could not be committed. *)
-    stream_id : string option;
-        (** The WebSocket lane that emitted this event, when the target response is available and its [response.create] event supplied a [stream_id]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    sequence_number:int ->
-    steer:Response_steer_failed_event_steer.t ->
-    error:Response_steer_failed_event_error.t ->
-    ?stream_id:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The steering submission that remains queued.
-
-@canonical Openai_api.Response_steer_pending_event_steer *)
-module Response_steer_pending_event_steer : sig
-  type t = {
-    id : string;  (** The ID assigned to the steering submission. *)
-    previous_response_id : string;  (** The ID of the response being steered. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : id:string -> previous_response_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Supply [output] using the function tool call output input schema.
-
-@canonical Openai_api.Response_steer_required_input_function_call_output *)
-module Response_steer_required_input_function_call_output : sig
-  type t = { call_id : string; name : string }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : call_id:string -> name:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Supply [output] using the custom tool call output input schema. The original custom tool call supplies the tool's name.
-
-@canonical Openai_api.Response_steer_required_input_custom_tool_call_output *)
-module Response_steer_required_input_custom_tool_call_output : sig
-  type t = { call_id : string }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : call_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Supply [output] using the computer tool call output input schema, including any required [acknowledged_safety_checks].
-
-@canonical Openai_api.Response_steer_required_input_computer_call_output *)
-module Response_steer_required_input_computer_call_output : sig
-  type t = { call_id : string }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : call_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Supply [output] using the shell tool call output input schema. Each output entry includes [stdout], [stderr], and [outcome].
-
-@canonical Openai_api.Response_steer_required_input_shell_call_output *)
-module Response_steer_required_input_shell_call_output : sig
-  type t = { call_id : string }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : call_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Supply [status] and optional [output] using the apply patch tool call output input schema.
-
-@canonical Openai_api.Response_steer_required_input_apply_patch_call_output *)
-module Response_steer_required_input_apply_patch_call_output : sig
-  type t = { call_id : string }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : call_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Supply [tools] using the tool search output input schema, retaining [execution: "client"].
-
-@canonical Openai_api.Response_steer_required_input_tool_search_output *)
-module Response_steer_required_input_tool_search_output : sig
-  type t = {
-    call_id : string;
-    execution : string;  (** Always ["client"]: [make] sets it. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : call_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Supply [approve] using the MCP approval response input schema. An optional [reason] can be supplied when denying the request. The original approval request identifies the tool and server.
-
-@canonical Openai_api.Response_steer_required_input_mcp_approval_response *)
-module Response_steer_required_input_mcp_approval_response : sig
-  type t = { approval_request_id : string }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : approval_request_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An input stub identifying an outstanding client-owned tool result or approval decision. Copy the stub and fill the result fields using the corresponding [response.create] input schema. Use saved results without rerunning the tool. The server does not supply results, approval decisions, or safety acknowledgements in these stubs.
-
-@canonical Openai_api.Response_steer_required_input *)
-module Response_steer_required_input : sig
-  type t =
-    | Function_call_output of
-        Response_steer_required_input_function_call_output.t
-        (** [type = "function_call_output"] *)
-    | Custom_tool_call_output of
-        Response_steer_required_input_custom_tool_call_output.t
-        (** [type = "custom_tool_call_output"] *)
-    | Computer_call_output of
-        Response_steer_required_input_computer_call_output.t
-        (** [type = "computer_call_output"] *)
-    | Shell_call_output of Response_steer_required_input_shell_call_output.t
-        (** [type = "shell_call_output"] *)
-    | Apply_patch_call_output of
-        Response_steer_required_input_apply_patch_call_output.t
-        (** [type = "apply_patch_call_output"] *)
-    | Tool_search_output of Response_steer_required_input_tool_search_output.t
-        (** [type = "tool_search_output"] *)
-    | Mcp_approval_response of
-        Response_steer_required_input_mcp_approval_response.t
-        (** [type = "mcp_approval_response"] *)
-    | Other of Jsont.json
-        (** An object whose [type] was not known when these bindings were
-            generated, whole. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Emitted when accepted steering input remains queued after the target response completes. The server still owns the input. Do not resend it. The successor's [response.created] event is the commit point.
-
-When [reason] is [waiting_for_required_input], this event follows [response.completed] while the response waits for the tool results or approval decisions identified by [required_input]. Copy those stubs, fill their result fields using the ordinary [response.create] input schemas, and submit one continuation per parent with the same [previous_response_id] and WebSocket lane. Use saved results without rerunning tools. The queued steering input is prepended in submission order to the continuation's input. That explicit request retains its own settings.
-
-This notification is emitted at most once per steering submission. Multiple submissions for the same parent can report the same required inputs; they do not each require a separate continuation.
-
-@canonical Openai_api.Response_steer_pending_event *)
-module Response_steer_pending_event : sig
-  type t = {
-    type_ : string;
-        (** The event discriminator. Always [response.steer.pending].
-
-Always ["response.steer.pending"]: [make] sets it. *)
-    sequence_number : int;  (** The sequence number for this event. *)
-    steer : Response_steer_pending_event_steer.t;
-        (** The steering submission that remains queued. *)
-    reason : string;
-        (** An extensible enum describing why accepted steering input is still queued. Clients should handle unknown values because additional reasons may be introduced. Known values include:
-
-{ul
-{- [waiting_for_required_input]: The response is waiting for the tool results or approval decisions identified by [required_input].}} *)
-    required_input : Response_steer_required_input.t list;
-        (** Input stubs identifying outstanding client-owned tool results or approval decisions. Each stub contains identifying fields only; the client supplies the result before including it in [response.create]. *)
-    stream_id : string option;
-        (** The WebSocket lane that emitted this event. This field is present when the target response's [response.create] event supplied a [stream_id]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    sequence_number:int ->
-    steer:Response_steer_pending_event_steer.t ->
-    reason:string ->
-    required_input:Response_steer_required_input.t list ->
-    ?stream_id:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when there is a partial audio response.
-
-@canonical Openai_api.Response_audio_delta_event *)
-module Response_audio_delta_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.audio.delta].
-
-Always ["response.audio.delta"]: [make] sets it. *)
-    sequence_number : int;
-        (** A sequence number for this chunk of the stream response. *)
-    delta : string;  (** A chunk of Base64 encoded response audio bytes. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : sequence_number:int -> delta:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the audio response is complete.
-
-@canonical Openai_api.Response_audio_done_event *)
-module Response_audio_done_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.audio.done].
-
-Always ["response.audio.done"]: [make] sets it. *)
-    sequence_number : int;  (** The sequence number of the delta. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when there is a partial transcript of audio.
-
-@canonical Openai_api.Response_audio_transcript_delta_event *)
-module Response_audio_transcript_delta_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.audio.transcript.delta].
-
-Always ["response.audio.transcript.delta"]: [make] sets it. *)
-    delta : string;  (** The partial transcript of the audio response. *)
-    sequence_number : int;  (** The sequence number of this event. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : delta:string -> sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the full audio transcript is completed.
-
-@canonical Openai_api.Response_audio_transcript_done_event *)
-module Response_audio_transcript_done_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.audio.transcript.done].
-
-Always ["response.audio.transcript.done"]: [make] sets it. *)
-    sequence_number : int;  (** The sequence number of this event. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a partial code snippet is streamed by the code interpreter.
-
-@canonical Openai_api.Response_code_interpreter_call_code_delta_event *)
-module Response_code_interpreter_call_code_delta_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.code_interpreter_call_code.delta].
-
-Always ["response.code_interpreter_call_code.delta"]: [make] sets it. *)
-    output_index : int;
-        (** The index of the output item in the response for which the code is being streamed. *)
-    item_id : string;
-        (** The unique identifier of the code interpreter tool call item. *)
-    delta : string;
-        (** The partial code snippet being streamed by the code interpreter. *)
-    sequence_number : int;
-        (** The sequence number of this event, used to order streaming events. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    output_index:int ->
-    item_id:string ->
-    delta:string ->
-    sequence_number:int ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the code snippet is finalized by the code interpreter.
-
-@canonical Openai_api.Response_code_interpreter_call_code_done_event *)
-module Response_code_interpreter_call_code_done_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.code_interpreter_call_code.done].
-
-Always ["response.code_interpreter_call_code.done"]: [make] sets it. *)
-    output_index : int;
-        (** The index of the output item in the response for which the code is finalized. *)
-    item_id : string;
-        (** The unique identifier of the code interpreter tool call item. *)
-    code : string;
-        (** The final code snippet output by the code interpreter. *)
-    sequence_number : int;
-        (** The sequence number of this event, used to order streaming events. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    output_index:int ->
-    item_id:string ->
-    code:string ->
-    sequence_number:int ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the code interpreter call is completed.
-
-@canonical Openai_api.Response_code_interpreter_call_completed_event *)
-module Response_code_interpreter_call_completed_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.code_interpreter_call.completed].
-
-Always ["response.code_interpreter_call.completed"]: [make] sets it. *)
-    output_index : int;
-        (** The index of the output item in the response for which the code interpreter call is completed. *)
-    item_id : string;
-        (** The unique identifier of the code interpreter tool call item. *)
-    sequence_number : int;
-        (** The sequence number of this event, used to order streaming events. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    output_index:int -> item_id:string -> sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a code interpreter call is in progress.
-
-@canonical Openai_api.Response_code_interpreter_call_in_progress_event *)
-module Response_code_interpreter_call_in_progress_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.code_interpreter_call.in_progress].
-
-Always ["response.code_interpreter_call.in_progress"]: [make] sets it. *)
-    output_index : int;
-        (** The index of the output item in the response for which the code interpreter call is in progress. *)
-    item_id : string;
-        (** The unique identifier of the code interpreter tool call item. *)
-    sequence_number : int;
-        (** The sequence number of this event, used to order streaming events. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    output_index:int -> item_id:string -> sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the code interpreter is actively interpreting the code snippet.
-
-@canonical Openai_api.Response_code_interpreter_call_interpreting_event *)
-module Response_code_interpreter_call_interpreting_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.code_interpreter_call.interpreting].
-
-Always ["response.code_interpreter_call.interpreting"]: [make] sets it. *)
-    output_index : int;
-        (** The index of the output item in the response for which the code interpreter is interpreting code. *)
-    item_id : string;
-        (** The unique identifier of the code interpreter tool call item. *)
-    sequence_number : int;
-        (** The sequence number of this event, used to order streaming events. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    output_index:int -> item_id:string -> sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when new summary content is sampled for a compaction trigger. Contains no summary content.
-
-@canonical Openai_api.Response_compaction_compacting_streaming_event *)
-module Response_compaction_compacting_streaming_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event, always [response.compaction.compacting].
-
-Always ["response.compaction.compacting"]: [make] sets it. *)
-    sequence_number : int;
-        (** The sequence number of the event that was emitted. *)
-    output_index : int;  (** The index of the compaction output item. *)
-    item_id : string;  (** The ID of the compaction output item. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    sequence_number:int -> output_index:int -> item_id:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when the model response is complete.
-
-@canonical Openai_api.Response_completed_event *)
-module Response_completed_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.completed].
-
-Always ["response.completed"]: [make] sets it. *)
-    response : Response.t;  (** Properties of the completed response. *)
-    sequence_number : int;  (** The sequence number for this event. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : response:Response.t -> sequence_number:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [part] member of {!Openai_api.Response_content_part_added_event.t}.
-
-@canonical Openai_api.Output_content *)
-module Output_content : sig
-  type t =
-    | Output_text of Schemas_a79e7e74.Output_text_content.t
-        (** [type = "output_text"] *)
-    | Refusal of Schemas_a79e7e74.Refusal_content.t  (** [type = "refusal"] *)
-    | Reasoning_text of Schemas_a79e7e74.Reasoning_text_content.t
-        (** [type = "reasoning_text"] *)
-    | Other of Jsont.json
-        (** An object whose [type] was not known when these bindings were
-            generated, whole. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** Emitted when a new content part is added.
-
-@canonical Openai_api.Response_content_part_added_event *)
-module Response_content_part_added_event : sig
-  type t = {
-    type_ : string;
-        (** The type of the event. Always [response.content_part.added].
-
-Always ["response.content_part.added"]: [make] sets it. *)
-    item_id : string;
-        (** The ID of the output item that the content part was added to. *)
-    output_index : int;
-        (** The index of the output item that the content part was added to. *)
-    content_index : int;  (** The index of the content part that was added. *)
-    part : Output_content.t;  (** The content part that was added. *)
-    sequence_number : int;  (** The sequence number of this event. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    item_id:string ->
-    output_index:int ->
-    content_index:int ->
-    part:Output_content.t ->
-    sequence_number:int ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
 end

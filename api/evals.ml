@@ -12,6 +12,7 @@ module Callable_tool_allowed_caller =
   Schemas_967c5751.Callable_tool_allowed_caller
 
 module Chat_completion_tool = Schemas_d1cc2fff.Chat_completion_tool
+module Clock_tool_param = Schemas_c650895d.Clock_tool_param
 module Code_interpreter_tool = Schemas_c650895d.Code_interpreter_tool
 
 module Code_interpreter_tool_container =
@@ -307,6 +308,7 @@ module Response_format_json_schema =
 module Response_format_json_schema_json_schema =
   Schemas_d1cc2fff.Response_format_json_schema_json_schema
 
+module Response_video_read_tool = Schemas_c650895d.Response_video_read_tool
 module Search_content_type = Schemas_c650895d.Search_content_type
 module Search_context_size = Schemas_c650895d.Search_context_size
 module Skill_reference_param = Schemas_40eb34e3.Skill_reference_param
@@ -319,12 +321,16 @@ module Text_response_format_configuration =
 module Text_response_format_json_schema =
   Schemas_c650895d.Text_response_format_json_schema
 
-module Tool = Schemas_c650895d.Tool
+module Tool = Schemas_b8f7ed2e.Tool
 module Tool_search_execution_type = Schemas_c650895d.Tool_search_execution_type
 module Tool_search_tool_param = Schemas_c650895d.Tool_search_tool_param
+module Video_execution = Schemas_c650895d.Video_execution
 
 module Web_search_approximate_location =
   Schemas_c650895d.Web_search_approximate_location
+
+module Web_search_image_settings_param =
+  Schemas_c650895d.Web_search_image_settings_param
 
 module Web_search_preview_tool = Schemas_c650895d.Web_search_preview_tool
 

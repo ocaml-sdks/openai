@@ -2,7 +2,7 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** Not supported with reasoning models [o3] and [o4-mini].
+(** Omit [stop] for models that do not support stop sequences, including [gpt-6.3-astra] and [gpt-6-luna].
 
 Up to 4 sequences where the API will stop generating further tokens. The returned text will not contain the stop sequence.
 

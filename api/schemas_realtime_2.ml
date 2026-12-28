@@ -3550,6 +3550,39 @@ module Realtime_transcription_session_create_response_client_secret = struct
   let make ~value ~expires_at () = { value; expires_at }
 end
 
+module Realtime_transcription_session_create_response_turn_detection = struct
+  type t = {
+    type_ : string option;
+    threshold : float option;
+    prefix_padding_ms : int option;
+    silence_duration_ms : int option;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Realtime_transcription_session_create_response_turn_detection"
+           (fun type_ threshold prefix_padding_ms silence_duration_ms ->
+             { type_; threshold; prefix_padding_ms; silence_duration_ms })
+        |> Jsont.Object.mem "type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "threshold" (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.threshold)
+        |> Jsont.Object.mem "prefix_padding_ms" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.prefix_padding_ms)
+        |> Jsont.Object.mem "silence_duration_ms" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.silence_duration_ms)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?type_ ?threshold ?prefix_padding_ms ?silence_duration_ms () =
+    { type_; threshold; prefix_padding_ms; silence_duration_ms }
+end
+
 module Realtime_transcription_session_create_response = struct
   type t = {
     client_secret :
@@ -3558,7 +3591,8 @@ module Realtime_transcription_session_create_response = struct
     input_audio_format : string option;
     input_audio_transcription :
       Schemas_realtime.Audio_transcription_response.t option;
-    turn_detection : Realtime_session_create_request_turn_detection.t option;
+    turn_detection :
+      Realtime_transcription_session_create_response_turn_detection.t option;
   }
 
   let jsont =
@@ -3593,7 +3627,9 @@ module Realtime_transcription_session_create_response = struct
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.input_audio_transcription)
         |> Jsont.Object.mem "turn_detection"
-             (Jsont.option Realtime_session_create_request_turn_detection.jsont)
+             (Jsont.option
+                Realtime_transcription_session_create_response_turn_detection
+                .jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.turn_detection)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))

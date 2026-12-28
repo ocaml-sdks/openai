@@ -17,6 +17,9 @@ type t =
   | `Agent_session_action_required of
     Openai_api.Webhook_agent_session_action_required.t
     (** [agent.session.action_required]: Sent when an agent session requires an action. Retrieve the session for action details. *)
+  | `Agent_session_async_action_requested of
+    Openai_api.Webhook_agent_session_async_action_requested.t
+    (** [agent.session.async_action_requested]: Sent when an agent requests an asynchronous action. The session continues running. For a function call, use the turn and call IDs in `data.requested_action` to retrieve the function name and arguments. *)
   | `Agent_session_created of Openai_api.Webhook_agent_session_created.t
     (** [agent.session.created]: Sent when an agent session is created. *)
   | `Agent_session_failed of Openai_api.Webhook_agent_session_failed.t

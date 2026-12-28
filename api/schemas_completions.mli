@@ -23,7 +23,7 @@ end
 module Create_completion_request : sig
   type t = {
     model : string;
-        (** ID of the model to use. You can use the {{:https://developers.openai.com/api/reference/resources/models/methods/list} List models} API to see all of your available models, or see our {{:https://developers.openai.com/api/docs/models} Model overview} for descriptions of them. *)
+        (** The named base models for this legacy endpoint have shut down. Use the {{:https://developers.openai.com/api/docs/guides/migrate-to-responses} Responses API} for new requests. *)
     prompt : Create_completion_request_prompt.t option;
         (** The prompt(s) to generate completions for, encoded as a string, array of strings, array of tokens, or array of token arrays.
 
@@ -89,7 +89,7 @@ Determinism is not guaranteed, and you should refer to the [system_fingerprint] 
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with seed = Some None }]. *)
     stop : Schemas_981af91c.Stop_configuration.t option option;
-        (** Not supported with reasoning models [o3] and [o4-mini].
+        (** Omit [stop] for models that do not support stop sequences, including [gpt-6.3-astra] and [gpt-6-luna].
 
 Up to 4 sequences where the API will stop generating further tokens. The returned text will not contain the stop sequence.
 
