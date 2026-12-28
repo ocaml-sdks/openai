@@ -19,7 +19,7 @@ permissions:
 jobs:
   update:
     # The same commits as in ci.yml.
-    uses: ocaml-sdks/openapi-gen/.github/workflows/sdk-spec-update.yml@0fafeea26b8d0e75b36cc1a8149e3c855eecc04a
+    uses: ocaml-sdks/openapi-gen/.github/workflows/sdk-spec-update.yml@853112bf5be9bc6470f14907f88fcf8b40574f59
     with:
       openapi-gen: git+https://github.com/ocaml-sdks/openapi-gen.git#0fafeea26b8d0e75b36cc1a8149e3c855eecc04a
       navette: git+https://github.com/ocaml-sdks/navette.git#d46cc048e2d8cc9460f99e288507e29528568437

@@ -25,7 +25,7 @@ jobs:
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: "5.4"
-      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: opam pin add -n --with-version=dev "$OPENAPI_GEN"
       - run: |
           for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
@@ -84,7 +84,7 @@ jobs:
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: "5.4"
-      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: opam pin add -n --with-version=dev "$OPENAPI_GEN"
       - run: |
           for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
@@ -107,7 +107,7 @@ jobs:
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: "5.4"
-      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: opam pin add -n --with-version=dev "$OPENAPI_GEN"
       - run: |
           for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
@@ -138,7 +138,7 @@ jobs:
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: "4.14"
-      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: opam pin add -n --with-version=dev "$OPENAPI_GEN"
       - run: |
           for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
@@ -157,7 +157,7 @@ jobs:
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: "5.4"
-      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: opam pin add -n --with-version=dev "$OPENAPI_GEN"
       - run: |
           for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
@@ -177,7 +177,7 @@ jobs:
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: "5.4"
-      - run: opam pin add -n "$OPENAPI_GEN"
+      - run: opam pin add -n --with-version=dev "$OPENAPI_GEN"
       - run: |
           for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
