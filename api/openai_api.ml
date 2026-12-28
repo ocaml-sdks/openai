@@ -3576,6 +3576,152 @@ module Voice_consent_resource = Schemas_audio.Voice_consent_resource
 module Voice_deleted_resource = Schemas_audio.Voice_deleted_resource
 module Voice_resource_type = Schemas_audio.Voice_resource_type
 module Voice_resource = Schemas_audio.Voice_resource
+module Agent_environment_event = Schemas_webhook_events.Agent_environment_event
+
+module Webhook_agent_environment_expired =
+  Schemas_webhook_events.Webhook_agent_environment_expired
+
+module Webhook_agent_environment_failed =
+  Schemas_webhook_events.Webhook_agent_environment_failed
+
+module Webhook_agent_environment_ready =
+  Schemas_webhook_events.Webhook_agent_environment_ready
+
+module Webhook_agent_environment_suspended =
+  Schemas_webhook_events.Webhook_agent_environment_suspended
+
+module Agent_session_required_action_type_resource =
+  Schemas_webhook_events.Agent_session_required_action_type_resource
+
+module Agent_session_required_action_payload_resource =
+  Schemas_webhook_events.Agent_session_required_action_payload_resource
+
+module Agent_session_action_required_payload_resource =
+  Schemas_webhook_events.Agent_session_action_required_payload_resource
+
+module Webhook_agent_session_action_required =
+  Schemas_webhook_events.Webhook_agent_session_action_required
+
+module Agent_session_connect_payload_resource =
+  Schemas_webhook_events.Agent_session_connect_payload_resource
+
+module Agent_session_created_payload_resource =
+  Schemas_webhook_events.Agent_session_created_payload_resource
+
+module Webhook_agent_session_created =
+  Schemas_webhook_events.Webhook_agent_session_created
+
+module Agent_session_environment_payload_resource =
+  Schemas_webhook_events.Agent_session_environment_payload_resource
+
+module Webhook_agent_session_failed =
+  Schemas_webhook_events.Webhook_agent_session_failed
+
+module Webhook_agent_session_idle =
+  Schemas_webhook_events.Webhook_agent_session_idle
+
+module Webhook_agent_session_in_progress =
+  Schemas_webhook_events.Webhook_agent_session_in_progress
+
+module Webhook_batch_failed_data =
+  Schemas_webhook_events.Webhook_batch_failed_data
+
+module Webhook_batch_cancelled = Schemas_webhook_events.Webhook_batch_cancelled
+module Webhook_batch_completed = Schemas_webhook_events.Webhook_batch_completed
+module Webhook_batch_expired = Schemas_webhook_events.Webhook_batch_expired
+module Webhook_batch_failed = Schemas_webhook_events.Webhook_batch_failed
+
+module Webhook_eval_run_failed_data =
+  Schemas_webhook_events.Webhook_eval_run_failed_data
+
+module Webhook_eval_run_canceled =
+  Schemas_webhook_events.Webhook_eval_run_canceled
+
+module Webhook_eval_run_failed = Schemas_webhook_events.Webhook_eval_run_failed
+
+module Webhook_eval_run_succeeded =
+  Schemas_webhook_events.Webhook_eval_run_succeeded
+
+module Webhook_fine_tuning_job_failed_data =
+  Schemas_webhook_events.Webhook_fine_tuning_job_failed_data
+
+module Webhook_fine_tuning_job_cancelled =
+  Schemas_webhook_events.Webhook_fine_tuning_job_cancelled
+
+module Webhook_fine_tuning_job_failed =
+  Schemas_webhook_events.Webhook_fine_tuning_job_failed
+
+module Webhook_fine_tuning_job_succeeded =
+  Schemas_webhook_events.Webhook_fine_tuning_job_succeeded
+
+module Webhook_health_alert_resolved_data =
+  Schemas_webhook_events.Webhook_health_alert_resolved_data
+
+module Webhook_health_alert_resolved =
+  Schemas_webhook_events.Webhook_health_alert_resolved
+
+module Webhook_health_alert_triggered =
+  Schemas_webhook_events.Webhook_health_alert_triggered
+
+module Webhook_live_call_incoming_data_sip_headers_item =
+  Schemas_webhook_events.Webhook_live_call_incoming_data_sip_headers_item
+
+module Webhook_live_call_incoming_data =
+  Schemas_webhook_events.Webhook_live_call_incoming_data
+
+module Webhook_live_call_incoming =
+  Schemas_webhook_events.Webhook_live_call_incoming
+
+module Webhook_live_transport_connected_data =
+  Schemas_webhook_events.Webhook_live_transport_connected_data
+
+module Webhook_live_transport_connected =
+  Schemas_webhook_events.Webhook_live_transport_connected
+
+module Webhook_live_transport_incoming_data =
+  Schemas_webhook_events.Webhook_live_transport_incoming_data
+
+module Webhook_live_transport_incoming =
+  Schemas_webhook_events.Webhook_live_transport_incoming
+
+module Webhook_realtime_call_incoming_data =
+  Schemas_webhook_events.Webhook_realtime_call_incoming_data
+
+module Webhook_realtime_call_incoming =
+  Schemas_webhook_events.Webhook_realtime_call_incoming
+
+module Webhook_response_failed_data =
+  Schemas_webhook_events.Webhook_response_failed_data
+
+module Webhook_response_cancelled =
+  Schemas_webhook_events.Webhook_response_cancelled
+
+module Webhook_response_completed =
+  Schemas_webhook_events.Webhook_response_completed
+
+module Webhook_response_failed = Schemas_webhook_events.Webhook_response_failed
+
+module Webhook_response_incomplete =
+  Schemas_webhook_events.Webhook_response_incomplete
+
+module Webhook_safety_alert_created_data =
+  Schemas_webhook_events.Webhook_safety_alert_created_data
+
+module Webhook_safety_alert_created =
+  Schemas_webhook_events.Webhook_safety_alert_created
+
+module Webhook_safety_warning_issued_data =
+  Schemas_webhook_events.Webhook_safety_warning_issued_data
+
+module Webhook_safety_deactivation_issued =
+  Schemas_webhook_events.Webhook_safety_deactivation_issued
+
+module Webhook_safety_org_alert_created =
+  Schemas_webhook_events.Webhook_safety_org_alert_created
+
+module Webhook_safety_warning_issued =
+  Schemas_webhook_events.Webhook_safety_warning_issued
+
 module Conversation_resource = Schemas_conversations.Conversation_resource
 module Image_moderation = Schemas_images.Image_moderation
 module Csam_category_flags = Schemas_moderations.Csam_category_flags

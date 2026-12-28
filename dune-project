@@ -11,7 +11,7 @@
 (package
  (name openai-api)
  (synopsis "Bindings for the whole OpenAI API, generated from OpenAI's OpenAPI specification")
- (description "All of the OpenAI API's operations, one module per group (Openai_api.Responses, Openai_api.Chat, Openai_api.Files, Openai_api.Models, ...), with a type and a jsont codec for each schema. An operation describes a request and decodes its response, without I/O: run it with openai-api-lwt, openai-api-eio or openai-api-async. openai-api.stream rebuilds a chat completion or a response from the chunks or events of its stream.")
+ (description "All of the OpenAI API's operations, one module per group (Openai_api.Responses, Openai_api.Chat, Openai_api.Files, Openai_api.Models, ...), with a type and a jsont codec for each schema. An operation describes a request and decodes its response, without I/O: run it with openai-api-lwt, openai-api-eio or openai-api-async. openai-api.stream rebuilds a chat completion or a response from the chunks or events of its stream. openai-api.webhooks checks the signatures of webhooks and decodes their events.")
  (tags (openai llm openapi))
  (depends (ocaml (>= 4.14)) dune (openapi-runtime (>= 0.1.0)) (jsont (>= 0.4.0)) (bytesrw (>= 0.1.0)) (ptime (>= 1.2.0))))
 

@@ -952,6 +952,8 @@ Creates an OpenAI-hosted environment before creating a session. Requires access 
 
 {b Sends:} [OpenAI-Beta: agents=v1].
 
+{b Idempotency:} with [idempotency_key], the server performs the request once however many times it gets it, so a runner sends it again after a failure, as it would a [GET].
+
 @param idempotency_key Deduplicates creation for 24 hours within the authenticated organization, project, and creator. Retry the same JSON parameters with the same key to retrieve the original environment in its current state. Different parameters or an incomplete hosted creation return 409. Deleted environments are not recreated. After retention expires, the key may create a new environment. Without this header, each request creates a new environment. *)
 
 val retrieve_environment :
@@ -1664,6 +1666,8 @@ Submits message, cancellation, tool-result, or computer-use approval-response ev
 {b Request:} [POST /agents/sessions/{session_id}/events]
 
 {b Sends:} [OpenAI-Beta: agents=v1].
+
+{b Idempotency:} with [idempotency_key], the server performs the request once however many times it gets it, so a runner sends it again after a failure, as it would a [GET].
 
 @param session_id The ID of the session.
 

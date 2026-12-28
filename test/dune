@@ -62,3 +62,11 @@
  (deps ../gen/spec/openai.json)
  (action (run %{test} %{dep:../gen/spec/openai.json}))
  (libraries openai_api openai_responses_ws openapi-runtime.runner jsont jsont.bytesrw))
+
+; Webhooks: a delivery signed as OpenAI signs them, checked and decoded
+; (openai-api.webhooks), and what is refused.
+(test
+ (name test_webhooks)
+ (modules test_webhooks)
+ (package openai-api)
+ (libraries openai_api openai_webhooks openapi-runtime))

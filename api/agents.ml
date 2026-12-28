@@ -959,6 +959,7 @@ let create_environment ?idempotency_key ~body () =
          ])
     ~body:
       (Openapi_runtime.Json_body (Create_agent_environment_params.jsont, body))
+    ?idempotent:(Stdlib.Option.map (fun _ -> true) idempotency_key)
     ~response:(Openapi_runtime.Json Public_environment_resource.jsont) ()
 
 let retrieve_environment ~environment_id () =
@@ -1720,6 +1721,7 @@ let create_session_events ~session_id ?idempotency_key ~body () =
              idempotency_key;
          ])
     ~body:(Openapi_runtime.Json_body (Create_session_events_params.jsont, body))
+    ?idempotent:(Stdlib.Option.map (fun _ -> true) idempotency_key)
     ~response:Openapi_runtime.Empty ()
 
 let list_session_items ~session_id ?limit ?order ?after () =

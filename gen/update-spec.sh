@@ -5,8 +5,8 @@
 # main; regenerate the bindings
 # (gen/gen-api.sh), and print what changed in their interfaces
 # (openapi-gen-diff, from openapi-gen: modules, values and types removed
-# or added). Review the changes with git diff, then commit gen/spec and
-# api/ together.
+# or added). Review the changes with git diff, then commit gen/spec,
+# api/ and webhooks/ together.
 #
 # It asks api.github.com for the commit, with $GH_TOKEN if it is set.
 set -eu

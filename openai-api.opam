@@ -3,7 +3,7 @@ opam-version: "2.0"
 synopsis:
   "Bindings for the whole OpenAI API, generated from OpenAI's OpenAPI specification"
 description:
-  "All of the OpenAI API's operations, one module per group (Openai_api.Responses, Openai_api.Chat, Openai_api.Files, Openai_api.Models, ...), with a type and a jsont codec for each schema. An operation describes a request and decodes its response, without I/O: run it with openai-api-lwt, openai-api-eio or openai-api-async. openai-api.stream rebuilds a chat completion or a response from the chunks or events of its stream."
+  "All of the OpenAI API's operations, one module per group (Openai_api.Responses, Openai_api.Chat, Openai_api.Files, Openai_api.Models, ...), with a type and a jsont codec for each schema. An operation describes a request and decodes its response, without I/O: run it with openai-api-lwt, openai-api-eio or openai-api-async. openai-api.stream rebuilds a chat completion or a response from the chunks or events of its stream. openai-api.webhooks checks the signatures of webhooks and decodes their events."
 maintainer: ["Jérôme Vouillon <jerome.vouillon@gmail.com>"]
 authors: ["Jérôme Vouillon"]
 license: "ISC"

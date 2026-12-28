@@ -1,0 +1,6 @@
+; OpenAI's webhooks: their signatures (Standard Webhooks), and a variant of
+; their events, generated from the specification's webhooks (event.ml).
+(library
+ (name openai_webhooks)
+ (public_name openai-api.webhooks)
+ (libraries openai_api openapi-runtime jsont jsont.bytesrw))

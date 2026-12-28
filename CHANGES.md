@@ -52,6 +52,10 @@ The first version.
   transcription of a streamed transcription, the images of streamed
   image generations and edits, and the session that a streamed agent
   session ends with.
+- `openai-api.webhooks`, `Openai_webhooks`: webhooks' signatures,
+  checked as Standard Webhooks says, with a previous secret while a new
+  one replaces it, and their events, a variant generated from the
+  specification's webhooks.
 - `openai-api-lwt`, `openai-api-eio` and `openai-api-async`: the runners
   with the API's base URL, the key in `OPENAI_API_KEY`, retries as
   OpenAI's own SDKs make them (408, 409, 429 and 5xx, whatever the

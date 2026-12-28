@@ -312,15 +312,31 @@ let rec mkdir_p d =
 
 let () =
   match Sys.argv with
-  | [| _; spec; outdir |] ->
+  | [| _; spec; outdir; webhooks_dir |] ->
       let spec =
         Library.prepare
           (without_removed_operations (Yojson.Safe.from_file spec))
       in
+      (* The events of OpenAI's webhooks, from the specification's
+         webhooks: their schemas in the bindings, and a variant of them in
+         webhooks/. *)
+      let events = Webhook_events.of_spec spec in
       let r =
-        Library.generate ~public_name:"openai-api" ~profile ~spec
-          ~library:"openai_api" ()
+        Library.generate ~public_name:"openai-api"
+          ~extra:[ ("webhook_events", Webhook_events.schemas events) ]
+          ~profile ~spec ~library:"openai_api" ()
       in
+      mkdir_p webhooks_dir;
+      let mli, ml =
+        Webhook_events.files ~generator:"openai-gen" ~api:"OpenAI"
+          ~check:"Openai_webhooks.receive" ~library:"Openai_api"
+          ~module_of:r.schema_module events
+      in
+      List.iter
+        (fun (f, s) ->
+          Out_channel.with_open_bin (Filename.concat webhooks_dir f) (fun oc ->
+              output_string oc s))
+        [ ("event.mli", mli); ("event.ml", ml) ];
       mkdir_p outdir;
       List.iter
         (fun (f, s) ->
@@ -336,5 +352,5 @@ let () =
         "%d groups, %d operations (%d skipped), %d schemas in %d units\n"
         r.groups r.operations (List.length r.skipped) r.schemas r.units
   | _ ->
-      prerr_endline "usage: openai-gen SPEC OUTDIR";
+      prerr_endline "usage: openai-gen SPEC OUTDIR WEBHOOKS_DIR";
       exit 2

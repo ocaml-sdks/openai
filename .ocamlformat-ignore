@@ -1,2 +1,4 @@
 # Generated code, formatted by gen/ as it is written.
 api/**
+webhooks/event.ml
+webhooks/event.mli

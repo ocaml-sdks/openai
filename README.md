@@ -266,6 +266,35 @@ used with several organizations or projects says which with the
 `OpenAI-Organization` and `OpenAI-Project` headers, which
 `Client.make ~headers` sends with every request.
 
+### Webhooks
+
+A project's webhooks get OpenAI's events, such as a batch completed or a
+background response done, as `POST` requests to your server.
+`openai-api.webhooks` checks and decodes them. Each request is signed
+with the webhook's signing secret, `whsec_...`, which the dashboard shows
+when the webhook is made. `Openai_webhooks.receive` checks the signature
+against the body as received, refuses a delivery sent more than five
+minutes away from now, and decodes the event:
+
+```ocaml
+let handle ~secret ~headers body =
+  match Openai_webhooks.receive ~now:(Unix.gettimeofday ()) ~secret ~headers body with
+  | Error e ->
+      Format.eprintf "%a@." Openai_webhooks.pp_error e;
+      400
+  | Ok { event = `Response_completed e; _ } ->
+      Printf.printf "response %s completed\n" e.data.id;
+      200
+  | Ok { event; _ } ->
+      Printf.printf "%s\n" (Openai_webhooks.Event.type_ event);
+      200
+```
+
+Each case of `Openai_webhooks.Event.t` holds the whole event, generated
+from the specification; a type of event added since is `` `Other ``,
+with its JSON. OpenAI delivers an event again until it gets a 2xx, with
+the same `id`.
+
 ### With Eio or Async
 
 `openai-api-eio` and `openai-api-async` have the same functions, in
@@ -446,7 +475,7 @@ connection goes on. OpenAI ends a connection after 60 minutes.
 
 | Package | What it has |
 |---|---|
-| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream; `openai-api.realtime`, `openai-api.live` and `openai-api.responses-ws`, the events of Realtime and Live sessions and of responses over WebSocket |
+| `openai-api` | The operations and their types, with no I/O; `openai-api.stream`, which rebuilds a response, a chat completion, speech, a transcription or images from its stream; `openai-api.realtime`, `openai-api.live` and `openai-api.responses-ws`, the events of Realtime and Live sessions and of responses over WebSocket; `openai-api.webhooks`, webhooks' signatures and events |
 | `openai-api-lwt` | The runner for Lwt. Natively, it sends the requests with httpc; link `openapi-lwt-js` in JavaScript |
 | `openai-api-eio` | The runner for Eio (OCaml 5.1 or later) |
 | `openai-api-async` | The runner for Async (OCaml 5.1 or later) |
