@@ -143,7 +143,13 @@ end
 
 @canonical Openai_api.Speech_audio_delta_event *)
 module Speech_audio_delta_event : sig
-  type t = { audio : string  (** A chunk of Base64-encoded audio data. *) }
+  type t = {
+    type_ : string;
+        (** The type of the event. Always [speech.audio.delta].
+
+Always ["speech.audio.delta"]: [make] sets it. *)
+    audio : string;  (** A chunk of Base64-encoded audio data. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -175,6 +181,10 @@ end
 @canonical Openai_api.Speech_audio_done_event *)
 module Speech_audio_done_event : sig
   type t = {
+    type_ : string;
+        (** The type of the event. Always [speech.audio.done].
+
+Always ["speech.audio.done"]: [make] sets it. *)
     usage : Speech_audio_done_event_usage.t;
         (** Token usage statistics for the request. *)
   }
@@ -188,20 +198,17 @@ end
 
 (** @canonical Openai_api.Create_speech_response_stream_event *)
 module Create_speech_response_stream_event : sig
-  type case =
+  type t =
     | Speech_audio_delta of Speech_audio_delta_event.t
+        (** [type = "speech.audio.delta"] *)
     | Speech_audio_done of Speech_audio_done_event.t
+        (** [type = "speech.audio.done"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A segment of diarized transcript text with speaker metadata.
@@ -239,20 +246,17 @@ end
 
 @canonical Openai_api.Create_transcription_response_diarized_json_usage *)
 module Create_transcription_response_diarized_json_usage : sig
-  type case =
+  type t =
     | Tokens of Schemas_67981508.Transcript_text_usage_tokens.t
+        (** [type = "tokens"] *)
     | Duration of Schemas_67981508.Transcript_text_usage_duration.t
+        (** [type = "duration"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Represents a diarized transcription response returned by the model, including the combined transcript and speaker-segment annotations.
@@ -307,20 +311,17 @@ end
 
 @canonical Openai_api.Create_transcription_response_json_usage *)
 module Create_transcription_response_json_usage : sig
-  type case =
+  type t =
     | Tokens of Schemas_67981508.Transcript_text_usage_tokens.t
+        (** [type = "tokens"] *)
     | Duration of Schemas_67981508.Transcript_text_usage_duration.t
+        (** [type = "duration"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Represents a transcription response returned by model, based on the provided input.
@@ -355,6 +356,10 @@ end
 @canonical Openai_api.Transcript_text_segment_event *)
 module Transcript_text_segment_event : sig
   type t = {
+    type_ : string;
+        (** The type of the event. Always [transcript.text.segment].
+
+Always ["transcript.text.segment"]: [make] sets it. *)
     id : string;  (** Unique identifier for the segment. *)
     start : float;  (** Start timestamp of the segment in seconds. *)
     end_ : float;  (** End timestamp of the segment in seconds. *)
@@ -400,6 +405,10 @@ end
 @canonical Openai_api.Transcript_text_delta_event *)
 module Transcript_text_delta_event : sig
   type t = {
+    type_ : string;
+        (** The type of the event. Always [transcript.text.delta].
+
+Always ["transcript.text.delta"]: [make] sets it. *)
     delta : string;  (** The text delta that was additionally transcribed. *)
     logprobs : Transcript_text_done_event_logprobs_item.t list option;
         (** The log probabilities of the delta. Only included if you {{:https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create} create a transcription} with the [include[]] parameter set to [logprobs]. *)
@@ -419,48 +428,21 @@ module Transcript_text_delta_event : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Usage statistics for models billed by token usage.
-
-@canonical Openai_api.Transcript_text_usage_tokens_2 *)
-module Transcript_text_usage_tokens_2 : sig
-  type t = {
-    type_ : string;
-        (** The type of the usage object. Always [tokens] for this variant.
-
-Always ["tokens"]: [make] sets it. *)
-    input_tokens : int;  (** Number of input tokens billed for this request. *)
-    input_token_details :
-      Schemas_67981508.Transcript_text_usage_tokens_input_token_details.t option;
-        (** Details about the input tokens billed for this request. *)
-    output_tokens : int;  (** Number of output tokens generated. *)
-    total_tokens : int;  (** Total number of tokens used (input + output). *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    input_tokens:int ->
-    ?input_token_details:
-      Schemas_67981508.Transcript_text_usage_tokens_input_token_details.t ->
-    output_tokens:int ->
-    total_tokens:int ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Emitted when the transcription is complete. Contains the complete transcription text. Only emitted when you {{:https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create} create a transcription} with the [Stream] parameter set to [true].
 
 @canonical Openai_api.Transcript_text_done_event *)
 module Transcript_text_done_event : sig
   type t = {
+    type_ : string;
+        (** The type of the event. Always [transcript.text.done].
+
+Always ["transcript.text.done"]: [make] sets it. *)
     text : string;  (** The text that was transcribed. *)
     languages : Schemas_67981508.Transcription_language.t list option;
         (** The languages detected in the audio. Returned by [gpt-transcribe]. An empty array indicates that no language could be reliably detected. *)
     logprobs : Transcript_text_done_event_logprobs_item.t list option;
         (** The log probabilities of the individual tokens in the transcription. Only included if you {{:https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create} create a transcription} with the [include[]] parameter set to [logprobs]. *)
-    usage : Transcript_text_usage_tokens_2.t option;
+    usage : Schemas_67981508.Transcript_text_usage_tokens.t option;
         (** Usage statistics for models billed by token usage. *)
   }
 
@@ -471,7 +453,7 @@ module Transcript_text_done_event : sig
     text:string ->
     ?languages:Schemas_67981508.Transcription_language.t list ->
     ?logprobs:Transcript_text_done_event_logprobs_item.t list ->
-    ?usage:Transcript_text_usage_tokens_2.t ->
+    ?usage:Schemas_67981508.Transcript_text_usage_tokens.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -479,21 +461,19 @@ end
 
 (** @canonical Openai_api.Create_transcription_response_stream_event *)
 module Create_transcription_response_stream_event : sig
-  type case =
+  type t =
     | Transcript_text_segment of Transcript_text_segment_event.t
+        (** [type = "transcript.text.segment"] *)
     | Transcript_text_delta of Transcript_text_delta_event.t
+        (** [type = "transcript.text.delta"] *)
     | Transcript_text_done of Transcript_text_done_event.t
+        (** [type = "transcript.text.done"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [words] member of {!Openai_api.Create_transcription_response_verbose_json.t}.
@@ -553,25 +533,6 @@ module Transcription_segment : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Usage statistics for models billed by audio input duration.
-
-@canonical Openai_api.Transcript_text_usage_duration_2 *)
-module Transcript_text_usage_duration_2 : sig
-  type t = {
-    type_ : string;
-        (** The type of the usage object. Always [duration] for this variant.
-
-Always ["duration"]: [make] sets it. *)
-    seconds : float;  (** Duration of the input audio in seconds. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : seconds:float -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Represents a verbose json transcription response returned by model, based on the provided input.
 
 @canonical Openai_api.Create_transcription_response_verbose_json *)
@@ -584,7 +545,7 @@ module Create_transcription_response_verbose_json : sig
         (** Extracted words and their corresponding timestamps. *)
     segments : Transcription_segment.t list option;
         (** Segments of the transcribed text and their corresponding details. *)
-    usage : Transcript_text_usage_duration_2.t option;
+    usage : Schemas_67981508.Transcript_text_usage_duration.t option;
         (** Usage statistics for models billed by audio input duration. *)
   }
 
@@ -597,7 +558,7 @@ module Create_transcription_response_verbose_json : sig
     text:string ->
     ?words:Transcription_word.t list ->
     ?segments:Transcription_segment.t list ->
-    ?usage:Transcript_text_usage_duration_2.t ->
+    ?usage:Schemas_67981508.Transcript_text_usage_duration.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)

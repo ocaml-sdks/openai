@@ -68,6 +68,10 @@ module Chat_completion_request_developer_message : sig
   type t = {
     content : Chat_completion_request_developer_message_content.t;
         (** The contents of the developer message. *)
+    role : string;
+        (** The role of the messages author, in this case [developer].
+
+Always ["developer"]: [make] sets it. *)
     name : string option;
         (** An optional name for the participant. Provides the model information to differentiate between participants of the same role. *)
   }
@@ -87,30 +91,26 @@ end
 
 @canonical Openai_api.Chat_completion_request_system_message_content_part *)
 module Chat_completion_request_system_message_content_part : sig
-  type case =
-    | Text
+  type t =
+    | Text of Chat_completion_request_message_content_part_text.t
+        (** [type = "text"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    text : string;  (** The text content. *)
-    prompt_cache_breakpoint :
-      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make :
-    text:string ->
-    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
-    type_:case ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
+  val text : t -> string
+  (** The member [text], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The text content. *)
+
+  val prompt_cache_breakpoint :
+    t -> Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option
+  (** The member [prompt_cache_breakpoint], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
 end
 
 (** The contents of the system message.
@@ -135,6 +135,10 @@ module Chat_completion_request_system_message : sig
   type t = {
     content : Chat_completion_request_system_message_content.t;
         (** The contents of the system message. *)
+    role : string;
+        (** The role of the messages author, in this case [system].
+
+Always ["system"]: [make] sets it. *)
     name : string option;
         (** An optional name for the participant. Provides the model information to differentiate between participants of the same role. *)
   }
@@ -147,19 +151,6 @@ module Chat_completion_request_system_message : sig
     ?name:string ->
     unit ->
     t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Learn about {{:https://developers.openai.com/api/docs/guides/text} text inputs}.
-
-@canonical Openai_api.Chat_completion_request_message_content_part_text_2 *)
-module Chat_completion_request_message_content_part_text_2 : sig
-  type t = { text : string  (** The text content. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : text:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -214,7 +205,14 @@ end
 @canonical Openai_api.Chat_completion_request_message_content_part_image *)
 module Chat_completion_request_message_content_part_image : sig
   type t = {
+    type_ : string;
+        (** The type of the content part.
+
+Always ["image_url"]: [make] sets it. *)
     image_url : Chat_completion_request_message_content_part_image_image_url.t;
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
   }
 
   val jsont : t Jsont.t
@@ -222,6 +220,7 @@ module Chat_completion_request_message_content_part_image : sig
 
   val make :
     image_url:Chat_completion_request_message_content_part_image_image_url.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -274,8 +273,15 @@ end
 @canonical Openai_api.Chat_completion_request_message_content_part_audio *)
 module Chat_completion_request_message_content_part_audio : sig
   type t = {
+    type_ : string;
+        (** The type of the content part. Always [input_audio].
+
+Always ["input_audio"]: [make] sets it. *)
     input_audio :
       Chat_completion_request_message_content_part_audio_input_audio.t;
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
   }
 
   val jsont : t Jsont.t
@@ -283,6 +289,7 @@ module Chat_completion_request_message_content_part_audio : sig
 
   val make :
     input_audio:Chat_completion_request_message_content_part_audio_input_audio.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -312,13 +319,25 @@ end
 
 @canonical Openai_api.Chat_completion_request_message_content_part_file *)
 module Chat_completion_request_message_content_part_file : sig
-  type t = { file : Chat_completion_request_message_content_part_file_file.t }
+  type t = {
+    type_ : string;
+        (** The type of the content part. Always [file].
+
+Always ["file"]: [make] sets it. *)
+    file : Chat_completion_request_message_content_part_file_file.t;
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    file:Chat_completion_request_message_content_part_file_file.t -> unit -> t
+    file:Chat_completion_request_message_content_part_file_file.t ->
+    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -326,31 +345,27 @@ end
 
 @canonical Openai_api.Chat_completion_request_user_message_content_part *)
 module Chat_completion_request_user_message_content_part : sig
-  type case =
-    | Text of Chat_completion_request_message_content_part_text_2.t
+  type t =
+    | Text of Chat_completion_request_message_content_part_text.t
+        (** [type = "text"] *)
     | Image_url of Chat_completion_request_message_content_part_image.t
+        (** [type = "image_url"] *)
     | Input_audio of Chat_completion_request_message_content_part_audio.t
+        (** [type = "input_audio"] *)
     | File of Chat_completion_request_message_content_part_file.t
+        (** [type = "file"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    prompt_cache_breakpoint :
-      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make :
-    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
-    type_:case ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
+  val prompt_cache_breakpoint :
+    t -> Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option
+  (** The member [prompt_cache_breakpoint], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
 end
 
 (** The contents of the user message.
@@ -375,6 +390,10 @@ module Chat_completion_request_user_message : sig
   type t = {
     content : Chat_completion_request_user_message_content.t;
         (** The contents of the user message. *)
+    role : string;
+        (** The role of the messages author, in this case [user].
+
+Always ["user"]: [make] sets it. *)
     name : string option;
         (** An optional name for the participant. Provides the model information to differentiate between participants of the same role. *)
   }
@@ -390,33 +409,13 @@ module Chat_completion_request_user_message : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Learn about {{:https://developers.openai.com/api/docs/guides/text} text inputs}.
-
-@canonical Openai_api.Chat_completion_request_message_content_part_text_3 *)
-module Chat_completion_request_message_content_part_text_3 : sig
-  type t = {
-    text : string;  (** The text content. *)
-    prompt_cache_breakpoint :
-      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    text:string ->
-    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Refusal content part
-
-@canonical Openai_api.Chat_completion_request_message_content_part_refusal *)
+(** @canonical Openai_api.Chat_completion_request_message_content_part_refusal *)
 module Chat_completion_request_message_content_part_refusal : sig
   type t = {
+    type_ : string;
+        (** The type of the content part.
+
+Always ["refusal"]: [make] sets it. *)
     refusal : string;  (** The refusal message generated by the model. *)
   }
 
@@ -431,20 +430,17 @@ end
 
 @canonical Openai_api.Chat_completion_request_assistant_message_content_part *)
 module Chat_completion_request_assistant_message_content_part : sig
-  type case =
-    | Text of Chat_completion_request_message_content_part_text_3.t
+  type t =
+    | Text of Chat_completion_request_message_content_part_text.t
+        (** [type = "text"] *)
     | Refusal of Chat_completion_request_message_content_part_refusal.t
+        (** [type = "refusal"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** The contents of the assistant message. Required unless [tool_calls] or [function_call] is specified.
@@ -500,6 +496,11 @@ end
 @canonical Openai_api.Chat_completion_message_tool_call *)
 module Chat_completion_message_tool_call : sig
   type t = {
+    id : string;  (** The ID of the tool call. *)
+    type_ : string;
+        (** The type of the tool. Currently, only [function] is supported.
+
+Always ["function"]: [make] sets it. *)
     function_ : Chat_completion_message_tool_call_function.t;
         (** The function that the model called. *)
   }
@@ -507,7 +508,11 @@ module Chat_completion_message_tool_call : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : function_:Chat_completion_message_tool_call_function.t -> unit -> t
+  val make :
+    id:string ->
+    function_:Chat_completion_message_tool_call_function.t ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -533,6 +538,11 @@ end
 @canonical Openai_api.Chat_completion_message_custom_tool_call *)
 module Chat_completion_message_custom_tool_call : sig
   type t = {
+    id : string;  (** The ID of the tool call. *)
+    type_ : string;
+        (** The type of the tool. Always [custom].
+
+Always ["custom"]: [make] sets it. *)
     custom : Chat_completion_message_custom_tool_call_custom.t;
         (** The custom tool that the model called. *)
   }
@@ -541,7 +551,10 @@ module Chat_completion_message_custom_tool_call : sig
   (** JSON codec. *)
 
   val make :
-    custom:Chat_completion_message_custom_tool_call_custom.t -> unit -> t
+    id:string ->
+    custom:Chat_completion_message_custom_tool_call_custom.t ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -549,23 +562,22 @@ end
 
 @canonical Openai_api.Chat_completion_message_tool_calls_item *)
 module Chat_completion_message_tool_calls_item : sig
-  type case =
+  type t =
     | Function of Chat_completion_message_tool_call.t
+        (** [type = "function"] *)
     | Custom of Chat_completion_message_custom_tool_call.t
+        (** [type = "custom"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    id : string;  (** The ID of the tool call. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : id:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val id : t -> string
+  (** The member [id], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The ID of the tool call. *)
 end
 
 (** Deprecated and replaced by [tool_calls]. The name and arguments of a function that should be called, as generated by the model.
@@ -598,6 +610,10 @@ module Chat_completion_request_assistant_message : sig
         (** The refusal message by the assistant.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with refusal = Some None }]. *)
+    role : string;
+        (** The role of the messages author, in this case [assistant].
+
+Always ["assistant"]: [make] sets it. *)
     name : string option;
         (** An optional name for the participant. Provides the model information to differentiate between participants of the same role. *)
     audio : Chat_completion_request_assistant_message_audio.t option option;
@@ -634,30 +650,26 @@ end
 
 @canonical Openai_api.Chat_completion_request_tool_message_content_part *)
 module Chat_completion_request_tool_message_content_part : sig
-  type case =
-    | Text
+  type t =
+    | Text of Chat_completion_request_message_content_part_text.t
+        (** [type = "text"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    text : string;  (** The text content. *)
-    prompt_cache_breakpoint :
-      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make :
-    text:string ->
-    ?prompt_cache_breakpoint:Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t ->
-    type_:case ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
+  val text : t -> string
+  (** The member [text], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The text content. *)
+
+  val prompt_cache_breakpoint :
+    t -> Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option
+  (** The member [prompt_cache_breakpoint], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
 end
 
 (** The contents of the tool message.
@@ -675,11 +687,13 @@ module Chat_completion_request_tool_message_content : sig
   (** JSON codec. *)
 end
 
-(** Tool message
-
-@canonical Openai_api.Chat_completion_request_tool_message *)
+(** @canonical Openai_api.Chat_completion_request_tool_message *)
 module Chat_completion_request_tool_message : sig
   type t = {
+    role : string;
+        (** The role of the messages author, in this case [tool].
+
+Always ["tool"]: [make] sets it. *)
     content : Chat_completion_request_tool_message_content.t;
         (** The contents of the tool message. *)
     tool_call_id : string;  (** Tool call that this message is responding to. *)
@@ -696,11 +710,13 @@ module Chat_completion_request_tool_message : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Function message
-
-@canonical Openai_api.Chat_completion_request_function_message *)
+(** @canonical Openai_api.Chat_completion_request_function_message *)
 module Chat_completion_request_function_message : sig
   type t = {
+    role : string;
+        (** The role of the messages author, in this case [function].
+
+Always ["function"]: [make] sets it. *)
     content : string option;  (** The contents of the function message. *)
     name : string;  (** The name of the function to call. *)
   }
@@ -716,24 +732,23 @@ end
 
 @canonical Openai_api.Chat_completion_request_message *)
 module Chat_completion_request_message : sig
-  type case =
+  type t =
     | Developer of Chat_completion_request_developer_message.t
+        (** [role = "developer"] *)
     | System of Chat_completion_request_system_message.t
-    | User of Chat_completion_request_user_message.t
+        (** [role = "system"] *)
+    | User of Chat_completion_request_user_message.t  (** [role = "user"] *)
     | Assistant of Chat_completion_request_assistant_message.t
-    | Tool of Chat_completion_request_tool_message.t
+        (** [role = "assistant"] *)
+    | Tool of Chat_completion_request_tool_message.t  (** [role = "tool"] *)
     | Function of Chat_completion_request_function_message.t
+        (** [role = "function"] *)
     | Other of Jsont.json
-        (** A [role] that was not known when these bindings were generated: the
-            object's members other than the common ones, [role] included. *)
-
-  type t = { role : case  (** The member [role] selects the case. *) }
+        (** An object whose [role] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : role:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Specifies the processing type used for serving the request.
@@ -871,21 +886,17 @@ Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensure
 
 @canonical Openai_api.Create_chat_completion_request_response_format *)
 module Create_chat_completion_request_response_format : sig
-  type case =
-    | Text
+  type t =
+    | Text  (** [type = "text"] *)
     | Json_schema of Schemas_d1cc2fff.Response_format_json_schema.t
-    | Json_object
+        (** [type = "json_schema"] *)
+    | Json_object  (** [type = "json_object"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Specifies the output audio format. Must be one of [wav], [mp3], [flac], [opus], or [pcm16].
@@ -969,23 +980,10 @@ Always ["content"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** A function tool that can be used to generate a response.
-
-@canonical Openai_api.Chat_completion_tool *)
-module Chat_completion_tool : sig
-  type t = { function_ : Schemas_d1cc2fff.Function_object.t }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : function_:Schemas_d1cc2fff.Function_object.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** The syntax of the grammar definition. One of [lark] or [regex].
 
-@canonical Openai_api.Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax *)
-module Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax : sig
+@canonical Openai_api.Custom_tool_chat_completions_custom_format_grammar_grammar_syntax *)
+module Custom_tool_chat_completions_custom_format_grammar_grammar_syntax : sig
   type t =
     | Lark
     | Regex
@@ -1003,11 +1001,11 @@ end
 
 (** Your chosen grammar.
 
-@canonical Openai_api.Custom_tool_chat_completions_custom_format_Grammar_grammar *)
-module Custom_tool_chat_completions_custom_format_Grammar_grammar : sig
+@canonical Openai_api.Custom_tool_chat_completions_custom_format_grammar_grammar *)
+module Custom_tool_chat_completions_custom_format_grammar_grammar : sig
   type t = {
     definition : string;  (** The grammar definition. *)
-    syntax : Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax.t;
+    syntax : Custom_tool_chat_completions_custom_format_grammar_grammar_syntax.t;
         (** The syntax of the grammar definition. One of [lark] or [regex]. *)
   }
 
@@ -1016,7 +1014,7 @@ module Custom_tool_chat_completions_custom_format_Grammar_grammar : sig
 
   val make :
     definition:string ->
-    syntax:Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax.t ->
+    syntax:Custom_tool_chat_completions_custom_format_grammar_grammar_syntax.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1024,10 +1022,10 @@ end
 
 (** A grammar defined by the user.
 
-@canonical Openai_api.Custom_tool_chat_completions_custom_format_Grammar *)
-module Custom_tool_chat_completions_custom_format_Grammar : sig
+@canonical Openai_api.Custom_tool_chat_completions_custom_format_grammar *)
+module Custom_tool_chat_completions_custom_format_grammar : sig
   type t = {
-    grammar : Custom_tool_chat_completions_custom_format_Grammar_grammar.t;
+    grammar : Custom_tool_chat_completions_custom_format_grammar_grammar.t;
         (** Your chosen grammar. *)
   }
 
@@ -1035,7 +1033,7 @@ module Custom_tool_chat_completions_custom_format_Grammar : sig
   (** JSON codec. *)
 
   val make :
-    grammar:Custom_tool_chat_completions_custom_format_Grammar_grammar.t ->
+    grammar:Custom_tool_chat_completions_custom_format_grammar_grammar.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1045,20 +1043,16 @@ end
 
 @canonical Openai_api.Custom_tool_chat_completions_custom_format *)
 module Custom_tool_chat_completions_custom_format : sig
-  type case =
-    | Text
-    | Grammar of Custom_tool_chat_completions_custom_format_Grammar.t
+  type t =
+    | Text  (** [type = "text"] *)
+    | Grammar of Custom_tool_chat_completions_custom_format_grammar.t
+        (** [type = "grammar"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Properties of the custom tool.
@@ -1091,6 +1085,10 @@ end
 @canonical Openai_api.Custom_tool_chat_completions *)
 module Custom_tool_chat_completions : sig
   type t = {
+    type_ : string;
+        (** The type of the custom tool. Always [custom].
+
+Always ["custom"]: [make] sets it. *)
     custom : Custom_tool_chat_completions_custom.t;
         (** Properties of the custom tool. *)
   }
@@ -1106,20 +1104,16 @@ end
 
 @canonical Openai_api.Create_chat_completion_request_tools_item *)
 module Create_chat_completion_request_tools_item : sig
-  type case =
-    | Function of Chat_completion_tool.t
-    | Custom of Custom_tool_chat_completions.t
+  type t =
+    | Function of Schemas_d1cc2fff.Chat_completion_tool.t
+        (** [type = "function"] *)
+    | Custom of Custom_tool_chat_completions.t  (** [type = "custom"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** [none] means the model will not call any tool and instead generates a message. [auto] means the model can pick between generating a message or calling one or more tools. [required] means the model must call one or more tools.
@@ -1869,25 +1863,18 @@ module Create_chat_completion_response_choices_item : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** A moderation result produced for the response input or output.
+(** Successful moderation results for the request input or generated output.
 
-@canonical Openai_api.Moderation_result_body *)
-module Moderation_result_body : sig
+@canonical Openai_api.Chat_completion_moderation_results *)
+module Chat_completion_moderation_results : sig
   type t = {
     type_ : string;
-        (** The object type, which was always [moderation_result] for successful moderation results.
+        (** The object type, which is always [moderation_results].
 
-Always ["moderation_result"]: [make] sets it. *)
-    model : string;  (** The moderation model that produced this result. *)
-    flagged : bool;
-        (** A boolean indicating whether the content was flagged by any category. *)
-    categories : bool Openapi_runtime.String_map.t;
-        (** A dictionary of moderation categories to booleans, True if the input is flagged under this category. *)
-    category_scores : float Openapi_runtime.String_map.t;
-        (** A dictionary of moderation categories to scores. *)
-    category_applied_input_types :
-      Schemas_9e5aebac.Moderation_input_type.t list Openapi_runtime.String_map.t;
-        (** Which modalities of input are reflected by the score for each category. *)
+Always ["moderation_results"]: [make] sets it. *)
+    model : string;  (** The moderation model used to generate the results. *)
+    results : Schemas_9e5aebac.Moderation_result_body.t list;
+        (** A list of moderation results. *)
   }
 
   val jsont : t Jsont.t
@@ -1895,30 +1882,9 @@ Always ["moderation_result"]: [make] sets it. *)
 
   val make :
     model:string ->
-    flagged:bool ->
-    categories:bool Openapi_runtime.String_map.t ->
-    category_scores:float Openapi_runtime.String_map.t ->
-    category_applied_input_types:
-      Schemas_9e5aebac.Moderation_input_type.t list Openapi_runtime.String_map.t ->
+    results:Schemas_9e5aebac.Moderation_result_body.t list ->
     unit ->
     t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Successful moderation results for the request input or generated output.
-
-@canonical Openai_api.Chat_completion_moderation_results *)
-module Chat_completion_moderation_results : sig
-  type t = {
-    model : string;  (** The moderation model used to generate the results. *)
-    results : Moderation_result_body.t list;
-        (** A list of moderation results. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : model:string -> results:Moderation_result_body.t list -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1927,6 +1893,10 @@ end
 @canonical Openai_api.Chat_completion_moderation_error *)
 module Chat_completion_moderation_error : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [error].
+
+Always ["error"]: [make] sets it. *)
     code : string;  (** The error code. *)
     message : string;  (** The error message. *)
   }
@@ -1942,40 +1912,32 @@ end
 
 @canonical Openai_api.Chat_completion_moderation_input *)
 module Chat_completion_moderation_input : sig
-  type case =
+  type t =
     | Moderation_results of Chat_completion_moderation_results.t
-    | Error of Chat_completion_moderation_error.t
+        (** [type = "moderation_results"] *)
+    | Error of Chat_completion_moderation_error.t  (** [type = "error"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Moderation for the generated output.
 
 @canonical Openai_api.Chat_completion_moderation_output *)
 module Chat_completion_moderation_output : sig
-  type case =
+  type t =
     | Moderation_results of Chat_completion_moderation_results.t
-    | Error of Chat_completion_moderation_error.t
+        (** [type = "moderation_results"] *)
+    | Error of Chat_completion_moderation_error.t  (** [type = "error"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Moderation results or errors for the request input and generated output.

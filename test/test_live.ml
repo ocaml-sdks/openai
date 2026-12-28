@@ -97,7 +97,7 @@ let () =
     | L.Live_server_event.Other _ -> true
     | _ -> false);
   client "primary" "LiveClientEvent" L.Live_client_event.jsont
-    (fun (v : L.Live_client_event.t) -> v.type_)
+    (fun (v : L.Live_client_event.t) -> v)
     Openai_live.Primary.encode
     (function L.Live_client_event.Other _ -> true | _ -> false);
   server "sideband" "LiveSidebandServerEvent" Openai_live.Sideband.decode
@@ -105,11 +105,11 @@ let () =
     | L.Live_sideband_server_event.Other _ -> true
     | _ -> false);
   client "sideband" "LiveSidebandClientEvent" L.Live_sideband_client_event.jsont
-    (fun (v : L.Live_sideband_client_event.t) -> v.type_)
+    (fun (v : L.Live_sideband_client_event.t) -> v)
     Openai_live.Sideband.encode
     (function L.Live_sideband_client_event.Other _ -> true | _ -> false);
   client "fork" "LiveForkClientEvent" L.Live_fork_client_event.jsont
-    (fun (v : L.Live_fork_client_event.t) -> v.type_)
+    (fun (v : L.Live_fork_client_event.t) -> v)
     Openai_live.Fork.encode
     (function L.Live_fork_client_event.Other _ -> true | _ -> false);
   Printf.printf "%d failures\n" !failed;

@@ -325,7 +325,7 @@ module Prompt_cache_breakpoint_param_ttl =
 module Prompt_cache_breakpoint_config =
   Schemas_afa3a584.Prompt_cache_breakpoint_config
 
-module Input_text_content = Schemas_b79fe0b1.Input_text_content
+module Input_text_content = Schemas_afa3a584.Input_text_content
 module File_citation_body = Schemas_a79e7e74.File_citation_body
 module Url_citation_body = Schemas_a79e7e74.Url_citation_body
 
@@ -338,17 +338,17 @@ module Top_log_prob = Schemas_a79e7e74.Top_log_prob
 module Log_prob = Schemas_a79e7e74.Log_prob
 module Output_text_content = Schemas_a79e7e74.Output_text_content
 module Text_content = Schemas_b79fe0b1.Text_content
-module Summary_text_content = Schemas_b79fe0b1.Summary_text_content
-module Reasoning_text_content = Schemas_b79fe0b1.Reasoning_text_content
+module Summary_text_content = Schemas_a79e7e74.Summary_text_content
+module Reasoning_text_content = Schemas_a79e7e74.Reasoning_text_content
 module Refusal_content = Schemas_a79e7e74.Refusal_content
 module Image_detail = Schemas_967c5751.Image_detail
-module Input_image_content = Schemas_b79fe0b1.Input_image_content
+module Input_image_content = Schemas_967c5751.Input_image_content
 
 module Computer_screenshot_content =
   Schemas_b79fe0b1.Computer_screenshot_content
 
 module File_input_detail = Schemas_967c5751.File_input_detail
-module Input_file_content = Schemas_b79fe0b1.Input_file_content
+module Input_file_content = Schemas_967c5751.Input_file_content
 module Message_content_item = Schemas_b79fe0b1.Message_content_item
 module Message_phase_2 = Schemas_b79fe0b1.Message_phase_2
 module Message = Schemas_b79fe0b1.Message
@@ -357,15 +357,12 @@ module Tool_call_caller = Schemas_a79e7e74.Tool_call_caller
 module Function_call_status = Schemas_b79fe0b1.Function_call_status
 
 module Function_tool_call_resource =
-  Schemas_conversations.Function_tool_call_resource
+  Schemas_b79fe0b1.Function_tool_call_resource
 
 module Program_tool_call_caller_param =
   Schemas_a79e7e74.Program_tool_call_caller_param
 
 module Tool_call_caller_param = Schemas_a79e7e74.Tool_call_caller_param
-module Input_text_content_2 = Schemas_c650895d.Input_text_content_2
-module Input_image_content_2 = Schemas_c650895d.Input_image_content_2
-module Input_file_content_2 = Schemas_c650895d.Input_file_content_2
 
 module Function_and_custom_tool_call_output =
   Schemas_a79e7e74.Function_and_custom_tool_call_output
@@ -388,7 +385,7 @@ module Vector_store_file_attributes_value =
 module File_search_tool_call_results_item =
   Schemas_a79e7e74.File_search_tool_call_results_item
 
-module File_search_tool_call = Schemas_b79fe0b1.File_search_tool_call
+module File_search_tool_call = Schemas_a79e7e74.File_search_tool_call
 module Web_search_call_status = Schemas_a79e7e74.Web_search_call_status
 
 module Web_search_action_search_sources_item =
@@ -404,7 +401,7 @@ module Web_search_action_find = Schemas_a79e7e74.Web_search_action_find
 module Web_search_tool_call_action =
   Schemas_a79e7e74.Web_search_tool_call_action
 
-module Web_search_tool_call = Schemas_b79fe0b1.Web_search_tool_call
+module Web_search_tool_call = Schemas_a79e7e74.Web_search_tool_call
 module Image_gen_tool_call_status = Schemas_a79e7e74.Image_gen_tool_call_status
 
 module Image_gen_tool_call_moderation_details_moderation_stage =
@@ -422,7 +419,7 @@ module Image_gen_action_enum = Schemas_c650895d.Image_gen_action_enum
 module Image_background = Schemas_a79e7e74.Image_background
 module Image_output_format = Schemas_a79e7e74.Image_output_format
 module Svg_usage = Schemas_f8064b1a.Svg_usage
-module Image_gen_tool_call = Schemas_b79fe0b1.Image_gen_tool_call
+module Image_gen_tool_call = Schemas_a79e7e74.Image_gen_tool_call
 module Click_button_type = Schemas_a79e7e74.Click_button_type
 module Click_param = Schemas_a79e7e74.Click_param
 module Double_click_action = Schemas_a79e7e74.Double_click_action
@@ -438,7 +435,7 @@ module Computer_call_safety_check_param =
   Schemas_a79e7e74.Computer_call_safety_check_param
 
 module Reasoning_item_status = Schemas_a79e7e74.Reasoning_item_status
-module Computer_tool_call = Schemas_b79fe0b1.Computer_tool_call
+module Computer_tool_call = Schemas_a79e7e74.Computer_tool_call
 module Computer_screenshot_image = Schemas_a79e7e74.Computer_screenshot_image
 
 module Computer_call_output_status =
@@ -496,7 +493,7 @@ module Mcp_tool_require_approval_mcp_tool_approval_setting =
   Schemas_967c5751.Mcp_tool_require_approval_mcp_tool_approval_setting
 
 module Mcp_tool_require_approval = Schemas_967c5751.Mcp_tool_require_approval
-module Mcp_tool = Schemas_c650895d.Mcp_tool
+module Mcp_tool = Schemas_967c5751.Mcp_tool
 module Container_memory_limit = Schemas_c650895d.Container_memory_limit
 
 module Container_network_policy_domain_secret_param =
@@ -561,7 +558,6 @@ module Custom_tool_param_format = Schemas_c650895d.Custom_tool_param_format
 module Custom_tool_param = Schemas_c650895d.Custom_tool_param
 module Empty_model_param = Schemas_c650895d.Empty_model_param
 module Function_tool_param = Schemas_c650895d.Function_tool_param
-module Custom_tool_param_2 = Schemas_c650895d.Custom_tool_param_2
 
 module Namespace_tool_param_tools_item =
   Schemas_c650895d.Namespace_tool_param_tools_item
@@ -595,11 +591,9 @@ module Response_configuration_update_text =
   Schemas_a79e7e74.Response_configuration_update_text
 
 module Response_configuration_update =
-  Schemas_conversations.Response_configuration_update
+  Schemas_b79fe0b1.Response_configuration_update
 
-module Summary_text_content_2 = Schemas_a79e7e74.Summary_text_content_2
-module Reasoning_text_content_2 = Schemas_a79e7e74.Reasoning_text_content_2
-module Reasoning_item = Schemas_b79fe0b1.Reasoning_item
+module Reasoning_item = Schemas_a79e7e74.Reasoning_item
 module Program = Schemas_b79fe0b1.Program
 module Program_output_status = Schemas_b79fe0b1.Program_output_status
 module Program_output = Schemas_b79fe0b1.Program_output
@@ -617,7 +611,7 @@ module Code_interpreter_output_image =
 module Code_interpreter_tool_call_outputs_item =
   Schemas_a79e7e74.Code_interpreter_tool_call_outputs_item
 
-module Code_interpreter_tool_call = Schemas_b79fe0b1.Code_interpreter_tool_call
+module Code_interpreter_tool_call = Schemas_a79e7e74.Code_interpreter_tool_call
 module Function_shell_action = Schemas_b79fe0b1.Function_shell_action
 module Function_shell_call_status = Schemas_b79fe0b1.Function_shell_call_status
 
@@ -665,8 +659,8 @@ module Apply_patch_tool_call_output =
   Schemas_b79fe0b1.Apply_patch_tool_call_output
 
 module Mcp_list_tools_tool = Schemas_6e311004.Mcp_list_tools_tool
-module Mcp_list_tools = Schemas_b79fe0b1.Mcp_list_tools
-module Mcp_approval_request = Schemas_b79fe0b1.Mcp_approval_request
+module Mcp_list_tools = Schemas_a79e7e74.Mcp_list_tools
+module Mcp_approval_request = Schemas_a79e7e74.Mcp_approval_request
 
 module Mcp_approval_response_resource =
   Schemas_b79fe0b1.Mcp_approval_response_resource
@@ -676,13 +670,13 @@ module Mcp_tool_execution_error = Schemas_a79e7e74.Mcp_tool_execution_error
 module Http_error = Schemas_a79e7e74.Http_error
 module Mcp_tool_call_error = Schemas_a79e7e74.Mcp_tool_call_error
 module Mcp_tool_call_status = Schemas_a79e7e74.Mcp_tool_call_status
-module Mcp_tool_call = Schemas_b79fe0b1.Mcp_tool_call
-module Custom_tool_call = Schemas_b79fe0b1.Custom_tool_call
+module Mcp_tool_call = Schemas_a79e7e74.Mcp_tool_call
+module Custom_tool_call = Schemas_a79e7e74.Custom_tool_call
 
 module Custom_tool_call_output_output =
   Schemas_a79e7e74.Custom_tool_call_output_output
 
-module Custom_tool_call_output = Schemas_b79fe0b1.Custom_tool_call_output
+module Custom_tool_call_output = Schemas_a79e7e74.Custom_tool_call_output
 module Conversation_item = Schemas_conversations.Conversation_item
 module Conversation_item_list = Schemas_conversations.Conversation_item_list
 
@@ -719,9 +713,6 @@ module Chat_completion_request_system_message_content =
 module Chat_completion_request_system_message =
   Schemas_chat.Chat_completion_request_system_message
 
-module Chat_completion_request_message_content_part_text_2 =
-  Schemas_chat.Chat_completion_request_message_content_part_text_2
-
 module Chat_completion_request_message_content_part_image_image_url_detail =
   Schemas_chat
   .Chat_completion_request_message_content_part_image_image_url_detail
@@ -756,9 +747,6 @@ module Chat_completion_request_user_message_content =
 
 module Chat_completion_request_user_message =
   Schemas_chat.Chat_completion_request_user_message
-
-module Chat_completion_request_message_content_part_text_3 =
-  Schemas_chat.Chat_completion_request_message_content_part_text_3
 
 module Chat_completion_request_message_content_part_refusal =
   Schemas_chat.Chat_completion_request_message_content_part_refusal
@@ -856,16 +844,16 @@ module Chat_completion_stream_options =
   Schemas_981af91c.Chat_completion_stream_options
 
 module Function_object = Schemas_d1cc2fff.Function_object
-module Chat_completion_tool = Schemas_chat.Chat_completion_tool
+module Chat_completion_tool = Schemas_d1cc2fff.Chat_completion_tool
 
-module Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax =
-  Schemas_chat.Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax
+module Custom_tool_chat_completions_custom_format_grammar_grammar_syntax =
+  Schemas_chat.Custom_tool_chat_completions_custom_format_grammar_grammar_syntax
 
-module Custom_tool_chat_completions_custom_format_Grammar_grammar =
-  Schemas_chat.Custom_tool_chat_completions_custom_format_Grammar_grammar
+module Custom_tool_chat_completions_custom_format_grammar_grammar =
+  Schemas_chat.Custom_tool_chat_completions_custom_format_grammar_grammar
 
-module Custom_tool_chat_completions_custom_format_Grammar =
-  Schemas_chat.Custom_tool_chat_completions_custom_format_Grammar
+module Custom_tool_chat_completions_custom_format_grammar =
+  Schemas_chat.Custom_tool_chat_completions_custom_format_grammar
 
 module Custom_tool_chat_completions_custom_format =
   Schemas_chat.Custom_tool_chat_completions_custom_format
@@ -956,7 +944,7 @@ module Completion_usage_prompt_tokens_details =
 
 module Completion_usage = Schemas_981af91c.Completion_usage
 module Moderation_input_type = Schemas_9e5aebac.Moderation_input_type
-module Moderation_result_body = Schemas_chat.Moderation_result_body
+module Moderation_result_body = Schemas_9e5aebac.Moderation_result_body
 
 module Chat_completion_moderation_results =
   Schemas_chat.Chat_completion_moderation_results
@@ -1067,7 +1055,6 @@ module Create_eval_item_simple_input_message =
   Schemas_evals.Create_eval_item_simple_input_message
 
 module Eval_item_role = Schemas_7db32bfe.Eval_item_role
-module Input_text_content_3 = Schemas_9d7f5e59.Input_text_content_3
 
 module Eval_item_content_output_text =
   Schemas_c58f4be4.Eval_item_content_output_text
@@ -1128,16 +1115,16 @@ module Message_phase = Schemas_c650895d.Message_phase
 module Easy_input_message = Schemas_c650895d.Easy_input_message
 
 module
-  Create_eval_completions_run_data_source_input_messages_Template_template_item =
+  Create_eval_completions_run_data_source_input_messages_template_template_item =
   Schemas_evals
-  .Create_eval_completions_run_data_source_input_messages_Template_template_item
+  .Create_eval_completions_run_data_source_input_messages_template_template_item
 
-module Create_eval_completions_run_data_source_input_messages_Template =
-  Schemas_evals.Create_eval_completions_run_data_source_input_messages_Template
+module Create_eval_completions_run_data_source_input_messages_template =
+  Schemas_evals.Create_eval_completions_run_data_source_input_messages_template
 
-module Create_eval_completions_run_data_source_input_messages_Item_reference =
+module Create_eval_completions_run_data_source_input_messages_item_reference =
   Schemas_evals
-  .Create_eval_completions_run_data_source_input_messages_Item_reference
+  .Create_eval_completions_run_data_source_input_messages_item_reference
 
 module Create_eval_completions_run_data_source_input_messages =
   Schemas_evals.Create_eval_completions_run_data_source_input_messages
@@ -1145,8 +1132,6 @@ module Create_eval_completions_run_data_source_input_messages =
 module Create_eval_completions_run_data_source_sampling_params_response_format =
   Schemas_evals
   .Create_eval_completions_run_data_source_sampling_params_response_format
-
-module Chat_completion_tool_2 = Schemas_evals.Chat_completion_tool_2
 
 module Create_eval_completions_run_data_source_sampling_params =
   Schemas_evals.Create_eval_completions_run_data_source_sampling_params
@@ -1161,21 +1146,21 @@ module Create_eval_completions_run_data_source =
   Schemas_evals.Create_eval_completions_run_data_source
 
 module
-  Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message =
+  Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message =
   Schemas_evals
-  .Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message
+  .Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message
 
 module
-  Create_eval_responses_run_data_source_input_messages_Template_template_item =
+  Create_eval_responses_run_data_source_input_messages_template_template_item =
   Schemas_evals
-  .Create_eval_responses_run_data_source_input_messages_Template_template_item
+  .Create_eval_responses_run_data_source_input_messages_template_template_item
 
-module Create_eval_responses_run_data_source_input_messages_Template =
-  Schemas_evals.Create_eval_responses_run_data_source_input_messages_Template
+module Create_eval_responses_run_data_source_input_messages_template =
+  Schemas_evals.Create_eval_responses_run_data_source_input_messages_template
 
-module Create_eval_responses_run_data_source_input_messages_Item_reference =
+module Create_eval_responses_run_data_source_input_messages_item_reference =
   Schemas_evals
-  .Create_eval_responses_run_data_source_input_messages_Item_reference
+  .Create_eval_responses_run_data_source_input_messages_item_reference
 
 module Create_eval_responses_run_data_source_input_messages =
   Schemas_evals.Create_eval_responses_run_data_source_input_messages
@@ -1305,14 +1290,14 @@ module Create_image_request_background =
 module Create_image_request_style = Schemas_images.Create_image_request_style
 module Create_image_request = Schemas_images.Create_image_request
 
-module Create_moderation_request_input_3_item_Image_url_image_url =
-  Schemas_moderations.Create_moderation_request_input_3_item_Image_url_image_url
+module Create_moderation_request_input_3_item_image_url_image_url =
+  Schemas_moderations.Create_moderation_request_input_3_item_image_url_image_url
 
-module Create_moderation_request_input_3_item_Image_url =
-  Schemas_moderations.Create_moderation_request_input_3_item_Image_url
+module Create_moderation_request_input_3_item_image_url =
+  Schemas_moderations.Create_moderation_request_input_3_item_image_url
 
-module Create_moderation_request_input_3_item_Text =
-  Schemas_moderations.Create_moderation_request_input_3_item_Text
+module Create_moderation_request_input_3_item_text =
+  Schemas_moderations.Create_moderation_request_input_3_item_text
 
 module Create_moderation_request_input_3_item =
   Schemas_moderations.Create_moderation_request_input_3_item
@@ -1367,8 +1352,6 @@ module Specific_function_shell_param =
   Schemas_responses.Specific_function_shell_param
 
 module Tool_choice_param = Schemas_responses.Tool_choice_param
-module Input_image_content_3 = Schemas_22fa738d.Input_image_content_3
-module Input_file_content_3 = Schemas_22fa738d.Input_file_content_3
 
 module Response_prompt_variables_value =
   Schemas_22fa738d.Response_prompt_variables_value
@@ -1398,14 +1381,11 @@ module Input_message = Schemas_a79e7e74.Input_message
 module Output_message_content = Schemas_a79e7e74.Output_message_content
 module Output_message_status = Schemas_a79e7e74.Output_message_status
 module Output_message = Schemas_a79e7e74.Output_message
-module File_search_tool_call_2 = Schemas_a79e7e74.File_search_tool_call_2
-module Computer_tool_call_2 = Schemas_a79e7e74.Computer_tool_call_2
 module Function_call_item_status = Schemas_a79e7e74.Function_call_item_status
 
 module Computer_call_output_item_param =
   Schemas_a79e7e74.Computer_call_output_item_param
 
-module Web_search_tool_call_2 = Schemas_a79e7e74.Web_search_tool_call_2
 module Function_tool_call = Schemas_a79e7e74.Function_tool_call
 module Input_text_content_param = Schemas_a79e7e74.Input_text_content_param
 module Detail_enum = Schemas_a79e7e74.Detail_enum
@@ -1451,15 +1431,8 @@ module Response_configuration_update_item_param_reasoning =
 module Response_configuration_update_item_param =
   Schemas_a79e7e74.Response_configuration_update_item_param
 
-module Reasoning_item_2 = Schemas_a79e7e74.Reasoning_item_2
-
 module Compaction_summary_item_param =
   Schemas_a79e7e74.Compaction_summary_item_param
-
-module Image_gen_tool_call_2 = Schemas_a79e7e74.Image_gen_tool_call_2
-
-module Code_interpreter_tool_call_2 =
-  Schemas_a79e7e74.Code_interpreter_tool_call_2
 
 module Function_shell_action_param =
   Schemas_a79e7e74.Function_shell_action_param
@@ -1480,19 +1453,19 @@ module Function_shell_call_output_outcome_param =
   Schemas_a79e7e74.Function_shell_call_output_outcome_param
 
 module Function_shell_call_output_content_param =
-  Schemas_a79e7e74.Function_shell_call_output_content_param
+  Schemas_a79e7e74_2.Function_shell_call_output_content_param
 
 module Function_shell_call_output_item_param =
-  Schemas_a79e7e74.Function_shell_call_output_item_param
+  Schemas_a79e7e74_2.Function_shell_call_output_item_param
 
 module Apply_patch_call_status_param =
-  Schemas_a79e7e74.Apply_patch_call_status_param
+  Schemas_a79e7e74_2.Apply_patch_call_status_param
 
 module Apply_patch_create_file_operation_param =
-  Schemas_a79e7e74.Apply_patch_create_file_operation_param
+  Schemas_a79e7e74_2.Apply_patch_create_file_operation_param
 
 module Apply_patch_delete_file_operation_param =
-  Schemas_a79e7e74.Apply_patch_delete_file_operation_param
+  Schemas_a79e7e74_2.Apply_patch_delete_file_operation_param
 
 module Apply_patch_update_file_operation_param =
   Schemas_a79e7e74_2.Apply_patch_update_file_operation_param
@@ -1509,12 +1482,7 @@ module Apply_patch_call_output_status_param =
 module Apply_patch_tool_call_output_item_param =
   Schemas_a79e7e74_2.Apply_patch_tool_call_output_item_param
 
-module Mcp_list_tools_2 = Schemas_a79e7e74_2.Mcp_list_tools_2
-module Mcp_approval_request_2 = Schemas_a79e7e74_2.Mcp_approval_request_2
 module Mcp_approval_response = Schemas_a79e7e74_2.Mcp_approval_response
-module Mcp_tool_call_2 = Schemas_a79e7e74_2.Mcp_tool_call_2
-module Custom_tool_call_output_2 = Schemas_a79e7e74_2.Custom_tool_call_output_2
-module Custom_tool_call_2 = Schemas_a79e7e74_2.Custom_tool_call_2
 
 module Compaction_trigger_item_param =
   Schemas_a79e7e74_2.Compaction_trigger_item_param
@@ -1603,10 +1571,6 @@ module Transcript_text_done_event_logprobs_item =
   Schemas_audio.Transcript_text_done_event_logprobs_item
 
 module Transcript_text_delta_event = Schemas_audio.Transcript_text_delta_event
-
-module Transcript_text_usage_tokens_2 =
-  Schemas_audio.Transcript_text_usage_tokens_2
-
 module Transcript_text_done_event = Schemas_audio.Transcript_text_done_event
 
 module Create_transcription_response_stream_event =
@@ -1614,9 +1578,6 @@ module Create_transcription_response_stream_event =
 
 module Transcription_word = Schemas_audio.Transcription_word
 module Transcription_segment = Schemas_audio.Transcription_segment
-
-module Transcript_text_usage_duration_2 =
-  Schemas_audio.Transcript_text_usage_duration_2
 
 module Create_transcription_response_verbose_json =
   Schemas_audio.Create_transcription_response_verbose_json
@@ -1854,39 +1815,6 @@ module Invite_project_group_body =
 module Invite_request_role = Schemas_invites.Invite_request_role
 module Invite_request = Schemas_invites.Invite_request
 module Input_message_resource = Schemas_responses.Input_message_resource
-
-module Computer_tool_call_output_resource_2 =
-  Schemas_responses.Computer_tool_call_output_resource_2
-
-module Function_tool_call_resource_2 =
-  Schemas_responses.Function_tool_call_resource_2
-
-module Function_tool_call_output_resource_2 =
-  Schemas_responses.Function_tool_call_output_resource_2
-
-module Tool_search_call_2 = Schemas_responses.Tool_search_call_2
-module Tool_search_output_2 = Schemas_responses.Tool_search_output_2
-module Additional_tools_2 = Schemas_responses.Additional_tools_2
-
-module Response_configuration_update_2 =
-  Schemas_responses.Response_configuration_update_2
-
-module Program_2 = Schemas_responses.Program_2
-module Program_output_2 = Schemas_responses.Program_output_2
-module Compaction_body_2 = Schemas_responses.Compaction_body_2
-module Function_shell_call_2 = Schemas_responses.Function_shell_call_2
-
-module Function_shell_call_output_2 =
-  Schemas_responses.Function_shell_call_output_2
-
-module Apply_patch_tool_call_2 = Schemas_responses.Apply_patch_tool_call_2
-
-module Apply_patch_tool_call_output_2 =
-  Schemas_responses.Apply_patch_tool_call_output_2
-
-module Mcp_approval_response_resource_2 =
-  Schemas_responses.Mcp_approval_response_resource_2
-
 module Custom_tool_call_resource = Schemas_responses.Custom_tool_call_resource
 
 module Custom_tool_call_output_resource =
@@ -2021,14 +1949,6 @@ module Live_specific_custom_tool_param =
 module Live_specific_apply_patch_param =
   Schemas_live.Live_specific_apply_patch_param
 
-module Live_function_tool_choice_param_2 =
-  Schemas_live.Live_function_tool_choice_param_2
-
-module Live_mcp_tool_choice_param_2 = Schemas_live.Live_mcp_tool_choice_param_2
-
-module Live_specific_custom_tool_param_2 =
-  Schemas_live.Live_specific_custom_tool_param_2
-
 module Live_allowed_tools_choice_param_tools_item =
   Schemas_live.Live_allowed_tools_choice_param_tools_item
 
@@ -2060,11 +1980,11 @@ module Live_decision_input_json_param_data =
 module Live_decision_input_json_param =
   Schemas_live.Live_decision_input_json_param
 
-module Live_decision_question_instructions_2_item =
-  Schemas_live.Live_decision_question_instructions_2_item
+module Live_decision_score_question_param_instructions_2_item =
+  Schemas_live.Live_decision_score_question_param_instructions_2_item
 
-module Live_decision_question_instructions =
-  Schemas_live.Live_decision_question_instructions
+module Live_decision_score_question_param_instructions =
+  Schemas_live.Live_decision_score_question_param_instructions
 
 module Live_decision_choice_param_value =
   Schemas_live.Live_decision_choice_param_value
@@ -2073,6 +1993,9 @@ module Live_decision_choice_param = Schemas_live.Live_decision_choice_param
 
 module Live_decision_choice_question_param =
   Schemas_live.Live_decision_choice_question_param
+
+module Live_decision_predicate_question_param =
+  Schemas_live.Live_decision_predicate_question_param
 
 module Live_decision_score_level_param =
   Schemas_live.Live_decision_score_level_param
@@ -2109,6 +2032,12 @@ module Live_initial_developer_message_item_param =
 
 module Live_initial_user_message_item_param =
   Schemas_live.Live_initial_user_message_item_param
+
+module Live_initial_text_content_part_param =
+  Schemas_live.Live_initial_text_content_part_param
+
+module Live_initial_output_text_content_part_param =
+  Schemas_live.Live_initial_output_text_content_part_param
 
 module Live_initial_assistant_message_item_param_content_item =
   Schemas_live.Live_initial_assistant_message_item_param_content_item
@@ -2238,9 +2167,6 @@ module Live_web_rtc_transport = Schemas_live_2.Live_web_rtc_transport
 module Live_create_response = Schemas_live_2.Live_create_response
 module Live_fork_audio_param = Schemas_live_2.Live_fork_audio_param
 
-module Live_responses_delegation_update_param_2 =
-  Schemas_live_2.Live_responses_delegation_update_param_2
-
 module Live_fork_session_config_param =
   Schemas_live_2.Live_fork_session_config_param
 
@@ -2288,6 +2214,7 @@ module Choice_probability_resource =
 module Answer_resource_choice = Schemas_ef95e4cf.Answer_resource_choice
 module Score_probability_resource = Schemas_ef95e4cf.Score_probability_resource
 module Answer_resource_score = Schemas_ef95e4cf.Answer_resource_score
+module Answer_resource_refusal = Schemas_ef95e4cf.Answer_resource_refusal
 module Answer_resource = Schemas_ef95e4cf.Answer_resource
 
 module Input_tokens_details_resource =
@@ -2343,7 +2270,6 @@ module Live_speech_wake_policy_param =
 module Live_media_session_create_params =
   Schemas_live_2.Live_media_session_create_params
 
-module Live_web_rtc_transport_2 = Schemas_live_2.Live_web_rtc_transport_2
 module Live_sip_trunk_auth = Schemas_live_2.Live_sip_trunk_auth
 module Live_sip_trunk = Schemas_live_2.Live_sip_trunk
 module Live_sip_transport = Schemas_live_2.Live_sip_transport
@@ -2570,6 +2496,9 @@ module Realtime_mcp_list_tools = Schemas_realtime.Realtime_mcp_list_tools
 module Realtime_mcp_protocol_error =
   Schemas_realtime.Realtime_mcp_protocol_error
 
+module Realtime_mcp_tool_execution_error =
+  Schemas_realtime.Realtime_mcp_tool_execution_error
+
 module Realtime_mcphttp_error = Schemas_realtime.Realtime_mcphttp_error
 
 module Realtime_mcp_tool_call_error =
@@ -2609,8 +2538,8 @@ module Realtime_client_event_input_audio_buffer_commit =
 module Realtime_client_event_response_cancel =
   Schemas_realtime.Realtime_client_event_response_cancel
 
-module Realtime_audio_formats_Audio_pcm =
-  Schemas_realtime.Realtime_audio_formats_Audio_pcm
+module Realtime_audio_formats_audio_pcm =
+  Schemas_realtime.Realtime_audio_formats_audio_pcm
 
 module Realtime_audio_formats = Schemas_realtime.Realtime_audio_formats
 
@@ -2621,7 +2550,6 @@ module Realtime_response_create_params_audio =
   Schemas_realtime.Realtime_response_create_params_audio
 
 module Realtime_function_tool = Schemas_realtime.Realtime_function_tool
-module Mcp_tool_2 = Schemas_realtime.Mcp_tool_2
 
 module Realtime_response_create_params_tools_item =
   Schemas_realtime.Realtime_response_create_params_tools_item
@@ -2664,14 +2592,14 @@ module Realtime_session_create_request_ga_audio_input_noise_reduction =
   Schemas_realtime
   .Realtime_session_create_request_ga_audio_input_noise_reduction
 
-module Realtime_turn_detection_Server_vad =
-  Schemas_realtime.Realtime_turn_detection_Server_vad
+module Realtime_turn_detection_server_vad =
+  Schemas_realtime.Realtime_turn_detection_server_vad
 
-module Realtime_turn_detection_Semantic_vad_eagerness =
-  Schemas_realtime.Realtime_turn_detection_Semantic_vad_eagerness
+module Realtime_turn_detection_semantic_vad_eagerness =
+  Schemas_realtime.Realtime_turn_detection_semantic_vad_eagerness
 
-module Realtime_turn_detection_Semantic_vad =
-  Schemas_realtime.Realtime_turn_detection_Semantic_vad
+module Realtime_turn_detection_semantic_vad =
+  Schemas_realtime.Realtime_turn_detection_semantic_vad
 
 module Realtime_turn_detection = Schemas_realtime.Realtime_turn_detection
 
@@ -3016,9 +2944,6 @@ module Realtime_session_create_request_tools_item =
 module Realtime_session_create_request =
   Schemas_realtime_2.Realtime_session_create_request
 
-module Realtime_session_create_request_ga_2 =
-  Schemas_realtime_2.Realtime_session_create_request_ga_2
-
 module Realtime_session_create_response_audio_input_noise_reduction =
   Schemas_realtime_2
   .Realtime_session_create_response_audio_input_noise_reduction
@@ -3037,8 +2962,6 @@ module Realtime_session_create_response_audio =
 
 module Realtime_session_create_response_turn_detection =
   Schemas_realtime_2.Realtime_session_create_response_turn_detection
-
-module Realtime_function_tool_2 = Schemas_realtime_2.Realtime_function_tool_2
 
 module Realtime_session_create_response =
   Schemas_realtime_2.Realtime_session_create_response
@@ -3132,12 +3055,6 @@ module Input_removal_reason = Schemas_responses.Input_removal_reason
 module Reasoning_input_transformation =
   Schemas_responses.Reasoning_input_transformation
 
-module Output_message_2 = Schemas_responses.Output_message_2
-module Function_tool_call_2 = Schemas_responses.Function_tool_call_2
-
-module Custom_tool_call_output_resource_2 =
-  Schemas_responses.Custom_tool_call_output_resource_2
-
 module Output_item = Schemas_responses.Output_item
 module Response_instructions = Schemas_responses.Response_instructions
 module Cache_write_tokens_details = Schemas_responses.Cache_write_tokens_details
@@ -3160,7 +3077,6 @@ module Prompt_cache_miss_diagnostics_body =
   Schemas_responses.Prompt_cache_miss_diagnostics_body
 
 module Prompt_cache_diagnostics = Schemas_responses.Prompt_cache_diagnostics
-module Moderation_result_body_2 = Schemas_responses.Moderation_result_body_2
 module Moderation_error_body = Schemas_responses.Moderation_error_body
 module Moderation_input = Schemas_responses.Moderation_input
 module Moderation_output = Schemas_responses.Moderation_output
@@ -3178,10 +3094,6 @@ module User_message_item_param_content =
   Schemas_responses.User_message_item_param_content
 
 module User_message_item_param = Schemas_responses.User_message_item_param
-
-module Function_call_output_item_param_2 =
-  Schemas_responses.Function_call_output_item_param_2
-
 module Response_steer_input_item = Schemas_responses.Response_steer_input_item
 module Response_steer_input = Schemas_responses.Response_steer_input
 
@@ -3197,67 +3109,65 @@ module Response_steer_failed_event =
 module Response_steer_pending_event_steer =
   Schemas_responses.Response_steer_pending_event_steer
 
-module Response_steer_required_input_Function_call_output =
-  Schemas_responses.Response_steer_required_input_Function_call_output
+module Response_steer_required_input_function_call_output =
+  Schemas_responses.Response_steer_required_input_function_call_output
 
-module Response_steer_required_input_Custom_tool_call_output =
-  Schemas_responses.Response_steer_required_input_Custom_tool_call_output
+module Response_steer_required_input_custom_tool_call_output =
+  Schemas_responses.Response_steer_required_input_custom_tool_call_output
 
-module Response_steer_required_input_Computer_call_output =
-  Schemas_responses_2.Response_steer_required_input_Computer_call_output
+module Response_steer_required_input_computer_call_output =
+  Schemas_responses.Response_steer_required_input_computer_call_output
 
-module Response_steer_required_input_Shell_call_output =
-  Schemas_responses_2.Response_steer_required_input_Shell_call_output
+module Response_steer_required_input_shell_call_output =
+  Schemas_responses.Response_steer_required_input_shell_call_output
 
-module Response_steer_required_input_Apply_patch_call_output =
-  Schemas_responses_2.Response_steer_required_input_Apply_patch_call_output
+module Response_steer_required_input_apply_patch_call_output =
+  Schemas_responses.Response_steer_required_input_apply_patch_call_output
 
-module Response_steer_required_input_Tool_search_output =
-  Schemas_responses_2.Response_steer_required_input_Tool_search_output
+module Response_steer_required_input_tool_search_output =
+  Schemas_responses.Response_steer_required_input_tool_search_output
 
-module Response_steer_required_input_Mcp_approval_response =
-  Schemas_responses_2.Response_steer_required_input_Mcp_approval_response
+module Response_steer_required_input_mcp_approval_response =
+  Schemas_responses.Response_steer_required_input_mcp_approval_response
 
 module Response_steer_required_input =
-  Schemas_responses_2.Response_steer_required_input
+  Schemas_responses.Response_steer_required_input
 
 module Response_steer_pending_event =
-  Schemas_responses_2.Response_steer_pending_event
+  Schemas_responses.Response_steer_pending_event
 
-module Response_audio_delta_event =
-  Schemas_responses_2.Response_audio_delta_event
-
-module Response_audio_done_event = Schemas_responses_2.Response_audio_done_event
+module Response_audio_delta_event = Schemas_responses.Response_audio_delta_event
+module Response_audio_done_event = Schemas_responses.Response_audio_done_event
 
 module Response_audio_transcript_delta_event =
-  Schemas_responses_2.Response_audio_transcript_delta_event
+  Schemas_responses.Response_audio_transcript_delta_event
 
 module Response_audio_transcript_done_event =
-  Schemas_responses_2.Response_audio_transcript_done_event
+  Schemas_responses.Response_audio_transcript_done_event
 
 module Response_code_interpreter_call_code_delta_event =
-  Schemas_responses_2.Response_code_interpreter_call_code_delta_event
+  Schemas_responses.Response_code_interpreter_call_code_delta_event
 
 module Response_code_interpreter_call_code_done_event =
-  Schemas_responses_2.Response_code_interpreter_call_code_done_event
+  Schemas_responses.Response_code_interpreter_call_code_done_event
 
 module Response_code_interpreter_call_completed_event =
-  Schemas_responses_2.Response_code_interpreter_call_completed_event
+  Schemas_responses.Response_code_interpreter_call_completed_event
 
 module Response_code_interpreter_call_in_progress_event =
-  Schemas_responses_2.Response_code_interpreter_call_in_progress_event
+  Schemas_responses.Response_code_interpreter_call_in_progress_event
 
 module Response_code_interpreter_call_interpreting_event =
-  Schemas_responses_2.Response_code_interpreter_call_interpreting_event
+  Schemas_responses.Response_code_interpreter_call_interpreting_event
 
 module Response_compaction_compacting_streaming_event =
-  Schemas_responses_2.Response_compaction_compacting_streaming_event
+  Schemas_responses.Response_compaction_compacting_streaming_event
 
-module Response_completed_event = Schemas_responses_2.Response_completed_event
-module Output_content = Schemas_responses_2.Output_content
+module Response_completed_event = Schemas_responses.Response_completed_event
+module Output_content = Schemas_responses.Output_content
 
 module Response_content_part_added_event =
-  Schemas_responses_2.Response_content_part_added_event
+  Schemas_responses.Response_content_part_added_event
 
 module Response_content_part_done_event =
   Schemas_responses_2.Response_content_part_done_event
@@ -4006,6 +3916,10 @@ module Health_alert_resource = Schemas_organization.Health_alert_resource
 module Rule_type = Schemas_organization.Rule_type
 module Error_status_class = Schemas_organization.Error_status_class
 module Error_rate_condition = Schemas_organization.Error_rate_condition
+
+module Prompt_cache_hit_rate_condition =
+  Schemas_organization.Prompt_cache_hit_rate_condition
+
 module Rate_limit_metric1 = Schemas_organization.Rate_limit_metric1
 
 module Rate_limit_utilization_condition =
@@ -4015,7 +3929,7 @@ module Service_tier_fallback_condition =
   Schemas_organization.Service_tier_fallback_condition
 
 module Health_alert_rule_resource_condition =
-  Schemas_organization.Health_alert_rule_resource_condition
+  Schemas_organization_2.Health_alert_rule_resource_condition
 
 module Service_tier_2 = Schemas_organization_2.Service_tier_2
 module Alert_rule_filters = Schemas_organization_2.Alert_rule_filters
@@ -4226,8 +4140,6 @@ module Decision_input_content = Schemas_decisions.Decision_input_content
 module Decision_input_user_message =
   Schemas_decisions.Decision_input_user_message
 
-module Decision_input_text_2 = Schemas_decisions.Decision_input_text_2
-
 module Decision_input_developer_content =
   Schemas_decisions.Decision_input_developer_content
 
@@ -4256,9 +4168,6 @@ module Function_call_status_param = Schemas_decisions.Function_call_status_param
 module Decision_input_function_call =
   Schemas_decisions.Decision_input_function_call
 
-module Decision_input_text_3 = Schemas_decisions.Decision_input_text_3
-module Decision_input_image_2 = Schemas_decisions.Decision_input_image_2
-
 module Decision_input_tool_output_content_parts_item =
   Schemas_decisions.Decision_input_tool_output_content_parts_item
 
@@ -4286,9 +4195,10 @@ module Decision_question_input_image =
 module Decision_question_input_part =
   Schemas_decisions.Decision_question_input_part
 
-module Question_param_instructions =
-  Schemas_decisions.Question_param_instructions
+module Question_param_score_instructions =
+  Schemas_decisions.Question_param_score_instructions
 
+module Question_param_predicate = Schemas_decisions.Question_param_predicate
 module Choice_value_param = Schemas_decisions.Choice_value_param
 module Choice_option_param = Schemas_decisions.Choice_option_param
 module Question_param_choice = Schemas_decisions.Question_param_choice
@@ -4376,6 +4286,9 @@ module Hosted_template_skill_resource_inline =
 
 module Hosted_template_skill_resource =
   Schemas_agents.Hosted_template_skill_resource
+
+module Hosted_plugin_resource_inline =
+  Schemas_agents.Hosted_plugin_resource_inline
 
 module Hosted_plugin_resource = Schemas_agents.Hosted_plugin_resource
 
@@ -4506,21 +4419,25 @@ module Desktop_param = Schemas_agents.Desktop_param
 module Hosted_skill_param_skill_reference =
   Schemas_agents.Hosted_skill_param_skill_reference
 
+module Inline_capability_source_param_base64 =
+  Schemas_agents.Inline_capability_source_param_base64
+
 module Inline_capability_source_param =
   Schemas_agents.Inline_capability_source_param
 
 module Hosted_skill_param_inline = Schemas_agents.Hosted_skill_param_inline
 module Hosted_skill_param = Schemas_agents.Hosted_skill_param
+module Hosted_plugin_param_inline = Schemas_agents.Hosted_plugin_param_inline
 module Hosted_plugin_param = Schemas_agents.Hosted_plugin_param
 module Container_size_param = Schemas_agents.Container_size_param
 
 module Environment_param_openai_hosted =
-  Schemas_agents.Environment_param_openai_hosted
+  Schemas_agents_2.Environment_param_openai_hosted
 
 module Environment_param_self_hosted =
-  Schemas_agents.Environment_param_self_hosted
+  Schemas_agents_2.Environment_param_self_hosted
 
-module Environment_param = Schemas_agents.Environment_param
+module Environment_param = Schemas_agents_2.Environment_param
 
 module Input_content_param_input_text =
   Schemas_agents_2.Input_content_param_input_text
@@ -4574,16 +4491,25 @@ module Environment_status_resource =
 module Hosted_environment_file_resource_file_id =
   Schemas_agents_2.Hosted_environment_file_resource_file_id
 
+module Hosted_environment_file_resource_inline =
+  Schemas_agents_2.Hosted_environment_file_resource_inline
+
 module Hosted_environment_file_resource =
   Schemas_agents_2.Hosted_environment_file_resource
 
 module Hosted_skill_resource_skill_reference =
   Schemas_agents_2.Hosted_skill_resource_skill_reference
 
+module Hosted_skill_resource_inline =
+  Schemas_agents_2.Hosted_skill_resource_inline
+
 module Hosted_skill_resource = Schemas_agents_2.Hosted_skill_resource
 
 module Public_environment_resource =
   Schemas_agents_2.Public_environment_resource
+
+module Create_environment_param_openai_hosted =
+  Schemas_agents_2.Create_environment_param_openai_hosted
 
 module Create_environment_param = Schemas_agents_2.Create_environment_param
 
@@ -4612,6 +4538,9 @@ module Session_budget_control_resource =
   Schemas_agents_2.Session_budget_control_resource
 
 module Session_status_resource = Schemas_agents_2.Session_status_resource
+
+module Mcp_approval_request_resource_mcp_tool_call =
+  Schemas_agents_2.Mcp_approval_request_resource_mcp_tool_call
 
 module Mcp_approval_request_resource =
   Schemas_agents_2.Mcp_approval_request_resource
@@ -4727,6 +4656,11 @@ module Computer_screenshot_resource =
 module Computer_use_call_item_resource =
   Schemas_agents_2.Computer_use_call_item_resource
 
+module
+  Browser_authentication_history_request_kind_resource_browser_authentication =
+  Schemas_agents_2
+  .Browser_authentication_history_request_kind_resource_browser_authentication
+
 module Browser_authentication_history_request_kind_resource =
   Schemas_agents_2.Browser_authentication_history_request_kind_resource
 
@@ -4738,6 +4672,11 @@ module
   Schemas_agents_2
   .Computer_use_approval_response_kind_resource_browser_authentication_submit_resource
 
+module
+  Computer_use_approval_response_kind_resource_browser_authentication_cancel_resource =
+  Schemas_agents_2
+  .Computer_use_approval_response_kind_resource_browser_authentication_cancel_resource
+
 module Computer_use_approval_response_kind_resource =
   Schemas_agents_2.Computer_use_approval_response_kind_resource
 
@@ -4748,30 +4687,30 @@ module Web_search_action_resource_search =
   Schemas_agents_2.Web_search_action_resource_search
 
 module Web_search_action_resource_open_page =
-  Schemas_agents_2.Web_search_action_resource_open_page
+  Schemas_agents_3.Web_search_action_resource_open_page
 
 module Web_search_action_resource_find_in_page =
-  Schemas_agents_2.Web_search_action_resource_find_in_page
+  Schemas_agents_3.Web_search_action_resource_find_in_page
 
-module Web_search_action_resource = Schemas_agents_2.Web_search_action_resource
+module Web_search_action_resource = Schemas_agents_3.Web_search_action_resource
 
 module Web_search_call_item_resource =
-  Schemas_agents_2.Web_search_call_item_resource
+  Schemas_agents_3.Web_search_call_item_resource
 
 module Command_execution_item_resource =
-  Schemas_agents_2.Command_execution_item_resource
+  Schemas_agents_3.Command_execution_item_resource
 
 module Create_subagent_call_item_resource =
-  Schemas_agents_2.Create_subagent_call_item_resource
+  Schemas_agents_3.Create_subagent_call_item_resource
 
 module Send_subagent_input_call_item_resource =
-  Schemas_agents_2.Send_subagent_input_call_item_resource
+  Schemas_agents_3.Send_subagent_input_call_item_resource
 
 module Resume_subagent_call_item_resource =
-  Schemas_agents_2.Resume_subagent_call_item_resource
+  Schemas_agents_3.Resume_subagent_call_item_resource
 
 module Wait_for_subagents_call_item_resource =
-  Schemas_agents_2.Wait_for_subagents_call_item_resource
+  Schemas_agents_3.Wait_for_subagents_call_item_resource
 
 module Interrupt_subagent_call_item_resource =
   Schemas_agents_3.Interrupt_subagent_call_item_resource
@@ -4978,8 +4917,6 @@ module Session_event_agent_session_subagent_active =
 module Session_event_agent_session_subagent_closed =
   Schemas_agents_3.Session_event_agent_session_subagent_closed
 
-module Output_text_resource_2 = Schemas_agents_3.Output_text_resource_2
-
 module Assistant_message_item_resource =
   Schemas_agents_3.Assistant_message_item_resource
 
@@ -5023,26 +4960,29 @@ module Update_session_reasoning_param =
 module Update_session_agent_param = Schemas_agents_3.Update_session_agent_param
 
 module Update_agent_session_params =
-  Schemas_agents_3.Update_agent_session_params
+  Schemas_agents_4.Update_agent_session_params
 
-module Deleted_session_resource = Schemas_agents_3.Deleted_session_resource
-module Session_artifact_resource = Schemas_agents_3.Session_artifact_resource
+module Deleted_session_resource = Schemas_agents_4.Deleted_session_resource
+module Session_artifact_resource = Schemas_agents_4.Session_artifact_resource
 
 module Deleted_session_artifact_resource =
-  Schemas_agents_3.Deleted_session_artifact_resource
+  Schemas_agents_4.Deleted_session_artifact_resource
 
 module Mcp_approval_decision_param =
-  Schemas_agents_3.Mcp_approval_decision_param
+  Schemas_agents_4.Mcp_approval_decision_param
+
+module Mcp_approval_response_param_mcp_tool_call =
+  Schemas_agents_4.Mcp_approval_response_param_mcp_tool_call
 
 module Mcp_approval_response_param =
-  Schemas_agents_3.Mcp_approval_response_param
+  Schemas_agents_4.Mcp_approval_response_param
 
 module Session_input_param_agent_session_input_mcp_approval_request_result =
-  Schemas_agents_3
+  Schemas_agents_4
   .Session_input_param_agent_session_input_mcp_approval_request_result
 
 module Browser_origin_access_decision_param =
-  Schemas_agents_3.Browser_origin_access_decision_param
+  Schemas_agents_4.Browser_origin_access_decision_param
 
 module Computer_use_approval_response_param_browser_origin_access_param =
   Schemas_agents_4
@@ -5137,6 +5077,12 @@ module Create_vault_credential_auth_param =
 module Create_vault_credential_params =
   Schemas_vaults.Create_vault_credential_params
 
+module Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_basic =
+  Schemas_vaults.Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_basic
+
+module Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_post =
+  Schemas_vaults.Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_post
+
 module Rotate_mcp_oauth_token_endpoint_auth_param =
   Schemas_vaults.Rotate_mcp_oauth_token_endpoint_auth_param
 
@@ -5210,38 +5156,38 @@ module Beta_input_file_content = Schemas_responses_2.Beta_input_file_content
 module Beta_input_content = Schemas_responses_2.Beta_input_content
 
 module Beta_easy_input_message_content =
-  Schemas_responses_3.Beta_easy_input_message_content
+  Schemas_responses_2.Beta_easy_input_message_content
 
-module Beta_message_phase = Schemas_responses_3.Beta_message_phase
-module Beta_easy_input_message = Schemas_responses_3.Beta_easy_input_message
-module Beta_agent_tag = Schemas_responses_3.Beta_agent_tag
-module Beta_input_message = Schemas_responses_3.Beta_input_message
-module Beta_file_citation_body = Schemas_responses_3.Beta_file_citation_body
-module Beta_url_citation_body = Schemas_responses_3.Beta_url_citation_body
+module Beta_message_phase = Schemas_responses_2.Beta_message_phase
+module Beta_easy_input_message = Schemas_responses_2.Beta_easy_input_message
+module Beta_agent_tag = Schemas_responses_2.Beta_agent_tag
+module Beta_input_message = Schemas_responses_2.Beta_input_message
+module Beta_file_citation_body = Schemas_responses_2.Beta_file_citation_body
+module Beta_url_citation_body = Schemas_responses_2.Beta_url_citation_body
 
 module Beta_container_file_citation_body =
-  Schemas_responses_3.Beta_container_file_citation_body
+  Schemas_responses_2.Beta_container_file_citation_body
 
-module Beta_file_path = Schemas_responses_3.Beta_file_path
-module Beta_annotation = Schemas_responses_3.Beta_annotation
-module Beta_top_log_prob = Schemas_responses_3.Beta_top_log_prob
-module Beta_log_prob = Schemas_responses_3.Beta_log_prob
-module Beta_output_text_content = Schemas_responses_3.Beta_output_text_content
-module Beta_refusal_content = Schemas_responses_3.Beta_refusal_content
+module Beta_file_path = Schemas_responses_2.Beta_file_path
+module Beta_annotation = Schemas_responses_2.Beta_annotation
+module Beta_top_log_prob = Schemas_responses_2.Beta_top_log_prob
+module Beta_log_prob = Schemas_responses_2.Beta_log_prob
+module Beta_output_text_content = Schemas_responses_2.Beta_output_text_content
+module Beta_refusal_content = Schemas_responses_2.Beta_refusal_content
 
 module Beta_output_message_content =
-  Schemas_responses_3.Beta_output_message_content
+  Schemas_responses_2.Beta_output_message_content
 
-module Beta_output_message = Schemas_responses_3.Beta_output_message
+module Beta_output_message = Schemas_responses_2.Beta_output_message
 
 module Beta_file_search_tool_call_results_item =
-  Schemas_responses_3.Beta_file_search_tool_call_results_item
+  Schemas_responses_2.Beta_file_search_tool_call_results_item
 
 module Beta_file_search_tool_call =
-  Schemas_responses_3.Beta_file_search_tool_call
+  Schemas_responses_2.Beta_file_search_tool_call
 
-module Beta_click_button_type = Schemas_responses_3.Beta_click_button_type
-module Beta_click_param = Schemas_responses_3.Beta_click_param
+module Beta_click_button_type = Schemas_responses_2.Beta_click_button_type
+module Beta_click_param = Schemas_responses_2.Beta_click_param
 module Beta_double_click_action = Schemas_responses_3.Beta_double_click_action
 module Beta_coord_param = Schemas_responses_3.Beta_coord_param
 module Beta_drag_param = Schemas_responses_3.Beta_drag_param
@@ -5319,12 +5265,6 @@ module Beta_tool_call_caller_param =
 
 module Beta_function_call_output_item_param =
   Schemas_responses_3.Beta_function_call_output_item_param
-
-module Beta_input_text_content_param_2 =
-  Schemas_responses_3.Beta_input_text_content_param_2
-
-module Beta_input_image_content_param_auto_param_2 =
-  Schemas_responses_3.Beta_input_image_content_param_auto_param_2
 
 module Beta_encrypted_content_param =
   Schemas_responses_3.Beta_encrypted_content_param
@@ -5432,63 +5372,61 @@ module Beta_reasoning_effort_enum =
   Schemas_responses_3.Beta_reasoning_effort_enum
 
 module Beta_svg_reasoning_param = Schemas_responses_3.Beta_svg_reasoning_param
-module Beta_svg_param = Schemas_responses_4.Beta_svg_param
-module Beta_input_fidelity = Schemas_responses_4.Beta_input_fidelity
+module Beta_svg_param = Schemas_responses_3.Beta_svg_param
+module Beta_input_fidelity = Schemas_responses_3.Beta_input_fidelity
 
 module Beta_image_gen_action_enum =
-  Schemas_responses_4.Beta_image_gen_action_enum
+  Schemas_responses_3.Beta_image_gen_action_enum
 
-module Beta_image_gen_tool = Schemas_responses_4.Beta_image_gen_tool
+module Beta_image_gen_tool = Schemas_responses_3.Beta_image_gen_tool
 
 module Beta_skill_reference_param =
-  Schemas_responses_4.Beta_skill_reference_param
+  Schemas_responses_3.Beta_skill_reference_param
 
 module Beta_inline_skill_source_param =
-  Schemas_responses_4.Beta_inline_skill_source_param
+  Schemas_responses_3.Beta_inline_skill_source_param
 
-module Beta_inline_skill_param = Schemas_responses_4.Beta_inline_skill_param
+module Beta_inline_skill_param = Schemas_responses_3.Beta_inline_skill_param
 
 module Beta_container_auto_param_skills_item =
-  Schemas_responses_4.Beta_container_auto_param_skills_item
+  Schemas_responses_3.Beta_container_auto_param_skills_item
 
-module Beta_container_auto_param = Schemas_responses_4.Beta_container_auto_param
-module Beta_local_skill_param = Schemas_responses_4.Beta_local_skill_param
+module Beta_container_auto_param = Schemas_responses_3.Beta_container_auto_param
+module Beta_local_skill_param = Schemas_responses_3.Beta_local_skill_param
 
 module Beta_local_environment_param =
-  Schemas_responses_4.Beta_local_environment_param
+  Schemas_responses_3.Beta_local_environment_param
 
 module Beta_container_reference_param =
-  Schemas_responses_4.Beta_container_reference_param
+  Schemas_responses_3.Beta_container_reference_param
 
 module Beta_function_shell_tool_param_environment =
-  Schemas_responses_4.Beta_function_shell_tool_param_environment
+  Schemas_responses_3.Beta_function_shell_tool_param_environment
 
 module Beta_function_shell_tool_param =
-  Schemas_responses_4.Beta_function_shell_tool_param
+  Schemas_responses_3.Beta_function_shell_tool_param
 
-module Beta_grammar_syntax1 = Schemas_responses_4.Beta_grammar_syntax1
+module Beta_grammar_syntax1 = Schemas_responses_3.Beta_grammar_syntax1
 
 module Beta_custom_grammar_format_param =
-  Schemas_responses_4.Beta_custom_grammar_format_param
+  Schemas_responses_3.Beta_custom_grammar_format_param
 
 module Beta_custom_tool_param_format =
-  Schemas_responses_4.Beta_custom_tool_param_format
+  Schemas_responses_3.Beta_custom_tool_param_format
 
-module Beta_custom_tool_param = Schemas_responses_4.Beta_custom_tool_param
+module Beta_custom_tool_param = Schemas_responses_3.Beta_custom_tool_param
 
 module Beta_tool_search_output_function_tool_param =
-  Schemas_responses_4.Beta_tool_search_output_function_tool_param
-
-module Beta_custom_tool_param_2 = Schemas_responses_4.Beta_custom_tool_param_2
+  Schemas_responses_3.Beta_tool_search_output_function_tool_param
 
 module Beta_tool_search_output_namespace_tool_param_tools_item =
-  Schemas_responses_4.Beta_tool_search_output_namespace_tool_param_tools_item
+  Schemas_responses_3.Beta_tool_search_output_namespace_tool_param_tools_item
 
 module Beta_tool_search_output_namespace_tool_param =
-  Schemas_responses_4.Beta_tool_search_output_namespace_tool_param
+  Schemas_responses_3.Beta_tool_search_output_namespace_tool_param
 
 module Beta_tool_search_tool_param =
-  Schemas_responses_4.Beta_tool_search_tool_param
+  Schemas_responses_3.Beta_tool_search_tool_param
 
 module Beta_approximate_location = Schemas_responses_4.Beta_approximate_location
 module Beta_search_context_size = Schemas_responses_4.Beta_search_context_size
@@ -5670,57 +5608,57 @@ module Beta_truncation_enum = Schemas_responses_4.Beta_truncation_enum
 module Beta_conversation_param_2 = Schemas_responses_4.Beta_conversation_param_2
 module Beta_conversation_param = Schemas_responses_4.Beta_conversation_param
 module Beta_tool_choice_options = Schemas_responses_4.Beta_tool_choice_options
-module Beta_tool_choice_allowed = Schemas_responses_5.Beta_tool_choice_allowed
-module Beta_tool_choice_types = Schemas_responses_5.Beta_tool_choice_types
-module Beta_tool_choice_function = Schemas_responses_5.Beta_tool_choice_function
-module Beta_tool_choice_mcp = Schemas_responses_5.Beta_tool_choice_mcp
-module Beta_tool_choice_custom = Schemas_responses_5.Beta_tool_choice_custom
+module Beta_tool_choice_allowed = Schemas_responses_4.Beta_tool_choice_allowed
+module Beta_tool_choice_types = Schemas_responses_4.Beta_tool_choice_types
+module Beta_tool_choice_function = Schemas_responses_4.Beta_tool_choice_function
+module Beta_tool_choice_mcp = Schemas_responses_4.Beta_tool_choice_mcp
+module Beta_tool_choice_custom = Schemas_responses_4.Beta_tool_choice_custom
 
 module Beta_specific_programmatic_tool_calling_param =
-  Schemas_responses_5.Beta_specific_programmatic_tool_calling_param
+  Schemas_responses_4.Beta_specific_programmatic_tool_calling_param
 
 module Beta_specific_apply_patch_param =
-  Schemas_responses_5.Beta_specific_apply_patch_param
+  Schemas_responses_4.Beta_specific_apply_patch_param
 
 module Beta_specific_function_shell_param =
-  Schemas_responses_5.Beta_specific_function_shell_param
+  Schemas_responses_4.Beta_specific_function_shell_param
 
-module Beta_tool_choice_param = Schemas_responses_5.Beta_tool_choice_param
-module Beta_token_counts_body = Schemas_responses_5.Beta_token_counts_body
-module Beta_model_ids_compaction = Schemas_responses_5.Beta_model_ids_compaction
+module Beta_tool_choice_param = Schemas_responses_4.Beta_tool_choice_param
+module Beta_token_counts_body = Schemas_responses_4.Beta_token_counts_body
+module Beta_model_ids_compaction = Schemas_responses_4.Beta_model_ids_compaction
 
 module Beta_image_context_compression =
-  Schemas_responses_5.Beta_image_context_compression
+  Schemas_responses_4.Beta_image_context_compression
 
-module Beta_image_options_param = Schemas_responses_5.Beta_image_options_param
+module Beta_image_options_param = Schemas_responses_4.Beta_image_options_param
 
 module Beta_prompt_cache_retention_enum =
-  Schemas_responses_5.Beta_prompt_cache_retention_enum
+  Schemas_responses_4.Beta_prompt_cache_retention_enum
 
 module Beta_prompt_cache_mode_enum =
-  Schemas_responses_5.Beta_prompt_cache_mode_enum
+  Schemas_responses_4.Beta_prompt_cache_mode_enum
 
 module Beta_prompt_cache_options_param =
-  Schemas_responses_5.Beta_prompt_cache_options_param
+  Schemas_responses_4.Beta_prompt_cache_options_param
 
-module Beta_service_tier_enum = Schemas_responses_5.Beta_service_tier_enum
+module Beta_service_tier_enum = Schemas_responses_4.Beta_service_tier_enum
 
 module Beta_compact_response_method_public_body =
-  Schemas_responses_5.Beta_compact_response_method_public_body
+  Schemas_responses_4.Beta_compact_response_method_public_body
 
 module Beta_input_message_resource =
-  Schemas_responses_5.Beta_input_message_resource
+  Schemas_responses_4.Beta_input_message_resource
 
 module Beta_computer_call_output_status =
-  Schemas_responses_5.Beta_computer_call_output_status
+  Schemas_responses_4.Beta_computer_call_output_status
 
 module Beta_computer_tool_call_output_resource =
-  Schemas_responses_5.Beta_computer_tool_call_output_resource
+  Schemas_responses_4.Beta_computer_tool_call_output_resource
 
-module Beta_function_call_status = Schemas_responses_5.Beta_function_call_status
+module Beta_function_call_status = Schemas_responses_4.Beta_function_call_status
 
 module Beta_function_tool_call_resource =
-  Schemas_responses_5.Beta_function_tool_call_resource
+  Schemas_responses_4.Beta_function_tool_call_resource
 
 module Beta_function_tool_call_output_output =
   Schemas_responses_5.Beta_function_tool_call_output_output
@@ -5731,30 +5669,16 @@ module Beta_function_call_output_status_enum =
 module Beta_function_tool_call_output_resource =
   Schemas_responses_5.Beta_function_tool_call_output_resource
 
-module Beta_input_text_content_2 = Schemas_responses_5.Beta_input_text_content_2
 module Beta_text_content = Schemas_responses_5.Beta_text_content
-
-module Beta_summary_text_content_2 =
-  Schemas_responses_5.Beta_summary_text_content_2
-
-module Beta_reasoning_text_content_2 =
-  Schemas_responses_5.Beta_reasoning_text_content_2
-
-module Beta_input_image_content_2 =
-  Schemas_responses_5.Beta_input_image_content_2
 
 module Beta_computer_screenshot_content =
   Schemas_responses_5.Beta_computer_screenshot_content
 
-module Beta_input_file_content_2 = Schemas_responses_5.Beta_input_file_content_2
 module Beta_encrypted_content = Schemas_responses_5.Beta_encrypted_content
 module Beta_message_content_item = Schemas_responses_5.Beta_message_content_item
 module Beta_agent_message = Schemas_responses_5.Beta_agent_message
 module Beta_multi_agent_action = Schemas_responses_5.Beta_multi_agent_action
 module Beta_multi_agent_call = Schemas_responses_5.Beta_multi_agent_call
-
-module Beta_output_text_content_2 =
-  Schemas_responses_5.Beta_output_text_content_2
 
 module Beta_multi_agent_call_output =
   Schemas_responses_5.Beta_multi_agent_call_output
@@ -5851,193 +5775,121 @@ module Beta_resolved_image_options =
 module Beta_message_status = Schemas_responses_5.Beta_message_status
 module Beta_message_phase_2 = Schemas_responses_5.Beta_message_phase_2
 module Beta_message = Schemas_responses_5.Beta_message
-module Beta_program_2 = Schemas_responses_5.Beta_program_2
-module Beta_program_output_2 = Schemas_responses_5.Beta_program_output_2
-module Beta_function_tool_call_2 = Schemas_responses_5.Beta_function_tool_call_2
-module Beta_multi_agent_call_2 = Schemas_responses_5.Beta_multi_agent_call_2
-
-module Beta_multi_agent_call_output_2 =
-  Schemas_responses_5.Beta_multi_agent_call_output_2
-
-module Beta_tool_search_call_2 = Schemas_responses_5.Beta_tool_search_call_2
-module Beta_tool_search_output_2 = Schemas_responses_5.Beta_tool_search_output_2
-module Beta_additional_tools_2 = Schemas_responses_5.Beta_additional_tools_2
-module Beta_agent_message_2 = Schemas_responses_5.Beta_agent_message_2
 
 module Beta_function_tool_call_output =
   Schemas_responses_5.Beta_function_tool_call_output
 
-module Beta_file_search_tool_call_2 =
-  Schemas_responses_5.Beta_file_search_tool_call_2
-
-module Beta_web_search_tool_call_2 =
-  Schemas_responses_5.Beta_web_search_tool_call_2
-
-module Beta_image_gen_tool_call_2 =
-  Schemas_responses_5.Beta_image_gen_tool_call_2
-
-module Beta_computer_tool_call_2 = Schemas_responses_5.Beta_computer_tool_call_2
-
-module Beta_computer_tool_call_output_resource_2 =
-  Schemas_responses_5.Beta_computer_tool_call_output_resource_2
-
-module Beta_reasoning_item_2 = Schemas_responses_5.Beta_reasoning_item_2
-module Beta_compaction_body_2 = Schemas_responses_5.Beta_compaction_body_2
-
-module Beta_code_interpreter_tool_call_2 =
-  Schemas_responses_5.Beta_code_interpreter_tool_call_2
-
-module Beta_function_shell_call_2 =
-  Schemas_responses_5.Beta_function_shell_call_2
-
-module Beta_function_shell_call_output_2 =
-  Schemas_responses_5.Beta_function_shell_call_output_2
-
-module Beta_apply_patch_tool_call_2 =
-  Schemas_responses_5.Beta_apply_patch_tool_call_2
-
-module Beta_apply_patch_tool_call_output_2 =
-  Schemas_responses_5.Beta_apply_patch_tool_call_output_2
-
-module Beta_mcp_list_tools_2 = Schemas_responses_5.Beta_mcp_list_tools_2
-
-module Beta_mcp_approval_request_2 =
-  Schemas_responses_6.Beta_mcp_approval_request_2
-
-module Beta_mcp_approval_response_resource_2 =
-  Schemas_responses_6.Beta_mcp_approval_response_resource_2
-
-module Beta_mcp_tool_call_2 = Schemas_responses_6.Beta_mcp_tool_call_2
-module Beta_custom_tool_call_2 = Schemas_responses_6.Beta_custom_tool_call_2
-
-module Beta_custom_tool_call_output_2 =
-  Schemas_responses_6.Beta_custom_tool_call_output_2
-
-module Beta_item_field = Schemas_responses_6.Beta_item_field
+module Beta_item_field = Schemas_responses_5.Beta_item_field
 
 module Beta_cache_write_tokens_details =
-  Schemas_responses_6.Beta_cache_write_tokens_details
+  Schemas_responses_5.Beta_cache_write_tokens_details
 
 module Beta_response_usage_input_tokens_details =
-  Schemas_responses_6.Beta_response_usage_input_tokens_details
+  Schemas_responses_5.Beta_response_usage_input_tokens_details
 
-module Beta_response_usage = Schemas_responses_6.Beta_response_usage
-module Beta_compact_resource = Schemas_responses_6.Beta_compact_resource
-module Beta_model_ids_responses = Schemas_responses_6.Beta_model_ids_responses
-module Beta_input_text_content_3 = Schemas_responses_6.Beta_input_text_content_3
-
-module Beta_input_image_content_3 =
-  Schemas_responses_6.Beta_input_image_content_3
-
-module Beta_input_file_content_3 = Schemas_responses_6.Beta_input_file_content_3
+module Beta_response_usage = Schemas_responses_5.Beta_response_usage
+module Beta_compact_resource = Schemas_responses_5.Beta_compact_resource
+module Beta_model_ids_responses = Schemas_responses_5.Beta_model_ids_responses
 
 module Beta_response_prompt_variables_value =
-  Schemas_responses_6.Beta_response_prompt_variables_value
+  Schemas_responses_5.Beta_response_prompt_variables_value
 
-module Beta_prompt = Schemas_responses_6.Beta_prompt
+module Beta_prompt = Schemas_responses_5.Beta_prompt
 
 module Beta_service_tier_responses =
-  Schemas_responses_6.Beta_service_tier_responses
+  Schemas_responses_5.Beta_service_tier_responses
 
-module Beta_access_programs_body = Schemas_responses_6.Beta_access_programs_body
-module Beta_response_error_code = Schemas_responses_6.Beta_response_error_code
-module Beta_misalignment_steer = Schemas_responses_6.Beta_misalignment_steer
+module Beta_access_programs_body = Schemas_responses_5.Beta_access_programs_body
+module Beta_response_error_code = Schemas_responses_5.Beta_response_error_code
+module Beta_misalignment_steer = Schemas_responses_5.Beta_misalignment_steer
 
 module Beta_misalignment_error_details_resource =
-  Schemas_responses_6.Beta_misalignment_error_details_resource
+  Schemas_responses_5.Beta_misalignment_error_details_resource
 
-module Beta_response_error = Schemas_responses_6.Beta_response_error
-module Beta_input_removal_reason = Schemas_responses_6.Beta_input_removal_reason
+module Beta_response_error = Schemas_responses_5.Beta_response_error
+module Beta_input_removal_reason = Schemas_responses_5.Beta_input_removal_reason
 
 module Beta_reasoning_input_transformation =
-  Schemas_responses_6.Beta_reasoning_input_transformation
+  Schemas_responses_5.Beta_reasoning_input_transformation
 
-module Beta_output_message_2 = Schemas_responses_6.Beta_output_message_2
-
-module Beta_function_tool_call_output_resource_2 =
-  Schemas_responses_6.Beta_function_tool_call_output_resource_2
-
-module Beta_custom_tool_call_output_resource_2 =
-  Schemas_responses_6.Beta_custom_tool_call_output_resource_2
-
-module Beta_output_item = Schemas_responses_6.Beta_output_item
+module Beta_output_item = Schemas_responses_5.Beta_output_item
 
 module Beta_response_instructions =
-  Schemas_responses_6.Beta_response_instructions
+  Schemas_responses_5.Beta_response_instructions
 
 module Beta_image_gen_output_tokens_details =
-  Schemas_responses_6.Beta_image_gen_output_tokens_details
+  Schemas_responses_5.Beta_image_gen_output_tokens_details
 
 module Beta_image_gen_input_usage_details =
-  Schemas_responses_6.Beta_image_gen_input_usage_details
+  Schemas_responses_5.Beta_image_gen_input_usage_details
 
-module Beta_cached_usage_details = Schemas_responses_6.Beta_cached_usage_details
-module Beta_image_gen_tool_usage = Schemas_responses_6.Beta_image_gen_tool_usage
-module Beta_web_search_usage = Schemas_responses_6.Beta_web_search_usage
-module Beta_response_tool_usage = Schemas_responses_6.Beta_response_tool_usage
-module Beta_prompt_cache_options = Schemas_responses_6.Beta_prompt_cache_options
+module Beta_cached_usage_details = Schemas_responses_5.Beta_cached_usage_details
+module Beta_image_gen_tool_usage = Schemas_responses_5.Beta_image_gen_tool_usage
+module Beta_web_search_usage = Schemas_responses_5.Beta_web_search_usage
+module Beta_response_tool_usage = Schemas_responses_5.Beta_response_tool_usage
+module Beta_prompt_cache_options = Schemas_responses_5.Beta_prompt_cache_options
 
 module Beta_cache_miss_reason_type_enum =
-  Schemas_responses_6.Beta_cache_miss_reason_type_enum
+  Schemas_responses_5.Beta_cache_miss_reason_type_enum
 
 module Beta_prompt_cache_miss_diagnostics_body =
-  Schemas_responses_6.Beta_prompt_cache_miss_diagnostics_body
+  Schemas_responses_5.Beta_prompt_cache_miss_diagnostics_body
 
 module Beta_prompt_cache_diagnostics =
-  Schemas_responses_6.Beta_prompt_cache_diagnostics
+  Schemas_responses_5.Beta_prompt_cache_diagnostics
 
 module Beta_moderation_input_type =
-  Schemas_responses_6.Beta_moderation_input_type
+  Schemas_responses_5.Beta_moderation_input_type
 
 module Beta_moderation_result_body =
-  Schemas_responses_6.Beta_moderation_result_body
+  Schemas_responses_5.Beta_moderation_result_body
 
 module Beta_moderation_error_body =
-  Schemas_responses_6.Beta_moderation_error_body
+  Schemas_responses_5.Beta_moderation_error_body
 
-module Beta_moderation_input = Schemas_responses_6.Beta_moderation_input
-module Beta_moderation_output = Schemas_responses_6.Beta_moderation_output
-module Beta_moderation = Schemas_responses_6.Beta_moderation
+module Beta_moderation_input = Schemas_responses_5.Beta_moderation_input
+module Beta_moderation_output = Schemas_responses_5.Beta_moderation_output
+module Beta_moderation = Schemas_responses_5.Beta_moderation
 
 module Beta_response_conversation =
-  Schemas_responses_6.Beta_response_conversation
+  Schemas_responses_5.Beta_response_conversation
 
-module Beta_response = Schemas_responses_6.Beta_response
-module Beta_include_enum = Schemas_responses_6.Beta_include_enum
+module Beta_response = Schemas_responses_5.Beta_response
+module Beta_include_enum = Schemas_responses_5.Beta_include_enum
 
 module Beta_access_programs_param =
-  Schemas_responses_6.Beta_access_programs_param
+  Schemas_responses_5.Beta_access_programs_param
 
-module Betastorage_routing = Schemas_responses_6.Betastorage_routing
+module Betastorage_routing = Schemas_responses_5.Betastorage_routing
 
 module Beta_response_prompt_cache_options_param =
-  Schemas_responses_6.Beta_response_prompt_cache_options_param
+  Schemas_responses_5.Beta_response_prompt_cache_options_param
 
-module Beta_input_param = Schemas_responses_6.Beta_input_param
-module Beta_moderation_mode = Schemas_responses_6.Beta_moderation_mode
+module Beta_input_param = Schemas_responses_5.Beta_input_param
+module Beta_moderation_mode = Schemas_responses_5.Beta_moderation_mode
 
 module Beta_moderation_config_param =
-  Schemas_responses_6.Beta_moderation_config_param
+  Schemas_responses_5.Beta_moderation_config_param
 
 module Beta_moderation_policy_param =
-  Schemas_responses_6.Beta_moderation_policy_param
+  Schemas_responses_5.Beta_moderation_policy_param
 
-module Beta_moderation_param = Schemas_responses_6.Beta_moderation_param
+module Beta_moderation_param = Schemas_responses_5.Beta_moderation_param
 
 module Beta_background_completion_window_enum =
-  Schemas_responses_6.Beta_background_completion_window_enum
+  Schemas_responses_5.Beta_background_completion_window_enum
 
 module Beta_background_options_param =
-  Schemas_responses_6.Beta_background_options_param
+  Schemas_responses_5.Beta_background_options_param
 
 module Beta_response_stream_options =
-  Schemas_responses_6.Beta_response_stream_options
+  Schemas_responses_5.Beta_response_stream_options
 
 module Beta_context_management_param =
-  Schemas_responses_6.Beta_context_management_param
+  Schemas_responses_5.Beta_context_management_param
 
-module Beta_multi_agent_param = Schemas_responses_6.Beta_multi_agent_param
-module Beta_create_response = Schemas_responses_6.Beta_create_response
+module Beta_multi_agent_param = Schemas_responses_5.Beta_multi_agent_param
+module Beta_create_response = Schemas_responses_5.Beta_create_response
 
 module Beta_response_audio_delta_event =
   Schemas_responses_6.Beta_response_audio_delta_event
@@ -6154,75 +6006,75 @@ module Beta_response_reasoning_text_done_event =
   Schemas_responses_6.Beta_response_reasoning_text_done_event
 
 module Beta_response_refusal_delta_event =
-  Schemas_responses_7.Beta_response_refusal_delta_event
+  Schemas_responses_6.Beta_response_refusal_delta_event
 
 module Beta_response_refusal_done_event =
-  Schemas_responses_7.Beta_response_refusal_done_event
+  Schemas_responses_6.Beta_response_refusal_done_event
 
-module Beta_response_log_prob = Schemas_responses_7.Beta_response_log_prob
+module Beta_response_log_prob = Schemas_responses_6.Beta_response_log_prob
 
 module Beta_response_text_delta_event =
-  Schemas_responses_7.Beta_response_text_delta_event
+  Schemas_responses_6.Beta_response_text_delta_event
 
 module Beta_response_text_done_event =
-  Schemas_responses_7.Beta_response_text_done_event
+  Schemas_responses_6.Beta_response_text_done_event
 
 module Beta_response_web_search_call_completed_event =
-  Schemas_responses_7.Beta_response_web_search_call_completed_event
+  Schemas_responses_6.Beta_response_web_search_call_completed_event
 
 module Beta_response_web_search_call_in_progress_event =
-  Schemas_responses_7.Beta_response_web_search_call_in_progress_event
+  Schemas_responses_6.Beta_response_web_search_call_in_progress_event
 
 module Beta_response_web_search_call_searching_event =
-  Schemas_responses_7.Beta_response_web_search_call_searching_event
+  Schemas_responses_6.Beta_response_web_search_call_searching_event
 
 module Beta_response_image_gen_call_completed_event =
-  Schemas_responses_7.Beta_response_image_gen_call_completed_event
+  Schemas_responses_6.Beta_response_image_gen_call_completed_event
 
 module Beta_response_image_gen_call_generating_event =
-  Schemas_responses_7.Beta_response_image_gen_call_generating_event
+  Schemas_responses_6.Beta_response_image_gen_call_generating_event
 
 module Beta_response_image_gen_call_in_progress_event =
-  Schemas_responses_7.Beta_response_image_gen_call_in_progress_event
+  Schemas_responses_6.Beta_response_image_gen_call_in_progress_event
 
 module Beta_response_image_gen_call_partial_image_event =
-  Schemas_responses_7.Beta_response_image_gen_call_partial_image_event
+  Schemas_responses_6.Beta_response_image_gen_call_partial_image_event
 
 module Beta_response_mcp_call_arguments_delta_event =
-  Schemas_responses_7.Beta_response_mcp_call_arguments_delta_event
+  Schemas_responses_6.Beta_response_mcp_call_arguments_delta_event
 
 module Beta_response_mcp_call_arguments_done_event =
-  Schemas_responses_7.Beta_response_mcp_call_arguments_done_event
+  Schemas_responses_6.Beta_response_mcp_call_arguments_done_event
 
 module Beta_response_mcp_call_completed_event =
-  Schemas_responses_7.Beta_response_mcp_call_completed_event
+  Schemas_responses_6.Beta_response_mcp_call_completed_event
 
 module Beta_response_mcp_call_failed_event =
-  Schemas_responses_7.Beta_response_mcp_call_failed_event
+  Schemas_responses_6.Beta_response_mcp_call_failed_event
 
 module Beta_response_mcp_call_in_progress_event =
-  Schemas_responses_7.Beta_response_mcp_call_in_progress_event
+  Schemas_responses_6.Beta_response_mcp_call_in_progress_event
 
 module Beta_response_mcp_list_tools_completed_event =
-  Schemas_responses_7.Beta_response_mcp_list_tools_completed_event
+  Schemas_responses_6.Beta_response_mcp_list_tools_completed_event
 
 module Beta_response_mcp_list_tools_failed_event =
-  Schemas_responses_7.Beta_response_mcp_list_tools_failed_event
+  Schemas_responses_6.Beta_response_mcp_list_tools_failed_event
 
 module Beta_response_mcp_list_tools_in_progress_event =
-  Schemas_responses_7.Beta_response_mcp_list_tools_in_progress_event
+  Schemas_responses_6.Beta_response_mcp_list_tools_in_progress_event
 
 module Beta_response_output_text_annotation_added_event =
-  Schemas_responses_7.Beta_response_output_text_annotation_added_event
+  Schemas_responses_6.Beta_response_output_text_annotation_added_event
 
 module Beta_response_queued_event =
-  Schemas_responses_7.Beta_response_queued_event
+  Schemas_responses_6.Beta_response_queued_event
 
 module Beta_response_custom_tool_call_input_delta_event =
-  Schemas_responses_7.Beta_response_custom_tool_call_input_delta_event
+  Schemas_responses_6.Beta_response_custom_tool_call_input_delta_event
 
 module Beta_response_custom_tool_call_input_done_event =
-  Schemas_responses_7.Beta_response_custom_tool_call_input_done_event
+  Schemas_responses_6.Beta_response_custom_tool_call_input_done_event
 
 module Beta_response_stream_event =
-  Schemas_responses_7.Beta_response_stream_event
+  Schemas_responses_6.Beta_response_stream_event

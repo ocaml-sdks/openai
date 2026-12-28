@@ -13,12 +13,12 @@ module Callable_tool_allowed_caller =
 
 module File_input_detail = Schemas_967c5751.File_input_detail
 module Image_detail = Schemas_967c5751.Image_detail
-module Input_file_content_3 = Schemas_22fa738d.Input_file_content_3
-module Input_image_content_3 = Schemas_22fa738d.Input_image_content_3
-module Input_text_content_3 = Schemas_9d7f5e59.Input_text_content_3
+module Input_file_content = Schemas_967c5751.Input_file_content
+module Input_image_content = Schemas_967c5751.Input_image_content
+module Input_text_content = Schemas_afa3a584.Input_text_content
 module Log_prob_properties = Schemas_realtime.Log_prob_properties
 module Mcp_list_tools_tool = Schemas_6e311004.Mcp_list_tools_tool
-module Mcp_tool_2 = Schemas_realtime.Mcp_tool_2
+module Mcp_tool = Schemas_967c5751.Mcp_tool
 module Mcp_tool_allowed_tools = Schemas_967c5751.Mcp_tool_allowed_tools
 module Mcp_tool_connector_id = Schemas_967c5751.Mcp_tool_connector_id
 module Mcp_tool_filter = Schemas_967c5751.Mcp_tool_filter
@@ -41,8 +41,8 @@ module Prompt_cache_breakpoint_param_ttl =
 
 module Realtime_audio_formats = Schemas_realtime.Realtime_audio_formats
 
-module Realtime_audio_formats_Audio_pcm =
-  Schemas_realtime.Realtime_audio_formats_Audio_pcm
+module Realtime_audio_formats_audio_pcm =
+  Schemas_realtime.Realtime_audio_formats_audio_pcm
 
 module Realtime_call_refer_request =
   Schemas_realtime.Realtime_call_refer_request
@@ -143,7 +143,6 @@ module Realtime_create_client_secret_response_session =
   Schemas_realtime.Realtime_create_client_secret_response_session
 
 module Realtime_function_tool = Schemas_realtime.Realtime_function_tool
-module Realtime_function_tool_2 = Schemas_realtime_2.Realtime_function_tool_2
 
 module Realtime_mcp_approval_request =
   Schemas_realtime.Realtime_mcp_approval_request
@@ -160,6 +159,9 @@ module Realtime_mcp_tool_call = Schemas_realtime.Realtime_mcp_tool_call
 
 module Realtime_mcp_tool_call_error =
   Schemas_realtime.Realtime_mcp_tool_call_error
+
+module Realtime_mcp_tool_execution_error =
+  Schemas_realtime.Realtime_mcp_tool_execution_error
 
 module Realtime_mcphttp_error = Schemas_realtime.Realtime_mcphttp_error
 module Realtime_reasoning = Schemas_realtime.Realtime_reasoning
@@ -423,9 +425,6 @@ module Realtime_session_create_request_client_secret =
 module Realtime_session_create_request_ga =
   Schemas_realtime.Realtime_session_create_request_ga
 
-module Realtime_session_create_request_ga_2 =
-  Schemas_realtime_2.Realtime_session_create_request_ga_2
-
 module Realtime_session_create_request_ga_audio =
   Schemas_realtime.Realtime_session_create_request_ga_audio
 
@@ -602,14 +601,14 @@ module Realtime_truncation_retention_ratio_truncation_token_limits =
 
 module Realtime_turn_detection = Schemas_realtime.Realtime_turn_detection
 
-module Realtime_turn_detection_Semantic_vad =
-  Schemas_realtime.Realtime_turn_detection_Semantic_vad
+module Realtime_turn_detection_semantic_vad =
+  Schemas_realtime.Realtime_turn_detection_semantic_vad
 
-module Realtime_turn_detection_Semantic_vad_eagerness =
-  Schemas_realtime.Realtime_turn_detection_Semantic_vad_eagerness
+module Realtime_turn_detection_semantic_vad_eagerness =
+  Schemas_realtime.Realtime_turn_detection_semantic_vad_eagerness
 
-module Realtime_turn_detection_Server_vad =
-  Schemas_realtime.Realtime_turn_detection_Server_vad
+module Realtime_turn_detection_server_vad =
+  Schemas_realtime.Realtime_turn_detection_server_vad
 
 module Response_modalities_item = Schemas_2e9eb20a.Response_modalities_item
 
@@ -641,7 +640,7 @@ module Voice_ids_or_custom_voice_with_id =
 module Create_call_multipart_body = struct
   type t = {
     sdp : string;
-    session : Realtime_session_create_request_ga_2.t option;
+    session : Realtime_session_create_request_ga.t option;
   }
 
   let to_parts (r : t) =
@@ -652,7 +651,7 @@ module Create_call_multipart_body = struct
         | Some v ->
             [
               Openapi_runtime.Multipart.json "session"
-                Realtime_session_create_request_ga_2.jsont v;
+                Realtime_session_create_request_ga.jsont v;
             ]
         | None -> []);
       ]
@@ -685,8 +684,7 @@ let accept_call ~call_id ~body () =
            "/accept";
          ])
     ~body:
-      (Openapi_runtime.Json_body
-         (Realtime_session_create_request_ga_2.jsont, body))
+      (Openapi_runtime.Json_body (Realtime_session_create_request_ga.jsont, body))
     ~response:Openapi_runtime.Empty ()
 
 let hangup_call ~call_id () =

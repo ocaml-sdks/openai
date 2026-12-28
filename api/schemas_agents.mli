@@ -73,6 +73,10 @@ end
 @canonical Openai_api.Text_format_resource_json_schema *)
 module Text_format_resource_json_schema : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [json_schema].
+
+Always ["json_schema"]: [make] sets it. *)
     schema : Jsont.json Openapi_runtime.String_map.t;
         (** The JSON Schema that generated text must match. *)
   }
@@ -88,20 +92,16 @@ end
 
 @canonical Openai_api.Text_format_resource *)
 module Text_format_resource : sig
-  type case =
-    | Text
+  type t =
+    | Text  (** [type = "text"] *)
     | Json_schema of Text_format_resource_json_schema.t
+        (** [type = "json_schema"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** The amount of text produced by an agent.
@@ -171,6 +171,10 @@ end
 @canonical Openai_api.Agent_tool_resource_function *)
 module Agent_tool_resource_function : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [function].
+
+Always ["function"]: [make] sets it. *)
     name : string;  (** The name of the function. *)
     description : string;  (** A description of what the function does. *)
     parameters : Jsont.json Openapi_runtime.String_map.t;
@@ -200,6 +204,10 @@ end
 @canonical Openai_api.Agent_tool_resource_programmatic_tool_calling *)
 module Agent_tool_resource_programmatic_tool_calling : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [programmatic_tool_calling].
+
+Always ["programmatic_tool_calling"]: [make] sets it. *)
     enabled : bool;
         (** Whether tools can be called from model-generated code. *)
   }
@@ -215,7 +223,13 @@ end
 
 @canonical Openai_api.Mcp_transport_resource_http *)
 module Mcp_transport_resource_http : sig
-  type t = { server_url : string  (** The URL of the MCP server. *) }
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [http].
+
+Always ["http"]: [make] sets it. *)
+    server_url : string;  (** The URL of the MCP server. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -229,6 +243,10 @@ end
 @canonical Openai_api.Mcp_transport_resource_stdio *)
 module Mcp_transport_resource_stdio : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [stdio].
+
+Always ["stdio"]: [make] sets it. *)
     command : string;  (** The command used to start the MCP server. *)
     args : string list;  (** Arguments passed to the MCP server command. *)
     cwd : string;  (** The working directory used to start the MCP server. *)
@@ -253,20 +271,15 @@ end
 
 @canonical Openai_api.Mcp_transport_resource *)
 module Mcp_transport_resource : sig
-  type case =
-    | Http of Mcp_transport_resource_http.t
-    | Stdio of Mcp_transport_resource_stdio.t
+  type t =
+    | Http of Mcp_transport_resource_http.t  (** [type = "http"] *)
+    | Stdio of Mcp_transport_resource_stdio.t  (** [type = "stdio"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Where outbound MCP HTTP connections originate.
@@ -293,6 +306,10 @@ end
 @canonical Openai_api.Agent_tool_resource_mcp *)
 module Agent_tool_resource_mcp : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [mcp].
+
+Always ["mcp"]: [make] sets it. *)
     server_label : string;
         (** A label used to identify the MCP server in tool calls. *)
     credential_id : string option;
@@ -396,6 +413,10 @@ end
 @canonical Openai_api.Agent_tool_resource_web_search *)
 module Agent_tool_resource_web_search : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [web_search].
+
+Always ["web_search"]: [make] sets it. *)
     mode : Web_search_mode_resource.t;
         (** The source used for web search results. *)
     context_size : Web_search_context_size_resource.t;
@@ -424,6 +445,10 @@ end
 @canonical Openai_api.Agent_tool_resource_computer_use *)
 module Agent_tool_resource_computer_use : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [computer_use].
+
+Always ["computer_use"]: [make] sets it. *)
     include_screenshots : bool;
         (** Whether computer tool outputs include screenshots. *)
   }
@@ -440,6 +465,10 @@ end
 @canonical Openai_api.Agent_tool_resource_memory *)
 module Agent_tool_resource_memory : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [memory].
+
+Always ["memory"]: [make] sets it. *)
     store_id : string option;
         (** Share an existing store in this project, or omit to create a store for the session. *)
     memory_store_id : string option;
@@ -466,7 +495,13 @@ end
 
 @canonical Openai_api.Agent_tool_resource_history *)
 module Agent_tool_resource_history : sig
-  type t = { store_id : string option }
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [history].
+
+Always ["history"]: [make] sets it. *)
+    store_id : string option;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -479,27 +514,25 @@ end
 
 @canonical Openai_api.Agent_tool_resource *)
 module Agent_tool_resource : sig
-  type case =
-    | Function of Agent_tool_resource_function.t
+  type t =
+    | Function of Agent_tool_resource_function.t  (** [type = "function"] *)
     | Programmatic_tool_calling of
         Agent_tool_resource_programmatic_tool_calling.t
-    | Mcp of Agent_tool_resource_mcp.t
+        (** [type = "programmatic_tool_calling"] *)
+    | Mcp of Agent_tool_resource_mcp.t  (** [type = "mcp"] *)
     | Web_search of Agent_tool_resource_web_search.t
+        (** [type = "web_search"] *)
     | Computer_use of Agent_tool_resource_computer_use.t
-    | Automations
-    | Memory of Agent_tool_resource_memory.t
-    | History of Agent_tool_resource_history.t
+        (** [type = "computer_use"] *)
+    | Automations  (** [type = "automations"] *)
+    | Memory of Agent_tool_resource_memory.t  (** [type = "memory"] *)
+    | History of Agent_tool_resource_history.t  (** [type = "history"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** The resolved configuration for creating and coordinating subagents.
@@ -690,6 +723,10 @@ end
 @canonical Openai_api.Hosted_template_skill_resource_skill_reference *)
 module Hosted_template_skill_resource_skill_reference : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [skill_reference].
+
+Always ["skill_reference"]: [make] sets it. *)
     skill_id : string;  (** The referenced skill ID. *)
     version : string option;
         (** The requested version selector, including [latest]. *)
@@ -707,6 +744,10 @@ end
 @canonical Openai_api.Hosted_template_skill_resource_inline *)
 module Hosted_template_skill_resource_inline : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [inline].
+
+Always ["inline"]: [make] sets it. *)
     name : string;  (** The skill name declared in [SKILL.md]. *)
     description : string;  (** The skill description declared in [SKILL.md]. *)
   }
@@ -722,19 +763,36 @@ end
 
 @canonical Openai_api.Hosted_template_skill_resource *)
 module Hosted_template_skill_resource : sig
-  type case =
+  type t =
     | Skill_reference of Hosted_template_skill_resource_skill_reference.t
+        (** [type = "skill_reference"] *)
     | Inline of Hosted_template_skill_resource_inline.t
+        (** [type = "inline"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** A plugin installed from an inline ZIP archive.
+
+@canonical Openai_api.Hosted_plugin_resource_inline *)
+module Hosted_plugin_resource_inline : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [inline].
+
+Always ["inline"]: [make] sets it. *)
+    name : string;  (** The installed plugin name. *)
+    description : string;  (** The installed plugin description. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : type_:case -> unit -> t
+  val make : name:string -> description:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -742,35 +800,43 @@ end
 
 @canonical Openai_api.Hosted_plugin_resource *)
 module Hosted_plugin_resource : sig
-  type case =
-    | Inline
+  type t =
+    | Inline of Hosted_plugin_resource_inline.t  (** [type = "inline"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    name : string;  (** The installed plugin name. *)
-    description : string;  (** The installed plugin description. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : name:string -> description:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val name : t -> string
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The installed plugin name. *)
+
+  val description : t -> string
+  (** The member [description], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The installed plugin description. *)
 end
 
 (** A project-scoped Files API reference resolved separately for each session.
 
 @canonical Openai_api.Hosted_template_file_resource_file_id *)
 module Hosted_template_file_resource_file_id : sig
-  type t = { file_id : string  (** The ID of the uploaded file. *) }
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [file_id].
+
+Always ["file_id"]: [make] sets it. *)
+    file_id : string;  (** The ID of the uploaded file. *)
+    path : string;  (** The file's absolute path inside the environment. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : file_id:string -> unit -> t
+  val make : file_id:string -> path:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -779,13 +845,18 @@ end
 @canonical Openai_api.Hosted_template_file_resource_inline *)
 module Hosted_template_file_resource_inline : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [inline].
+
+Always ["inline"]: [make] sets it. *)
+    path : string;  (** The file's absolute path inside the environment. *)
     size_bytes : int64;  (** The decoded size of the inline file in bytes. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : size_bytes:int64 -> unit -> t
+  val make : path:string -> size_bytes:int64 -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -793,23 +864,21 @@ end
 
 @canonical Openai_api.Hosted_template_file_resource *)
 module Hosted_template_file_resource : sig
-  type case =
+  type t =
     | File_id of Hosted_template_file_resource_file_id.t
-    | Inline of Hosted_template_file_resource_inline.t
+        (** [type = "file_id"] *)
+    | Inline of Hosted_template_file_resource_inline.t  (** [type = "inline"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    path : string;  (** The file's absolute path inside the environment. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : path:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val path : t -> string
+  (** The member [path], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The file's absolute path inside the environment. *)
 end
 
 (** Hosted environment selection with confidential setup commands and variables omitted.
@@ -817,6 +886,10 @@ end
 @canonical Openai_api.Automation_environment_resource_openai_hosted *)
 module Automation_environment_resource_openai_hosted : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [openai_hosted].
+
+Always ["openai_hosted"]: [make] sets it. *)
     environment_id : string option;
         (** An existing environment reference, or null when provisioning a new environment. *)
     environment_template_id : string option;
@@ -858,11 +931,13 @@ module Automation_environment_resource_openai_hosted : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "self_hosted"] in {!Openai_api.Automation_environment_resource.t}.
-
-@canonical Openai_api.Automation_environment_resource_self_hosted *)
+(** @canonical Openai_api.Automation_environment_resource_self_hosted *)
 module Automation_environment_resource_self_hosted : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [self_hosted].
+
+Always ["self_hosted"]: [make] sets it. *)
     environment_id : string option;
         (** An existing registration, or null to create a session-owned environment. *)
     workspace_directory : string;
@@ -887,28 +962,31 @@ end
 
 @canonical Openai_api.Automation_environment_resource *)
 module Automation_environment_resource : sig
-  type case =
-    | None
+  type t =
+    | None  (** [type = "none"] *)
     | Openai_hosted of Automation_environment_resource_openai_hosted.t
+        (** [type = "openai_hosted"] *)
     | Self_hosted of Automation_environment_resource_self_hosted.t
+        (** [type = "self_hosted"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Text input recorded in a session item.
 
 @canonical Openai_api.Input_content_resource_input_text *)
 module Input_content_resource_input_text : sig
-  type t = { text : string  (** The text supplied to the agent. *) }
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [input_text].
+
+Always ["input_text"]: [make] sets it. *)
+    text : string;  (** The text supplied to the agent. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -922,6 +1000,10 @@ end
 @canonical Openai_api.Input_content_resource_input_image *)
 module Input_content_resource_input_image : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [input_image].
+
+Always ["input_image"]: [make] sets it. *)
     image_url : string;
         (** The URL of the image supplied to the agent, which may be a base64-encoded data URL. *)
   }
@@ -937,20 +1019,17 @@ end
 
 @canonical Openai_api.Input_content_resource *)
 module Input_content_resource : sig
-  type case =
+  type t =
     | Input_text of Input_content_resource_input_text.t
+        (** [type = "input_text"] *)
     | Input_image of Input_content_resource_input_image.t
+        (** [type = "input_image"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A user message recorded in a session.
@@ -976,11 +1055,13 @@ Always ["user"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "new_session"] in {!Openai_api.Automation_target_resource.t}.
-
-@canonical Openai_api.Automation_target_resource_new_session *)
+(** @canonical Openai_api.Automation_target_resource_new_session *)
 module Automation_target_resource_new_session : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [new_session].
+
+Always ["new_session"]: [make] sets it. *)
     agent_id : string option;
         (** The saved agent reference, or null when an inline agent is configured. *)
     agent : Automation_agent_config_resource.t option;
@@ -1009,11 +1090,13 @@ module Automation_target_resource_new_session : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "existing_session"] in {!Openai_api.Automation_target_resource.t}.
-
-@canonical Openai_api.Automation_target_resource_existing_session *)
+(** @canonical Openai_api.Automation_target_resource_existing_session *)
 module Automation_target_resource_existing_session : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [existing_session].
+
+Always ["existing_session"]: [make] sets it. *)
     session_id : string;  (** The session receiving each invocation. *)
     instructions : string;
         (** Saved instructions delivered as an automation notification. *)
@@ -1030,27 +1113,26 @@ end
 
 @canonical Openai_api.Automation_target_resource *)
 module Automation_target_resource : sig
-  type case =
+  type t =
     | New_session of Automation_target_resource_new_session.t
+        (** [type = "new_session"] *)
     | Existing_session of Automation_target_resource_existing_session.t
+        (** [type = "existing_session"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "agent"] in {!Openai_api.Automation_created_by_resource.t}.
-
-@canonical Openai_api.Automation_created_by_resource_agent *)
+(** @canonical Openai_api.Automation_created_by_resource_agent *)
 module Automation_created_by_resource_agent : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [agent].
+
+Always ["agent"]: [make] sets it. *)
     session_id : string;
         (** The creator session, which is also the automation's target. *)
     tool_call_id : string;  (** The tool call that created the automation. *)
@@ -1067,20 +1149,15 @@ end
 
 @canonical Openai_api.Automation_created_by_resource *)
 module Automation_created_by_resource : sig
-  type case =
-    | Developer
-    | Agent of Automation_created_by_resource_agent.t
+  type t =
+    | Developer  (** [type = "developer"] *)
+    | Agent of Automation_created_by_resource_agent.t  (** [type = "agent"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [status] member of {!Openai_api.Automation_resource_periodic.t}.
@@ -1107,6 +1184,26 @@ end
 @canonical Openai_api.Automation_resource_periodic *)
 module Automation_resource_periodic : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [periodic].
+
+Always ["periodic"]: [make] sets it. *)
+    id : string;  (** The automation ID. *)
+    object_ : string;
+        (** Always [agent.automation].
+
+Always ["agent.automation"]: [make] sets it. *)
+    created_at : int64;
+        (** The creation time as a Unix timestamp in seconds. *)
+    name : string;  (** The automation's display name. *)
+    target : Automation_target_resource.t;
+        (** The session configuration or existing session receiving invocations. *)
+    metadata : string Openapi_runtime.String_map.t;
+        (** Custom string key-value pairs attached to the automation. *)
+    created_by : Automation_created_by_resource.t;
+        (** Service-recorded provenance; callers cannot supply this field. *)
+    pause_reason : string option;
+        (** Why the service paused this schedule, or null for other schedules. *)
     expression : string;
         (** The cron expression determining scheduled occurrences. *)
     timezone : string;  (** The timezone used to interpret the expression. *)
@@ -1118,6 +1215,13 @@ module Automation_resource_periodic : sig
   (** JSON codec. *)
 
   val make :
+    id:string ->
+    created_at:int64 ->
+    name:string ->
+    target:Automation_target_resource.t ->
+    metadata:string Openapi_runtime.String_map.t ->
+    created_by:Automation_created_by_resource.t ->
+    ?pause_reason:string ->
     expression:string ->
     timezone:string ->
     status:Periodic_automation_status_resource.t ->
@@ -1151,32 +1255,10 @@ end
 @canonical Openai_api.Automation_resource_once *)
 module Automation_resource_once : sig
   type t = {
-    run_at : int64;
-        (** The Unix timestamp, in seconds, of the scheduled occurrence. *)
-    status : Once_automation_status_resource.t;
-        (** Completion means the schedule has finished, not the agent's work. *)
-  }
+    type_ : string;
+        (** The type of the object. Always [once].
 
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    run_at:int64 -> status:Once_automation_status_resource.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A saved automation and its schedule.
-
-@canonical Openai_api.Automation_resource *)
-module Automation_resource : sig
-  type case =
-    | Periodic of Automation_resource_periodic.t
-    | Once of Automation_resource_once.t
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
+Always ["once"]: [make] sets it. *)
     id : string;  (** The automation ID. *)
     object_ : string;
         (** Always [agent.automation].
@@ -1193,7 +1275,10 @@ Always ["agent.automation"]: [make] sets it. *)
         (** Service-recorded provenance; callers cannot supply this field. *)
     pause_reason : string option;
         (** Why the service paused this schedule, or null for other schedules. *)
-    type_ : case;  (** The member [type] selects the case. *)
+    run_at : int64;
+        (** The Unix timestamp, in seconds, of the scheduled occurrence. *)
+    status : Once_automation_status_resource.t;
+        (** Completion means the schedule has finished, not the agent's work. *)
   }
 
   val jsont : t Jsont.t
@@ -1207,22 +1292,75 @@ Always ["agent.automation"]: [make] sets it. *)
     metadata:string Openapi_runtime.String_map.t ->
     created_by:Automation_created_by_resource.t ->
     ?pause_reason:string ->
-    type_:case ->
+    run_at:int64 ->
+    status:Once_automation_status_resource.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
+end
+
+(** A saved automation and its schedule.
+
+@canonical Openai_api.Automation_resource *)
+module Automation_resource : sig
+  type t =
+    | Periodic of Automation_resource_periodic.t  (** [type = "periodic"] *)
+    | Once of Automation_resource_once.t  (** [type = "once"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val id : t -> string
+  (** The member [id], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The automation ID. *)
+
+  val created_at : t -> int64
+  (** The member [created_at], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The creation time as a Unix timestamp in seconds. *)
+
+  val name : t -> string
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The automation's display name. *)
+
+  val target : t -> Automation_target_resource.t
+  (** The member [target], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The session configuration or existing session receiving invocations. *)
+
+  val metadata : t -> string Openapi_runtime.String_map.t
+  (** The member [metadata], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Custom string key-value pairs attached to the automation. *)
+
+  val created_by : t -> Automation_created_by_resource.t
+  (** The member [created_by], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Service-recorded provenance; callers cannot supply this field. *)
 end
 
 (** A file previously uploaded through the OpenAI Files API.
 
 @canonical Openai_api.Hosted_environment_file_param_file_id *)
 module Hosted_environment_file_param_file_id : sig
-  type t = { file_id : string  (** The ID of the uploaded file. *) }
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [file_id].
+
+Always ["file_id"]: [make] sets it. *)
+    file_id : string;  (** The ID of the uploaded file. *)
+    path : string;  (** The absolute destination path inside [/workspace]. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : file_id:string -> unit -> t
+  val make : file_id:string -> path:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1230,12 +1368,19 @@ end
 
 @canonical Openai_api.Hosted_environment_file_param_inline *)
 module Hosted_environment_file_param_inline : sig
-  type t = { data : string  (** The standard-base64-encoded file contents. *) }
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [inline].
+
+Always ["inline"]: [make] sets it. *)
+    data : string;  (** The standard-base64-encoded file contents. *)
+    path : string;  (** The absolute destination path inside [/workspace]. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : data:string -> unit -> t
+  val make : data:string -> path:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1243,23 +1388,21 @@ end
 
 @canonical Openai_api.Hosted_environment_file_param *)
 module Hosted_environment_file_param : sig
-  type case =
+  type t =
     | File_id of Hosted_environment_file_param_file_id.t
-    | Inline of Hosted_environment_file_param_inline.t
+        (** [type = "file_id"] *)
+    | Inline of Hosted_environment_file_param_inline.t  (** [type = "inline"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    path : string;  (** The absolute destination path inside [/workspace]. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : path:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val path : t -> string
+  (** The member [path], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The absolute destination path inside [/workspace]. *)
 end
 
 (** Experimental settings to update. Omitted settings keep their current values.
@@ -1353,6 +1496,10 @@ end
 @canonical Openai_api.Text_format_param_json_schema *)
 module Text_format_param_json_schema : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [json_schema].
+
+Always ["json_schema"]: [make] sets it. *)
     schema : Jsont.json Openapi_runtime.String_map.t;
         (** The JSON Schema that generated text must match. *)
   }
@@ -1368,20 +1515,16 @@ end
 
 @canonical Openai_api.Text_format_param *)
 module Text_format_param : sig
-  type case =
-    | Text
+  type t =
+    | Text  (** [type = "text"] *)
     | Json_schema of Text_format_param_json_schema.t
+        (** [type = "json_schema"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** The amount of text the model should produce.
@@ -1490,6 +1633,10 @@ end
 @canonical Openai_api.Agent_tool_config_param_function *)
 module Agent_tool_config_param_function : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [function].
+
+Always ["function"]: [make] sets it. *)
     name : string;  (** The name of the function. *)
     description : string;  (** A description of what the function does. *)
     parameters : Jsont.json Openapi_runtime.String_map.t;
@@ -1519,6 +1666,10 @@ end
 @canonical Openai_api.Agent_tool_config_param_programmatic_tool_calling *)
 module Agent_tool_config_param_programmatic_tool_calling : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [programmatic_tool_calling].
+
+Always ["programmatic_tool_calling"]: [make] sets it. *)
     enabled : bool option;
         (** Whether tools can be called from model-generated code. Defaults to [true]. *)
   }
@@ -1535,6 +1686,10 @@ end
 @canonical Openai_api.Mcp_transport_config_param_http *)
 module Mcp_transport_config_param_http : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [http].
+
+Always ["http"]: [make] sets it. *)
     server_url : string;  (** The URL of the MCP server. *)
     authorization : string option option;
         (** The authorization value sent to the MCP server, if any.
@@ -1563,6 +1718,10 @@ end
 @canonical Openai_api.Mcp_transport_config_param_stdio *)
 module Mcp_transport_config_param_stdio : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [stdio].
+
+Always ["stdio"]: [make] sets it. *)
     command : string;  (** The command used to start the MCP server. *)
     args : string list option option;
         (** Arguments passed to the MCP server command.
@@ -1597,20 +1756,15 @@ end
 
 @canonical Openai_api.Mcp_transport_config_param *)
 module Mcp_transport_config_param : sig
-  type case =
-    | Http of Mcp_transport_config_param_http.t
-    | Stdio of Mcp_transport_config_param_stdio.t
+  type t =
+    | Http of Mcp_transport_config_param_http.t  (** [type = "http"] *)
+    | Stdio of Mcp_transport_config_param_stdio.t  (** [type = "stdio"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Where outbound MCP HTTP connections originate.
@@ -1637,6 +1791,10 @@ end
 @canonical Openai_api.Agent_tool_config_param_mcp *)
 module Agent_tool_config_param_mcp : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [mcp].
+
+Always ["mcp"]: [make] sets it. *)
     server_label : string;
         (** A label used to identify the MCP server in tool calls. *)
     credential_id : string option option;
@@ -1758,6 +1916,10 @@ end
 @canonical Openai_api.Agent_tool_config_param_web_search *)
 module Agent_tool_config_param_web_search : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [web_search].
+
+Always ["web_search"]: [make] sets it. *)
     mode : Web_search_mode_param.t option option;
         (** The source used for web search results. Defaults to [live].
 
@@ -1794,6 +1956,10 @@ end
 @canonical Openai_api.Agent_tool_config_param_computer_use *)
 module Agent_tool_config_param_computer_use : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [computer_use].
+
+Always ["computer_use"]: [make] sets it. *)
     include_screenshots : bool option;
         (** Whether computer tool outputs include screenshots. Defaults to [false]. *)
   }
@@ -1810,6 +1976,10 @@ end
 @canonical Openai_api.Agent_tool_config_param_memory *)
 module Agent_tool_config_param_memory : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [memory].
+
+Always ["memory"]: [make] sets it. *)
     store_id : string option option;
         (** Share an existing store in this project, or omit to create a store for the session.
 
@@ -1832,6 +2002,10 @@ end
 @canonical Openai_api.Agent_tool_config_param_history *)
 module Agent_tool_config_param_history : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [history].
+
+Always ["history"]: [make] sets it. *)
     store_id : string option option;
         (** Reuse a project-owned history store, or omit to create one.
 
@@ -1849,28 +2023,26 @@ end
 
 @canonical Openai_api.Agent_tool_config_param *)
 module Agent_tool_config_param : sig
-  type case =
-    | Function of Agent_tool_config_param_function.t
-    | Tool_search
+  type t =
+    | Function of Agent_tool_config_param_function.t  (** [type = "function"] *)
+    | Tool_search  (** [type = "tool_search"] *)
     | Programmatic_tool_calling of
         Agent_tool_config_param_programmatic_tool_calling.t
-    | Mcp of Agent_tool_config_param_mcp.t
+        (** [type = "programmatic_tool_calling"] *)
+    | Mcp of Agent_tool_config_param_mcp.t  (** [type = "mcp"] *)
     | Web_search of Agent_tool_config_param_web_search.t
+        (** [type = "web_search"] *)
     | Computer_use of Agent_tool_config_param_computer_use.t
-    | Automations
-    | Memory of Agent_tool_config_param_memory.t
-    | History of Agent_tool_config_param_history.t
+        (** [type = "computer_use"] *)
+    | Automations  (** [type = "automations"] *)
+    | Memory of Agent_tool_config_param_memory.t  (** [type = "memory"] *)
+    | History of Agent_tool_config_param_history.t  (** [type = "history"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Agent configuration for a session. Omitted fields inherit from [agent_id] when supplied. Supplied objects and arrays replace the whole field, except experimental settings, which merge by key. Null resets nullable fields.
@@ -2046,6 +2218,10 @@ end
 @canonical Openai_api.Hosted_skill_param_skill_reference *)
 module Hosted_skill_param_skill_reference : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [skill_reference].
+
+Always ["skill_reference"]: [make] sets it. *)
     skill_id : string;  (** The ID of the skill created through [/v1/skills]. *)
     version : string option option;
         (** The skill version, a positive integer or [latest]; omission selects the default.
@@ -2060,30 +2236,47 @@ module Hosted_skill_param_skill_reference : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** The encoded ZIP archive for an inline skill or plugin.
+(** Provides ZIP bytes encoded with standard base64.
 
-@canonical Openai_api.Inline_capability_source_param *)
-module Inline_capability_source_param : sig
-  type case =
-    | Base64
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
+@canonical Openai_api.Inline_capability_source_param_base64 *)
+module Inline_capability_source_param_base64 : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [base64].
+
+Always ["base64"]: [make] sets it. *)
     media_type : string;
         (** The archive media type, always [application/zip].
 
 Always ["application/zip"]: [make] sets it. *)
     data : string;  (** Standard-base64 encoded ZIP archive bytes. *)
-    type_ : case;  (** The member [type] selects the case. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : data:string -> type_:case -> unit -> t
+  val make : data:string -> unit -> t
   (** A {!type-t}, from its fields. *)
+end
+
+(** The encoded ZIP archive for an inline skill or plugin.
+
+@canonical Openai_api.Inline_capability_source_param *)
+module Inline_capability_source_param : sig
+  type t =
+    | Base64 of Inline_capability_source_param_base64.t
+        (** [type = "base64"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val data : t -> string
+  (** The member [data], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Standard-base64 encoded ZIP archive bytes. *)
 end
 
 (** Supplies a skill ZIP directly in the session request.
@@ -2091,6 +2284,10 @@ end
 @canonical Openai_api.Hosted_skill_param_inline *)
 module Hosted_skill_param_inline : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [inline].
+
+Always ["inline"]: [make] sets it. *)
     name : string;  (** The skill name declared in [SKILL.md]. *)
     description : string;  (** The skill description declared in [SKILL.md]. *)
     source : Inline_capability_source_param.t;  (** The inline ZIP archive. *)
@@ -2112,39 +2309,32 @@ end
 
 @canonical Openai_api.Hosted_skill_param *)
 module Hosted_skill_param : sig
-  type case =
+  type t =
     | Skill_reference of Hosted_skill_param_skill_reference.t
-    | Inline of Hosted_skill_param_inline.t
+        (** [type = "skill_reference"] *)
+    | Inline of Hosted_skill_param_inline.t  (** [type = "inline"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
-(** A plugin installed in an OpenAI-hosted environment.
+(** Supplies a plugin ZIP directly in the session request.
 
-@canonical Openai_api.Hosted_plugin_param *)
-module Hosted_plugin_param : sig
-  type case =
-    | Inline
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
+@canonical Openai_api.Hosted_plugin_param_inline *)
+module Hosted_plugin_param_inline : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [inline].
+
+Always ["inline"]: [make] sets it. *)
     name : string;
         (** The plugin name declared in [.codex-plugin/plugin.json]. *)
     description : string;
         (** The plugin description declared in [.codex-plugin/plugin.json]. *)
     source : Inline_capability_source_param.t;  (** The inline ZIP archive. *)
-    type_ : case;  (** The member [type] selects the case. *)
   }
 
   val jsont : t Jsont.t
@@ -2154,10 +2344,38 @@ module Hosted_plugin_param : sig
     name:string ->
     description:string ->
     source:Inline_capability_source_param.t ->
-    type_:case ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
+end
+
+(** A plugin installed in an OpenAI-hosted environment.
+
+@canonical Openai_api.Hosted_plugin_param *)
+module Hosted_plugin_param : sig
+  type t =
+    | Inline of Hosted_plugin_param_inline.t  (** [type = "inline"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val name : t -> string
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The plugin name declared in [.codex-plugin/plugin.json]. *)
+
+  val description : t -> string
+  (** The member [description], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The plugin description declared in [.codex-plugin/plugin.json]. *)
+
+  val source : t -> Inline_capability_source_param.t
+  (** The member [source], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The inline ZIP archive. *)
 end
 
 (** The CPU and memory tier for a new OpenAI-hosted session environment.
@@ -2178,119 +2396,4 @@ module Container_size_param : sig
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-end
-
-(** An existing OpenAI-hosted environment or new inline/template-based hosted configuration.
-
-@canonical Openai_api.Environment_param_openai_hosted *)
-module Environment_param_openai_hosted : sig
-  type t = {
-    packages : Environment_packages_param.t option option;
-        (** Packages to install in the environment. Defaults to empty package lists.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with packages = Some None }]. *)
-    setup_commands : Setup_command_param.t list option option;
-        (** Ordered, confidential setup commands. Command bodies are never returned.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with setup_commands = Some None }]. *)
-    network : Network_policy_param.t option option;
-        (** Network access policy for the environment. If omitted, the API version determines whether network access is enabled or disabled.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with network = Some None }]. *)
-    desktop : Desktop_param.t option option;
-        (** Desktop provisioning. Omission or null inherits the template setting, or defaults to disabled.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with desktop = Some None }]. *)
-    env : string Openapi_runtime.String_map.t option option;
-        (** Environment variables made available to the agent.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with env = Some None }]. *)
-    capability_directories : string list option option;
-        (** Directories that contain capabilities exposed to the agent. Defaults to an empty list.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with capability_directories = Some None }]. *)
-    skills : Hosted_skill_param.t list option option;
-        (** Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty list.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with skills = Some None }]. *)
-    plugins : Hosted_plugin_param.t list option option;
-        (** Plugins provided as inline ZIP archives. Defaults to an empty list.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with plugins = Some None }]. *)
-    files : Hosted_environment_file_param.t list option option;
-        (** Files available before the agent starts. Defaults to an empty list.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with files = Some None }]. *)
-    environment_id : string option;
-        (** An existing prewarmed environment. Cannot be combined with a template or inline configuration. *)
-    environment_template_id : string option;
-        (** A reusable hosted template applied before inline session configuration. Omitted fields inherit the template; network overrides cannot broaden its policy. *)
-    container_size : Container_size_param.t option;
-        (** The hosted container size. Omission selects the medium tier. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?packages:Environment_packages_param.t ->
-    ?setup_commands:Setup_command_param.t list ->
-    ?network:Network_policy_param.t ->
-    ?desktop:Desktop_param.t ->
-    ?env:string Openapi_runtime.String_map.t ->
-    ?capability_directories:string list ->
-    ?skills:Hosted_skill_param.t list ->
-    ?plugins:Hosted_plugin_param.t list ->
-    ?files:Hosted_environment_file_param.t list ->
-    ?environment_id:string ->
-    ?environment_template_id:string ->
-    ?container_size:Container_size_param.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An application-hosted environment configured inline.
-
-@canonical Openai_api.Environment_param_self_hosted *)
-module Environment_param_self_hosted : sig
-  type t = {
-    capability_directories : string list option option;
-        (** Directories that contain capabilities exposed to the agent. Defaults to an empty list.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with capability_directories = Some None }]. *)
-    workspace_directory : string;
-        (** Absolute project directory inside the self-hosted environment. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?capability_directories:string list ->
-    workspace_directory:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The execution environment and optional reusable template for a session.
-
-@canonical Openai_api.Environment_param *)
-module Environment_param : sig
-  type case =
-    | None
-    | Openai_hosted of Environment_param_openai_hosted.t
-    | Self_hosted of Environment_param_self_hosted.t
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end

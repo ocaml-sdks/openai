@@ -20,11 +20,12 @@ Always ["explicit"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "input_text"] in {!Openai_api.Decision_input_content_parts_item.t}.
+(** An alternative of {!Openai_api.Decision_input_developer_content.t}.
 
 @canonical Openai_api.Decision_input_text *)
 module Decision_input_text : sig
   type t = {
+    type_ : string;  (** Always ["input_text"]: [make] sets it. *)
     text : string;
     prompt_cache_breakpoint :
       Decision_input_text_prompt_cache_breakpoint.t option option;
@@ -81,6 +82,7 @@ module Decision_input_image : sig
         (** Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_breakpoint = Some None }]. *)
+    type_ : string;  (** Always ["input_image"]: [make] sets it. *)
   }
 
   val jsont : t Jsont.t
@@ -112,7 +114,10 @@ end
 
 @canonical Openai_api.Decision_input_json *)
 module Decision_input_json : sig
-  type t = { data : Decision_input_json_data.t }
+  type t = {
+    type_ : string;  (** Always ["input_json"]: [make] sets it. *)
+    data : Decision_input_json_data.t;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -125,21 +130,16 @@ end
 
 @canonical Openai_api.Decision_input_content_parts_item *)
 module Decision_input_content_parts_item : sig
-  type case =
-    | Input_text of Decision_input_text.t
-    | Input_image of Decision_input_image.t
-    | Input_json of Decision_input_json.t
+  type t =
+    | Input_text of Decision_input_text.t  (** [type = "input_text"] *)
+    | Input_image of Decision_input_image.t  (** [type = "input_image"] *)
+    | Input_json of Decision_input_json.t  (** [type = "input_json"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A text string or an ordered list of text, image, and JSON parts.
@@ -173,38 +173,13 @@ module Decision_input_user_message : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** An alternative of {!Openai_api.Decision_input_developer_content.t}.
-
-@canonical Openai_api.Decision_input_text_2 *)
-module Decision_input_text_2 : sig
-  type t = {
-    type_ : string;  (** Always ["input_text"]: [make] sets it. *)
-    text : string;
-    prompt_cache_breakpoint :
-      Decision_input_text_prompt_cache_breakpoint.t option option;
-        (** Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_breakpoint = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    text:string ->
-    ?prompt_cache_breakpoint:Decision_input_text_prompt_cache_breakpoint.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** A text string or an ordered list of input text parts.
 
 @canonical Openai_api.Decision_input_developer_content *)
 module Decision_input_developer_content : sig
   type t =
     | String of string
-    | List of Decision_input_text_2.t list
+    | List of Decision_input_text.t list
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
   val jsont : t Jsont.t
@@ -249,11 +224,12 @@ module Decision_input_system_message : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "output_text"] in {!Openai_api.Decision_input_assistant_content_parts_item.t}.
-
-@canonical Openai_api.Decision_input_output_text *)
+(** @canonical Openai_api.Decision_input_output_text *)
 module Decision_input_output_text : sig
-  type t = { text : string }
+  type t = {
+    type_ : string;  (** Always ["output_text"]: [make] sets it. *)
+    text : string;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -262,11 +238,12 @@ module Decision_input_output_text : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "refusal"] in {!Openai_api.Decision_input_assistant_content_parts_item.t}.
-
-@canonical Openai_api.Decision_input_refusal *)
+(** @canonical Openai_api.Decision_input_refusal *)
 module Decision_input_refusal : sig
-  type t = { refusal : string }
+  type t = {
+    type_ : string;  (** Always ["refusal"]: [make] sets it. *)
+    refusal : string;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -279,20 +256,15 @@ end
 
 @canonical Openai_api.Decision_input_assistant_content_parts_item *)
 module Decision_input_assistant_content_parts_item : sig
-  type case =
-    | Output_text of Decision_input_output_text.t
-    | Refusal of Decision_input_refusal.t
+  type t =
+    | Output_text of Decision_input_output_text.t  (** [type = "output_text"] *)
+    | Refusal of Decision_input_refusal.t  (** [type = "refusal"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A text string or an ordered list of output text and refusal parts.
@@ -406,68 +378,19 @@ module Decision_input_function_call : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "input_text"] in {!Openai_api.Decision_input_tool_output_content_parts_item.t}.
-
-@canonical Openai_api.Decision_input_text_3 *)
-module Decision_input_text_3 : sig
-  type t = { text : string }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : text:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An image provided as a base64 data URL or a publicly accessible HTTP(S) URL. File IDs are not supported.
-
-@canonical Openai_api.Decision_input_image_2 *)
-module Decision_input_image_2 : sig
-  type t = {
-    image_url : string;
-        (** A base64-encoded image in a data URL or a publicly accessible HTTP(S) image URL. *)
-    detail : Image_detail_param.t option option;
-        (** The image detail level, using the selected model's image profile. Defaults to auto.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with detail = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : image_url:string -> ?detail:Image_detail_param.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** An alternative of {!Openai_api.Decision_input_tool_output_content.t}.
 
 @canonical Openai_api.Decision_input_tool_output_content_parts_item *)
 module Decision_input_tool_output_content_parts_item : sig
-  type case =
-    | Input_text of Decision_input_text_3.t
-    | Input_image of Decision_input_image_2.t
+  type t =
+    | Input_text of Decision_input_text.t  (** [type = "input_text"] *)
+    | Input_image of Decision_input_image.t  (** [type = "input_image"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    prompt_cache_breakpoint :
-      Decision_input_text_prompt_cache_breakpoint.t option option;
-        (** Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_breakpoint = Some None }]. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make :
-    ?prompt_cache_breakpoint:Decision_input_text_prompt_cache_breakpoint.t ->
-    type_:case ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Text evidence or an ordered list of text and image parts.
@@ -609,11 +532,12 @@ module Decision_input : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "input_text"] in {!Openai_api.Decision_question_input_part.t}.
-
-@canonical Openai_api.Decision_question_input_text *)
+(** @canonical Openai_api.Decision_question_input_text *)
 module Decision_question_input_text : sig
-  type t = { text : string }
+  type t = {
+    type_ : string;  (** Always ["input_text"]: [make] sets it. *)
+    text : string;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -633,6 +557,7 @@ module Decision_question_input_image : sig
         (** The image detail level, using the selected model's image profile. Defaults to auto.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with detail = Some None }]. *)
+    type_ : string;  (** Always ["input_image"]: [make] sets it. *)
   }
 
   val jsont : t Jsont.t
@@ -646,27 +571,23 @@ end
 
 @canonical Openai_api.Decision_question_input_part *)
 module Decision_question_input_part : sig
-  type case =
-    | Input_text of Decision_question_input_text.t
+  type t =
+    | Input_text of Decision_question_input_text.t  (** [type = "input_text"] *)
     | Input_image of Decision_question_input_image.t
-    | Input_json of Decision_input_json.t
+        (** [type = "input_image"] *)
+    | Input_json of Decision_input_json.t  (** [type = "input_json"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [instructions] member of {!Openai_api.Question_param.t}.
+(** Type of the [instructions] member of {!Openai_api.Question_param_predicate.t}.
 
-@canonical Openai_api.Question_param_instructions *)
-module Question_param_instructions : sig
+@canonical Openai_api.Question_param_score_instructions *)
+module Question_param_score_instructions : sig
   type t =
     | String of string
     | List of Decision_question_input_part.t list
@@ -674,6 +595,30 @@ module Question_param_instructions : sig
 
   val jsont : t Jsont.t
   (** JSON codec. *)
+end
+
+(** Estimate how likely it is that a statement about the input is true.
+
+@canonical Openai_api.Question_param_predicate *)
+module Question_param_predicate : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [predicate].
+
+Always ["predicate"]: [make] sets it. *)
+    name : string option;
+    instructions : Question_param_score_instructions.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?name:string ->
+    instructions:Question_param_score_instructions.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
 end
 
 (** Choice values are typed: a string and a boolean with the same text are distinct.
@@ -711,6 +656,12 @@ end
 @canonical Openai_api.Question_param_choice *)
 module Question_param_choice : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [choice].
+
+Always ["choice"]: [make] sets it. *)
+    name : string option;
+    instructions : Question_param_score_instructions.t;
     choices : Choice_option_param.t list;
         (** Provide between 2 and 255 choices. Each choice must be unique. *)
   }
@@ -718,7 +669,12 @@ module Question_param_choice : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : choices:Choice_option_param.t list -> unit -> t
+  val make :
+    ?name:string ->
+    instructions:Question_param_score_instructions.t ->
+    choices:Choice_option_param.t list ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -739,31 +695,14 @@ end
 
 @canonical Openai_api.Question_param_score *)
 module Question_param_score : sig
-  type t = { levels : Score_level_param.t list }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : levels:Score_level_param.t list -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A question about the request's input, with an optional correlation name.
-
-@canonical Openai_api.Question_param *)
-module Question_param : sig
-  type case =
-    | Predicate
-    | Choice of Question_param_choice.t
-    | Score of Question_param_score.t
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
   type t = {
+    type_ : string;
+        (** The type of the object. Always [score].
+
+Always ["score"]: [make] sets it. *)
     name : string option;
-    instructions : Question_param_instructions.t;
-    type_ : case;  (** The member [type] selects the case. *)
+    instructions : Question_param_score_instructions.t;
+    levels : Score_level_param.t list;
   }
 
   val jsont : t Jsont.t
@@ -771,11 +710,30 @@ module Question_param : sig
 
   val make :
     ?name:string ->
-    instructions:Question_param_instructions.t ->
-    type_:case ->
+    instructions:Question_param_score_instructions.t ->
+    levels:Score_level_param.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
+end
+
+(** A question about the request's input, with an optional correlation name.
+
+@canonical Openai_api.Question_param *)
+module Question_param : sig
+  type t =
+    | Predicate of Question_param_predicate.t  (** [type = "predicate"] *)
+    | Choice of Question_param_choice.t  (** [type = "choice"] *)
+    | Score of Question_param_score.t  (** [type = "score"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val name : t -> string option
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be. *)
 end
 
 (** Controls whether OpenAI automatically creates an implicit cache breakpoint. Defaults to [implicit]. With [implicit], OpenAI creates one implicit breakpoint and writes up to the latest three explicit breakpoints in the request. With [explicit], OpenAI does not create an implicit breakpoint and writes up to the latest four explicit breakpoints. If there are no explicit breakpoints, the request does not use prompt caching.

@@ -23,6 +23,43 @@ module Image_detail : sig
   (** JSON codec. *)
 end
 
+(** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}.
+
+@canonical Openai_api.Input_image_content *)
+module Input_image_content : sig
+  type t = {
+    type_ : string;
+        (** The type of the input item. Always [input_image].
+
+Always ["input_image"]: [make] sets it. *)
+    image_url : string option option;
+        (** The URL of the image to be sent to the model. A fully qualified URL or base64 encoded image in a data URL.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with image_url = Some None }]. *)
+    file_id : string option option;
+        (** The ID of the file to be sent to the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
+    detail : Image_detail.t;
+        (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
+    prompt_cache_breakpoint :
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?image_url:string ->
+    ?file_id:string ->
+    detail:Image_detail.t ->
+    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Type of the [detail] member of {!Openai_api.Input_file_content.t}.
 
 @canonical Openai_api.File_input_detail *)
@@ -41,6 +78,47 @@ module File_input_detail : sig
 
   val jsont : t Jsont.t
   (** JSON codec. *)
+end
+
+(** A file input to the model.
+
+@canonical Openai_api.Input_file_content *)
+module Input_file_content : sig
+  type t = {
+    type_ : string;
+        (** The type of the input item. Always [input_file].
+
+Always ["input_file"]: [make] sets it. *)
+    file_id : string option option;
+        (** The ID of the file to be sent to the model.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
+    filename : string option;
+        (** The name of the file to be sent to the model. *)
+    file_data : string option;
+        (** The content of the file to be sent to the model. *)
+    prompt_cache_breakpoint :
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
+        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
+    file_url : string option;
+        (** The URL of the file to be sent to the model. *)
+    detail : File_input_detail.t option;
+        (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?file_id:string ->
+    ?filename:string ->
+    ?file_data:string ->
+    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
+    ?file_url:string ->
+    ?detail:File_input_detail.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [allowed_callers] member of {!Openai_api.Function_tool.t}.
@@ -185,4 +263,81 @@ module Mcp_tool_require_approval : sig
 
   val jsont : t Jsont.t
   (** JSON codec. *)
+end
+
+(** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}.
+
+@canonical Openai_api.Mcp_tool *)
+module Mcp_tool : sig
+  type t = {
+    type_ : string;
+        (** The type of the MCP tool. Always [mcp].
+
+Always ["mcp"]: [make] sets it. *)
+    server_label : string;
+        (** A label for this MCP server, used to identify it in tool calls. *)
+    server_url : string option;
+        (** The URL for the MCP server. One of [server_url], [connector_id], or [tunnel_id] must be provided. *)
+    connector_id : Mcp_tool_connector_id.t option;
+        (** Identifier for service connectors, like those available in ChatGPT. One of [server_url], [connector_id], or [tunnel_id] must be provided. Learn more about service connectors {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp#connectors} here}.
+
+This field is deprecated for models released after September 1, 2026. Use [server_url] to connect to a remote MCP server, or [tunnel_id] to connect through a Secure MCP Tunnel.
+
+Currently supported [connector_id] values are:
+
+{ul
+{- Dropbox: [connector_dropbox]}
+{- Gmail: [connector_gmail]}
+{- Google Calendar: [connector_googlecalendar]}
+{- Google Drive: [connector_googledrive]}
+{- Microsoft Teams: [connector_microsoftteams]}
+{- Outlook Calendar: [connector_outlookcalendar]}
+{- Outlook Email: [connector_outlookemail]}
+{- SharePoint: [connector_sharepoint]}}
+
+{b Deprecated.} *)
+    tunnel_id : string option;
+        (** The Secure MCP Tunnel ID to use instead of a direct server URL. One of [server_url], [connector_id], or [tunnel_id] must be provided. *)
+    authorization : string option;
+        (** An OAuth access token that can be used with a remote MCP server, either with a custom MCP server URL or a service connector. Your application must handle the OAuth authorization flow and provide the token here. *)
+    server_description : string option;
+        (** Optional description of the MCP server, used to provide more context. *)
+    headers : string Openapi_runtime.String_map.t option option;
+        (** Optional HTTP headers to send to the MCP server. Use for authentication or other purposes.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with headers = Some None }]. *)
+    allowed_tools : Mcp_tool_allowed_tools.t option option;
+        (** List of allowed tool names or a filter object.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_tools = Some None }]. *)
+    allowed_callers : Callable_tool_allowed_caller.t list option option;
+        (** The tool invocation context(s).
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
+    require_approval : Mcp_tool_require_approval.t option option;
+        (** Specify which of the MCP server's tools require approval.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with require_approval = Some None }]. *)
+    defer_loading : bool option;
+        (** Whether this MCP tool is deferred and discovered via tool search. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    server_label:string ->
+    ?server_url:string ->
+    ?connector_id:Mcp_tool_connector_id.t ->
+    ?tunnel_id:string ->
+    ?authorization:string ->
+    ?server_description:string ->
+    ?headers:string Openapi_runtime.String_map.t ->
+    ?allowed_tools:Mcp_tool_allowed_tools.t ->
+    ?allowed_callers:Callable_tool_allowed_caller.t list ->
+    ?require_approval:Mcp_tool_require_approval.t ->
+    ?defer_loading:bool ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
 end

@@ -248,62 +248,33 @@ module Create_container_body_memory_limit = struct
 end
 
 module Create_container_body_network_policy = struct
-  type case =
+  type t =
     | Disabled
     | Allowlist of Schemas_40eb34e3.Container_network_policy_allowlist_param.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "disabled"; "allowlist" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Disabled =
-           Jsont.Object.Case.map (Stdlib.Option.Some "disabled")
-             (Jsont.Object.map ~kind:"disabled" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Disabled)
-         in
-         let case_Allowlist =
-           Jsont.Object.Case.map (Stdlib.Option.Some "allowlist")
-             (object_codec
-                Schemas_40eb34e3.Container_network_policy_allowlist_param.jsont)
-             ~dec:(fun x -> Allowlist x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_container_body_network_policy"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Disabled -> Jsont.Object.Case.value case_Disabled ()
-                | Allowlist x -> Jsont.Object.Case.value case_Allowlist x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Disabled; make case_Allowlist; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_container_body_network_policy" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "disabled" -> Disabled
+             | Stdlib.Option.Some "allowlist" ->
+                 Allowlist
+                   (Openapi_runtime.Tagged.case
+                      Schemas_40eb34e3.Container_network_policy_allowlist_param
+                      .jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Disabled ->
+                 Openapi_runtime.Tagged.tag_only ~tag:"type" "disabled"
+             | Allowlist x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "allowlist"
+                   Schemas_40eb34e3.Container_network_policy_allowlist_param
+                   .jsont x
+             | Other j -> j)))
 end
 
 module Create_container_body = struct

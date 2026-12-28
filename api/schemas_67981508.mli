@@ -25,6 +25,10 @@ end
 @canonical Openai_api.Transcript_text_usage_tokens *)
 module Transcript_text_usage_tokens : sig
   type t = {
+    type_ : string;
+        (** The type of the usage object. Always [tokens] for this variant.
+
+Always ["tokens"]: [make] sets it. *)
     input_tokens : int;  (** Number of input tokens billed for this request. *)
     input_token_details :
       Transcript_text_usage_tokens_input_token_details.t option;
@@ -50,7 +54,13 @@ end
 
 @canonical Openai_api.Transcript_text_usage_duration *)
 module Transcript_text_usage_duration : sig
-  type t = { seconds : float  (** Duration of the input audio in seconds. *) }
+  type t = {
+    type_ : string;
+        (** The type of the usage object. Always [duration] for this variant.
+
+Always ["duration"]: [make] sets it. *)
+    seconds : float;  (** Duration of the input audio in seconds. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)

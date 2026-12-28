@@ -2,3551 +2,10 @@
 
 [@@@warning "-30"]
 
-module Beta_mcp_approval_request_2 = struct
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    id : string;
-    server_label : string;
-    name : string;
-    arguments : string;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_mcp_approval_request_2"
-           (fun agent id server_label name arguments ->
-             { agent; id; server_label; name; arguments })
-        |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "server_label"
-             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-             ~enc:(fun (r : t) -> r.server_label)
-        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-        |> Jsont.Object.mem "arguments"
-             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-             ~enc:(fun (r : t) -> r.arguments)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?agent ~id ~server_label ~name ~arguments () =
-    { agent; id; server_label; name; arguments }
-end
-
-module Beta_mcp_approval_response_resource_2 = struct
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    id : string;
-    approval_request_id : string;
-    approve : bool;
-    reason : string option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_mcp_approval_response_resource_2"
-           (fun agent id approval_request_id approve reason ->
-             { agent; id; approval_request_id; approve; reason })
-        |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "approval_request_id"
-             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-             ~enc:(fun (r : t) -> r.approval_request_id)
-        |> Jsont.Object.mem "approve" (Openapi_runtime.lenient false Jsont.bool)
-             ~dec_absent:false ~enc:(fun (r : t) -> r.approve)
-        |> Jsont.Object.mem "reason" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.reason)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?agent ~id ~approval_request_id ~approve ?reason () =
-    { agent; id; approval_request_id; approve; reason }
-end
-
-module Beta_mcp_tool_call_2 = struct
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    id : string;
-    server_label : string;
-    name : string;
-    arguments : string;
-    output : string option;
-    error : Schemas_responses_4.Beta_mcp_tool_call_error.t option;
-    status : Schemas_responses_4.Beta_mcp_tool_call_status.t option;
-    approval_request_id : string option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_mcp_tool_call_2"
-           (fun
-             agent
-             id
-             server_label
-             name
-             arguments
-             output
-             error
-             status
-             approval_request_id
-           ->
-             {
-               agent;
-               id;
-               server_label;
-               name;
-               arguments;
-               output;
-               error;
-               status;
-               approval_request_id;
-             })
-        |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "server_label"
-             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-             ~enc:(fun (r : t) -> r.server_label)
-        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-        |> Jsont.Object.mem "arguments"
-             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-             ~enc:(fun (r : t) -> r.arguments)
-        |> Jsont.Object.mem "output" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.output)
-        |> Jsont.Object.mem "error"
-             (Jsont.option Schemas_responses_4.Beta_mcp_tool_call_error.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.error)
-        |> Jsont.Object.mem "status"
-             (Jsont.option Schemas_responses_4.Beta_mcp_tool_call_status.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.status)
-        |> Jsont.Object.mem "approval_request_id" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.approval_request_id)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?agent ~id ~server_label ~name ~arguments ?output ?error ?status
-      ?approval_request_id () =
-    {
-      agent;
-      id;
-      server_label;
-      name;
-      arguments;
-      output;
-      error;
-      status;
-      approval_request_id;
-    }
-end
-
-module Beta_custom_tool_call_2 = struct
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    id : string option;
-    call_id : string;
-    caller : Schemas_responses_3.Beta_tool_call_caller.t option;
-    namespace : string option;
-    name : string;
-    input : string;
-    async : bool option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_custom_tool_call_2"
-           (fun agent id call_id caller namespace name input async ->
-             { agent; id; call_id; caller; namespace; name; input; async })
-        |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-        |> Jsont.Object.mem "caller"
-             (Jsont.option Schemas_responses_3.Beta_tool_call_caller.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.caller)
-        |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.namespace)
-        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-        |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
-        |> Jsont.Object.mem "async" (Jsont.option Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.async)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?agent ?id ~call_id ?caller ?namespace ~name ~input ?async () =
-    { agent; id; call_id; caller; namespace; name; input; async }
-end
-
-module Beta_custom_tool_call_output_2 = struct
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    id : string option;
-    call_id : string;
-    caller : Schemas_responses_3.Beta_tool_call_caller_param.t option;
-    output : Schemas_responses_4.Beta_custom_tool_call_output_output.t;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_custom_tool_call_output_2"
-           (fun agent id call_id caller output ->
-             { agent; id; call_id; caller; output })
-        |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "id" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-        |> Jsont.Object.mem "caller"
-             (Jsont.option Schemas_responses_3.Beta_tool_call_caller_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.caller)
-        |> Jsont.Object.mem "output"
-             Schemas_responses_4.Beta_custom_tool_call_output_output.jsont
-             ~enc:(fun (r : t) -> r.output)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?agent ?id ~call_id ?caller ~output () =
-    { agent; id; call_id; caller; output }
-end
-
-module Beta_item_field = struct
-  type case =
-    | Message of Schemas_responses_5.Beta_message.t
-    | Program of Schemas_responses_5.Beta_program_2.t
-    | Program_output of Schemas_responses_5.Beta_program_output_2.t
-    | Function_call of Schemas_responses_5.Beta_function_tool_call_2.t
-    | Multi_agent_call of Schemas_responses_5.Beta_multi_agent_call_2.t
-    | Multi_agent_call_output of
-        Schemas_responses_5.Beta_multi_agent_call_output_2.t
-    | Tool_search_call of Schemas_responses_5.Beta_tool_search_call_2.t
-    | Tool_search_output of Schemas_responses_5.Beta_tool_search_output_2.t
-    | Additional_tools of Schemas_responses_5.Beta_additional_tools_2.t
-    | Agent_message of Schemas_responses_5.Beta_agent_message_2.t
-    | Function_call_output of
-        Schemas_responses_5.Beta_function_tool_call_output.t
-    | File_search_call of Schemas_responses_5.Beta_file_search_tool_call_2.t
-    | Web_search_call of Schemas_responses_5.Beta_web_search_tool_call_2.t
-    | Image_generation_call of Schemas_responses_5.Beta_image_gen_tool_call_2.t
-    | Computer_call of Schemas_responses_5.Beta_computer_tool_call_2.t
-    | Computer_call_output of
-        Schemas_responses_5.Beta_computer_tool_call_output_resource_2.t
-    | Reasoning of Schemas_responses_5.Beta_reasoning_item_2.t
-    | Compaction of Schemas_responses_5.Beta_compaction_body_2.t
-    | Code_interpreter_call of
-        Schemas_responses_5.Beta_code_interpreter_tool_call_2.t
-    | Shell_call of Schemas_responses_5.Beta_function_shell_call_2.t
-    | Shell_call_output of
-        Schemas_responses_5.Beta_function_shell_call_output_2.t
-    | Apply_patch_call of Schemas_responses_5.Beta_apply_patch_tool_call_2.t
-    | Apply_patch_call_output of
-        Schemas_responses_5.Beta_apply_patch_tool_call_output_2.t
-    | Mcp_list_tools of Schemas_responses_5.Beta_mcp_list_tools_2.t
-    | Mcp_approval_request of Beta_mcp_approval_request_2.t
-    | Mcp_approval_response of Beta_mcp_approval_response_resource_2.t
-    | Mcp_call of Beta_mcp_tool_call_2.t
-    | Custom_tool_call of Beta_custom_tool_call_2.t
-    | Custom_tool_call_output of Beta_custom_tool_call_output_2.t
-    | Other of Jsont.json
-
-  type t = { type_ : case }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "message";
-             "program";
-             "program_output";
-             "function_call";
-             "multi_agent_call";
-             "multi_agent_call_output";
-             "tool_search_call";
-             "tool_search_output";
-             "additional_tools";
-             "agent_message";
-             "function_call_output";
-             "file_search_call";
-             "web_search_call";
-             "image_generation_call";
-             "computer_call";
-             "computer_call_output";
-             "reasoning";
-             "compaction";
-             "code_interpreter_call";
-             "shell_call";
-             "shell_call_output";
-             "apply_patch_call";
-             "apply_patch_call_output";
-             "mcp_list_tools";
-             "mcp_approval_request";
-             "mcp_approval_response";
-             "mcp_call";
-             "custom_tool_call";
-             "custom_tool_call_output";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Message =
-           Jsont.Object.Case.map (Stdlib.Option.Some "message")
-             (object_codec Schemas_responses_5.Beta_message.jsont)
-             ~dec:(fun x -> Message x)
-         in
-         let case_Program =
-           Jsont.Object.Case.map (Stdlib.Option.Some "program")
-             (object_codec Schemas_responses_5.Beta_program_2.jsont)
-             ~dec:(fun x -> Program x)
-         in
-         let case_Program_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "program_output")
-             (object_codec Schemas_responses_5.Beta_program_output_2.jsont)
-             ~dec:(fun x -> Program_output x)
-         in
-         let case_Function_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "function_call")
-             (object_codec Schemas_responses_5.Beta_function_tool_call_2.jsont)
-             ~dec:(fun x -> Function_call x)
-         in
-         let case_Multi_agent_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "multi_agent_call")
-             (object_codec Schemas_responses_5.Beta_multi_agent_call_2.jsont)
-             ~dec:(fun x -> Multi_agent_call x)
-         in
-         let case_Multi_agent_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "multi_agent_call_output")
-             (object_codec
-                Schemas_responses_5.Beta_multi_agent_call_output_2.jsont)
-             ~dec:(fun x -> Multi_agent_call_output x)
-         in
-         let case_Tool_search_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "tool_search_call")
-             (object_codec Schemas_responses_5.Beta_tool_search_call_2.jsont)
-             ~dec:(fun x -> Tool_search_call x)
-         in
-         let case_Tool_search_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "tool_search_output")
-             (object_codec Schemas_responses_5.Beta_tool_search_output_2.jsont)
-             ~dec:(fun x -> Tool_search_output x)
-         in
-         let case_Additional_tools =
-           Jsont.Object.Case.map (Stdlib.Option.Some "additional_tools")
-             (object_codec Schemas_responses_5.Beta_additional_tools_2.jsont)
-             ~dec:(fun x -> Additional_tools x)
-         in
-         let case_Agent_message =
-           Jsont.Object.Case.map (Stdlib.Option.Some "agent_message")
-             (object_codec Schemas_responses_5.Beta_agent_message_2.jsont)
-             ~dec:(fun x -> Agent_message x)
-         in
-         let case_Function_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "function_call_output")
-             (object_codec
-                Schemas_responses_5.Beta_function_tool_call_output.jsont)
-             ~dec:(fun x -> Function_call_output x)
-         in
-         let case_File_search_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file_search_call")
-             (object_codec
-                Schemas_responses_5.Beta_file_search_tool_call_2.jsont)
-             ~dec:(fun x -> File_search_call x)
-         in
-         let case_Web_search_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "web_search_call")
-             (object_codec Schemas_responses_5.Beta_web_search_tool_call_2.jsont)
-             ~dec:(fun x -> Web_search_call x)
-         in
-         let case_Image_generation_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "image_generation_call")
-             (object_codec Schemas_responses_5.Beta_image_gen_tool_call_2.jsont)
-             ~dec:(fun x -> Image_generation_call x)
-         in
-         let case_Computer_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "computer_call")
-             (object_codec Schemas_responses_5.Beta_computer_tool_call_2.jsont)
-             ~dec:(fun x -> Computer_call x)
-         in
-         let case_Computer_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "computer_call_output")
-             (object_codec
-                Schemas_responses_5.Beta_computer_tool_call_output_resource_2
-                .jsont) ~dec:(fun x -> Computer_call_output x)
-         in
-         let case_Reasoning =
-           Jsont.Object.Case.map (Stdlib.Option.Some "reasoning")
-             (object_codec Schemas_responses_5.Beta_reasoning_item_2.jsont)
-             ~dec:(fun x -> Reasoning x)
-         in
-         let case_Compaction =
-           Jsont.Object.Case.map (Stdlib.Option.Some "compaction")
-             (object_codec Schemas_responses_5.Beta_compaction_body_2.jsont)
-             ~dec:(fun x -> Compaction x)
-         in
-         let case_Code_interpreter_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "code_interpreter_call")
-             (object_codec
-                Schemas_responses_5.Beta_code_interpreter_tool_call_2.jsont)
-             ~dec:(fun x -> Code_interpreter_call x)
-         in
-         let case_Shell_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "shell_call")
-             (object_codec Schemas_responses_5.Beta_function_shell_call_2.jsont)
-             ~dec:(fun x -> Shell_call x)
-         in
-         let case_Shell_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "shell_call_output")
-             (object_codec
-                Schemas_responses_5.Beta_function_shell_call_output_2.jsont)
-             ~dec:(fun x -> Shell_call_output x)
-         in
-         let case_Apply_patch_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "apply_patch_call")
-             (object_codec
-                Schemas_responses_5.Beta_apply_patch_tool_call_2.jsont)
-             ~dec:(fun x -> Apply_patch_call x)
-         in
-         let case_Apply_patch_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "apply_patch_call_output")
-             (object_codec
-                Schemas_responses_5.Beta_apply_patch_tool_call_output_2.jsont)
-             ~dec:(fun x -> Apply_patch_call_output x)
-         in
-         let case_Mcp_list_tools =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_list_tools")
-             (object_codec Schemas_responses_5.Beta_mcp_list_tools_2.jsont)
-             ~dec:(fun x -> Mcp_list_tools x)
-         in
-         let case_Mcp_approval_request =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_approval_request")
-             (object_codec Beta_mcp_approval_request_2.jsont) ~dec:(fun x ->
-               Mcp_approval_request x)
-         in
-         let case_Mcp_approval_response =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_approval_response")
-             (object_codec Beta_mcp_approval_response_resource_2.jsont)
-             ~dec:(fun x -> Mcp_approval_response x)
-         in
-         let case_Mcp_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_call")
-             (object_codec Beta_mcp_tool_call_2.jsont) ~dec:(fun x ->
-               Mcp_call x)
-         in
-         let case_Custom_tool_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call")
-             (object_codec Beta_custom_tool_call_2.jsont) ~dec:(fun x ->
-               Custom_tool_call x)
-         in
-         let case_Custom_tool_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call_output")
-             (object_codec Beta_custom_tool_call_output_2.jsont) ~dec:(fun x ->
-               Custom_tool_call_output x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Beta_item_field" (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Message x -> Jsont.Object.Case.value case_Message x
-                | Program x -> Jsont.Object.Case.value case_Program x
-                | Program_output x ->
-                    Jsont.Object.Case.value case_Program_output x
-                | Function_call x ->
-                    Jsont.Object.Case.value case_Function_call x
-                | Multi_agent_call x ->
-                    Jsont.Object.Case.value case_Multi_agent_call x
-                | Multi_agent_call_output x ->
-                    Jsont.Object.Case.value case_Multi_agent_call_output x
-                | Tool_search_call x ->
-                    Jsont.Object.Case.value case_Tool_search_call x
-                | Tool_search_output x ->
-                    Jsont.Object.Case.value case_Tool_search_output x
-                | Additional_tools x ->
-                    Jsont.Object.Case.value case_Additional_tools x
-                | Agent_message x ->
-                    Jsont.Object.Case.value case_Agent_message x
-                | Function_call_output x ->
-                    Jsont.Object.Case.value case_Function_call_output x
-                | File_search_call x ->
-                    Jsont.Object.Case.value case_File_search_call x
-                | Web_search_call x ->
-                    Jsont.Object.Case.value case_Web_search_call x
-                | Image_generation_call x ->
-                    Jsont.Object.Case.value case_Image_generation_call x
-                | Computer_call x ->
-                    Jsont.Object.Case.value case_Computer_call x
-                | Computer_call_output x ->
-                    Jsont.Object.Case.value case_Computer_call_output x
-                | Reasoning x -> Jsont.Object.Case.value case_Reasoning x
-                | Compaction x -> Jsont.Object.Case.value case_Compaction x
-                | Code_interpreter_call x ->
-                    Jsont.Object.Case.value case_Code_interpreter_call x
-                | Shell_call x -> Jsont.Object.Case.value case_Shell_call x
-                | Shell_call_output x ->
-                    Jsont.Object.Case.value case_Shell_call_output x
-                | Apply_patch_call x ->
-                    Jsont.Object.Case.value case_Apply_patch_call x
-                | Apply_patch_call_output x ->
-                    Jsont.Object.Case.value case_Apply_patch_call_output x
-                | Mcp_list_tools x ->
-                    Jsont.Object.Case.value case_Mcp_list_tools x
-                | Mcp_approval_request x ->
-                    Jsont.Object.Case.value case_Mcp_approval_request x
-                | Mcp_approval_response x ->
-                    Jsont.Object.Case.value case_Mcp_approval_response x
-                | Mcp_call x -> Jsont.Object.Case.value case_Mcp_call x
-                | Custom_tool_call x ->
-                    Jsont.Object.Case.value case_Custom_tool_call x
-                | Custom_tool_call_output x ->
-                    Jsont.Object.Case.value case_Custom_tool_call_output x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Message;
-                  make case_Program;
-                  make case_Program_output;
-                  make case_Function_call;
-                  make case_Multi_agent_call;
-                  make case_Multi_agent_call_output;
-                  make case_Tool_search_call;
-                  make case_Tool_search_output;
-                  make case_Additional_tools;
-                  make case_Agent_message;
-                  make case_Function_call_output;
-                  make case_File_search_call;
-                  make case_Web_search_call;
-                  make case_Image_generation_call;
-                  make case_Computer_call;
-                  make case_Computer_call_output;
-                  make case_Reasoning;
-                  make case_Compaction;
-                  make case_Code_interpreter_call;
-                  make case_Shell_call;
-                  make case_Shell_call_output;
-                  make case_Apply_patch_call;
-                  make case_Apply_patch_call_output;
-                  make case_Mcp_list_tools;
-                  make case_Mcp_approval_request;
-                  make case_Mcp_approval_response;
-                  make case_Mcp_call;
-                  make case_Custom_tool_call;
-                  make case_Custom_tool_call_output;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
-end
-
-module Beta_cache_write_tokens_details = struct
-  type t = { ttl_30m_tokens : int; ttl_12h_tokens : int }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_cache_write_tokens_details"
-           (fun ttl_30m_tokens ttl_12h_tokens ->
-             { ttl_30m_tokens; ttl_12h_tokens })
-        |> Jsont.Object.mem "ttl_30m_tokens"
-             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-             ~enc:(fun (r : t) -> r.ttl_30m_tokens)
-        |> Jsont.Object.mem "ttl_12h_tokens"
-             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-             ~enc:(fun (r : t) -> r.ttl_12h_tokens)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~ttl_30m_tokens ~ttl_12h_tokens () =
-    { ttl_30m_tokens; ttl_12h_tokens }
-end
-
-module Beta_response_usage_input_tokens_details = struct
-  type t = {
-    cached_tokens : int;
-    cache_write_tokens : int;
-    cache_write_tokens_details : Beta_cache_write_tokens_details.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_response_usage_input_tokens_details"
-           (fun cached_tokens cache_write_tokens cache_write_tokens_details ->
-             { cached_tokens; cache_write_tokens; cache_write_tokens_details })
-        |> Jsont.Object.mem "cached_tokens"
-             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-             ~enc:(fun (r : t) -> r.cached_tokens)
-        |> Jsont.Object.mem "cache_write_tokens"
-             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-             ~enc:(fun (r : t) -> r.cache_write_tokens)
-        |> Jsont.Object.mem "cache_write_tokens_details"
-             (Jsont.option Beta_cache_write_tokens_details.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.cache_write_tokens_details)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~cached_tokens ~cache_write_tokens ?cache_write_tokens_details () =
-    { cached_tokens; cache_write_tokens; cache_write_tokens_details }
-end
-
-module Beta_response_usage = struct
-  type t = {
-    input_tokens : int;
-    input_tokens_details : Beta_response_usage_input_tokens_details.t;
-    output_tokens : int;
-    output_tokens_details :
-      Schemas_edb4493a.Batch_usage_output_tokens_details.t;
-    total_tokens : int;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_response_usage"
-           (fun
-             input_tokens
-             input_tokens_details
-             output_tokens
-             output_tokens_details
-             total_tokens
-           ->
-             {
-               input_tokens;
-               input_tokens_details;
-               output_tokens;
-               output_tokens_details;
-               total_tokens;
-             })
-        |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-             ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
-        |> Jsont.Object.mem "input_tokens_details"
-             Beta_response_usage_input_tokens_details.jsont ~enc:(fun (r : t) ->
-               r.input_tokens_details)
-        |> Jsont.Object.mem "output_tokens"
-             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-             ~enc:(fun (r : t) -> r.output_tokens)
-        |> Jsont.Object.mem "output_tokens_details"
-             Schemas_edb4493a.Batch_usage_output_tokens_details.jsont
-             ~enc:(fun (r : t) -> r.output_tokens_details)
-        |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-             ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~input_tokens ~input_tokens_details ~output_tokens
-      ~output_tokens_details ~total_tokens () =
-    {
-      input_tokens;
-      input_tokens_details;
-      output_tokens;
-      output_tokens_details;
-      total_tokens;
-    }
-end
-
-module Beta_compact_resource = struct
-  type t = {
-    image : Schemas_responses_5.Beta_resolved_image_options.t option;
-    id : string;
-    object_ : string;
-    safety_identifier : string option;
-    output : Beta_item_field.t list;
-    created_at : int;
-    service_tier : string option;
-    usage : Beta_response_usage.t;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_compact_resource"
-           (fun
-             image
-             id
-             object_
-             safety_identifier
-             output
-             created_at
-             service_tier
-             usage
-           ->
-             {
-               image;
-               id;
-               object_;
-               safety_identifier;
-               output;
-               created_at;
-               service_tier;
-               usage;
-             })
-        |> Jsont.Object.mem "image"
-             (Jsont.option Schemas_responses_5.Beta_resolved_image_options.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.image)
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-        |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-               r.safety_identifier)
-        |> Jsont.Object.mem "output"
-             (Openapi_runtime.lenient [] (Jsont.list Beta_item_field.jsont))
-             ~dec_absent:[]
-             ~enc:(fun (r : t) -> r.output)
-        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-        |> Jsont.Object.mem "service_tier" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.service_tier)
-        |> Jsont.Object.mem "usage" Beta_response_usage.jsont
-             ~enc:(fun (r : t) -> r.usage)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?image ~id ?safety_identifier ~output ~created_at ?service_tier
-      ~usage () =
-    {
-      image;
-      id;
-      object_ = "response.compaction";
-      safety_identifier;
-      output;
-      created_at;
-      service_tier;
-      usage;
-    }
-end
-
-module Beta_model_ids_responses = struct
-  type t =
-    | String of string
-    | Model_ids_responses_2 of Schemas_responses.Model_ids_responses_2.t
-    | Responses_only_model of
-        Schemas_responses.Model_ids_responses_responses_only_model.t
-    | Other of Jsont.json
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (let dec =
-           Openapi_runtime.Untagged.decode
-             ~other:(fun j -> Other j)
-             [
-               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-                 Jsont.string (fun x -> String x);
-               Openapi_runtime.Untagged.case
-                 (Openapi_runtime.Untagged.Enum
-                    [
-                      "gpt-6-astra";
-                      "gpt-6.2-astra";
-                      "gpt-6.1-sol";
-                      "gpt-6.2-sol";
-                      "gpt-6.1-terra";
-                      "gpt-6-sol";
-                      "gpt-6-luna";
-                      "gpt-5.6-sol";
-                      "gpt-5.6-terra";
-                      "gpt-5.6-luna";
-                      "gpt-5.5";
-                      "gpt-5.5-2026-04-23";
-                      "gpt-5.4";
-                      "gpt-5.4-mini";
-                      "gpt-5.4-nano";
-                      "gpt-5.4-mini-2026-03-17";
-                      "gpt-5.4-nano-2026-03-17";
-                      "gpt-5.3-chat-latest";
-                      "gpt-5.2";
-                      "gpt-5.2-2025-12-11";
-                      "gpt-5.2-chat-latest";
-                      "gpt-5.2-pro";
-                      "gpt-5.2-pro-2025-12-11";
-                      "gpt-5.1";
-                      "gpt-5.1-2025-11-13";
-                      "gpt-5.1-codex";
-                      "gpt-5.1-mini";
-                      "gpt-5.1-chat-latest";
-                      "gpt-5";
-                      "gpt-5-mini";
-                      "gpt-5-nano";
-                      "gpt-5-2025-08-07";
-                      "gpt-5-mini-2025-08-07";
-                      "gpt-5-nano-2025-08-07";
-                      "gpt-5-chat-latest";
-                      "gpt-4.1";
-                      "gpt-4.1-mini";
-                      "gpt-4.1-nano";
-                      "gpt-4.1-2025-04-14";
-                      "gpt-4.1-mini-2025-04-14";
-                      "gpt-4.1-nano-2025-04-14";
-                      "o4-mini";
-                      "o4-mini-2025-04-16";
-                      "o3";
-                      "o3-2025-04-16";
-                      "o3-mini";
-                      "o3-mini-2025-01-31";
-                      "o1";
-                      "o1-2024-12-17";
-                      "o1-preview";
-                      "o1-preview-2024-09-12";
-                      "o1-mini";
-                      "o1-mini-2024-09-12";
-                      "gpt-4o";
-                      "gpt-4o-2024-11-20";
-                      "gpt-4o-2024-08-06";
-                      "gpt-4o-2024-05-13";
-                      "gpt-audio-mini";
-                      "gpt-audio-mini-2025-12-15";
-                      "gpt-4o-audio-preview";
-                      "gpt-4o-audio-preview-2024-10-01";
-                      "gpt-4o-audio-preview-2024-12-17";
-                      "gpt-4o-audio-preview-2025-06-03";
-                      "gpt-4o-mini-audio-preview";
-                      "gpt-4o-mini-audio-preview-2024-12-17";
-                      "gpt-4o-search-preview";
-                      "gpt-4o-mini-search-preview";
-                      "gpt-4o-search-preview-2025-03-11";
-                      "gpt-4o-mini-search-preview-2025-03-11";
-                      "chatgpt-4o-latest";
-                      "codex-mini-latest";
-                      "gpt-4o-mini";
-                      "gpt-4o-mini-2024-07-18";
-                      "gpt-4-turbo";
-                      "gpt-4-turbo-2024-04-09";
-                      "gpt-4-0125-preview";
-                      "gpt-4-turbo-preview";
-                      "gpt-4-1106-preview";
-                      "gpt-4-vision-preview";
-                      "gpt-4";
-                      "gpt-4-0314";
-                      "gpt-4-0613";
-                      "gpt-4-32k";
-                      "gpt-4-32k-0314";
-                      "gpt-4-32k-0613";
-                      "gpt-3.5-turbo";
-                      "gpt-3.5-turbo-16k";
-                      "gpt-3.5-turbo-0301";
-                      "gpt-3.5-turbo-0613";
-                      "gpt-3.5-turbo-1106";
-                      "gpt-3.5-turbo-0125";
-                      "gpt-3.5-turbo-16k-0613";
-                    ])
-                 Schemas_responses.Model_ids_responses_2.jsont
-                 (fun x -> Model_ids_responses_2 x);
-               Openapi_runtime.Untagged.case
-                 (Openapi_runtime.Untagged.Enum
-                    [
-                      "o1-pro";
-                      "o1-pro-2025-03-19";
-                      "o3-pro";
-                      "o3-pro-2025-06-10";
-                      "o3-deep-research";
-                      "o3-deep-research-2025-06-26";
-                      "o4-mini-deep-research";
-                      "o4-mini-deep-research-2025-06-26";
-                      "computer-use-preview";
-                      "computer-use-preview-2025-03-11";
-                      "gpt-5.5-pro";
-                      "gpt-5.5-pro-2026-04-23";
-                      "gpt-5-codex";
-                      "gpt-5-pro";
-                      "gpt-5-pro-2025-10-06";
-                      "gpt-5.1-codex-max";
-                      "gpt-daybreak-blue-latest";
-                      "gpt-daybreak-red-latest";
-                      "gpt-5.6-cyber";
-                      "gpt-6-cyber";
-                      "gpt-rosalind-research";
-                      "gpt-6-rosalind";
-                      "gpt-6.2-astra-law";
-                      "gpt-6-astra-healthcare";
-                      "gpt-6.1-sol-healthcare";
-                      "gpt-6.2-astra-healthcare";
-                      "gpt-6.2-sol-healthcare";
-                    ])
-                 Schemas_responses.Model_ids_responses_responses_only_model
-                 .jsont
-                 (fun x -> Responses_only_model x);
-             ]
-         in
-         let enc = function
-           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-           | Model_ids_responses_2 x ->
-               Openapi_runtime.Untagged.encode
-                 Schemas_responses.Model_ids_responses_2.jsont x
-           | Responses_only_model x ->
-               Openapi_runtime.Untagged.encode
-                 Schemas_responses.Model_ids_responses_responses_only_model
-                 .jsont x
-           | Other j -> j
-         in
-         Jsont.map ~kind:"Beta_model_ids_responses" ~dec ~enc Jsont.json))
-end
-
-module Beta_input_text_content_3 = struct
-  type t = {
-    type_ : string;
-    text : string;
-    prompt_cache_breakpoint :
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_input_text_content_3"
-           (fun type_ text prompt_cache_breakpoint ->
-             { type_; text; prompt_cache_breakpoint })
-        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-        |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
-        |> Jsont.Object.mem "prompt_cache_breakpoint"
-             (Jsont.option
-                Schemas_responses_2.Beta_prompt_cache_breakpoint_config.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~text ?prompt_cache_breakpoint () =
-    { type_ = "input_text"; text; prompt_cache_breakpoint }
-end
-
-module Beta_input_image_content_3 = struct
-  type t = {
-    type_ : string;
-    image_url : string option option;
-    file_id : string option option;
-    detail : Schemas_responses_2.Beta_image_detail.t;
-    prompt_cache_breakpoint :
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_input_image_content_3"
-           (fun type_ image_url file_id detail prompt_cache_breakpoint ->
-             { type_; image_url; file_id; detail; prompt_cache_breakpoint })
-        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-        |> Jsont.Object.mem "image_url" (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.image_url)
-        |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.file_id)
-        |> Jsont.Object.mem "detail" Schemas_responses_2.Beta_image_detail.jsont
-             ~enc:(fun (r : t) -> r.detail)
-        |> Jsont.Object.mem "prompt_cache_breakpoint"
-             (Jsont.option
-                Schemas_responses_2.Beta_prompt_cache_breakpoint_config.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?image_url ?file_id ~detail ?prompt_cache_breakpoint () =
-    {
-      type_ = "input_image";
-      image_url = Stdlib.Option.map Stdlib.Option.some image_url;
-      file_id = Stdlib.Option.map Stdlib.Option.some file_id;
-      detail;
-      prompt_cache_breakpoint;
-    }
-end
-
-module Beta_input_file_content_3 = struct
-  type t = {
-    type_ : string;
-    file_id : string option option;
-    filename : string option;
-    file_data : string option;
-    prompt_cache_breakpoint :
-      Schemas_responses_2.Beta_prompt_cache_breakpoint_config.t option;
-    file_url : string option;
-    detail : Schemas_responses_2.Beta_file_input_detail.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_input_file_content_3"
-           (fun
-             type_
-             file_id
-             filename
-             file_data
-             prompt_cache_breakpoint
-             file_url
-             detail
-           ->
-             {
-               type_;
-               file_id;
-               filename;
-               file_data;
-               prompt_cache_breakpoint;
-               file_url;
-               detail;
-             })
-        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-        |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.file_id)
-        |> Jsont.Object.mem "filename" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.filename)
-        |> Jsont.Object.mem "file_data" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.file_data)
-        |> Jsont.Object.mem "prompt_cache_breakpoint"
-             (Jsont.option
-                Schemas_responses_2.Beta_prompt_cache_breakpoint_config.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
-        |> Jsont.Object.mem "file_url" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.file_url)
-        |> Jsont.Object.mem "detail"
-             (Jsont.option Schemas_responses_2.Beta_file_input_detail.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.detail)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?file_id ?filename ?file_data ?prompt_cache_breakpoint ?file_url
-      ?detail () =
-    {
-      type_ = "input_file";
-      file_id = Stdlib.Option.map Stdlib.Option.some file_id;
-      filename;
-      file_data;
-      prompt_cache_breakpoint;
-      file_url;
-      detail;
-    }
-end
-
-module Beta_response_prompt_variables_value = struct
-  type t =
-    | String of string
-    | Beta_input_text_content_3 of Beta_input_text_content_3.t
-    | Beta_input_image_content_3 of Beta_input_image_content_3.t
-    | Beta_input_file_content_3 of Beta_input_file_content_3.t
-    | Other of Jsont.json
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (let dec =
-           Openapi_runtime.Untagged.decode
-             ~other:(fun j -> Other j)
-             [
-               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-                 Jsont.string (fun x -> String x);
-               Openapi_runtime.Untagged.case
-                 (Openapi_runtime.Untagged.Object
-                    ( [ "type"; "text"; "prompt_cache_breakpoint" ],
-                      [ "type"; "text" ] ))
-                 Beta_input_text_content_3.jsont
-                 (fun x -> Beta_input_text_content_3 x);
-               Openapi_runtime.Untagged.case
-                 (Openapi_runtime.Untagged.Object
-                    ( [
-                        "type";
-                        "image_url";
-                        "file_id";
-                        "detail";
-                        "prompt_cache_breakpoint";
-                      ],
-                      [ "type"; "detail" ] ))
-                 Beta_input_image_content_3.jsont
-                 (fun x -> Beta_input_image_content_3 x);
-               Openapi_runtime.Untagged.case
-                 (Openapi_runtime.Untagged.Object
-                    ( [
-                        "type";
-                        "file_id";
-                        "filename";
-                        "file_data";
-                        "prompt_cache_breakpoint";
-                        "file_url";
-                        "detail";
-                      ],
-                      [ "type" ] ))
-                 Beta_input_file_content_3.jsont
-                 (fun x -> Beta_input_file_content_3 x);
-             ]
-         in
-         let enc = function
-           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-           | Beta_input_text_content_3 x ->
-               Openapi_runtime.Untagged.encode Beta_input_text_content_3.jsont x
-           | Beta_input_image_content_3 x ->
-               Openapi_runtime.Untagged.encode Beta_input_image_content_3.jsont
-                 x
-           | Beta_input_file_content_3 x ->
-               Openapi_runtime.Untagged.encode Beta_input_file_content_3.jsont x
-           | Other j -> j
-         in
-         Jsont.map ~kind:"Beta_response_prompt_variables_value" ~dec ~enc
-           Jsont.json))
-end
-
-module Beta_prompt = struct
-  type t = {
-    id : string;
-    version : string option option;
-    variables :
-      Beta_response_prompt_variables_value.t Openapi_runtime.String_map.t option
-      option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_prompt" (fun id version variables ->
-             { id; version; variables })
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "version" (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.version)
-        |> Jsont.Object.mem "variables"
-             (Openapi_runtime.nullable
-                (Jsont.Object.as_string_map
-                   Beta_response_prompt_variables_value.jsont))
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.variables)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~id ?version ?variables () =
-    {
-      id;
-      version = Stdlib.Option.map Stdlib.Option.some version;
-      variables = Stdlib.Option.map Stdlib.Option.some variables;
-    }
-end
-
-module Beta_service_tier_responses = struct
-  type t =
-    | Auto
-    | Default
-    | Flex
-    | Scale
-    | Priority
-    | Fast
-    | Ultrafast
-    | Other of string
-
-  let of_string = function
-    | "auto" -> Auto
-    | "default" -> Default
-    | "flex" -> Flex
-    | "scale" -> Scale
-    | "priority" -> Priority
-    | "fast" -> Fast
-    | "ultrafast" -> Ultrafast
-    | s -> Other s
-
-  let to_string = function
-    | Auto -> "auto"
-    | Default -> "default"
-    | Flex -> "flex"
-    | Scale -> "scale"
-    | Priority -> "priority"
-    | Fast -> "fast"
-    | Ultrafast -> "ultrafast"
-    | Other s -> s
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.map ~kind:"Beta_service_tier_responses" ~dec:of_string
-           ~enc:to_string Jsont.string))
-end
-
-module Beta_access_programs_body = struct
-  type t = { cyber : Schemas_responses_2.Beta_cyber_access_program_enum.t }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_access_programs_body" (fun cyber ->
-             { cyber })
-        |> Jsont.Object.mem "cyber"
-             Schemas_responses_2.Beta_cyber_access_program_enum.jsont
-             ~enc:(fun (r : t) -> r.cyber)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~cyber () = { cyber }
-end
-
-module Beta_response_error_code = struct
-  type t =
-    | Server_error
-    | Rate_limit_exceeded
-    | Invalid_prompt
-    | Data_residency_mismatch
-    | Bio_policy
-    | Misalignment_policy_violation
-    | Vector_store_timeout
-    | Invalid_image
-    | Invalid_image_format
-    | Invalid_base64_image
-    | Invalid_image_url
-    | Image_too_large
-    | Image_too_small
-    | Image_parse_error
-    | Image_content_policy_violation
-    | Invalid_image_mode
-    | Image_file_too_large
-    | Unsupported_image_media_type
-    | Empty_image_file
-    | Failed_to_download_image
-    | Image_file_not_found
-    | Other of string
-
-  let of_string = function
-    | "server_error" -> Server_error
-    | "rate_limit_exceeded" -> Rate_limit_exceeded
-    | "invalid_prompt" -> Invalid_prompt
-    | "data_residency_mismatch" -> Data_residency_mismatch
-    | "bio_policy" -> Bio_policy
-    | "misalignment_policy_violation" -> Misalignment_policy_violation
-    | "vector_store_timeout" -> Vector_store_timeout
-    | "invalid_image" -> Invalid_image
-    | "invalid_image_format" -> Invalid_image_format
-    | "invalid_base64_image" -> Invalid_base64_image
-    | "invalid_image_url" -> Invalid_image_url
-    | "image_too_large" -> Image_too_large
-    | "image_too_small" -> Image_too_small
-    | "image_parse_error" -> Image_parse_error
-    | "image_content_policy_violation" -> Image_content_policy_violation
-    | "invalid_image_mode" -> Invalid_image_mode
-    | "image_file_too_large" -> Image_file_too_large
-    | "unsupported_image_media_type" -> Unsupported_image_media_type
-    | "empty_image_file" -> Empty_image_file
-    | "failed_to_download_image" -> Failed_to_download_image
-    | "image_file_not_found" -> Image_file_not_found
-    | s -> Other s
-
-  let to_string = function
-    | Server_error -> "server_error"
-    | Rate_limit_exceeded -> "rate_limit_exceeded"
-    | Invalid_prompt -> "invalid_prompt"
-    | Data_residency_mismatch -> "data_residency_mismatch"
-    | Bio_policy -> "bio_policy"
-    | Misalignment_policy_violation -> "misalignment_policy_violation"
-    | Vector_store_timeout -> "vector_store_timeout"
-    | Invalid_image -> "invalid_image"
-    | Invalid_image_format -> "invalid_image_format"
-    | Invalid_base64_image -> "invalid_base64_image"
-    | Invalid_image_url -> "invalid_image_url"
-    | Image_too_large -> "image_too_large"
-    | Image_too_small -> "image_too_small"
-    | Image_parse_error -> "image_parse_error"
-    | Image_content_policy_violation -> "image_content_policy_violation"
-    | Invalid_image_mode -> "invalid_image_mode"
-    | Image_file_too_large -> "image_file_too_large"
-    | Unsupported_image_media_type -> "unsupported_image_media_type"
-    | Empty_image_file -> "empty_image_file"
-    | Failed_to_download_image -> "failed_to_download_image"
-    | Image_file_not_found -> "image_file_not_found"
-    | Other s -> s
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.map ~kind:"Beta_response_error_code" ~dec:of_string
-           ~enc:to_string Jsont.string))
-end
-
-module Beta_misalignment_steer = struct
-  type t = { message : string }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_misalignment_steer" (fun message ->
-             { message })
-        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~message () = { message }
-end
-
-module Beta_misalignment_error_details_resource = struct
-  type t = {
-    review_target : string option;
-    error_type : string option;
-    detailed_explanation : string option;
-    steer : Beta_misalignment_steer.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_misalignment_error_details_resource"
-           (fun review_target error_type detailed_explanation steer ->
-             { review_target; error_type; detailed_explanation; steer })
-        |> Jsont.Object.mem "review_target" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.review_target)
-        |> Jsont.Object.mem "error_type" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.error_type)
-        |> Jsont.Object.mem "detailed_explanation" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.detailed_explanation)
-        |> Jsont.Object.mem "steer" (Jsont.option Beta_misalignment_steer.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.steer)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?review_target ?error_type ?detailed_explanation ?steer () =
-    { review_target; error_type; detailed_explanation; steer }
-end
-
-module Beta_response_error = struct
-  type t = {
-    type_ : string option;
-    param : string option;
-    code : Beta_response_error_code.t;
-    message : string;
-    misalignment : Beta_misalignment_error_details_resource.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_response_error"
-           (fun type_ param code message misalignment ->
-             { type_; param; code; message; misalignment })
-        |> Jsont.Object.mem "type" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.type_)
-        |> Jsont.Object.mem "param" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.param)
-        |> Jsont.Object.mem "code" Beta_response_error_code.jsont
-             ~enc:(fun (r : t) -> r.code)
-        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-        |> Jsont.Object.mem "misalignment"
-             (Jsont.option Beta_misalignment_error_details_resource.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.misalignment)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?type_ ?param ~code ~message ?misalignment () =
-    { type_; param; code; message; misalignment }
-end
-
-module Beta_input_removal_reason = struct
-  type t =
-    | Organization_mismatch
-    | End_user_mismatch
-    | Model_mismatch
-    | Prefix_mismatch
-    | Turn_boundary
-    | Other of string
-
-  let of_string = function
-    | "organization_mismatch" -> Organization_mismatch
-    | "end_user_mismatch" -> End_user_mismatch
-    | "model_mismatch" -> Model_mismatch
-    | "prefix_mismatch" -> Prefix_mismatch
-    | "turn_boundary" -> Turn_boundary
-    | s -> Other s
-
-  let to_string = function
-    | Organization_mismatch -> "organization_mismatch"
-    | End_user_mismatch -> "end_user_mismatch"
-    | Model_mismatch -> "model_mismatch"
-    | Prefix_mismatch -> "prefix_mismatch"
-    | Turn_boundary -> "turn_boundary"
-    | Other s -> s
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.map ~kind:"Beta_input_removal_reason" ~dec:of_string
-           ~enc:to_string Jsont.string))
-end
-
-module Beta_reasoning_input_transformation = struct
-  type t = {
-    type_ : string;
-    id : string;
-    action : string;
-    reason : Beta_input_removal_reason.t;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_reasoning_input_transformation"
-           (fun type_ id action reason -> { type_; id; action; reason })
-        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "action" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.action)
-        |> Jsont.Object.mem "reason" Beta_input_removal_reason.jsont
-             ~enc:(fun (r : t) -> r.reason)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~id ~reason () =
-    { type_ = "reasoning"; id; action = "removed"; reason }
-end
-
-module Beta_output_message_2 = struct
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    id : string;
-    role : string;
-    content : Schemas_responses_3.Beta_output_message_content.t list;
-    phase : Schemas_responses_3.Beta_message_phase.t option;
-    status : Schemas_a79e7e74.Output_message_status.t;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_output_message_2"
-           (fun agent id role content phase status ->
-             { agent; id; role; content; phase; status })
-        |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
-        |> Jsont.Object.mem "content"
-             (Openapi_runtime.lenient []
-                (Jsont.list
-                   Schemas_responses_3.Beta_output_message_content.jsont))
-             ~dec_absent:[]
-             ~enc:(fun (r : t) -> r.content)
-        |> Jsont.Object.mem "phase"
-             (Jsont.option Schemas_responses_3.Beta_message_phase.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.phase)
-        |> Jsont.Object.mem "status"
-             Schemas_a79e7e74.Output_message_status.jsont ~enc:(fun (r : t) ->
-               r.status)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?agent ~id ~content ?phase ~status () =
-    { agent; id; role = "assistant"; content; phase; status }
-end
-
-module Beta_function_tool_call_output_resource_2 = struct
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    id : string;
-    call_id : string option;
-    name : string option;
-    namespace : string option;
-    caller : Schemas_responses_3.Beta_tool_call_caller_param.t option;
-    output : Schemas_responses_5.Beta_function_tool_call_output_output.t;
-    status : Schemas_responses_5.Beta_function_call_output_status_enum.t;
-    created_by : string option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_function_tool_call_output_resource_2"
-           (fun
-             agent id call_id name namespace caller output status created_by ->
-             {
-               agent;
-               id;
-               call_id;
-               name;
-               namespace;
-               caller;
-               output;
-               status;
-               created_by;
-             })
-        |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "call_id" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.call_id)
-        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.name)
-        |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.namespace)
-        |> Jsont.Object.mem "caller"
-             (Jsont.option Schemas_responses_3.Beta_tool_call_caller_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.caller)
-        |> Jsont.Object.mem "output"
-             Schemas_responses_5.Beta_function_tool_call_output_output.jsont
-             ~enc:(fun (r : t) -> r.output)
-        |> Jsont.Object.mem "status"
-             Schemas_responses_5.Beta_function_call_output_status_enum.jsont
-             ~enc:(fun (r : t) -> r.status)
-        |> Jsont.Object.mem "created_by" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.created_by)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?agent ~id ?call_id ?name ?namespace ?caller ~output ~status
-      ?created_by () =
-    { agent; id; call_id; name; namespace; caller; output; status; created_by }
-end
-
-module Beta_custom_tool_call_output_resource_2 = struct
-  type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    id : string;
-    call_id : string;
-    caller : Schemas_responses_3.Beta_tool_call_caller_param.t option;
-    output : Schemas_responses_4.Beta_custom_tool_call_output_output.t;
-    status : Schemas_responses_5.Beta_function_call_output_status_enum.t;
-    created_by : string option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_custom_tool_call_output_resource_2"
-           (fun agent id call_id caller output status created_by ->
-             { agent; id; call_id; caller; output; status; created_by })
-        |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-        |> Jsont.Object.mem "caller"
-             (Jsont.option Schemas_responses_3.Beta_tool_call_caller_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.caller)
-        |> Jsont.Object.mem "output"
-             Schemas_responses_4.Beta_custom_tool_call_output_output.jsont
-             ~enc:(fun (r : t) -> r.output)
-        |> Jsont.Object.mem "status"
-             Schemas_responses_5.Beta_function_call_output_status_enum.jsont
-             ~enc:(fun (r : t) -> r.status)
-        |> Jsont.Object.mem "created_by" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.created_by)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?agent ~id ~call_id ?caller ~output ~status ?created_by () =
-    { agent; id; call_id; caller; output; status; created_by }
-end
-
-module Beta_output_item = struct
-  type case =
-    | Message of Beta_output_message_2.t
-    | File_search_call of Schemas_responses_5.Beta_file_search_tool_call_2.t
-    | Function_call of Schemas_responses_5.Beta_function_tool_call_2.t
-    | Function_call_output of Beta_function_tool_call_output_resource_2.t
-    | Agent_message of Schemas_responses_5.Beta_agent_message_2.t
-    | Multi_agent_call of Schemas_responses_5.Beta_multi_agent_call_2.t
-    | Multi_agent_call_output of
-        Schemas_responses_5.Beta_multi_agent_call_output_2.t
-    | Web_search_call of Schemas_responses_5.Beta_web_search_tool_call_2.t
-    | Computer_call of Schemas_responses_5.Beta_computer_tool_call_2.t
-    | Computer_call_output of
-        Schemas_responses_5.Beta_computer_tool_call_output_resource_2.t
-    | Reasoning of Schemas_responses_5.Beta_reasoning_item_2.t
-    | Program of Schemas_responses_5.Beta_program_2.t
-    | Program_output of Schemas_responses_5.Beta_program_output_2.t
-    | Tool_search_call of Schemas_responses_5.Beta_tool_search_call_2.t
-    | Tool_search_output of Schemas_responses_5.Beta_tool_search_output_2.t
-    | Additional_tools of Schemas_responses_5.Beta_additional_tools_2.t
-    | Compaction of Schemas_responses_5.Beta_compaction_body_2.t
-    | Image_generation_call of Schemas_responses_5.Beta_image_gen_tool_call_2.t
-    | Code_interpreter_call of
-        Schemas_responses_5.Beta_code_interpreter_tool_call_2.t
-    | Shell_call of Schemas_responses_5.Beta_function_shell_call_2.t
-    | Shell_call_output of
-        Schemas_responses_5.Beta_function_shell_call_output_2.t
-    | Apply_patch_call of Schemas_responses_5.Beta_apply_patch_tool_call_2.t
-    | Apply_patch_call_output of
-        Schemas_responses_5.Beta_apply_patch_tool_call_output_2.t
-    | Mcp_call of Beta_mcp_tool_call_2.t
-    | Mcp_list_tools of Schemas_responses_5.Beta_mcp_list_tools_2.t
-    | Mcp_approval_request of Beta_mcp_approval_request_2.t
-    | Mcp_approval_response of Beta_mcp_approval_response_resource_2.t
-    | Custom_tool_call of Beta_custom_tool_call_2.t
-    | Custom_tool_call_output of Beta_custom_tool_call_output_resource_2.t
-    | Other of Jsont.json
-
-  type t = { type_ : case }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "message";
-             "file_search_call";
-             "function_call";
-             "function_call_output";
-             "agent_message";
-             "multi_agent_call";
-             "multi_agent_call_output";
-             "web_search_call";
-             "computer_call";
-             "computer_call_output";
-             "reasoning";
-             "program";
-             "program_output";
-             "tool_search_call";
-             "tool_search_output";
-             "additional_tools";
-             "compaction";
-             "image_generation_call";
-             "code_interpreter_call";
-             "shell_call";
-             "shell_call_output";
-             "apply_patch_call";
-             "apply_patch_call_output";
-             "mcp_call";
-             "mcp_list_tools";
-             "mcp_approval_request";
-             "mcp_approval_response";
-             "custom_tool_call";
-             "custom_tool_call_output";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Message =
-           Jsont.Object.Case.map (Stdlib.Option.Some "message")
-             (object_codec Beta_output_message_2.jsont) ~dec:(fun x ->
-               Message x)
-         in
-         let case_File_search_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file_search_call")
-             (object_codec
-                Schemas_responses_5.Beta_file_search_tool_call_2.jsont)
-             ~dec:(fun x -> File_search_call x)
-         in
-         let case_Function_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "function_call")
-             (object_codec Schemas_responses_5.Beta_function_tool_call_2.jsont)
-             ~dec:(fun x -> Function_call x)
-         in
-         let case_Function_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "function_call_output")
-             (object_codec Beta_function_tool_call_output_resource_2.jsont)
-             ~dec:(fun x -> Function_call_output x)
-         in
-         let case_Agent_message =
-           Jsont.Object.Case.map (Stdlib.Option.Some "agent_message")
-             (object_codec Schemas_responses_5.Beta_agent_message_2.jsont)
-             ~dec:(fun x -> Agent_message x)
-         in
-         let case_Multi_agent_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "multi_agent_call")
-             (object_codec Schemas_responses_5.Beta_multi_agent_call_2.jsont)
-             ~dec:(fun x -> Multi_agent_call x)
-         in
-         let case_Multi_agent_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "multi_agent_call_output")
-             (object_codec
-                Schemas_responses_5.Beta_multi_agent_call_output_2.jsont)
-             ~dec:(fun x -> Multi_agent_call_output x)
-         in
-         let case_Web_search_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "web_search_call")
-             (object_codec Schemas_responses_5.Beta_web_search_tool_call_2.jsont)
-             ~dec:(fun x -> Web_search_call x)
-         in
-         let case_Computer_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "computer_call")
-             (object_codec Schemas_responses_5.Beta_computer_tool_call_2.jsont)
-             ~dec:(fun x -> Computer_call x)
-         in
-         let case_Computer_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "computer_call_output")
-             (object_codec
-                Schemas_responses_5.Beta_computer_tool_call_output_resource_2
-                .jsont) ~dec:(fun x -> Computer_call_output x)
-         in
-         let case_Reasoning =
-           Jsont.Object.Case.map (Stdlib.Option.Some "reasoning")
-             (object_codec Schemas_responses_5.Beta_reasoning_item_2.jsont)
-             ~dec:(fun x -> Reasoning x)
-         in
-         let case_Program =
-           Jsont.Object.Case.map (Stdlib.Option.Some "program")
-             (object_codec Schemas_responses_5.Beta_program_2.jsont)
-             ~dec:(fun x -> Program x)
-         in
-         let case_Program_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "program_output")
-             (object_codec Schemas_responses_5.Beta_program_output_2.jsont)
-             ~dec:(fun x -> Program_output x)
-         in
-         let case_Tool_search_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "tool_search_call")
-             (object_codec Schemas_responses_5.Beta_tool_search_call_2.jsont)
-             ~dec:(fun x -> Tool_search_call x)
-         in
-         let case_Tool_search_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "tool_search_output")
-             (object_codec Schemas_responses_5.Beta_tool_search_output_2.jsont)
-             ~dec:(fun x -> Tool_search_output x)
-         in
-         let case_Additional_tools =
-           Jsont.Object.Case.map (Stdlib.Option.Some "additional_tools")
-             (object_codec Schemas_responses_5.Beta_additional_tools_2.jsont)
-             ~dec:(fun x -> Additional_tools x)
-         in
-         let case_Compaction =
-           Jsont.Object.Case.map (Stdlib.Option.Some "compaction")
-             (object_codec Schemas_responses_5.Beta_compaction_body_2.jsont)
-             ~dec:(fun x -> Compaction x)
-         in
-         let case_Image_generation_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "image_generation_call")
-             (object_codec Schemas_responses_5.Beta_image_gen_tool_call_2.jsont)
-             ~dec:(fun x -> Image_generation_call x)
-         in
-         let case_Code_interpreter_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "code_interpreter_call")
-             (object_codec
-                Schemas_responses_5.Beta_code_interpreter_tool_call_2.jsont)
-             ~dec:(fun x -> Code_interpreter_call x)
-         in
-         let case_Shell_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "shell_call")
-             (object_codec Schemas_responses_5.Beta_function_shell_call_2.jsont)
-             ~dec:(fun x -> Shell_call x)
-         in
-         let case_Shell_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "shell_call_output")
-             (object_codec
-                Schemas_responses_5.Beta_function_shell_call_output_2.jsont)
-             ~dec:(fun x -> Shell_call_output x)
-         in
-         let case_Apply_patch_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "apply_patch_call")
-             (object_codec
-                Schemas_responses_5.Beta_apply_patch_tool_call_2.jsont)
-             ~dec:(fun x -> Apply_patch_call x)
-         in
-         let case_Apply_patch_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "apply_patch_call_output")
-             (object_codec
-                Schemas_responses_5.Beta_apply_patch_tool_call_output_2.jsont)
-             ~dec:(fun x -> Apply_patch_call_output x)
-         in
-         let case_Mcp_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_call")
-             (object_codec Beta_mcp_tool_call_2.jsont) ~dec:(fun x ->
-               Mcp_call x)
-         in
-         let case_Mcp_list_tools =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_list_tools")
-             (object_codec Schemas_responses_5.Beta_mcp_list_tools_2.jsont)
-             ~dec:(fun x -> Mcp_list_tools x)
-         in
-         let case_Mcp_approval_request =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_approval_request")
-             (object_codec Beta_mcp_approval_request_2.jsont) ~dec:(fun x ->
-               Mcp_approval_request x)
-         in
-         let case_Mcp_approval_response =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_approval_response")
-             (object_codec Beta_mcp_approval_response_resource_2.jsont)
-             ~dec:(fun x -> Mcp_approval_response x)
-         in
-         let case_Custom_tool_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call")
-             (object_codec Beta_custom_tool_call_2.jsont) ~dec:(fun x ->
-               Custom_tool_call x)
-         in
-         let case_Custom_tool_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call_output")
-             (object_codec Beta_custom_tool_call_output_resource_2.jsont)
-             ~dec:(fun x -> Custom_tool_call_output x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Beta_output_item" (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Message x -> Jsont.Object.Case.value case_Message x
-                | File_search_call x ->
-                    Jsont.Object.Case.value case_File_search_call x
-                | Function_call x ->
-                    Jsont.Object.Case.value case_Function_call x
-                | Function_call_output x ->
-                    Jsont.Object.Case.value case_Function_call_output x
-                | Agent_message x ->
-                    Jsont.Object.Case.value case_Agent_message x
-                | Multi_agent_call x ->
-                    Jsont.Object.Case.value case_Multi_agent_call x
-                | Multi_agent_call_output x ->
-                    Jsont.Object.Case.value case_Multi_agent_call_output x
-                | Web_search_call x ->
-                    Jsont.Object.Case.value case_Web_search_call x
-                | Computer_call x ->
-                    Jsont.Object.Case.value case_Computer_call x
-                | Computer_call_output x ->
-                    Jsont.Object.Case.value case_Computer_call_output x
-                | Reasoning x -> Jsont.Object.Case.value case_Reasoning x
-                | Program x -> Jsont.Object.Case.value case_Program x
-                | Program_output x ->
-                    Jsont.Object.Case.value case_Program_output x
-                | Tool_search_call x ->
-                    Jsont.Object.Case.value case_Tool_search_call x
-                | Tool_search_output x ->
-                    Jsont.Object.Case.value case_Tool_search_output x
-                | Additional_tools x ->
-                    Jsont.Object.Case.value case_Additional_tools x
-                | Compaction x -> Jsont.Object.Case.value case_Compaction x
-                | Image_generation_call x ->
-                    Jsont.Object.Case.value case_Image_generation_call x
-                | Code_interpreter_call x ->
-                    Jsont.Object.Case.value case_Code_interpreter_call x
-                | Shell_call x -> Jsont.Object.Case.value case_Shell_call x
-                | Shell_call_output x ->
-                    Jsont.Object.Case.value case_Shell_call_output x
-                | Apply_patch_call x ->
-                    Jsont.Object.Case.value case_Apply_patch_call x
-                | Apply_patch_call_output x ->
-                    Jsont.Object.Case.value case_Apply_patch_call_output x
-                | Mcp_call x -> Jsont.Object.Case.value case_Mcp_call x
-                | Mcp_list_tools x ->
-                    Jsont.Object.Case.value case_Mcp_list_tools x
-                | Mcp_approval_request x ->
-                    Jsont.Object.Case.value case_Mcp_approval_request x
-                | Mcp_approval_response x ->
-                    Jsont.Object.Case.value case_Mcp_approval_response x
-                | Custom_tool_call x ->
-                    Jsont.Object.Case.value case_Custom_tool_call x
-                | Custom_tool_call_output x ->
-                    Jsont.Object.Case.value case_Custom_tool_call_output x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Message;
-                  make case_File_search_call;
-                  make case_Function_call;
-                  make case_Function_call_output;
-                  make case_Agent_message;
-                  make case_Multi_agent_call;
-                  make case_Multi_agent_call_output;
-                  make case_Web_search_call;
-                  make case_Computer_call;
-                  make case_Computer_call_output;
-                  make case_Reasoning;
-                  make case_Program;
-                  make case_Program_output;
-                  make case_Tool_search_call;
-                  make case_Tool_search_output;
-                  make case_Additional_tools;
-                  make case_Compaction;
-                  make case_Image_generation_call;
-                  make case_Code_interpreter_call;
-                  make case_Shell_call;
-                  make case_Shell_call_output;
-                  make case_Apply_patch_call;
-                  make case_Apply_patch_call_output;
-                  make case_Mcp_call;
-                  make case_Mcp_list_tools;
-                  make case_Mcp_approval_request;
-                  make case_Mcp_approval_response;
-                  make case_Custom_tool_call;
-                  make case_Custom_tool_call_output;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
-end
-
-module Beta_response_instructions = struct
-  type t =
-    | String of string
-    | Input_item_list of Schemas_responses_4.Beta_input_item.t list
-    | Other of Jsont.json
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (let dec =
-           Openapi_runtime.Untagged.decode
-             ~other:(fun j -> Other j)
-             [
-               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-                 Jsont.string (fun x -> String x);
-               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-                 (Jsont.list Schemas_responses_4.Beta_input_item.jsont)
-                 (fun x -> Input_item_list x);
-             ]
-         in
-         let enc = function
-           | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-           | Input_item_list x ->
-               Openapi_runtime.Untagged.encode
-                 (Jsont.list Schemas_responses_4.Beta_input_item.jsont)
-                 x
-           | Other j -> j
-         in
-         Jsont.map ~kind:"Beta_response_instructions" ~dec ~enc Jsont.json))
-end
-
-module Beta_image_gen_output_tokens_details = struct
-  type t = { image_tokens : int; text_tokens : int }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_image_gen_output_tokens_details"
-           (fun image_tokens text_tokens -> { image_tokens; text_tokens })
-        |> Jsont.Object.mem "image_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-             ~dec_absent:0 ~enc:(fun (r : t) -> r.image_tokens)
-        |> Jsont.Object.mem "text_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-             ~dec_absent:0 ~enc:(fun (r : t) -> r.text_tokens)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~image_tokens ~text_tokens () = { image_tokens; text_tokens }
-end
-
-module Beta_image_gen_input_usage_details = struct
-  type t = { text_tokens : int; image_tokens : int }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_image_gen_input_usage_details"
-           (fun text_tokens image_tokens -> { text_tokens; image_tokens })
-        |> Jsont.Object.mem "text_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-             ~dec_absent:0 ~enc:(fun (r : t) -> r.text_tokens)
-        |> Jsont.Object.mem "image_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-             ~dec_absent:0 ~enc:(fun (r : t) -> r.image_tokens)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~text_tokens ~image_tokens () = { text_tokens; image_tokens }
-end
-
-module Beta_cached_usage_details = struct
-  type t = { cached_text_tokens : int; cached_image_tokens : int }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_cached_usage_details"
-           (fun cached_text_tokens cached_image_tokens ->
-             { cached_text_tokens; cached_image_tokens })
-        |> Jsont.Object.mem "cached_text_tokens"
-             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-             ~enc:(fun (r : t) -> r.cached_text_tokens)
-        |> Jsont.Object.mem "cached_image_tokens"
-             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-             ~enc:(fun (r : t) -> r.cached_image_tokens)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~cached_text_tokens ~cached_image_tokens () =
-    { cached_text_tokens; cached_image_tokens }
-end
-
-module Beta_image_gen_tool_usage = struct
-  type t = {
-    input_tokens : int;
-    total_tokens : int;
-    output_tokens : int;
-    output_tokens_details : Beta_image_gen_output_tokens_details.t option;
-    input_tokens_details : Beta_image_gen_input_usage_details.t;
-    cached_tokens : int option;
-    cached_tokens_details : Beta_cached_usage_details.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_image_gen_tool_usage"
-           (fun
-             input_tokens
-             total_tokens
-             output_tokens
-             output_tokens_details
-             input_tokens_details
-             cached_tokens
-             cached_tokens_details
-           ->
-             {
-               input_tokens;
-               total_tokens;
-               output_tokens;
-               output_tokens_details;
-               input_tokens_details;
-               cached_tokens;
-               cached_tokens_details;
-             })
-        |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-             ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
-        |> Jsont.Object.mem "total_tokens" (Openapi_runtime.lenient 0 Jsont.int)
-             ~dec_absent:0 ~enc:(fun (r : t) -> r.total_tokens)
-        |> Jsont.Object.mem "output_tokens"
-             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-             ~enc:(fun (r : t) -> r.output_tokens)
-        |> Jsont.Object.mem "output_tokens_details"
-             (Jsont.option Beta_image_gen_output_tokens_details.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.output_tokens_details)
-        |> Jsont.Object.mem "input_tokens_details"
-             Beta_image_gen_input_usage_details.jsont ~enc:(fun (r : t) ->
-               r.input_tokens_details)
-        |> Jsont.Object.mem "cached_tokens" (Jsont.option Jsont.int)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.cached_tokens)
-        |> Jsont.Object.mem "cached_tokens_details"
-             (Jsont.option Beta_cached_usage_details.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.cached_tokens_details)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~input_tokens ~total_tokens ~output_tokens ?output_tokens_details
-      ~input_tokens_details ?cached_tokens ?cached_tokens_details () =
-    {
-      input_tokens;
-      total_tokens;
-      output_tokens;
-      output_tokens_details;
-      input_tokens_details;
-      cached_tokens;
-      cached_tokens_details;
-    }
-end
-
-module Beta_web_search_usage = struct
-  type t = { num_requests : int }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_web_search_usage" (fun num_requests ->
-             { num_requests })
-        |> Jsont.Object.mem "num_requests" (Openapi_runtime.lenient 0 Jsont.int)
-             ~dec_absent:0 ~enc:(fun (r : t) -> r.num_requests)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~num_requests () = { num_requests }
-end
-
-module Beta_response_tool_usage = struct
-  type t = {
-    image_gen : Beta_image_gen_tool_usage.t;
-    web_search : Beta_web_search_usage.t;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_response_tool_usage"
-           (fun image_gen web_search -> { image_gen; web_search })
-        |> Jsont.Object.mem "image_gen" Beta_image_gen_tool_usage.jsont
-             ~enc:(fun (r : t) -> r.image_gen)
-        |> Jsont.Object.mem "web_search" Beta_web_search_usage.jsont
-             ~enc:(fun (r : t) -> r.web_search)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~image_gen ~web_search () = { image_gen; web_search }
-end
-
-module Beta_prompt_cache_options = struct
-  type t = {
-    ttl : Schemas_responses.Prompt_cache_options_ttl.t;
-    mode : Schemas_responses_5.Beta_prompt_cache_mode_enum.t;
-    comparison_response_id : string option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_prompt_cache_options"
-           (fun ttl mode comparison_response_id ->
-             { ttl; mode; comparison_response_id })
-        |> Jsont.Object.mem "ttl"
-             Schemas_responses.Prompt_cache_options_ttl.jsont
-             ~enc:(fun (r : t) -> r.ttl)
-        |> Jsont.Object.mem "mode"
-             Schemas_responses_5.Beta_prompt_cache_mode_enum.jsont
-             ~enc:(fun (r : t) -> r.mode)
-        |> Jsont.Object.mem "comparison_response_id" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.comparison_response_id)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~ttl ~mode ?comparison_response_id () =
-    { ttl; mode; comparison_response_id }
-end
-
-module Beta_cache_miss_reason_type_enum = struct
-  type t =
-    | Model_changed
-    | Prompt_cache_key_changed
-    | Tools_changed
-    | Text_format_changed
-    | Reasoning_effort_changed
-    | Verbosity_changed
-    | Context_compacted
-    | Input_changed
-    | Service_tier_changed
-    | Other of string
-
-  let of_string = function
-    | "model_changed" -> Model_changed
-    | "prompt_cache_key_changed" -> Prompt_cache_key_changed
-    | "tools_changed" -> Tools_changed
-    | "text_format_changed" -> Text_format_changed
-    | "reasoning_effort_changed" -> Reasoning_effort_changed
-    | "verbosity_changed" -> Verbosity_changed
-    | "context_compacted" -> Context_compacted
-    | "input_changed" -> Input_changed
-    | "service_tier_changed" -> Service_tier_changed
-    | s -> Other s
-
-  let to_string = function
-    | Model_changed -> "model_changed"
-    | Prompt_cache_key_changed -> "prompt_cache_key_changed"
-    | Tools_changed -> "tools_changed"
-    | Text_format_changed -> "text_format_changed"
-    | Reasoning_effort_changed -> "reasoning_effort_changed"
-    | Verbosity_changed -> "verbosity_changed"
-    | Context_compacted -> "context_compacted"
-    | Input_changed -> "input_changed"
-    | Service_tier_changed -> "service_tier_changed"
-    | Other s -> s
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.map ~kind:"Beta_cache_miss_reason_type_enum" ~dec:of_string
-           ~enc:to_string Jsont.string))
-end
-
-module Beta_prompt_cache_miss_diagnostics_body = struct
-  type t = {
-    reason : Beta_cache_miss_reason_type_enum.t;
-    cache_missed_tokens : int;
-    comparison_reusable_tokens : int option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_prompt_cache_miss_diagnostics_body"
-           (fun reason cache_missed_tokens comparison_reusable_tokens ->
-             { reason; cache_missed_tokens; comparison_reusable_tokens })
-        |> Jsont.Object.mem "reason" Beta_cache_miss_reason_type_enum.jsont
-             ~enc:(fun (r : t) -> r.reason)
-        |> Jsont.Object.mem "cache_missed_tokens"
-             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-             ~enc:(fun (r : t) -> r.cache_missed_tokens)
-        |> Jsont.Object.mem "comparison_reusable_tokens"
-             (Jsont.option Jsont.int) ~dec_absent:Stdlib.Option.None
-             ~enc_omit:Stdlib.Option.is_none ~enc:(fun (r : t) ->
-               r.comparison_reusable_tokens)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~reason ~cache_missed_tokens ?comparison_reusable_tokens () =
-    { reason; cache_missed_tokens; comparison_reusable_tokens }
-end
-
-module Beta_prompt_cache_diagnostics = struct
-  type case =
-    | Cache_miss of Beta_prompt_cache_miss_diagnostics_body.t
-    | Cache_hit
-    | Comparison_response_not_found
-    | Unavailable
-    | Other of Jsont.json
-
-  type t = { type_ : case }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "cache_miss";
-             "cache_hit";
-             "comparison_response_not_found";
-             "unavailable";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Cache_miss =
-           Jsont.Object.Case.map (Stdlib.Option.Some "cache_miss")
-             (object_codec Beta_prompt_cache_miss_diagnostics_body.jsont)
-             ~dec:(fun x -> Cache_miss x)
-         in
-         let case_Cache_hit =
-           Jsont.Object.Case.map (Stdlib.Option.Some "cache_hit")
-             (Jsont.Object.map ~kind:"cache_hit" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Cache_hit)
-         in
-         let case_Comparison_response_not_found =
-           Jsont.Object.Case.map
-             (Stdlib.Option.Some "comparison_response_not_found")
-             (Jsont.Object.map ~kind:"comparison_response_not_found" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Comparison_response_not_found)
-         in
-         let case_Unavailable =
-           Jsont.Object.Case.map (Stdlib.Option.Some "unavailable")
-             (Jsont.Object.map ~kind:"unavailable" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Unavailable)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Beta_prompt_cache_diagnostics" (fun type_ ->
-             { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Cache_miss x -> Jsont.Object.Case.value case_Cache_miss x
-                | Cache_hit -> Jsont.Object.Case.value case_Cache_hit ()
-                | Comparison_response_not_found ->
-                    Jsont.Object.Case.value case_Comparison_response_not_found
-                      ()
-                | Unavailable -> Jsont.Object.Case.value case_Unavailable ()
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Cache_miss;
-                  make case_Cache_hit;
-                  make case_Comparison_response_not_found;
-                  make case_Unavailable;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
-end
-
-module Beta_moderation_input_type = struct
-  type t = Text | Image | Other of string
-
-  let of_string = function "text" -> Text | "image" -> Image | s -> Other s
-  let to_string = function Text -> "text" | Image -> "image" | Other s -> s
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.map ~kind:"Beta_moderation_input_type" ~dec:of_string
-           ~enc:to_string Jsont.string))
-end
-
-module Beta_moderation_result_body = struct
-  type t = {
-    model : string;
-    flagged : bool;
-    categories : bool Openapi_runtime.String_map.t;
-    category_scores : float Openapi_runtime.String_map.t;
-    category_applied_input_types :
-      Beta_moderation_input_type.t list Openapi_runtime.String_map.t;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_moderation_result_body"
-           (fun
-             model
-             flagged
-             categories
-             category_scores
-             category_applied_input_types
-           ->
-             {
-               model;
-               flagged;
-               categories;
-               category_scores;
-               category_applied_input_types;
-             })
-        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-        |> Jsont.Object.mem "flagged" (Openapi_runtime.lenient false Jsont.bool)
-             ~dec_absent:false ~enc:(fun (r : t) -> r.flagged)
-        |> Jsont.Object.mem "categories"
-             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-                (Jsont.Object.as_string_map Jsont.bool))
-             ~dec_absent:Openapi_runtime.String_map.empty
-             ~enc:(fun (r : t) -> r.categories)
-        |> Jsont.Object.mem "category_scores"
-             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-                (Jsont.Object.as_string_map Jsont.number))
-             ~dec_absent:Openapi_runtime.String_map.empty
-             ~enc:(fun (r : t) -> r.category_scores)
-        |> Jsont.Object.mem "category_applied_input_types"
-             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-                (Jsont.Object.as_string_map
-                   (Jsont.list Beta_moderation_input_type.jsont)))
-             ~dec_absent:Openapi_runtime.String_map.empty
-             ~enc:(fun (r : t) -> r.category_applied_input_types)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~model ~flagged ~categories ~category_scores
-      ~category_applied_input_types () =
-    {
-      model;
-      flagged;
-      categories;
-      category_scores;
-      category_applied_input_types;
-    }
-end
-
-module Beta_moderation_error_body = struct
-  type t = { code : string; message : string }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_moderation_error_body"
-           (fun code message -> { code; message })
-        |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
-        |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~code ~message () = { code; message }
-end
-
-module Beta_moderation_input = struct
-  type case =
-    | Moderation_result of Beta_moderation_result_body.t
-    | Error of Beta_moderation_error_body.t
-    | Other of Jsont.json
-
-  type t = { type_ : case }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "moderation_result"; "error" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Moderation_result =
-           Jsont.Object.Case.map (Stdlib.Option.Some "moderation_result")
-             (object_codec Beta_moderation_result_body.jsont) ~dec:(fun x ->
-               Moderation_result x)
-         in
-         let case_Error =
-           Jsont.Object.Case.map (Stdlib.Option.Some "error")
-             (object_codec Beta_moderation_error_body.jsont) ~dec:(fun x ->
-               Error x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Beta_moderation_input" (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Moderation_result x ->
-                    Jsont.Object.Case.value case_Moderation_result x
-                | Error x -> Jsont.Object.Case.value case_Error x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Moderation_result; make case_Error; make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
-end
-
-module Beta_moderation_output = struct
-  type case =
-    | Moderation_result of Beta_moderation_result_body.t
-    | Error of Beta_moderation_error_body.t
-    | Other of Jsont.json
-
-  type t = { type_ : case }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "moderation_result"; "error" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Moderation_result =
-           Jsont.Object.Case.map (Stdlib.Option.Some "moderation_result")
-             (object_codec Beta_moderation_result_body.jsont) ~dec:(fun x ->
-               Moderation_result x)
-         in
-         let case_Error =
-           Jsont.Object.Case.map (Stdlib.Option.Some "error")
-             (object_codec Beta_moderation_error_body.jsont) ~dec:(fun x ->
-               Error x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Beta_moderation_output" (fun type_ ->
-             { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Moderation_result x ->
-                    Jsont.Object.Case.value case_Moderation_result x
-                | Error x -> Jsont.Object.Case.value case_Error x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Moderation_result; make case_Error; make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
-end
-
-module Beta_moderation = struct
-  type t = {
-    input : Beta_moderation_input.t;
-    output : Beta_moderation_output.t;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_moderation" (fun input output ->
-             { input; output })
-        |> Jsont.Object.mem "input" Beta_moderation_input.jsont
-             ~enc:(fun (r : t) -> r.input)
-        |> Jsont.Object.mem "output" Beta_moderation_output.jsont
-             ~enc:(fun (r : t) -> r.output)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~input ~output () = { input; output }
-end
-
-module Beta_response_conversation = struct
-  type t = { id : string }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_response_conversation" (fun id -> { id })
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~id () = { id }
-end
-
-module Beta_response = struct
-  type t = {
-    metadata : string Openapi_runtime.String_map.t option;
-    top_logprobs : int option;
-    temperature : float option;
-    top_p : float option;
-    user : string option;
-    safety_identifier : string option;
-    prompt_cache_key : string option;
-    prompt_cache_retention :
-      Schemas_9e5aebac.Response_prompt_cache_retention.t option;
-    previous_response_id : string option;
-    model : Beta_model_ids_responses.t;
-    background : bool option;
-    max_tool_calls : int option;
-    text : Schemas_responses_4.Beta_response_text_param.t option;
-    tools : Schemas_responses_4.Beta_tool.t list;
-    tool_choice : Schemas_responses_5.Beta_tool_choice_param.t;
-    prompt : Beta_prompt.t option;
-    image : Schemas_responses_5.Beta_resolved_image_options.t option;
-    service_tier : Beta_service_tier_responses.t option;
-    truncation : Schemas_responses.Response_truncation.t option;
-    id : string;
-    object_ : string;
-    status : Schemas_responses.Response_status.t option;
-    access_programs : Beta_access_programs_body.t option;
-    created_at : float;
-    completed_at : float option;
-    error : Beta_response_error.t option;
-    incomplete_details : Schemas_responses.Response_incomplete_details.t option;
-    input_transformations : Beta_reasoning_input_transformation.t list option;
-    output : Beta_output_item.t list;
-    reasoning : Schemas_responses_4.Beta_reasoning.t option;
-    instructions : Beta_response_instructions.t option;
-    output_text : string option;
-    usage : Beta_response_usage.t option;
-    tool_usage : Beta_response_tool_usage.t option;
-    prompt_cache_options : Beta_prompt_cache_options.t option;
-    prompt_cache_diagnostics : Beta_prompt_cache_diagnostics.t option;
-    moderation : Beta_moderation.t option;
-    parallel_tool_calls : bool;
-    conversation : Beta_response_conversation.t option;
-    max_output_tokens : int option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_response"
-           (fun
-             metadata
-             top_logprobs
-             temperature
-             top_p
-             user
-             safety_identifier
-             prompt_cache_key
-             prompt_cache_retention
-             previous_response_id
-             model
-             background
-             max_tool_calls
-             text
-             tools
-             tool_choice
-             prompt
-             image
-             service_tier
-             truncation
-             id
-             object_
-             status
-             access_programs
-             created_at
-             completed_at
-             error
-             incomplete_details
-             input_transformations
-             output
-             reasoning
-             instructions
-             output_text
-             usage
-             tool_usage
-             prompt_cache_options
-             prompt_cache_diagnostics
-             moderation
-             parallel_tool_calls
-             conversation
-             max_output_tokens
-           ->
-             {
-               metadata;
-               top_logprobs;
-               temperature;
-               top_p;
-               user;
-               safety_identifier;
-               prompt_cache_key;
-               prompt_cache_retention;
-               previous_response_id;
-               model;
-               background;
-               max_tool_calls;
-               text;
-               tools;
-               tool_choice;
-               prompt;
-               image;
-               service_tier;
-               truncation;
-               id;
-               object_;
-               status;
-               access_programs;
-               created_at;
-               completed_at;
-               error;
-               incomplete_details;
-               input_transformations;
-               output;
-               reasoning;
-               instructions;
-               output_text;
-               usage;
-               tool_usage;
-               prompt_cache_options;
-               prompt_cache_diagnostics;
-               moderation;
-               parallel_tool_calls;
-               conversation;
-               max_output_tokens;
-             })
-        |> Jsont.Object.mem "metadata"
-             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-             ~dec_absent:Stdlib.Option.None
-             ~enc:(fun (r : t) -> r.metadata)
-        |> Jsont.Object.mem "top_logprobs" (Jsont.option Jsont.int)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.top_logprobs)
-        |> Jsont.Object.mem "temperature" (Jsont.option Jsont.number)
-             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.temperature)
-        |> Jsont.Object.mem "top_p" (Jsont.option Jsont.number)
-             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.top_p)
-        |> Jsont.Object.mem "user" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.user)
-        |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.safety_identifier)
-        |> Jsont.Object.mem "prompt_cache_key" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_key)
-        |> Jsont.Object.mem "prompt_cache_retention"
-             (Jsont.option
-                Schemas_9e5aebac.Response_prompt_cache_retention.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_retention)
-        |> Jsont.Object.mem "previous_response_id" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.previous_response_id)
-        |> Jsont.Object.mem "model" Beta_model_ids_responses.jsont
-             ~enc:(fun (r : t) -> r.model)
-        |> Jsont.Object.mem "background" (Jsont.option Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.background)
-        |> Jsont.Object.mem "max_tool_calls" (Jsont.option Jsont.int)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.max_tool_calls)
-        |> Jsont.Object.mem "text"
-             (Jsont.option Schemas_responses_4.Beta_response_text_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.text)
-        |> Jsont.Object.mem "tools"
-             (Openapi_runtime.lenient []
-                (Jsont.list Schemas_responses_4.Beta_tool.jsont))
-             ~dec_absent:[]
-             ~enc:(fun (r : t) -> r.tools)
-        |> Jsont.Object.mem "tool_choice"
-             Schemas_responses_5.Beta_tool_choice_param.jsont
-             ~enc:(fun (r : t) -> r.tool_choice)
-        |> Jsont.Object.mem "prompt" (Jsont.option Beta_prompt.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt)
-        |> Jsont.Object.mem "image"
-             (Jsont.option Schemas_responses_5.Beta_resolved_image_options.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.image)
-        |> Jsont.Object.mem "service_tier"
-             (Jsont.option Beta_service_tier_responses.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.service_tier)
-        |> Jsont.Object.mem "truncation"
-             (Jsont.option Schemas_responses.Response_truncation.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.truncation)
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-        |> Jsont.Object.mem "status"
-             (Jsont.option Schemas_responses.Response_status.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.status)
-        |> Jsont.Object.mem "access_programs"
-             (Jsont.option Beta_access_programs_body.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-               r.access_programs)
-        |> Jsont.Object.mem "created_at"
-             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-             ~enc:(fun (r : t) -> r.created_at)
-        |> Jsont.Object.mem "completed_at" (Jsont.option Jsont.number)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.completed_at)
-        |> Jsont.Object.mem "error" (Jsont.option Beta_response_error.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.error)
-        |> Jsont.Object.mem "incomplete_details"
-             (Jsont.option Schemas_responses.Response_incomplete_details.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-               r.incomplete_details)
-        |> Jsont.Object.mem "input_transformations"
-             (Jsont.option
-                (Jsont.list Beta_reasoning_input_transformation.jsont))
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.input_transformations)
-        |> Jsont.Object.mem "output"
-             (Openapi_runtime.lenient [] (Jsont.list Beta_output_item.jsont))
-             ~dec_absent:[]
-             ~enc:(fun (r : t) -> r.output)
-        |> Jsont.Object.mem "reasoning"
-             (Jsont.option Schemas_responses_4.Beta_reasoning.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.reasoning)
-        |> Jsont.Object.mem "instructions"
-             (Jsont.option Beta_response_instructions.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.instructions)
-        |> Jsont.Object.mem "output_text" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.output_text)
-        |> Jsont.Object.mem "usage" (Jsont.option Beta_response_usage.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.usage)
-        |> Jsont.Object.mem "tool_usage"
-             (Jsont.option Beta_response_tool_usage.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.tool_usage)
-        |> Jsont.Object.mem "prompt_cache_options"
-             (Jsont.option Beta_prompt_cache_options.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_options)
-        |> Jsont.Object.mem "prompt_cache_diagnostics"
-             (Jsont.option Beta_prompt_cache_diagnostics.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_diagnostics)
-        |> Jsont.Object.mem "moderation" (Jsont.option Beta_moderation.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.moderation)
-        |> Jsont.Object.mem "parallel_tool_calls"
-             (Openapi_runtime.lenient true Jsont.bool) ~dec_absent:true
-             ~enc:(fun (r : t) -> r.parallel_tool_calls)
-        |> Jsont.Object.mem "conversation"
-             (Jsont.option Beta_response_conversation.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.conversation)
-        |> Jsont.Object.mem "max_output_tokens" (Jsont.option Jsont.int)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.max_output_tokens)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?metadata ?top_logprobs ?temperature ?top_p ?user ?safety_identifier
-      ?prompt_cache_key ?prompt_cache_retention ?previous_response_id ~model
-      ?background ?max_tool_calls ?text ~tools ~tool_choice ?prompt ?image
-      ?service_tier ?truncation ~id ?status ?access_programs ~created_at
-      ?completed_at ?error ?incomplete_details ?input_transformations ~output
-      ?reasoning ?instructions ?output_text ?usage ?tool_usage
-      ?prompt_cache_options ?prompt_cache_diagnostics ?moderation
-      ?(parallel_tool_calls = true) ?conversation ?max_output_tokens () =
-    {
-      metadata;
-      top_logprobs;
-      temperature;
-      top_p;
-      user;
-      safety_identifier;
-      prompt_cache_key;
-      prompt_cache_retention;
-      previous_response_id;
-      model;
-      background;
-      max_tool_calls;
-      text;
-      tools;
-      tool_choice;
-      prompt;
-      image;
-      service_tier;
-      truncation;
-      id;
-      object_ = "response";
-      status;
-      access_programs;
-      created_at;
-      completed_at;
-      error;
-      incomplete_details;
-      input_transformations;
-      output;
-      reasoning;
-      instructions;
-      output_text;
-      usage;
-      tool_usage;
-      prompt_cache_options;
-      prompt_cache_diagnostics;
-      moderation;
-      parallel_tool_calls;
-      conversation;
-      max_output_tokens;
-    }
-end
-
-module Beta_include_enum = struct
-  type t =
-    | File_search_call_results
-    | Web_search_call_results
-    | Web_search_call_action_sources
-    | Message_input_image_image_url
-    | Computer_call_output_output_image_url
-    | Code_interpreter_call_outputs
-    | Reasoning_encrypted_content
-    | Message_output_text_logprobs
-    | Other of string
-
-  let of_string = function
-    | "file_search_call.results" -> File_search_call_results
-    | "web_search_call.results" -> Web_search_call_results
-    | "web_search_call.action.sources" -> Web_search_call_action_sources
-    | "message.input_image.image_url" -> Message_input_image_image_url
-    | "computer_call_output.output.image_url" ->
-        Computer_call_output_output_image_url
-    | "code_interpreter_call.outputs" -> Code_interpreter_call_outputs
-    | "reasoning.encrypted_content" -> Reasoning_encrypted_content
-    | "message.output_text.logprobs" -> Message_output_text_logprobs
-    | s -> Other s
-
-  let to_string = function
-    | File_search_call_results -> "file_search_call.results"
-    | Web_search_call_results -> "web_search_call.results"
-    | Web_search_call_action_sources -> "web_search_call.action.sources"
-    | Message_input_image_image_url -> "message.input_image.image_url"
-    | Computer_call_output_output_image_url ->
-        "computer_call_output.output.image_url"
-    | Code_interpreter_call_outputs -> "code_interpreter_call.outputs"
-    | Reasoning_encrypted_content -> "reasoning.encrypted_content"
-    | Message_output_text_logprobs -> "message.output_text.logprobs"
-    | Other s -> s
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.map ~kind:"Beta_include_enum" ~dec:of_string ~enc:to_string
-           Jsont.string))
-end
-
-module Beta_access_programs_param = struct
-  type t = {
-    cyber : Schemas_responses_2.Beta_cyber_access_program_enum.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_access_programs_param" (fun cyber ->
-             { cyber })
-        |> Jsont.Object.mem "cyber"
-             (Jsont.option
-                Schemas_responses_2.Beta_cyber_access_program_enum.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.cyber)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?cyber () = { cyber }
-end
-
-module Betastorage_routing = struct
-  type t = { routing_key : string option option }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Betastorage_routing" (fun routing_key ->
-             { routing_key })
-        |> Jsont.Object.mem "routing_key"
-             (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.routing_key)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?routing_key () =
-    { routing_key = Stdlib.Option.map Stdlib.Option.some routing_key }
-end
-
-module Beta_response_prompt_cache_options_param = struct
-  type t = {
-    ttl : Schemas_responses.Response_prompt_cache_options_param_ttl.t option;
-    mode : Schemas_responses_5.Beta_prompt_cache_mode_enum.t option;
-    prewarm : bool option;
-    comparison_response_id : string option option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_response_prompt_cache_options_param"
-           (fun ttl mode prewarm comparison_response_id ->
-             { ttl; mode; prewarm; comparison_response_id })
-        |> Jsont.Object.mem "ttl"
-             (Jsont.option
-                Schemas_responses.Response_prompt_cache_options_param_ttl.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.ttl)
-        |> Jsont.Object.mem "mode"
-             (Jsont.option Schemas_responses_5.Beta_prompt_cache_mode_enum.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.mode)
-        |> Jsont.Object.mem "prewarm" (Jsont.option Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prewarm)
-        |> Jsont.Object.mem "comparison_response_id"
-             (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.comparison_response_id)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?ttl ?mode ?prewarm ?comparison_response_id () =
-    {
-      ttl;
-      mode;
-      prewarm;
-      comparison_response_id =
-        Stdlib.Option.map Stdlib.Option.some comparison_response_id;
-    }
-end
-
-module Beta_input_param = struct
-  type t =
-    | Text_input of string
-    | Input_item_list of Schemas_responses_4.Beta_input_item.t list
-    | Other of Jsont.json
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (let dec =
-           Openapi_runtime.Untagged.decode
-             ~other:(fun j -> Other j)
-             [
-               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.String
-                 Jsont.string (fun x -> Text_input x);
-               Openapi_runtime.Untagged.case Openapi_runtime.Untagged.Array
-                 (Jsont.list Schemas_responses_4.Beta_input_item.jsont)
-                 (fun x -> Input_item_list x);
-             ]
-         in
-         let enc = function
-           | Text_input x -> Openapi_runtime.Untagged.encode Jsont.string x
-           | Input_item_list x ->
-               Openapi_runtime.Untagged.encode
-                 (Jsont.list Schemas_responses_4.Beta_input_item.jsont)
-                 x
-           | Other j -> j
-         in
-         Jsont.map ~kind:"Beta_input_param" ~dec ~enc Jsont.json))
-end
-
-module Beta_moderation_mode = struct
-  type t = Score | Block | Other of string
-
-  let of_string = function "score" -> Score | "block" -> Block | s -> Other s
-  let to_string = function Score -> "score" | Block -> "block" | Other s -> s
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.map ~kind:"Beta_moderation_mode" ~dec:of_string ~enc:to_string
-           Jsont.string))
-end
-
-module Beta_moderation_config_param = struct
-  type t = { mode : Beta_moderation_mode.t }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_moderation_config_param" (fun mode ->
-             { mode })
-        |> Jsont.Object.mem "mode" Beta_moderation_mode.jsont
-             ~enc:(fun (r : t) -> r.mode)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~mode () = { mode }
-end
-
-module Beta_moderation_policy_param = struct
-  type t = {
-    input : Beta_moderation_config_param.t option option;
-    output : Beta_moderation_config_param.t option option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_moderation_policy_param"
-           (fun input output -> { input; output })
-        |> Jsont.Object.mem "input"
-             (Openapi_runtime.nullable Beta_moderation_config_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.input)
-        |> Jsont.Object.mem "output"
-             (Openapi_runtime.nullable Beta_moderation_config_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.output)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?input ?output () =
-    {
-      input = Stdlib.Option.map Stdlib.Option.some input;
-      output = Stdlib.Option.map Stdlib.Option.some output;
-    }
-end
-
-module Beta_moderation_param = struct
-  type t = {
-    model : string;
-    policy : Beta_moderation_policy_param.t option option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_moderation_param" (fun model policy ->
-             { model; policy })
-        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-        |> Jsont.Object.mem "policy"
-             (Openapi_runtime.nullable Beta_moderation_policy_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.policy)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~model ?policy () =
-    { model; policy = Stdlib.Option.map Stdlib.Option.some policy }
-end
-
-module Beta_background_completion_window_enum = struct
-  type t = Soonest | M2h | M8h | Other of string
-
-  let of_string = function
-    | "soonest" -> Soonest
-    | "2h" -> M2h
-    | "8h" -> M8h
-    | s -> Other s
-
-  let to_string = function
-    | Soonest -> "soonest"
-    | M2h -> "2h"
-    | M8h -> "8h"
-    | Other s -> s
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.map ~kind:"Beta_background_completion_window_enum" ~dec:of_string
-           ~enc:to_string Jsont.string))
-end
-
-module Beta_background_options_param = struct
-  type t = {
-    completion_window : Beta_background_completion_window_enum.t option;
-    continuation_id : string option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_background_options_param"
-           (fun completion_window continuation_id ->
-             { completion_window; continuation_id })
-        |> Jsont.Object.mem "completion_window"
-             (Jsont.option Beta_background_completion_window_enum.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.completion_window)
-        |> Jsont.Object.mem "continuation_id" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.continuation_id)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?completion_window ?continuation_id () =
-    { completion_window; continuation_id }
-end
-
-module Beta_response_stream_options = struct
-  type t = { include_obfuscation : bool option }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_response_stream_options"
-           (fun include_obfuscation -> { include_obfuscation })
-        |> Jsont.Object.mem "include_obfuscation" (Jsont.option Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.include_obfuscation)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?include_obfuscation () = { include_obfuscation }
-end
-
-module Beta_context_management_param = struct
-  type t = { type_ : string; compact_threshold : int option option }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_context_management_param"
-           (fun type_ compact_threshold -> { type_; compact_threshold })
-        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-        |> Jsont.Object.mem "compact_threshold"
-             (Openapi_runtime.nullable Jsont.int)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.compact_threshold)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~type_ ?compact_threshold () =
-    {
-      type_;
-      compact_threshold = Stdlib.Option.map Stdlib.Option.some compact_threshold;
-    }
-end
-
-module Beta_multi_agent_param = struct
-  type t = { enabled : bool; max_concurrent_subagents : int option }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_multi_agent_param"
-           (fun enabled max_concurrent_subagents ->
-             { enabled; max_concurrent_subagents })
-        |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
-             ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
-        |> Jsont.Object.mem "max_concurrent_subagents" (Jsont.option Jsont.int)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.max_concurrent_subagents)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~enabled ?max_concurrent_subagents () =
-    { enabled; max_concurrent_subagents }
-end
-
-module Beta_create_response = struct
-  type t = {
-    metadata : string Openapi_runtime.String_map.t option option;
-    top_logprobs : int option;
-    temperature : float option option;
-    top_p : float option option;
-    user : string option option;
-    safety_identifier : string option option;
-    prompt_cache_key : string option option;
-    prompt_cache_retention :
-      Schemas_9e5aebac.Response_prompt_cache_retention.t option option;
-    previous_response_id : string option option;
-    model : Beta_model_ids_responses.t option;
-    background : bool option option;
-    max_tool_calls : int option option;
-    text : Schemas_responses_4.Beta_response_text_param.t option;
-    tools : Schemas_responses_4.Beta_tool.t list option;
-    tool_choice : Schemas_responses_5.Beta_tool_choice_param.t option;
-    prompt : Beta_prompt.t option option;
-    access_programs : Beta_access_programs_param.t option;
-    storage_routing : Betastorage_routing.t option;
-    image : Schemas_responses_5.Beta_image_options_param.t option;
-    prompt_cache_options : Beta_response_prompt_cache_options_param.t option;
-    service_tier : Beta_service_tier_responses.t option option;
-    truncation : Schemas_responses.Create_response_truncation.t option option;
-    reasoning : Schemas_responses_4.Beta_reasoning.t option option;
-    input : Beta_input_param.t option;
-    include_ : Beta_include_enum.t list option option;
-    parallel_tool_calls : bool option option;
-    store : bool option option;
-    instructions : string option option;
-    moderation : Beta_moderation_param.t option option;
-    background_options : Beta_background_options_param.t option;
-    stream : bool option option;
-    stream_options : Beta_response_stream_options.t option option;
-    conversation : Schemas_responses_4.Beta_conversation_param.t option option;
-    context_management : Beta_context_management_param.t list option option;
-    max_output_tokens : int option option;
-    multi_agent : Beta_multi_agent_param.t option option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Beta_create_response"
-           (fun
-             metadata
-             top_logprobs
-             temperature
-             top_p
-             user
-             safety_identifier
-             prompt_cache_key
-             prompt_cache_retention
-             previous_response_id
-             model
-             background
-             max_tool_calls
-             text
-             tools
-             tool_choice
-             prompt
-             access_programs
-             storage_routing
-             image
-             prompt_cache_options
-             service_tier
-             truncation
-             reasoning
-             input
-             include_
-             parallel_tool_calls
-             store
-             instructions
-             moderation
-             background_options
-             stream
-             stream_options
-             conversation
-             context_management
-             max_output_tokens
-             multi_agent
-           ->
-             {
-               metadata;
-               top_logprobs;
-               temperature;
-               top_p;
-               user;
-               safety_identifier;
-               prompt_cache_key;
-               prompt_cache_retention;
-               previous_response_id;
-               model;
-               background;
-               max_tool_calls;
-               text;
-               tools;
-               tool_choice;
-               prompt;
-               access_programs;
-               storage_routing;
-               image;
-               prompt_cache_options;
-               service_tier;
-               truncation;
-               reasoning;
-               input;
-               include_;
-               parallel_tool_calls;
-               store;
-               instructions;
-               moderation;
-               background_options;
-               stream;
-               stream_options;
-               conversation;
-               context_management;
-               max_output_tokens;
-               multi_agent;
-             })
-        |> Jsont.Object.mem "metadata"
-             (Openapi_runtime.nullable
-                (Jsont.Object.as_string_map Jsont.string))
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.metadata)
-        |> Jsont.Object.mem "top_logprobs" (Jsont.option Jsont.int)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.top_logprobs)
-        |> Jsont.Object.mem "temperature"
-             (Openapi_runtime.nullable Jsont.number)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.temperature)
-        |> Jsont.Object.mem "top_p" (Openapi_runtime.nullable Jsont.number)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.top_p)
-        |> Jsont.Object.mem "user" (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.user)
-        |> Jsont.Object.mem "safety_identifier"
-             (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.safety_identifier)
-        |> Jsont.Object.mem "prompt_cache_key"
-             (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_key)
-        |> Jsont.Object.mem "prompt_cache_retention"
-             (Openapi_runtime.nullable
-                Schemas_9e5aebac.Response_prompt_cache_retention.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_retention)
-        |> Jsont.Object.mem "previous_response_id"
-             (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.previous_response_id)
-        |> Jsont.Object.mem "model"
-             (Jsont.option Beta_model_ids_responses.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.model)
-        |> Jsont.Object.mem "background" (Openapi_runtime.nullable Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.background)
-        |> Jsont.Object.mem "max_tool_calls"
-             (Openapi_runtime.nullable Jsont.int)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.max_tool_calls)
-        |> Jsont.Object.mem "text"
-             (Jsont.option Schemas_responses_4.Beta_response_text_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.text)
-        |> Jsont.Object.mem "tools"
-             (Jsont.option (Jsont.list Schemas_responses_4.Beta_tool.jsont))
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.tools)
-        |> Jsont.Object.mem "tool_choice"
-             (Jsont.option Schemas_responses_5.Beta_tool_choice_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.tool_choice)
-        |> Jsont.Object.mem "prompt"
-             (Openapi_runtime.nullable Beta_prompt.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt)
-        |> Jsont.Object.mem "access_programs"
-             (Jsont.option Beta_access_programs_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.access_programs)
-        |> Jsont.Object.mem "storage_routing"
-             (Jsont.option Betastorage_routing.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.storage_routing)
-        |> Jsont.Object.mem "image"
-             (Jsont.option Schemas_responses_5.Beta_image_options_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.image)
-        |> Jsont.Object.mem "prompt_cache_options"
-             (Jsont.option Beta_response_prompt_cache_options_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_options)
-        |> Jsont.Object.mem "service_tier"
-             (Openapi_runtime.nullable Beta_service_tier_responses.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.service_tier)
-        |> Jsont.Object.mem "truncation"
-             (Openapi_runtime.nullable
-                Schemas_responses.Create_response_truncation.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.truncation)
-        |> Jsont.Object.mem "reasoning"
-             (Openapi_runtime.nullable Schemas_responses_4.Beta_reasoning.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.reasoning)
-        |> Jsont.Object.mem "input" (Jsont.option Beta_input_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.input)
-        |> Jsont.Object.mem "include"
-             (Openapi_runtime.nullable (Jsont.list Beta_include_enum.jsont))
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.include_)
-        |> Jsont.Object.mem "parallel_tool_calls"
-             (Openapi_runtime.nullable Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.parallel_tool_calls)
-        |> Jsont.Object.mem "store" (Openapi_runtime.nullable Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.store)
-        |> Jsont.Object.mem "instructions"
-             (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.instructions)
-        |> Jsont.Object.mem "moderation"
-             (Openapi_runtime.nullable Beta_moderation_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.moderation)
-        |> Jsont.Object.mem "background_options"
-             (Jsont.option Beta_background_options_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.background_options)
-        |> Jsont.Object.mem "stream" (Openapi_runtime.nullable Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.stream)
-        |> Jsont.Object.mem "stream_options"
-             (Openapi_runtime.nullable Beta_response_stream_options.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.stream_options)
-        |> Jsont.Object.mem "conversation"
-             (Openapi_runtime.nullable
-                Schemas_responses_4.Beta_conversation_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.conversation)
-        |> Jsont.Object.mem "context_management"
-             (Openapi_runtime.nullable
-                (Jsont.list Beta_context_management_param.jsont))
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.context_management)
-        |> Jsont.Object.mem "max_output_tokens"
-             (Openapi_runtime.nullable Jsont.int)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.max_output_tokens)
-        |> Jsont.Object.mem "multi_agent"
-             (Openapi_runtime.nullable Beta_multi_agent_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.multi_agent)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?metadata ?top_logprobs ?temperature ?top_p ?user ?safety_identifier
-      ?prompt_cache_key ?prompt_cache_retention ?previous_response_id ?model
-      ?background ?max_tool_calls ?text ?tools ?tool_choice ?prompt
-      ?access_programs ?storage_routing ?image ?prompt_cache_options
-      ?service_tier ?truncation ?reasoning ?input ?include_ ?parallel_tool_calls
-      ?store ?instructions ?moderation ?background_options ?stream
-      ?stream_options ?conversation ?context_management ?max_output_tokens
-      ?multi_agent () =
-    {
-      metadata = Stdlib.Option.map Stdlib.Option.some metadata;
-      top_logprobs;
-      temperature = Stdlib.Option.map Stdlib.Option.some temperature;
-      top_p = Stdlib.Option.map Stdlib.Option.some top_p;
-      user = Stdlib.Option.map Stdlib.Option.some user;
-      safety_identifier = Stdlib.Option.map Stdlib.Option.some safety_identifier;
-      prompt_cache_key = Stdlib.Option.map Stdlib.Option.some prompt_cache_key;
-      prompt_cache_retention =
-        Stdlib.Option.map Stdlib.Option.some prompt_cache_retention;
-      previous_response_id =
-        Stdlib.Option.map Stdlib.Option.some previous_response_id;
-      model;
-      background = Stdlib.Option.map Stdlib.Option.some background;
-      max_tool_calls = Stdlib.Option.map Stdlib.Option.some max_tool_calls;
-      text;
-      tools;
-      tool_choice;
-      prompt = Stdlib.Option.map Stdlib.Option.some prompt;
-      access_programs;
-      storage_routing;
-      image;
-      prompt_cache_options;
-      service_tier = Stdlib.Option.map Stdlib.Option.some service_tier;
-      truncation = Stdlib.Option.map Stdlib.Option.some truncation;
-      reasoning = Stdlib.Option.map Stdlib.Option.some reasoning;
-      input;
-      include_ = Stdlib.Option.map Stdlib.Option.some include_;
-      parallel_tool_calls =
-        Stdlib.Option.map Stdlib.Option.some parallel_tool_calls;
-      store = Stdlib.Option.map Stdlib.Option.some store;
-      instructions = Stdlib.Option.map Stdlib.Option.some instructions;
-      moderation = Stdlib.Option.map Stdlib.Option.some moderation;
-      background_options;
-      stream = Stdlib.Option.map Stdlib.Option.some stream;
-      stream_options = Stdlib.Option.map Stdlib.Option.some stream_options;
-      conversation = Stdlib.Option.map Stdlib.Option.some conversation;
-      context_management =
-        Stdlib.Option.map Stdlib.Option.some context_management;
-      max_output_tokens = Stdlib.Option.map Stdlib.Option.some max_output_tokens;
-      multi_agent = Stdlib.Option.map Stdlib.Option.some multi_agent;
-    }
-end
-
 module Beta_response_audio_delta_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     sequence_number : int;
     delta : string;
   }
@@ -3555,12 +14,14 @@ module Beta_response_audio_delta_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_audio_delta_event"
-           (fun agent sequence_number delta ->
-             { agent; sequence_number; delta })
+           (fun agent type_ sequence_number delta ->
+             { agent; type_; sequence_number; delta })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
@@ -3568,12 +29,14 @@ module Beta_response_audio_delta_event = struct
              ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?agent ~sequence_number ~delta () = { agent; sequence_number; delta }
+  let make ?agent ~sequence_number ~delta () =
+    { agent; type_ = "response.audio.delta"; sequence_number; delta }
 end
 
 module Beta_response_audio_done_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     sequence_number : int;
   }
 
@@ -3581,22 +44,27 @@ module Beta_response_audio_done_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_audio_done_event"
-           (fun agent sequence_number -> { agent; sequence_number })
+           (fun agent type_ sequence_number ->
+             { agent; type_; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?agent ~sequence_number () = { agent; sequence_number }
+  let make ?agent ~sequence_number () =
+    { agent; type_ = "response.audio.done"; sequence_number }
 end
 
 module Beta_response_audio_transcript_delta_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     delta : string;
     sequence_number : int;
   }
@@ -3605,12 +73,14 @@ module Beta_response_audio_transcript_delta_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_audio_transcript_delta_event"
-           (fun agent delta sequence_number ->
-             { agent; delta; sequence_number })
+           (fun agent type_ delta sequence_number ->
+             { agent; type_; delta; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
         |> Jsont.Object.mem "sequence_number"
@@ -3618,12 +88,14 @@ module Beta_response_audio_transcript_delta_event = struct
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?agent ~delta ~sequence_number () = { agent; delta; sequence_number }
+  let make ?agent ~delta ~sequence_number () =
+    { agent; type_ = "response.audio.transcript.delta"; delta; sequence_number }
 end
 
 module Beta_response_audio_transcript_done_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     sequence_number : int;
   }
 
@@ -3631,22 +103,27 @@ module Beta_response_audio_transcript_done_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_audio_transcript_done_event"
-           (fun agent sequence_number -> { agent; sequence_number })
+           (fun agent type_ sequence_number ->
+             { agent; type_; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?agent ~sequence_number () = { agent; sequence_number }
+  let make ?agent ~sequence_number () =
+    { agent; type_ = "response.audio.transcript.done"; sequence_number }
 end
 
 module Beta_response_code_interpreter_call_code_delta_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     output_index : int;
     item_id : string;
     delta : string;
@@ -3658,12 +135,14 @@ module Beta_response_code_interpreter_call_code_delta_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_code_interpreter_call_code_delta_event"
-           (fun agent output_index item_id delta sequence_number ->
-             { agent; output_index; item_id; delta; sequence_number })
+           (fun agent type_ output_index item_id delta sequence_number ->
+             { agent; type_; output_index; item_id; delta; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -3676,12 +155,20 @@ module Beta_response_code_interpreter_call_code_delta_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~output_index ~item_id ~delta ~sequence_number () =
-    { agent; output_index; item_id; delta; sequence_number }
+    {
+      agent;
+      type_ = "response.code_interpreter_call_code.delta";
+      output_index;
+      item_id;
+      delta;
+      sequence_number;
+    }
 end
 
 module Beta_response_code_interpreter_call_code_done_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     output_index : int;
     item_id : string;
     code : string;
@@ -3693,12 +180,14 @@ module Beta_response_code_interpreter_call_code_done_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_code_interpreter_call_code_done_event"
-           (fun agent output_index item_id code sequence_number ->
-             { agent; output_index; item_id; code; sequence_number })
+           (fun agent type_ output_index item_id code sequence_number ->
+             { agent; type_; output_index; item_id; code; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -3711,12 +200,20 @@ module Beta_response_code_interpreter_call_code_done_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~output_index ~item_id ~code ~sequence_number () =
-    { agent; output_index; item_id; code; sequence_number }
+    {
+      agent;
+      type_ = "response.code_interpreter_call_code.done";
+      output_index;
+      item_id;
+      code;
+      sequence_number;
+    }
 end
 
 module Beta_response_code_interpreter_call_completed_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     output_index : int;
     item_id : string;
     sequence_number : int;
@@ -3727,12 +224,14 @@ module Beta_response_code_interpreter_call_completed_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_code_interpreter_call_completed_event"
-           (fun agent output_index item_id sequence_number ->
-             { agent; output_index; item_id; sequence_number })
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -3743,12 +242,19 @@ module Beta_response_code_interpreter_call_completed_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~output_index ~item_id ~sequence_number () =
-    { agent; output_index; item_id; sequence_number }
+    {
+      agent;
+      type_ = "response.code_interpreter_call.completed";
+      output_index;
+      item_id;
+      sequence_number;
+    }
 end
 
 module Beta_response_code_interpreter_call_in_progress_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     output_index : int;
     item_id : string;
     sequence_number : int;
@@ -3759,12 +265,14 @@ module Beta_response_code_interpreter_call_in_progress_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_code_interpreter_call_in_progress_event"
-           (fun agent output_index item_id sequence_number ->
-             { agent; output_index; item_id; sequence_number })
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -3775,12 +283,19 @@ module Beta_response_code_interpreter_call_in_progress_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~output_index ~item_id ~sequence_number () =
-    { agent; output_index; item_id; sequence_number }
+    {
+      agent;
+      type_ = "response.code_interpreter_call.in_progress";
+      output_index;
+      item_id;
+      sequence_number;
+    }
 end
 
 module Beta_response_code_interpreter_call_interpreting_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     output_index : int;
     item_id : string;
     sequence_number : int;
@@ -3791,12 +306,14 @@ module Beta_response_code_interpreter_call_interpreting_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_code_interpreter_call_interpreting_event"
-           (fun agent output_index item_id sequence_number ->
-             { agent; output_index; item_id; sequence_number })
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -3807,13 +324,20 @@ module Beta_response_code_interpreter_call_interpreting_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~output_index ~item_id ~sequence_number () =
-    { agent; output_index; item_id; sequence_number }
+    {
+      agent;
+      type_ = "response.code_interpreter_call.interpreting";
+      output_index;
+      item_id;
+      sequence_number;
+    }
 end
 
 module Beta_response_compaction_compacting_streaming_event = struct
   type t = {
+    type_ : string;
     sequence_number : int;
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
     output_index : int;
     item_id : string;
   }
@@ -3823,13 +347,15 @@ module Beta_response_compaction_compacting_streaming_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_compaction_compacting_streaming_event"
-           (fun sequence_number agent output_index item_id ->
-             { sequence_number; agent; output_index; item_id })
+           (fun type_ sequence_number agent output_index item_id ->
+             { type_; sequence_number; agent; output_index; item_id })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -3839,13 +365,20 @@ module Beta_response_compaction_compacting_streaming_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~sequence_number ?agent ~output_index ~item_id () =
-    { sequence_number; agent; output_index; item_id }
+    {
+      type_ = "response.compaction.compacting";
+      sequence_number;
+      agent;
+      output_index;
+      item_id;
+    }
 end
 
 module Beta_response_completed_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    response : Beta_response.t;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    response : Schemas_responses_5.Beta_response.t;
     sequence_number : int;
   }
 
@@ -3853,96 +386,68 @@ module Beta_response_completed_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_completed_event"
-           (fun agent response sequence_number ->
-             { agent; response; sequence_number })
+           (fun agent type_ response sequence_number ->
+             { agent; type_; response; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "response" Beta_response.jsont ~enc:(fun (r : t) ->
-            r.response)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "response" Schemas_responses_5.Beta_response.jsont
+             ~enc:(fun (r : t) -> r.response)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~response ~sequence_number () =
-    { agent; response; sequence_number }
+    { agent; type_ = "response.completed"; response; sequence_number }
 end
 
 module Beta_output_content = struct
-  type case =
-    | Output_text of Schemas_responses_3.Beta_output_text_content.t
-    | Refusal of Schemas_responses_3.Beta_refusal_content.t
-    | Reasoning_text of Schemas_responses_5.Beta_reasoning_text_content_2.t
+  type t =
+    | Output_text of Schemas_responses_2.Beta_output_text_content.t
+    | Refusal of Schemas_responses_2.Beta_refusal_content.t
+    | Reasoning_text of Schemas_responses_4.Beta_reasoning_text_content.t
     | Other of Jsont.json
-
-  type t = { type_ : case }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "output_text"; "refusal"; "reasoning_text" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Output_text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "output_text")
-             (object_codec Schemas_responses_3.Beta_output_text_content.jsont)
-             ~dec:(fun x -> Output_text x)
-         in
-         let case_Refusal =
-           Jsont.Object.Case.map (Stdlib.Option.Some "refusal")
-             (object_codec Schemas_responses_3.Beta_refusal_content.jsont)
-             ~dec:(fun x -> Refusal x)
-         in
-         let case_Reasoning_text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "reasoning_text")
-             (object_codec
-                Schemas_responses_5.Beta_reasoning_text_content_2.jsont)
-             ~dec:(fun x -> Reasoning_text x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Beta_output_content" (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Output_text x -> Jsont.Object.Case.value case_Output_text x
-                | Refusal x -> Jsont.Object.Case.value case_Refusal x
-                | Reasoning_text x ->
-                    Jsont.Object.Case.value case_Reasoning_text x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Output_text;
-                  make case_Refusal;
-                  make case_Reasoning_text;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"Beta_output_content" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "output_text" ->
+                 Output_text
+                   (Openapi_runtime.Tagged.case
+                      Schemas_responses_2.Beta_output_text_content.jsont j)
+             | Stdlib.Option.Some "refusal" ->
+                 Refusal
+                   (Openapi_runtime.Tagged.case
+                      Schemas_responses_2.Beta_refusal_content.jsont j)
+             | Stdlib.Option.Some "reasoning_text" ->
+                 Reasoning_text
+                   (Openapi_runtime.Tagged.case
+                      Schemas_responses_4.Beta_reasoning_text_content.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Output_text x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "output_text"
+                   Schemas_responses_2.Beta_output_text_content.jsont x
+             | Refusal x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "refusal"
+                   Schemas_responses_2.Beta_refusal_content.jsont x
+             | Reasoning_text x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "reasoning_text"
+                   Schemas_responses_4.Beta_reasoning_text_content.jsont x
+             | Other j -> j)))
 end
 
 module Beta_response_content_part_added_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     item_id : string;
     output_index : int;
     content_index : int;
@@ -3954,9 +459,18 @@ module Beta_response_content_part_added_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_content_part_added_event"
-           (fun agent item_id output_index content_index part sequence_number ->
+           (fun
+             agent
+             type_
+             item_id
+             output_index
+             content_index
+             part
+             sequence_number
+           ->
              {
                agent;
+               type_;
                item_id;
                output_index;
                content_index;
@@ -3964,9 +478,11 @@ module Beta_response_content_part_added_event = struct
                sequence_number;
              })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -3983,12 +499,21 @@ module Beta_response_content_part_added_event = struct
 
   let make ?agent ~item_id ~output_index ~content_index ~part ~sequence_number
       () =
-    { agent; item_id; output_index; content_index; part; sequence_number }
+    {
+      agent;
+      type_ = "response.content_part.added";
+      item_id;
+      output_index;
+      content_index;
+      part;
+      sequence_number;
+    }
 end
 
 module Beta_response_content_part_done_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     item_id : string;
     output_index : int;
     content_index : int;
@@ -4000,9 +525,18 @@ module Beta_response_content_part_done_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_content_part_done_event"
-           (fun agent item_id output_index content_index sequence_number part ->
+           (fun
+             agent
+             type_
+             item_id
+             output_index
+             content_index
+             sequence_number
+             part
+           ->
              {
                agent;
+               type_;
                item_id;
                output_index;
                content_index;
@@ -4010,9 +544,11 @@ module Beta_response_content_part_done_event = struct
                part;
              })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4029,13 +565,22 @@ module Beta_response_content_part_done_event = struct
 
   let make ?agent ~item_id ~output_index ~content_index ~sequence_number ~part
       () =
-    { agent; item_id; output_index; content_index; sequence_number; part }
+    {
+      agent;
+      type_ = "response.content_part.done";
+      item_id;
+      output_index;
+      content_index;
+      sequence_number;
+      part;
+    }
 end
 
 module Beta_response_created_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    response : Beta_response.t;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    response : Schemas_responses_5.Beta_response.t;
     sequence_number : int;
   }
 
@@ -4043,26 +588,29 @@ module Beta_response_created_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_created_event"
-           (fun agent response sequence_number ->
-             { agent; response; sequence_number })
+           (fun agent type_ response sequence_number ->
+             { agent; type_; response; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "response" Beta_response.jsont ~enc:(fun (r : t) ->
-            r.response)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "response" Schemas_responses_5.Beta_response.jsont
+             ~enc:(fun (r : t) -> r.response)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~response ~sequence_number () =
-    { agent; response; sequence_number }
+    { agent; type_ = "response.created"; response; sequence_number }
 end
 
 module Beta_response_error_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     code : string option;
     message : string;
     param : string option;
@@ -4073,12 +621,14 @@ module Beta_response_error_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_error_event"
-           (fun agent code message param sequence_number ->
-             { agent; code; message; param; sequence_number })
+           (fun agent type_ code message param sequence_number ->
+             { agent; type_; code; message; param; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "code" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.code)
         |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
@@ -4091,12 +641,13 @@ module Beta_response_error_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ?code ~message ?param ~sequence_number () =
-    { agent; code; message; param; sequence_number }
+    { agent; type_ = "error"; code; message; param; sequence_number }
 end
 
 module Beta_response_file_search_call_completed_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     output_index : int;
     item_id : string;
     sequence_number : int;
@@ -4106,12 +657,14 @@ module Beta_response_file_search_call_completed_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_file_search_call_completed_event"
-           (fun agent output_index item_id sequence_number ->
-             { agent; output_index; item_id; sequence_number })
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -4122,12 +675,19 @@ module Beta_response_file_search_call_completed_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~output_index ~item_id ~sequence_number () =
-    { agent; output_index; item_id; sequence_number }
+    {
+      agent;
+      type_ = "response.file_search_call.completed";
+      output_index;
+      item_id;
+      sequence_number;
+    }
 end
 
 module Beta_response_file_search_call_in_progress_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     output_index : int;
     item_id : string;
     sequence_number : int;
@@ -4138,12 +698,14 @@ module Beta_response_file_search_call_in_progress_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_file_search_call_in_progress_event"
-           (fun agent output_index item_id sequence_number ->
-             { agent; output_index; item_id; sequence_number })
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -4154,12 +716,19 @@ module Beta_response_file_search_call_in_progress_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~output_index ~item_id ~sequence_number () =
-    { agent; output_index; item_id; sequence_number }
+    {
+      agent;
+      type_ = "response.file_search_call.in_progress";
+      output_index;
+      item_id;
+      sequence_number;
+    }
 end
 
 module Beta_response_file_search_call_searching_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     output_index : int;
     item_id : string;
     sequence_number : int;
@@ -4169,12 +738,14 @@ module Beta_response_file_search_call_searching_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_file_search_call_searching_event"
-           (fun agent output_index item_id sequence_number ->
-             { agent; output_index; item_id; sequence_number })
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -4185,12 +756,19 @@ module Beta_response_file_search_call_searching_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~output_index ~item_id ~sequence_number () =
-    { agent; output_index; item_id; sequence_number }
+    {
+      agent;
+      type_ = "response.file_search_call.searching";
+      output_index;
+      item_id;
+      sequence_number;
+    }
 end
 
 module Beta_response_function_call_arguments_delta_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     item_id : string;
     output_index : int;
     sequence_number : int;
@@ -4202,12 +780,14 @@ module Beta_response_function_call_arguments_delta_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_function_call_arguments_delta_event"
-           (fun agent item_id output_index sequence_number delta ->
-             { agent; item_id; output_index; sequence_number; delta })
+           (fun agent type_ item_id output_index sequence_number delta ->
+             { agent; type_; item_id; output_index; sequence_number; delta })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4220,12 +800,20 @@ module Beta_response_function_call_arguments_delta_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~item_id ~output_index ~sequence_number ~delta () =
-    { agent; item_id; output_index; sequence_number; delta }
+    {
+      agent;
+      type_ = "response.function_call_arguments.delta";
+      item_id;
+      output_index;
+      sequence_number;
+      delta;
+    }
 end
 
 module Beta_response_function_call_arguments_done_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     item_id : string;
     output_index : int;
     sequence_number : int;
@@ -4237,12 +825,14 @@ module Beta_response_function_call_arguments_done_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_function_call_arguments_done_event"
-           (fun agent item_id output_index sequence_number arguments ->
-             { agent; item_id; output_index; sequence_number; arguments })
+           (fun agent type_ item_id output_index sequence_number arguments ->
+             { agent; type_; item_id; output_index; sequence_number; arguments })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4256,13 +846,21 @@ module Beta_response_function_call_arguments_done_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~item_id ~output_index ~sequence_number ~arguments () =
-    { agent; item_id; output_index; sequence_number; arguments }
+    {
+      agent;
+      type_ = "response.function_call_arguments.done";
+      item_id;
+      output_index;
+      sequence_number;
+      arguments;
+    }
 end
 
 module Beta_response_shell_call_command_added_streaming_event = struct
   type t = {
+    type_ : string;
     sequence_number : int;
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
     output_index : int;
     command_index : int;
     command : string;
@@ -4273,13 +871,23 @@ module Beta_response_shell_call_command_added_streaming_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_shell_call_command_added_streaming_event"
-           (fun sequence_number agent output_index command_index command ->
-             { sequence_number; agent; output_index; command_index; command })
+           (fun
+             type_ sequence_number agent output_index command_index command ->
+             {
+               type_;
+               sequence_number;
+               agent;
+               output_index;
+               command_index;
+               command;
+             })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4292,13 +900,21 @@ module Beta_response_shell_call_command_added_streaming_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~sequence_number ?agent ~output_index ~command_index ~command () =
-    { sequence_number; agent; output_index; command_index; command }
+    {
+      type_ = "response.shell_call_command.added";
+      sequence_number;
+      agent;
+      output_index;
+      command_index;
+      command;
+    }
 end
 
 module Beta_response_shell_call_command_delta_streaming_event = struct
   type t = {
+    type_ : string;
     sequence_number : int;
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
     output_index : int;
     command_index : int;
     delta : string;
@@ -4311,6 +927,7 @@ module Beta_response_shell_call_command_delta_streaming_event = struct
         (Jsont.Object.map
            ~kind:"Beta_response_shell_call_command_delta_streaming_event"
            (fun
+             type_
              sequence_number
              agent
              output_index
@@ -4319,6 +936,7 @@ module Beta_response_shell_call_command_delta_streaming_event = struct
              obfuscation
            ->
              {
+               type_;
                sequence_number;
                agent;
                output_index;
@@ -4326,11 +944,13 @@ module Beta_response_shell_call_command_delta_streaming_event = struct
                delta;
                obfuscation;
              })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4347,13 +967,22 @@ module Beta_response_shell_call_command_delta_streaming_event = struct
 
   let make ~sequence_number ?agent ~output_index ~command_index ~delta
       ?obfuscation () =
-    { sequence_number; agent; output_index; command_index; delta; obfuscation }
+    {
+      type_ = "response.shell_call_command.delta";
+      sequence_number;
+      agent;
+      output_index;
+      command_index;
+      delta;
+      obfuscation;
+    }
 end
 
 module Beta_response_shell_call_command_done_streaming_event = struct
   type t = {
+    type_ : string;
     sequence_number : int;
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
     output_index : int;
     command_index : int;
     command : string;
@@ -4364,13 +993,23 @@ module Beta_response_shell_call_command_done_streaming_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_shell_call_command_done_streaming_event"
-           (fun sequence_number agent output_index command_index command ->
-             { sequence_number; agent; output_index; command_index; command })
+           (fun
+             type_ sequence_number agent output_index command_index command ->
+             {
+               type_;
+               sequence_number;
+               agent;
+               output_index;
+               command_index;
+               command;
+             })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4383,7 +1022,14 @@ module Beta_response_shell_call_command_done_streaming_event = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~sequence_number ?agent ~output_index ~command_index ~command () =
-    { sequence_number; agent; output_index; command_index; command }
+    {
+      type_ = "response.shell_call_command.done";
+      sequence_number;
+      agent;
+      output_index;
+      command_index;
+      command;
+    }
 end
 
 module Beta_shell_call_output_delta = struct
@@ -4407,8 +1053,9 @@ end
 
 module Beta_response_shell_call_output_content_delta_streaming_event = struct
   type t = {
+    type_ : string;
     sequence_number : int;
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
     item_id : string;
     output_index : int;
     command_index : int;
@@ -4421,8 +1068,16 @@ module Beta_response_shell_call_output_content_delta_streaming_event = struct
         (Jsont.Object.map
            ~kind:"Beta_response_shell_call_output_content_delta_streaming_event"
            (fun
-             sequence_number agent item_id output_index command_index delta ->
+             type_
+             sequence_number
+             agent
+             item_id
+             output_index
+             command_index
+             delta
+           ->
              {
+               type_;
                sequence_number;
                agent;
                item_id;
@@ -4430,11 +1085,13 @@ module Beta_response_shell_call_output_content_delta_streaming_event = struct
                command_index;
                delta;
              })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -4450,13 +1107,22 @@ module Beta_response_shell_call_output_content_delta_streaming_event = struct
 
   let make ~sequence_number ?agent ~item_id ~output_index ~command_index ~delta
       () =
-    { sequence_number; agent; item_id; output_index; command_index; delta }
+    {
+      type_ = "response.shell_call_output_content.delta";
+      sequence_number;
+      agent;
+      item_id;
+      output_index;
+      command_index;
+      delta;
+    }
 end
 
 module Beta_response_shell_call_output_content_done_streaming_event = struct
   type t = {
+    type_ : string;
     sequence_number : int;
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
     item_id : string;
     output_index : int;
     command_index : int;
@@ -4469,8 +1135,16 @@ module Beta_response_shell_call_output_content_done_streaming_event = struct
         (Jsont.Object.map
            ~kind:"Beta_response_shell_call_output_content_done_streaming_event"
            (fun
-             sequence_number agent item_id output_index command_index output ->
+             type_
+             sequence_number
+             agent
+             item_id
+             output_index
+             command_index
+             output
+           ->
              {
+               type_;
                sequence_number;
                agent;
                item_id;
@@ -4478,11 +1152,13 @@ module Beta_response_shell_call_output_content_done_streaming_event = struct
                command_index;
                output;
              })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -4503,13 +1179,22 @@ module Beta_response_shell_call_output_content_done_streaming_event = struct
 
   let make ~sequence_number ?agent ~item_id ~output_index ~command_index ~output
       () =
-    { sequence_number; agent; item_id; output_index; command_index; output }
+    {
+      type_ = "response.shell_call_output_content.done";
+      sequence_number;
+      agent;
+      item_id;
+      output_index;
+      command_index;
+      output;
+    }
 end
 
 module Beta_response_in_progress_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    response : Beta_response.t;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    response : Schemas_responses_5.Beta_response.t;
     sequence_number : int;
   }
 
@@ -4517,55 +1202,61 @@ module Beta_response_in_progress_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_in_progress_event"
-           (fun agent response sequence_number ->
-             { agent; response; sequence_number })
+           (fun agent type_ response sequence_number ->
+             { agent; type_; response; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "response" Beta_response.jsont ~enc:(fun (r : t) ->
-            r.response)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "response" Schemas_responses_5.Beta_response.jsont
+             ~enc:(fun (r : t) -> r.response)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~response ~sequence_number () =
-    { agent; response; sequence_number }
+    { agent; type_ = "response.in_progress"; response; sequence_number }
 end
 
 module Beta_response_failed_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     sequence_number : int;
-    response : Beta_response.t;
+    response : Schemas_responses_5.Beta_response.t;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_failed_event"
-           (fun agent sequence_number response ->
-             { agent; sequence_number; response })
+           (fun agent type_ sequence_number response ->
+             { agent; type_; sequence_number; response })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
-        |> Jsont.Object.mem "response" Beta_response.jsont ~enc:(fun (r : t) ->
-            r.response)
+        |> Jsont.Object.mem "response" Schemas_responses_5.Beta_response.jsont
+             ~enc:(fun (r : t) -> r.response)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~sequence_number ~response () =
-    { agent; sequence_number; response }
+    { agent; type_ = "response.failed"; sequence_number; response }
 end
 
 module Beta_response_incomplete_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
-    response : Beta_response.t;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    response : Schemas_responses_5.Beta_response.t;
     sequence_number : int;
   }
 
@@ -4573,88 +1264,109 @@ module Beta_response_incomplete_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_incomplete_event"
-           (fun agent response sequence_number ->
-             { agent; response; sequence_number })
+           (fun agent type_ response sequence_number ->
+             { agent; type_; response; sequence_number })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
-        |> Jsont.Object.mem "response" Beta_response.jsont ~enc:(fun (r : t) ->
-            r.response)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "response" Schemas_responses_5.Beta_response.jsont
+             ~enc:(fun (r : t) -> r.response)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~response ~sequence_number () =
-    { agent; response; sequence_number }
+    { agent; type_ = "response.incomplete"; response; sequence_number }
 end
 
 module Beta_response_output_item_added_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     output_index : int;
     sequence_number : int;
-    item : Beta_output_item.t;
+    item : Schemas_responses_5.Beta_output_item.t;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_output_item_added_event"
-           (fun agent output_index sequence_number item ->
-             { agent; output_index; sequence_number; item })
+           (fun agent type_ output_index sequence_number item ->
+             { agent; type_; output_index; sequence_number; item })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
-        |> Jsont.Object.mem "item" Beta_output_item.jsont ~enc:(fun (r : t) ->
-            r.item)
+        |> Jsont.Object.mem "item" Schemas_responses_5.Beta_output_item.jsont
+             ~enc:(fun (r : t) -> r.item)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~output_index ~sequence_number ~item () =
-    { agent; output_index; sequence_number; item }
+    {
+      agent;
+      type_ = "response.output_item.added";
+      output_index;
+      sequence_number;
+      item;
+    }
 end
 
 module Beta_response_output_item_done_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     output_index : int;
     sequence_number : int;
-    item : Beta_output_item.t;
+    item : Schemas_responses_5.Beta_output_item.t;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_output_item_done_event"
-           (fun agent output_index sequence_number item ->
-             { agent; output_index; sequence_number; item })
+           (fun agent type_ output_index sequence_number item ->
+             { agent; type_; output_index; sequence_number; item })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
         |> Jsont.Object.mem "sequence_number"
              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
              ~enc:(fun (r : t) -> r.sequence_number)
-        |> Jsont.Object.mem "item" Beta_output_item.jsont ~enc:(fun (r : t) ->
-            r.item)
+        |> Jsont.Object.mem "item" Schemas_responses_5.Beta_output_item.jsont
+             ~enc:(fun (r : t) -> r.item)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?agent ~output_index ~sequence_number ~item () =
-    { agent; output_index; sequence_number; item }
+    {
+      agent;
+      type_ = "response.output_item.done";
+      output_index;
+      sequence_number;
+      item;
+    }
 end
 
 module Beta_response_reasoning_summary_part_added_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     item_id : string;
     output_index : int;
     summary_index : int;
@@ -4668,9 +1380,18 @@ module Beta_response_reasoning_summary_part_added_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_reasoning_summary_part_added_event"
-           (fun agent item_id output_index summary_index sequence_number part ->
+           (fun
+             agent
+             type_
+             item_id
+             output_index
+             summary_index
+             sequence_number
+             part
+           ->
              {
                agent;
+               type_;
                item_id;
                output_index;
                summary_index;
@@ -4678,9 +1399,11 @@ module Beta_response_reasoning_summary_part_added_event = struct
                part;
              })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4699,12 +1422,21 @@ module Beta_response_reasoning_summary_part_added_event = struct
 
   let make ?agent ~item_id ~output_index ~summary_index ~sequence_number ~part
       () =
-    { agent; item_id; output_index; summary_index; sequence_number; part }
+    {
+      agent;
+      type_ = "response.reasoning_summary_part.added";
+      item_id;
+      output_index;
+      summary_index;
+      sequence_number;
+      part;
+    }
 end
 
 module Beta_response_reasoning_summary_part_done_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     item_id : string;
     output_index : int;
     summary_index : int;
@@ -4720,6 +1452,7 @@ module Beta_response_reasoning_summary_part_done_event = struct
            ~kind:"Beta_response_reasoning_summary_part_done_event"
            (fun
              agent
+             type_
              item_id
              output_index
              summary_index
@@ -4729,6 +1462,7 @@ module Beta_response_reasoning_summary_part_done_event = struct
            ->
              {
                agent;
+               type_;
                item_id;
                output_index;
                summary_index;
@@ -4737,9 +1471,11 @@ module Beta_response_reasoning_summary_part_done_event = struct
                part;
              })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4762,6 +1498,7 @@ module Beta_response_reasoning_summary_part_done_event = struct
       ~part () =
     {
       agent;
+      type_ = "response.reasoning_summary_part.done";
       item_id;
       output_index;
       summary_index;
@@ -4773,7 +1510,8 @@ end
 
 module Beta_response_reasoning_summary_text_delta_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     item_id : string;
     output_index : int;
     summary_index : int;
@@ -4787,9 +1525,17 @@ module Beta_response_reasoning_summary_text_delta_event = struct
         (Jsont.Object.map
            ~kind:"Beta_response_reasoning_summary_text_delta_event"
            (fun
-             agent item_id output_index summary_index delta sequence_number ->
+             agent
+             type_
+             item_id
+             output_index
+             summary_index
+             delta
+             sequence_number
+           ->
              {
                agent;
+               type_;
                item_id;
                output_index;
                summary_index;
@@ -4797,9 +1543,11 @@ module Beta_response_reasoning_summary_text_delta_event = struct
                sequence_number;
              })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4816,12 +1564,21 @@ module Beta_response_reasoning_summary_text_delta_event = struct
 
   let make ?agent ~item_id ~output_index ~summary_index ~delta ~sequence_number
       () =
-    { agent; item_id; output_index; summary_index; delta; sequence_number }
+    {
+      agent;
+      type_ = "response.reasoning_summary_text.delta";
+      item_id;
+      output_index;
+      summary_index;
+      delta;
+      sequence_number;
+    }
 end
 
 module Beta_response_reasoning_summary_text_done_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     item_id : string;
     output_index : int;
     summary_index : int;
@@ -4834,9 +1591,18 @@ module Beta_response_reasoning_summary_text_done_event = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Beta_response_reasoning_summary_text_done_event"
-           (fun agent item_id output_index summary_index text sequence_number ->
+           (fun
+             agent
+             type_
+             item_id
+             output_index
+             summary_index
+             text
+             sequence_number
+           ->
              {
                agent;
+               type_;
                item_id;
                output_index;
                summary_index;
@@ -4844,9 +1610,11 @@ module Beta_response_reasoning_summary_text_done_event = struct
                sequence_number;
              })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4863,12 +1631,21 @@ module Beta_response_reasoning_summary_text_done_event = struct
 
   let make ?agent ~item_id ~output_index ~summary_index ~text ~sequence_number
       () =
-    { agent; item_id; output_index; summary_index; text; sequence_number }
+    {
+      agent;
+      type_ = "response.reasoning_summary_text.done";
+      item_id;
+      output_index;
+      summary_index;
+      text;
+      sequence_number;
+    }
 end
 
 module Beta_response_reasoning_text_delta_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     item_id : string;
     output_index : int;
     content_index : int;
@@ -4881,9 +1658,17 @@ module Beta_response_reasoning_text_delta_event = struct
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_reasoning_text_delta_event"
            (fun
-             agent item_id output_index content_index delta sequence_number ->
+             agent
+             type_
+             item_id
+             output_index
+             content_index
+             delta
+             sequence_number
+           ->
              {
                agent;
+               type_;
                item_id;
                output_index;
                content_index;
@@ -4891,9 +1676,11 @@ module Beta_response_reasoning_text_delta_event = struct
                sequence_number;
              })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4910,12 +1697,21 @@ module Beta_response_reasoning_text_delta_event = struct
 
   let make ?agent ~item_id ~output_index ~content_index ~delta ~sequence_number
       () =
-    { agent; item_id; output_index; content_index; delta; sequence_number }
+    {
+      agent;
+      type_ = "response.reasoning_text.delta";
+      item_id;
+      output_index;
+      content_index;
+      delta;
+      sequence_number;
+    }
 end
 
 module Beta_response_reasoning_text_done_event = struct
   type t = {
-    agent : Schemas_responses_3.Beta_agent_tag.t option;
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
     item_id : string;
     output_index : int;
     content_index : int;
@@ -4927,9 +1723,18 @@ module Beta_response_reasoning_text_done_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Beta_response_reasoning_text_done_event"
-           (fun agent item_id output_index content_index text sequence_number ->
+           (fun
+             agent
+             type_
+             item_id
+             output_index
+             content_index
+             text
+             sequence_number
+           ->
              {
                agent;
+               type_;
                item_id;
                output_index;
                content_index;
@@ -4937,9 +1742,11 @@ module Beta_response_reasoning_text_done_event = struct
                sequence_number;
              })
         |> Jsont.Object.mem "agent"
-             (Jsont.option Schemas_responses_3.Beta_agent_tag.jsont)
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
         |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
@@ -4956,5 +1763,1784 @@ module Beta_response_reasoning_text_done_event = struct
 
   let make ?agent ~item_id ~output_index ~content_index ~text ~sequence_number
       () =
-    { agent; item_id; output_index; content_index; text; sequence_number }
+    {
+      agent;
+      type_ = "response.reasoning_text.done";
+      item_id;
+      output_index;
+      content_index;
+      text;
+      sequence_number;
+    }
+end
+
+module Beta_response_refusal_delta_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    item_id : string;
+    output_index : int;
+    content_index : int;
+    delta : string;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_refusal_delta_event"
+           (fun
+             agent
+             type_
+             item_id
+             output_index
+             content_index
+             delta
+             sequence_number
+           ->
+             {
+               agent;
+               type_;
+               item_id;
+               output_index;
+               content_index;
+               delta;
+               sequence_number;
+             })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "content_index"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.content_index)
+        |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~item_id ~output_index ~content_index ~delta ~sequence_number
+      () =
+    {
+      agent;
+      type_ = "response.refusal.delta";
+      item_id;
+      output_index;
+      content_index;
+      delta;
+      sequence_number;
+    }
+end
+
+module Beta_response_refusal_done_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    item_id : string;
+    output_index : int;
+    content_index : int;
+    refusal : string;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_refusal_done_event"
+           (fun
+             agent
+             type_
+             item_id
+             output_index
+             content_index
+             refusal
+             sequence_number
+           ->
+             {
+               agent;
+               type_;
+               item_id;
+               output_index;
+               content_index;
+               refusal;
+               sequence_number;
+             })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "content_index"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.content_index)
+        |> Jsont.Object.mem "refusal" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.refusal)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~item_id ~output_index ~content_index ~refusal
+      ~sequence_number () =
+    {
+      agent;
+      type_ = "response.refusal.done";
+      item_id;
+      output_index;
+      content_index;
+      refusal;
+      sequence_number;
+    }
+end
+
+module Beta_response_log_prob = struct
+  type t = {
+    token : string;
+    logprob : float;
+    top_logprobs :
+      Schemas_responses_2.Response_log_prob_top_logprobs_item.t list option;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_log_prob"
+           (fun token logprob top_logprobs -> { token; logprob; top_logprobs })
+        |> Jsont.Object.mem "token" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.token)
+        |> Jsont.Object.mem "logprob" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.logprob)
+        |> Jsont.Object.mem "top_logprobs"
+             (Jsont.option
+                (Jsont.list
+                   Schemas_responses_2.Response_log_prob_top_logprobs_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.top_logprobs)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~token ~logprob ?top_logprobs () = { token; logprob; top_logprobs }
+end
+
+module Beta_response_text_delta_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    item_id : string;
+    output_index : int;
+    content_index : int;
+    delta : string;
+    sequence_number : int;
+    logprobs : Beta_response_log_prob.t list;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_text_delta_event"
+           (fun
+             agent
+             type_
+             item_id
+             output_index
+             content_index
+             delta
+             sequence_number
+             logprobs
+           ->
+             {
+               agent;
+               type_;
+               item_id;
+               output_index;
+               content_index;
+               delta;
+               sequence_number;
+               logprobs;
+             })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "content_index"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.content_index)
+        |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.mem "logprobs"
+             (Openapi_runtime.lenient []
+                (Jsont.list Beta_response_log_prob.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.logprobs)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~item_id ~output_index ~content_index ~delta ~sequence_number
+      ~logprobs () =
+    {
+      agent;
+      type_ = "response.output_text.delta";
+      item_id;
+      output_index;
+      content_index;
+      delta;
+      sequence_number;
+      logprobs;
+    }
+end
+
+module Beta_response_text_done_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    item_id : string;
+    output_index : int;
+    content_index : int;
+    text : string;
+    sequence_number : int;
+    logprobs : Beta_response_log_prob.t list;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_text_done_event"
+           (fun
+             agent
+             type_
+             item_id
+             output_index
+             content_index
+             text
+             sequence_number
+             logprobs
+           ->
+             {
+               agent;
+               type_;
+               item_id;
+               output_index;
+               content_index;
+               text;
+               sequence_number;
+               logprobs;
+             })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "content_index"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.content_index)
+        |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.mem "logprobs"
+             (Openapi_runtime.lenient []
+                (Jsont.list Beta_response_log_prob.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.logprobs)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~item_id ~output_index ~content_index ~text ~sequence_number
+      ~logprobs () =
+    {
+      agent;
+      type_ = "response.output_text.done";
+      item_id;
+      output_index;
+      content_index;
+      text;
+      sequence_number;
+      logprobs;
+    }
+end
+
+module Beta_response_web_search_call_completed_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    output_index : int;
+    item_id : string;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_web_search_call_completed_event"
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~output_index ~item_id ~sequence_number () =
+    {
+      agent;
+      type_ = "response.web_search_call.completed";
+      output_index;
+      item_id;
+      sequence_number;
+    }
+end
+
+module Beta_response_web_search_call_in_progress_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    output_index : int;
+    item_id : string;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Beta_response_web_search_call_in_progress_event"
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~output_index ~item_id ~sequence_number () =
+    {
+      agent;
+      type_ = "response.web_search_call.in_progress";
+      output_index;
+      item_id;
+      sequence_number;
+    }
+end
+
+module Beta_response_web_search_call_searching_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    output_index : int;
+    item_id : string;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_web_search_call_searching_event"
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~output_index ~item_id ~sequence_number () =
+    {
+      agent;
+      type_ = "response.web_search_call.searching";
+      output_index;
+      item_id;
+      sequence_number;
+    }
+end
+
+module Beta_response_image_gen_call_completed_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    output_index : int;
+    sequence_number : int;
+    item_id : string;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_image_gen_call_completed_event"
+           (fun agent type_ output_index sequence_number item_id ->
+             { agent; type_; output_index; sequence_number; item_id })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~output_index ~sequence_number ~item_id () =
+    {
+      agent;
+      type_ = "response.image_generation_call.completed";
+      output_index;
+      sequence_number;
+      item_id;
+    }
+end
+
+module Beta_response_image_gen_call_generating_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    output_index : int;
+    item_id : string;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_image_gen_call_generating_event"
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~output_index ~item_id ~sequence_number () =
+    {
+      agent;
+      type_ = "response.image_generation_call.generating";
+      output_index;
+      item_id;
+      sequence_number;
+    }
+end
+
+module Beta_response_image_gen_call_in_progress_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    output_index : int;
+    item_id : string;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_image_gen_call_in_progress_event"
+           (fun agent type_ output_index item_id sequence_number ->
+             { agent; type_; output_index; item_id; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~output_index ~item_id ~sequence_number () =
+    {
+      agent;
+      type_ = "response.image_generation_call.in_progress";
+      output_index;
+      item_id;
+      sequence_number;
+    }
+end
+
+module Beta_response_image_gen_call_partial_image_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    output_index : int;
+    item_id : string;
+    sequence_number : int;
+    partial_image_index : int;
+    partial_image_b64 : string;
+    size : string option;
+    quality : string option;
+    background : string option;
+    output_format : string option;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Beta_response_image_gen_call_partial_image_event"
+           (fun
+             agent
+             type_
+             output_index
+             item_id
+             sequence_number
+             partial_image_index
+             partial_image_b64
+             size
+             quality
+             background
+             output_format
+           ->
+             {
+               agent;
+               type_;
+               output_index;
+               item_id;
+               sequence_number;
+               partial_image_index;
+               partial_image_b64;
+               size;
+               quality;
+               background;
+               output_format;
+             })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.mem "partial_image_index"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.partial_image_index)
+        |> Jsont.Object.mem "partial_image_b64"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.partial_image_b64)
+        |> Jsont.Object.mem "size" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.size)
+        |> Jsont.Object.mem "quality" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.quality)
+        |> Jsont.Object.mem "background" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.background)
+        |> Jsont.Object.mem "output_format" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.output_format)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~output_index ~item_id ~sequence_number ~partial_image_index
+      ~partial_image_b64 ?size ?quality ?background ?output_format () =
+    {
+      agent;
+      type_ = "response.image_generation_call.partial_image";
+      output_index;
+      item_id;
+      sequence_number;
+      partial_image_index;
+      partial_image_b64;
+      size;
+      quality;
+      background;
+      output_format;
+    }
+end
+
+module Beta_response_mcp_call_arguments_delta_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    output_index : int;
+    item_id : string;
+    delta : string;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_mcp_call_arguments_delta_event"
+           (fun agent type_ output_index item_id delta sequence_number ->
+             { agent; type_; output_index; item_id; delta; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~output_index ~item_id ~delta ~sequence_number () =
+    {
+      agent;
+      type_ = "response.mcp_call_arguments.delta";
+      output_index;
+      item_id;
+      delta;
+      sequence_number;
+    }
+end
+
+module Beta_response_mcp_call_arguments_done_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    output_index : int;
+    item_id : string;
+    arguments : string;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_mcp_call_arguments_done_event"
+           (fun agent type_ output_index item_id arguments sequence_number ->
+             { agent; type_; output_index; item_id; arguments; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "arguments"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.arguments)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~output_index ~item_id ~arguments ~sequence_number () =
+    {
+      agent;
+      type_ = "response.mcp_call_arguments.done";
+      output_index;
+      item_id;
+      arguments;
+      sequence_number;
+    }
+end
+
+module Beta_response_mcp_call_completed_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    item_id : string;
+    output_index : int;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_mcp_call_completed_event"
+           (fun agent type_ item_id output_index sequence_number ->
+             { agent; type_; item_id; output_index; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~item_id ~output_index ~sequence_number () =
+    {
+      agent;
+      type_ = "response.mcp_call.completed";
+      item_id;
+      output_index;
+      sequence_number;
+    }
+end
+
+module Beta_response_mcp_call_failed_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    item_id : string;
+    output_index : int;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_mcp_call_failed_event"
+           (fun agent type_ item_id output_index sequence_number ->
+             { agent; type_; item_id; output_index; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~item_id ~output_index ~sequence_number () =
+    {
+      agent;
+      type_ = "response.mcp_call.failed";
+      item_id;
+      output_index;
+      sequence_number;
+    }
+end
+
+module Beta_response_mcp_call_in_progress_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    sequence_number : int;
+    output_index : int;
+    item_id : string;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_mcp_call_in_progress_event"
+           (fun agent type_ sequence_number output_index item_id ->
+             { agent; type_; sequence_number; output_index; item_id })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~sequence_number ~output_index ~item_id () =
+    {
+      agent;
+      type_ = "response.mcp_call.in_progress";
+      sequence_number;
+      output_index;
+      item_id;
+    }
+end
+
+module Beta_response_mcp_list_tools_completed_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    item_id : string;
+    output_index : int;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_mcp_list_tools_completed_event"
+           (fun agent type_ item_id output_index sequence_number ->
+             { agent; type_; item_id; output_index; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~item_id ~output_index ~sequence_number () =
+    {
+      agent;
+      type_ = "response.mcp_list_tools.completed";
+      item_id;
+      output_index;
+      sequence_number;
+    }
+end
+
+module Beta_response_mcp_list_tools_failed_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    item_id : string;
+    output_index : int;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_mcp_list_tools_failed_event"
+           (fun agent type_ item_id output_index sequence_number ->
+             { agent; type_; item_id; output_index; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~item_id ~output_index ~sequence_number () =
+    {
+      agent;
+      type_ = "response.mcp_list_tools.failed";
+      item_id;
+      output_index;
+      sequence_number;
+    }
+end
+
+module Beta_response_mcp_list_tools_in_progress_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    item_id : string;
+    output_index : int;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_mcp_list_tools_in_progress_event"
+           (fun agent type_ item_id output_index sequence_number ->
+             { agent; type_; item_id; output_index; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~item_id ~output_index ~sequence_number () =
+    {
+      agent;
+      type_ = "response.mcp_list_tools.in_progress";
+      item_id;
+      output_index;
+      sequence_number;
+    }
+end
+
+module Beta_response_output_text_annotation_added_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    item_id : string;
+    output_index : int;
+    content_index : int;
+    annotation_index : int;
+    sequence_number : int;
+    annotation : Schemas_responses_2.Beta_annotation.t option;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Beta_response_output_text_annotation_added_event"
+           (fun
+             agent
+             type_
+             item_id
+             output_index
+             content_index
+             annotation_index
+             sequence_number
+             annotation
+           ->
+             {
+               agent;
+               type_;
+               item_id;
+               output_index;
+               content_index;
+               annotation_index;
+               sequence_number;
+               annotation;
+             })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "content_index"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.content_index)
+        |> Jsont.Object.mem "annotation_index"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.annotation_index)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.mem "annotation"
+             (Jsont.option Schemas_responses_2.Beta_annotation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.annotation)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~item_id ~output_index ~content_index ~annotation_index
+      ~sequence_number ?annotation () =
+    {
+      agent;
+      type_ = "response.output_text.annotation.added";
+      item_id;
+      output_index;
+      content_index;
+      annotation_index;
+      sequence_number;
+      annotation;
+    }
+end
+
+module Beta_response_queued_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    response : Schemas_responses_5.Beta_response.t;
+    sequence_number : int;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Beta_response_queued_event"
+           (fun agent type_ response sequence_number ->
+             { agent; type_; response; sequence_number })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "response" Schemas_responses_5.Beta_response.jsont
+             ~enc:(fun (r : t) -> r.response)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~response ~sequence_number () =
+    { agent; type_ = "response.queued"; response; sequence_number }
+end
+
+module Beta_response_custom_tool_call_input_delta_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    sequence_number : int;
+    output_index : int;
+    item_id : string;
+    delta : string;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Beta_response_custom_tool_call_input_delta_event"
+           (fun agent type_ sequence_number output_index item_id delta ->
+             { agent; type_; sequence_number; output_index; item_id; delta })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "delta" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.delta)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~sequence_number ~output_index ~item_id ~delta () =
+    {
+      agent;
+      type_ = "response.custom_tool_call_input.delta";
+      sequence_number;
+      output_index;
+      item_id;
+      delta;
+    }
+end
+
+module Beta_response_custom_tool_call_input_done_event = struct
+  type t = {
+    agent : Schemas_responses_2.Beta_agent_tag.t option;
+    type_ : string;
+    sequence_number : int;
+    output_index : int;
+    item_id : string;
+    input : string;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Beta_response_custom_tool_call_input_done_event"
+           (fun agent type_ sequence_number output_index item_id input ->
+             { agent; type_; sequence_number; output_index; item_id; input })
+        |> Jsont.Object.mem "agent"
+             (Jsont.option Schemas_responses_2.Beta_agent_tag.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.agent)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "sequence_number"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.sequence_number)
+        |> Jsont.Object.mem "output_index" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.output_index)
+        |> Jsont.Object.mem "item_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.item_id)
+        |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?agent ~sequence_number ~output_index ~item_id ~input () =
+    {
+      agent;
+      type_ = "response.custom_tool_call_input.done";
+      sequence_number;
+      output_index;
+      item_id;
+      input;
+    }
+end
+
+module Beta_response_stream_event = struct
+  type t =
+    | Response_audio_delta of Beta_response_audio_delta_event.t
+    | Response_audio_done of Beta_response_audio_done_event.t
+    | Response_audio_transcript_delta of
+        Beta_response_audio_transcript_delta_event.t
+    | Response_audio_transcript_done of
+        Beta_response_audio_transcript_done_event.t
+    | Response_code_interpreter_call_code_delta of
+        Beta_response_code_interpreter_call_code_delta_event.t
+    | Response_code_interpreter_call_code_done of
+        Beta_response_code_interpreter_call_code_done_event.t
+    | Response_code_interpreter_call_completed of
+        Beta_response_code_interpreter_call_completed_event.t
+    | Response_code_interpreter_call_in_progress of
+        Beta_response_code_interpreter_call_in_progress_event.t
+    | Response_code_interpreter_call_interpreting of
+        Beta_response_code_interpreter_call_interpreting_event.t
+    | Response_compaction_compacting of
+        Beta_response_compaction_compacting_streaming_event.t
+    | Response_completed of Beta_response_completed_event.t
+    | Response_content_part_added of Beta_response_content_part_added_event.t
+    | Response_content_part_done of Beta_response_content_part_done_event.t
+    | Response_created of Beta_response_created_event.t
+    | Error of Beta_response_error_event.t
+    | Response_file_search_call_completed of
+        Beta_response_file_search_call_completed_event.t
+    | Response_file_search_call_in_progress of
+        Beta_response_file_search_call_in_progress_event.t
+    | Response_file_search_call_searching of
+        Beta_response_file_search_call_searching_event.t
+    | Response_function_call_arguments_delta of
+        Beta_response_function_call_arguments_delta_event.t
+    | Response_function_call_arguments_done of
+        Beta_response_function_call_arguments_done_event.t
+    | Response_shell_call_command_added of
+        Beta_response_shell_call_command_added_streaming_event.t
+    | Response_shell_call_command_delta of
+        Beta_response_shell_call_command_delta_streaming_event.t
+    | Response_shell_call_command_done of
+        Beta_response_shell_call_command_done_streaming_event.t
+    | Response_shell_call_output_content_delta of
+        Beta_response_shell_call_output_content_delta_streaming_event.t
+    | Response_shell_call_output_content_done of
+        Beta_response_shell_call_output_content_done_streaming_event.t
+    | Response_in_progress of Beta_response_in_progress_event.t
+    | Response_failed of Beta_response_failed_event.t
+    | Response_incomplete of Beta_response_incomplete_event.t
+    | Response_output_item_added of Beta_response_output_item_added_event.t
+    | Response_output_item_done of Beta_response_output_item_done_event.t
+    | Response_reasoning_summary_part_added of
+        Beta_response_reasoning_summary_part_added_event.t
+    | Response_reasoning_summary_part_done of
+        Beta_response_reasoning_summary_part_done_event.t
+    | Response_reasoning_summary_text_delta of
+        Beta_response_reasoning_summary_text_delta_event.t
+    | Response_reasoning_summary_text_done of
+        Beta_response_reasoning_summary_text_done_event.t
+    | Response_reasoning_text_delta of
+        Beta_response_reasoning_text_delta_event.t
+    | Response_reasoning_text_done of Beta_response_reasoning_text_done_event.t
+    | Response_refusal_delta of Beta_response_refusal_delta_event.t
+    | Response_refusal_done of Beta_response_refusal_done_event.t
+    | Response_output_text_delta of Beta_response_text_delta_event.t
+    | Response_output_text_done of Beta_response_text_done_event.t
+    | Response_web_search_call_completed of
+        Beta_response_web_search_call_completed_event.t
+    | Response_web_search_call_in_progress of
+        Beta_response_web_search_call_in_progress_event.t
+    | Response_web_search_call_searching of
+        Beta_response_web_search_call_searching_event.t
+    | Response_image_generation_call_completed of
+        Beta_response_image_gen_call_completed_event.t
+    | Response_image_generation_call_generating of
+        Beta_response_image_gen_call_generating_event.t
+    | Response_image_generation_call_in_progress of
+        Beta_response_image_gen_call_in_progress_event.t
+    | Response_image_generation_call_partial_image of
+        Beta_response_image_gen_call_partial_image_event.t
+    | Response_mcp_call_arguments_delta of
+        Beta_response_mcp_call_arguments_delta_event.t
+    | Response_mcp_call_arguments_done of
+        Beta_response_mcp_call_arguments_done_event.t
+    | Response_mcp_call_completed of Beta_response_mcp_call_completed_event.t
+    | Response_mcp_call_failed of Beta_response_mcp_call_failed_event.t
+    | Response_mcp_call_in_progress of
+        Beta_response_mcp_call_in_progress_event.t
+    | Response_mcp_list_tools_completed of
+        Beta_response_mcp_list_tools_completed_event.t
+    | Response_mcp_list_tools_failed of
+        Beta_response_mcp_list_tools_failed_event.t
+    | Response_mcp_list_tools_in_progress of
+        Beta_response_mcp_list_tools_in_progress_event.t
+    | Response_output_text_annotation_added of
+        Beta_response_output_text_annotation_added_event.t
+    | Response_queued of Beta_response_queued_event.t
+    | Response_custom_tool_call_input_delta of
+        Beta_response_custom_tool_call_input_delta_event.t
+    | Response_custom_tool_call_input_done of
+        Beta_response_custom_tool_call_input_done_event.t
+    | Other of Jsont.json
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Openapi_runtime.Tagged.union ~kind:"Beta_response_stream_event"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "response.audio.delta" ->
+                 Response_audio_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_audio_delta_event.jsont j)
+             | Stdlib.Option.Some "response.audio.done" ->
+                 Response_audio_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_audio_done_event.jsont j)
+             | Stdlib.Option.Some "response.audio.transcript.delta" ->
+                 Response_audio_transcript_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_audio_transcript_delta_event.jsont j)
+             | Stdlib.Option.Some "response.audio.transcript.done" ->
+                 Response_audio_transcript_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_audio_transcript_done_event.jsont j)
+             | Stdlib.Option.Some "response.code_interpreter_call_code.delta" ->
+                 Response_code_interpreter_call_code_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_code_interpreter_call_code_delta_event.jsont
+                      j)
+             | Stdlib.Option.Some "response.code_interpreter_call_code.done" ->
+                 Response_code_interpreter_call_code_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_code_interpreter_call_code_done_event.jsont
+                      j)
+             | Stdlib.Option.Some "response.code_interpreter_call.completed" ->
+                 Response_code_interpreter_call_completed
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_code_interpreter_call_completed_event.jsont
+                      j)
+             | Stdlib.Option.Some "response.code_interpreter_call.in_progress"
+               ->
+                 Response_code_interpreter_call_in_progress
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_code_interpreter_call_in_progress_event
+                      .jsont j)
+             | Stdlib.Option.Some "response.code_interpreter_call.interpreting"
+               ->
+                 Response_code_interpreter_call_interpreting
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_code_interpreter_call_interpreting_event
+                      .jsont j)
+             | Stdlib.Option.Some "response.compaction.compacting" ->
+                 Response_compaction_compacting
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_compaction_compacting_streaming_event.jsont
+                      j)
+             | Stdlib.Option.Some "response.completed" ->
+                 Response_completed
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_completed_event.jsont j)
+             | Stdlib.Option.Some "response.content_part.added" ->
+                 Response_content_part_added
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_content_part_added_event.jsont j)
+             | Stdlib.Option.Some "response.content_part.done" ->
+                 Response_content_part_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_content_part_done_event.jsont j)
+             | Stdlib.Option.Some "response.created" ->
+                 Response_created
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_created_event.jsont j)
+             | Stdlib.Option.Some "error" ->
+                 Error
+                   (Openapi_runtime.Tagged.case Beta_response_error_event.jsont
+                      j)
+             | Stdlib.Option.Some "response.file_search_call.completed" ->
+                 Response_file_search_call_completed
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_file_search_call_completed_event.jsont j)
+             | Stdlib.Option.Some "response.file_search_call.in_progress" ->
+                 Response_file_search_call_in_progress
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_file_search_call_in_progress_event.jsont j)
+             | Stdlib.Option.Some "response.file_search_call.searching" ->
+                 Response_file_search_call_searching
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_file_search_call_searching_event.jsont j)
+             | Stdlib.Option.Some "response.function_call_arguments.delta" ->
+                 Response_function_call_arguments_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_function_call_arguments_delta_event.jsont j)
+             | Stdlib.Option.Some "response.function_call_arguments.done" ->
+                 Response_function_call_arguments_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_function_call_arguments_done_event.jsont j)
+             | Stdlib.Option.Some "response.shell_call_command.added" ->
+                 Response_shell_call_command_added
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_shell_call_command_added_streaming_event
+                      .jsont j)
+             | Stdlib.Option.Some "response.shell_call_command.delta" ->
+                 Response_shell_call_command_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_shell_call_command_delta_streaming_event
+                      .jsont j)
+             | Stdlib.Option.Some "response.shell_call_command.done" ->
+                 Response_shell_call_command_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_shell_call_command_done_streaming_event
+                      .jsont j)
+             | Stdlib.Option.Some "response.shell_call_output_content.delta" ->
+                 Response_shell_call_output_content_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_shell_call_output_content_delta_streaming_event
+                      .jsont j)
+             | Stdlib.Option.Some "response.shell_call_output_content.done" ->
+                 Response_shell_call_output_content_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_shell_call_output_content_done_streaming_event
+                      .jsont j)
+             | Stdlib.Option.Some "response.in_progress" ->
+                 Response_in_progress
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_in_progress_event.jsont j)
+             | Stdlib.Option.Some "response.failed" ->
+                 Response_failed
+                   (Openapi_runtime.Tagged.case Beta_response_failed_event.jsont
+                      j)
+             | Stdlib.Option.Some "response.incomplete" ->
+                 Response_incomplete
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_incomplete_event.jsont j)
+             | Stdlib.Option.Some "response.output_item.added" ->
+                 Response_output_item_added
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_output_item_added_event.jsont j)
+             | Stdlib.Option.Some "response.output_item.done" ->
+                 Response_output_item_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_output_item_done_event.jsont j)
+             | Stdlib.Option.Some "response.reasoning_summary_part.added" ->
+                 Response_reasoning_summary_part_added
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_reasoning_summary_part_added_event.jsont j)
+             | Stdlib.Option.Some "response.reasoning_summary_part.done" ->
+                 Response_reasoning_summary_part_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_reasoning_summary_part_done_event.jsont j)
+             | Stdlib.Option.Some "response.reasoning_summary_text.delta" ->
+                 Response_reasoning_summary_text_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_reasoning_summary_text_delta_event.jsont j)
+             | Stdlib.Option.Some "response.reasoning_summary_text.done" ->
+                 Response_reasoning_summary_text_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_reasoning_summary_text_done_event.jsont j)
+             | Stdlib.Option.Some "response.reasoning_text.delta" ->
+                 Response_reasoning_text_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_reasoning_text_delta_event.jsont j)
+             | Stdlib.Option.Some "response.reasoning_text.done" ->
+                 Response_reasoning_text_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_reasoning_text_done_event.jsont j)
+             | Stdlib.Option.Some "response.refusal.delta" ->
+                 Response_refusal_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_refusal_delta_event.jsont j)
+             | Stdlib.Option.Some "response.refusal.done" ->
+                 Response_refusal_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_refusal_done_event.jsont j)
+             | Stdlib.Option.Some "response.output_text.delta" ->
+                 Response_output_text_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_text_delta_event.jsont j)
+             | Stdlib.Option.Some "response.output_text.done" ->
+                 Response_output_text_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_text_done_event.jsont j)
+             | Stdlib.Option.Some "response.web_search_call.completed" ->
+                 Response_web_search_call_completed
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_web_search_call_completed_event.jsont j)
+             | Stdlib.Option.Some "response.web_search_call.in_progress" ->
+                 Response_web_search_call_in_progress
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_web_search_call_in_progress_event.jsont j)
+             | Stdlib.Option.Some "response.web_search_call.searching" ->
+                 Response_web_search_call_searching
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_web_search_call_searching_event.jsont j)
+             | Stdlib.Option.Some "response.image_generation_call.completed" ->
+                 Response_image_generation_call_completed
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_image_gen_call_completed_event.jsont j)
+             | Stdlib.Option.Some "response.image_generation_call.generating" ->
+                 Response_image_generation_call_generating
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_image_gen_call_generating_event.jsont j)
+             | Stdlib.Option.Some "response.image_generation_call.in_progress"
+               ->
+                 Response_image_generation_call_in_progress
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_image_gen_call_in_progress_event.jsont j)
+             | Stdlib.Option.Some "response.image_generation_call.partial_image"
+               ->
+                 Response_image_generation_call_partial_image
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_image_gen_call_partial_image_event.jsont j)
+             | Stdlib.Option.Some "response.mcp_call_arguments.delta" ->
+                 Response_mcp_call_arguments_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_mcp_call_arguments_delta_event.jsont j)
+             | Stdlib.Option.Some "response.mcp_call_arguments.done" ->
+                 Response_mcp_call_arguments_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_mcp_call_arguments_done_event.jsont j)
+             | Stdlib.Option.Some "response.mcp_call.completed" ->
+                 Response_mcp_call_completed
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_mcp_call_completed_event.jsont j)
+             | Stdlib.Option.Some "response.mcp_call.failed" ->
+                 Response_mcp_call_failed
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_mcp_call_failed_event.jsont j)
+             | Stdlib.Option.Some "response.mcp_call.in_progress" ->
+                 Response_mcp_call_in_progress
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_mcp_call_in_progress_event.jsont j)
+             | Stdlib.Option.Some "response.mcp_list_tools.completed" ->
+                 Response_mcp_list_tools_completed
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_mcp_list_tools_completed_event.jsont j)
+             | Stdlib.Option.Some "response.mcp_list_tools.failed" ->
+                 Response_mcp_list_tools_failed
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_mcp_list_tools_failed_event.jsont j)
+             | Stdlib.Option.Some "response.mcp_list_tools.in_progress" ->
+                 Response_mcp_list_tools_in_progress
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_mcp_list_tools_in_progress_event.jsont j)
+             | Stdlib.Option.Some "response.output_text.annotation.added" ->
+                 Response_output_text_annotation_added
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_output_text_annotation_added_event.jsont j)
+             | Stdlib.Option.Some "response.queued" ->
+                 Response_queued
+                   (Openapi_runtime.Tagged.case Beta_response_queued_event.jsont
+                      j)
+             | Stdlib.Option.Some "response.custom_tool_call_input.delta" ->
+                 Response_custom_tool_call_input_delta
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_custom_tool_call_input_delta_event.jsont j)
+             | Stdlib.Option.Some "response.custom_tool_call_input.done" ->
+                 Response_custom_tool_call_input_done
+                   (Openapi_runtime.Tagged.case
+                      Beta_response_custom_tool_call_input_done_event.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Response_audio_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.audio.delta" Beta_response_audio_delta_event.jsont
+                   x
+             | Response_audio_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.audio.done" Beta_response_audio_done_event.jsont x
+             | Response_audio_transcript_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.audio.transcript.delta"
+                   Beta_response_audio_transcript_delta_event.jsont x
+             | Response_audio_transcript_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.audio.transcript.done"
+                   Beta_response_audio_transcript_done_event.jsont x
+             | Response_code_interpreter_call_code_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.code_interpreter_call_code.delta"
+                   Beta_response_code_interpreter_call_code_delta_event.jsont x
+             | Response_code_interpreter_call_code_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.code_interpreter_call_code.done"
+                   Beta_response_code_interpreter_call_code_done_event.jsont x
+             | Response_code_interpreter_call_completed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.code_interpreter_call.completed"
+                   Beta_response_code_interpreter_call_completed_event.jsont x
+             | Response_code_interpreter_call_in_progress x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.code_interpreter_call.in_progress"
+                   Beta_response_code_interpreter_call_in_progress_event.jsont x
+             | Response_code_interpreter_call_interpreting x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.code_interpreter_call.interpreting"
+                   Beta_response_code_interpreter_call_interpreting_event.jsont
+                   x
+             | Response_compaction_compacting x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.compaction.compacting"
+                   Beta_response_compaction_compacting_streaming_event.jsont x
+             | Response_completed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.completed" Beta_response_completed_event.jsont x
+             | Response_content_part_added x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.content_part.added"
+                   Beta_response_content_part_added_event.jsont x
+             | Response_content_part_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.content_part.done"
+                   Beta_response_content_part_done_event.jsont x
+             | Response_created x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.created" Beta_response_created_event.jsont x
+             | Error x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "error"
+                   Beta_response_error_event.jsont x
+             | Response_file_search_call_completed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.file_search_call.completed"
+                   Beta_response_file_search_call_completed_event.jsont x
+             | Response_file_search_call_in_progress x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.file_search_call.in_progress"
+                   Beta_response_file_search_call_in_progress_event.jsont x
+             | Response_file_search_call_searching x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.file_search_call.searching"
+                   Beta_response_file_search_call_searching_event.jsont x
+             | Response_function_call_arguments_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.function_call_arguments.delta"
+                   Beta_response_function_call_arguments_delta_event.jsont x
+             | Response_function_call_arguments_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.function_call_arguments.done"
+                   Beta_response_function_call_arguments_done_event.jsont x
+             | Response_shell_call_command_added x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.shell_call_command.added"
+                   Beta_response_shell_call_command_added_streaming_event.jsont
+                   x
+             | Response_shell_call_command_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.shell_call_command.delta"
+                   Beta_response_shell_call_command_delta_streaming_event.jsont
+                   x
+             | Response_shell_call_command_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.shell_call_command.done"
+                   Beta_response_shell_call_command_done_streaming_event.jsont x
+             | Response_shell_call_output_content_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.shell_call_output_content.delta"
+                   Beta_response_shell_call_output_content_delta_streaming_event
+                   .jsont x
+             | Response_shell_call_output_content_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.shell_call_output_content.done"
+                   Beta_response_shell_call_output_content_done_streaming_event
+                   .jsont x
+             | Response_in_progress x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.in_progress" Beta_response_in_progress_event.jsont
+                   x
+             | Response_failed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.failed" Beta_response_failed_event.jsont x
+             | Response_incomplete x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.incomplete" Beta_response_incomplete_event.jsont x
+             | Response_output_item_added x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.output_item.added"
+                   Beta_response_output_item_added_event.jsont x
+             | Response_output_item_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.output_item.done"
+                   Beta_response_output_item_done_event.jsont x
+             | Response_reasoning_summary_part_added x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.reasoning_summary_part.added"
+                   Beta_response_reasoning_summary_part_added_event.jsont x
+             | Response_reasoning_summary_part_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.reasoning_summary_part.done"
+                   Beta_response_reasoning_summary_part_done_event.jsont x
+             | Response_reasoning_summary_text_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.reasoning_summary_text.delta"
+                   Beta_response_reasoning_summary_text_delta_event.jsont x
+             | Response_reasoning_summary_text_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.reasoning_summary_text.done"
+                   Beta_response_reasoning_summary_text_done_event.jsont x
+             | Response_reasoning_text_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.reasoning_text.delta"
+                   Beta_response_reasoning_text_delta_event.jsont x
+             | Response_reasoning_text_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.reasoning_text.done"
+                   Beta_response_reasoning_text_done_event.jsont x
+             | Response_refusal_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.refusal.delta"
+                   Beta_response_refusal_delta_event.jsont x
+             | Response_refusal_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.refusal.done"
+                   Beta_response_refusal_done_event.jsont x
+             | Response_output_text_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.output_text.delta"
+                   Beta_response_text_delta_event.jsont x
+             | Response_output_text_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.output_text.done"
+                   Beta_response_text_done_event.jsont x
+             | Response_web_search_call_completed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.web_search_call.completed"
+                   Beta_response_web_search_call_completed_event.jsont x
+             | Response_web_search_call_in_progress x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.web_search_call.in_progress"
+                   Beta_response_web_search_call_in_progress_event.jsont x
+             | Response_web_search_call_searching x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.web_search_call.searching"
+                   Beta_response_web_search_call_searching_event.jsont x
+             | Response_image_generation_call_completed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.image_generation_call.completed"
+                   Beta_response_image_gen_call_completed_event.jsont x
+             | Response_image_generation_call_generating x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.image_generation_call.generating"
+                   Beta_response_image_gen_call_generating_event.jsont x
+             | Response_image_generation_call_in_progress x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.image_generation_call.in_progress"
+                   Beta_response_image_gen_call_in_progress_event.jsont x
+             | Response_image_generation_call_partial_image x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.image_generation_call.partial_image"
+                   Beta_response_image_gen_call_partial_image_event.jsont x
+             | Response_mcp_call_arguments_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.mcp_call_arguments.delta"
+                   Beta_response_mcp_call_arguments_delta_event.jsont x
+             | Response_mcp_call_arguments_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.mcp_call_arguments.done"
+                   Beta_response_mcp_call_arguments_done_event.jsont x
+             | Response_mcp_call_completed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.mcp_call.completed"
+                   Beta_response_mcp_call_completed_event.jsont x
+             | Response_mcp_call_failed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.mcp_call.failed"
+                   Beta_response_mcp_call_failed_event.jsont x
+             | Response_mcp_call_in_progress x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.mcp_call.in_progress"
+                   Beta_response_mcp_call_in_progress_event.jsont x
+             | Response_mcp_list_tools_completed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.mcp_list_tools.completed"
+                   Beta_response_mcp_list_tools_completed_event.jsont x
+             | Response_mcp_list_tools_failed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.mcp_list_tools.failed"
+                   Beta_response_mcp_list_tools_failed_event.jsont x
+             | Response_mcp_list_tools_in_progress x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.mcp_list_tools.in_progress"
+                   Beta_response_mcp_list_tools_in_progress_event.jsont x
+             | Response_output_text_annotation_added x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.output_text.annotation.added"
+                   Beta_response_output_text_annotation_added_event.jsont x
+             | Response_queued x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.queued" Beta_response_queued_event.jsont x
+             | Response_custom_tool_call_input_delta x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.custom_tool_call_input.delta"
+                   Beta_response_custom_tool_call_input_delta_event.jsont x
+             | Response_custom_tool_call_input_done x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "response.custom_tool_call_input.done"
+                   Beta_response_custom_tool_call_input_done_event.jsont x
+             | Other j -> j)))
 end

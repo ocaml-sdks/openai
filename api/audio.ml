@@ -65,14 +65,8 @@ module Transcript_text_segment_event =
 module Transcript_text_usage_duration =
   Schemas_67981508.Transcript_text_usage_duration
 
-module Transcript_text_usage_duration_2 =
-  Schemas_audio.Transcript_text_usage_duration_2
-
 module Transcript_text_usage_tokens =
   Schemas_67981508.Transcript_text_usage_tokens
-
-module Transcript_text_usage_tokens_2 =
-  Schemas_audio.Transcript_text_usage_tokens_2
 
 module Transcript_text_usage_tokens_input_token_details =
   Schemas_67981508.Transcript_text_usage_tokens_input_token_details

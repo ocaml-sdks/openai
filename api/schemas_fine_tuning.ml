@@ -423,6 +423,8 @@ end
 
 module Grader_string_check = struct
   type t = {
+    type_ : string;
+    name : string;
     input : string;
     reference : string;
     operation : Schemas_c58f4be4.Grader_string_check_operation.t;
@@ -432,7 +434,12 @@ module Grader_string_check = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Grader_string_check"
-           (fun input reference operation -> { input; reference; operation })
+           (fun type_ name input reference operation ->
+             { type_; name; input; reference; operation })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
         |> Jsont.Object.mem "reference"
@@ -443,11 +450,14 @@ module Grader_string_check = struct
              ~enc:(fun (r : t) -> r.operation)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~input ~reference ~operation () = { input; reference; operation }
+  let make ~name ~input ~reference ~operation () =
+    { type_ = "string_check"; name; input; reference; operation }
 end
 
 module Grader_text_similarity = struct
   type t = {
+    type_ : string;
+    name : string;
     input : string;
     reference : string;
     evaluation_metric :
@@ -458,8 +468,12 @@ module Grader_text_similarity = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Grader_text_similarity"
-           (fun input reference evaluation_metric ->
-             { input; reference; evaluation_metric })
+           (fun type_ name input reference evaluation_metric ->
+             { type_; name; input; reference; evaluation_metric })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
         |> Jsont.Object.mem "reference"
@@ -470,18 +484,28 @@ module Grader_text_similarity = struct
              ~enc:(fun (r : t) -> r.evaluation_metric)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~input ~reference ~evaluation_metric () =
-    { input; reference; evaluation_metric }
+  let make ~name ~input ~reference ~evaluation_metric () =
+    { type_ = "text_similarity"; name; input; reference; evaluation_metric }
 end
 
 module Grader_python = struct
-  type t = { source : string; image_tag : string option }
+  type t = {
+    type_ : string;
+    name : string;
+    source : string;
+    image_tag : string option;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Grader_python" (fun source image_tag ->
-             { source; image_tag })
+        (Jsont.Object.map ~kind:"Grader_python"
+           (fun type_ name source image_tag ->
+             { type_; name; source; image_tag })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "source" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.source)
         |> Jsont.Object.mem "image_tag" (Jsont.option Jsont.string)
@@ -489,11 +513,14 @@ module Grader_python = struct
              ~enc:(fun (r : t) -> r.image_tag)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~source ?image_tag () = { source; image_tag }
+  let make ~name ~source ?image_tag () =
+    { type_ = "python"; name; source; image_tag }
 end
 
 module Grader_score_model = struct
   type t = {
+    type_ : string;
+    name : string;
     model : string;
     sampling_params :
       Schemas_c58f4be4.Grader_score_model_sampling_params.t option;
@@ -505,8 +532,12 @@ module Grader_score_model = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Grader_score_model"
-           (fun model sampling_params input range ->
-             { model; sampling_params; input; range })
+           (fun type_ name model sampling_params input range ->
+             { type_; name; model; sampling_params; input; range })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
         |> Jsont.Object.mem "sampling_params"
@@ -525,12 +556,14 @@ module Grader_score_model = struct
              ~enc:(fun (r : t) -> r.range)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~model ?sampling_params ~input ?range () =
-    { model; sampling_params; input; range }
+  let make ~name ~model ?sampling_params ~input ?range () =
+    { type_ = "score_model"; name; model; sampling_params; input; range }
 end
 
 module Grader_label_model = struct
   type t = {
+    type_ : string;
+    name : string;
     model : string;
     input : Schemas_c58f4be4.Eval_item.t list;
     labels : string list;
@@ -541,8 +574,12 @@ module Grader_label_model = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Grader_label_model"
-           (fun model input labels passing_labels ->
-             { model; input; labels; passing_labels })
+           (fun type_ name model input labels passing_labels ->
+             { type_; name; model; input; labels; passing_labels })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
         |> Jsont.Object.mem "input"
@@ -560,12 +597,12 @@ module Grader_label_model = struct
              ~enc:(fun (r : t) -> r.passing_labels)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~model ~input ~labels ~passing_labels () =
-    { model; input; labels; passing_labels }
+  let make ~name ~model ~input ~labels ~passing_labels () =
+    { type_ = "label_model"; name; model; input; labels; passing_labels }
 end
 
 module Grader_multi_graders_value = struct
-  type case =
+  type t =
     | String_check of Grader_string_check.t
     | Text_similarity of Grader_text_similarity.t
     | Python of Grader_python.t
@@ -573,94 +610,72 @@ module Grader_multi_graders_value = struct
     | Label_model of Grader_label_model.t
     | Other of Jsont.json
 
-  type t = { name : string; type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "string_check";
-             "text_similarity";
-             "python";
-             "score_model";
-             "label_model";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_String_check =
-           Jsont.Object.Case.map (Stdlib.Option.Some "string_check")
-             (object_codec Grader_string_check.jsont) ~dec:(fun x ->
-               String_check x)
-         in
-         let case_Text_similarity =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text_similarity")
-             (object_codec Grader_text_similarity.jsont) ~dec:(fun x ->
-               Text_similarity x)
-         in
-         let case_Python =
-           Jsont.Object.Case.map (Stdlib.Option.Some "python")
-             (object_codec Grader_python.jsont) ~dec:(fun x -> Python x)
-         in
-         let case_Score_model =
-           Jsont.Object.Case.map (Stdlib.Option.Some "score_model")
-             (object_codec Grader_score_model.jsont) ~dec:(fun x ->
-               Score_model x)
-         in
-         let case_Label_model =
-           Jsont.Object.Case.map (Stdlib.Option.Some "label_model")
-             (object_codec Grader_label_model.jsont) ~dec:(fun x ->
-               Label_model x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Grader_multi_graders_value" (fun name type_ ->
-             { name; type_ })
-         |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | String_check x -> Jsont.Object.Case.value case_String_check x
-                | Text_similarity x ->
-                    Jsont.Object.Case.value case_Text_similarity x
-                | Python x -> Jsont.Object.Case.value case_Python x
-                | Score_model x -> Jsont.Object.Case.value case_Score_model x
-                | Label_model x -> Jsont.Object.Case.value case_Label_model x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_String_check;
-                  make case_Text_similarity;
-                  make case_Python;
-                  make case_Score_model;
-                  make case_Label_model;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union ~kind:"Grader_multi_graders_value"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "string_check" ->
+                 String_check
+                   (Openapi_runtime.Tagged.case Grader_string_check.jsont j)
+             | Stdlib.Option.Some "text_similarity" ->
+                 Text_similarity
+                   (Openapi_runtime.Tagged.case Grader_text_similarity.jsont j)
+             | Stdlib.Option.Some "python" ->
+                 Python (Openapi_runtime.Tagged.case Grader_python.jsont j)
+             | Stdlib.Option.Some "score_model" ->
+                 Score_model
+                   (Openapi_runtime.Tagged.case Grader_score_model.jsont j)
+             | Stdlib.Option.Some "label_model" ->
+                 Label_model
+                   (Openapi_runtime.Tagged.case Grader_label_model.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | String_check x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "string_check"
+                   Grader_string_check.jsont x
+             | Text_similarity x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "text_similarity" Grader_text_similarity.jsont x
+             | Python x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "python"
+                   Grader_python.jsont x
+             | Score_model x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "score_model"
+                   Grader_score_model.jsont x
+             | Label_model x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "label_model"
+                   Grader_label_model.jsont x
+             | Other j -> j)))
 
-  let make ~name ~type_ () = { name; type_ }
+  module Shared__ = struct
+    type t = { name : string }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Grader_multi_graders_value" (fun name ->
+               { name })
+          |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+               ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let name = function
+    | String_check x -> x.name
+    | Text_similarity x -> x.name
+    | Python x -> x.name
+    | Score_model x -> x.name
+    | Label_model x -> x.name
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).name
 end
 
 module Grader_multi = struct
   type t = {
+    type_ : string;
+    name : string;
     graders : Grader_multi_graders_value.t Openapi_runtime.String_map.t;
     calculate_output : string;
   }
@@ -668,8 +683,13 @@ module Grader_multi = struct
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Grader_multi" (fun graders calculate_output ->
-             { graders; calculate_output })
+        (Jsont.Object.map ~kind:"Grader_multi"
+           (fun type_ name graders calculate_output ->
+             { type_; name; graders; calculate_output })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "graders"
              (Openapi_runtime.lenient Openapi_runtime.String_map.empty
                 (Jsont.Object.as_string_map Grader_multi_graders_value.jsont))
@@ -680,11 +700,12 @@ module Grader_multi = struct
              ~enc:(fun (r : t) -> r.calculate_output)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~graders ~calculate_output () = { graders; calculate_output }
+  let make ~name ~graders ~calculate_output () =
+    { type_ = "multi"; name; graders; calculate_output }
 end
 
 module Run_grader_request_grader = struct
-  type case =
+  type t =
     | String_check of Grader_string_check.t
     | Text_similarity of Grader_text_similarity.t
     | Python of Grader_python.t
@@ -692,85 +713,65 @@ module Run_grader_request_grader = struct
     | Multi of Grader_multi.t
     | Other of Jsont.json
 
-  type t = { name : string; type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "string_check"; "text_similarity"; "python"; "score_model"; "multi";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_String_check =
-           Jsont.Object.Case.map (Stdlib.Option.Some "string_check")
-             (object_codec Grader_string_check.jsont) ~dec:(fun x ->
-               String_check x)
-         in
-         let case_Text_similarity =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text_similarity")
-             (object_codec Grader_text_similarity.jsont) ~dec:(fun x ->
-               Text_similarity x)
-         in
-         let case_Python =
-           Jsont.Object.Case.map (Stdlib.Option.Some "python")
-             (object_codec Grader_python.jsont) ~dec:(fun x -> Python x)
-         in
-         let case_Score_model =
-           Jsont.Object.Case.map (Stdlib.Option.Some "score_model")
-             (object_codec Grader_score_model.jsont) ~dec:(fun x ->
-               Score_model x)
-         in
-         let case_Multi =
-           Jsont.Object.Case.map (Stdlib.Option.Some "multi")
-             (object_codec Grader_multi.jsont) ~dec:(fun x -> Multi x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Run_grader_request_grader" (fun name type_ ->
-             { name; type_ })
-         |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | String_check x -> Jsont.Object.Case.value case_String_check x
-                | Text_similarity x ->
-                    Jsont.Object.Case.value case_Text_similarity x
-                | Python x -> Jsont.Object.Case.value case_Python x
-                | Score_model x -> Jsont.Object.Case.value case_Score_model x
-                | Multi x -> Jsont.Object.Case.value case_Multi x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_String_check;
-                  make case_Text_similarity;
-                  make case_Python;
-                  make case_Score_model;
-                  make case_Multi;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union ~kind:"Run_grader_request_grader"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "string_check" ->
+                 String_check
+                   (Openapi_runtime.Tagged.case Grader_string_check.jsont j)
+             | Stdlib.Option.Some "text_similarity" ->
+                 Text_similarity
+                   (Openapi_runtime.Tagged.case Grader_text_similarity.jsont j)
+             | Stdlib.Option.Some "python" ->
+                 Python (Openapi_runtime.Tagged.case Grader_python.jsont j)
+             | Stdlib.Option.Some "score_model" ->
+                 Score_model
+                   (Openapi_runtime.Tagged.case Grader_score_model.jsont j)
+             | Stdlib.Option.Some "multi" ->
+                 Multi (Openapi_runtime.Tagged.case Grader_multi.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | String_check x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "string_check"
+                   Grader_string_check.jsont x
+             | Text_similarity x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "text_similarity" Grader_text_similarity.jsont x
+             | Python x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "python"
+                   Grader_python.jsont x
+             | Score_model x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "score_model"
+                   Grader_score_model.jsont x
+             | Multi x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "multi"
+                   Grader_multi.jsont x
+             | Other j -> j)))
 
-  let make ~name ~type_ () = { name; type_ }
+  module Shared__ = struct
+    type t = { name : string }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Run_grader_request_grader" (fun name ->
+               { name })
+          |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+               ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let name = function
+    | String_check x -> x.name
+    | Text_similarity x -> x.name
+    | Python x -> x.name
+    | Score_model x -> x.name
+    | Multi x -> x.name
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).name
 end
 
 module Fine_tune_reinforcement_hyperparameters_reasoning_effort = struct

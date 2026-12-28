@@ -19,11 +19,13 @@ module Container_network_policy_domain_secret_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "allowlist"] in {!Openai_api.Container_auto_param_network_policy.t}.
-
-@canonical Openai_api.Container_network_policy_allowlist_param *)
+(** @canonical Openai_api.Container_network_policy_allowlist_param *)
 module Container_network_policy_allowlist_param : sig
   type t = {
+    type_ : string;
+        (** Allow outbound network access only to specified domains. Always [allowlist].
+
+Always ["allowlist"]: [make] sets it. *)
     allowed_domains : string list;
         (** A list of allowed domains when type is [allowlist]. *)
     domain_secrets : Container_network_policy_domain_secret_param.t list option;
@@ -41,11 +43,13 @@ module Container_network_policy_allowlist_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "skill_reference"] in {!Openai_api.Container_auto_param_skills_item.t}.
-
-@canonical Openai_api.Skill_reference_param *)
+(** @canonical Openai_api.Skill_reference_param *)
 module Skill_reference_param : sig
   type t = {
+    type_ : string;
+        (** References a skill created with the /v1/skills endpoint.
+
+Always ["skill_reference"]: [make] sets it. *)
     skill_id : string;  (** The ID of the referenced skill. *)
     version : string option;
         (** Optional skill version. Use a positive integer or 'latest'. Omit for default. *)
@@ -81,11 +85,13 @@ Always ["application/zip"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "inline"] in {!Openai_api.Container_auto_param_skills_item.t}.
-
-@canonical Openai_api.Inline_skill_param *)
+(** @canonical Openai_api.Inline_skill_param *)
 module Inline_skill_param : sig
   type t = {
+    type_ : string;
+        (** Defines an inline skill for this request.
+
+Always ["inline"]: [make] sets it. *)
     name : string;  (** The name of the skill. *)
     description : string;  (** The description of the skill. *)
     source : Inline_skill_source_param.t;  (** Inline skill payload *)
@@ -107,18 +113,14 @@ end
 
 @canonical Openai_api.Container_auto_param_skills_item *)
 module Container_auto_param_skills_item : sig
-  type case =
+  type t =
     | Skill_reference of Skill_reference_param.t
-    | Inline of Inline_skill_param.t
+        (** [type = "skill_reference"] *)
+    | Inline of Inline_skill_param.t  (** [type = "inline"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end

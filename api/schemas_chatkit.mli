@@ -426,7 +426,13 @@ end
 
 @canonical Openai_api.User_message_input_text *)
 module User_message_input_text : sig
-  type t = { text : string  (** Plain-text content supplied by the user. *) }
+  type t = {
+    type_ : string;
+        (** Type discriminator that is always [input_text].
+
+Always ["input_text"]: [make] sets it. *)
+    text : string;  (** Plain-text content supplied by the user. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -439,7 +445,13 @@ end
 
 @canonical Openai_api.User_message_quoted_text *)
 module User_message_quoted_text : sig
-  type t = { text : string  (** Quoted text content. *) }
+  type t = {
+    type_ : string;
+        (** Type discriminator that is always [quoted_text].
+
+Always ["quoted_text"]: [make] sets it. *)
+    text : string;  (** Quoted text content. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -452,20 +464,15 @@ end
 
 @canonical Openai_api.User_message_item_content_item *)
 module User_message_item_content_item : sig
-  type case =
-    | Input_text of User_message_input_text.t
-    | Quoted_text of User_message_quoted_text.t
+  type t =
+    | Input_text of User_message_input_text.t  (** [type = "input_text"] *)
+    | Quoted_text of User_message_quoted_text.t  (** [type = "quoted_text"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [type] member of {!Openai_api.Attachment.t}.
@@ -550,6 +557,15 @@ end
 @canonical Openai_api.User_message_item *)
 module User_message_item : sig
   type t = {
+    id : string;  (** Identifier of the thread item. *)
+    object_ : string;
+        (** Type discriminator that is always [chatkit.thread_item].
+
+Always ["chatkit.thread_item"]: [make] sets it. *)
+    created_at : int;
+        (** Unix timestamp (in seconds) for when the item was created. *)
+    thread_id : string;  (** Identifier of the parent thread. *)
+    type_ : string;  (** Always ["chatkit.user_message"]: [make] sets it. *)
     content : User_message_item_content_item.t list;
         (** Ordered content elements supplied by the user. *)
     attachments : Attachment.t list;
@@ -562,6 +578,9 @@ module User_message_item : sig
   (** JSON codec. *)
 
   val make :
+    id:string ->
+    created_at:int ->
+    thread_id:string ->
     content:User_message_item_content_item.t list ->
     attachments:Attachment.t list ->
     ?inference_options:Inference_options.t ->
@@ -594,6 +613,10 @@ end
 @canonical Openai_api.File_annotation *)
 module File_annotation : sig
   type t = {
+    type_ : string;
+        (** Type discriminator that is always [file] for this annotation.
+
+Always ["file"]: [make] sets it. *)
     source : File_annotation_source.t;
         (** File attachment referenced by the annotation. *)
   }
@@ -629,6 +652,10 @@ end
 @canonical Openai_api.Url_annotation *)
 module Url_annotation : sig
   type t = {
+    type_ : string;
+        (** Type discriminator that is always [url] for this annotation.
+
+Always ["url"]: [make] sets it. *)
     source : Url_annotation_source.t;  (** URL referenced by the annotation. *)
   }
 
@@ -643,20 +670,15 @@ end
 
 @canonical Openai_api.Response_output_text_annotations_item *)
 module Response_output_text_annotations_item : sig
-  type case =
-    | File of File_annotation.t
-    | Url of Url_annotation.t
+  type t =
+    | File of File_annotation.t  (** [type = "file"] *)
+    | Url of Url_annotation.t  (** [type = "url"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Assistant response text accompanied by optional annotations.
@@ -689,6 +711,18 @@ end
 @canonical Openai_api.Assistant_message_item *)
 module Assistant_message_item : sig
   type t = {
+    id : string;  (** Identifier of the thread item. *)
+    object_ : string;
+        (** Type discriminator that is always [chatkit.thread_item].
+
+Always ["chatkit.thread_item"]: [make] sets it. *)
+    created_at : int;
+        (** Unix timestamp (in seconds) for when the item was created. *)
+    thread_id : string;  (** Identifier of the parent thread. *)
+    type_ : string;
+        (** Type discriminator that is always [chatkit.assistant_message].
+
+Always ["chatkit.assistant_message"]: [make] sets it. *)
     content : Response_output_text.t list;
         (** Ordered assistant response segments. *)
   }
@@ -696,7 +730,13 @@ module Assistant_message_item : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : content:Response_output_text.t list -> unit -> t
+  val make :
+    id:string ->
+    created_at:int ->
+    thread_id:string ->
+    content:Response_output_text.t list ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -705,13 +745,31 @@ end
 @canonical Openai_api.Widget_message_item *)
 module Widget_message_item : sig
   type t = {
+    id : string;  (** Identifier of the thread item. *)
+    object_ : string;
+        (** Type discriminator that is always [chatkit.thread_item].
+
+Always ["chatkit.thread_item"]: [make] sets it. *)
+    created_at : int;
+        (** Unix timestamp (in seconds) for when the item was created. *)
+    thread_id : string;  (** Identifier of the parent thread. *)
+    type_ : string;
+        (** Type discriminator that is always [chatkit.widget].
+
+Always ["chatkit.widget"]: [make] sets it. *)
     widget : string;  (** Serialized widget payload rendered in the UI. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : widget:string -> unit -> t
+  val make :
+    id:string ->
+    created_at:int ->
+    thread_id:string ->
+    widget:string ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -739,6 +797,18 @@ end
 @canonical Openai_api.Client_tool_call_item *)
 module Client_tool_call_item : sig
   type t = {
+    id : string;  (** Identifier of the thread item. *)
+    object_ : string;
+        (** Type discriminator that is always [chatkit.thread_item].
+
+Always ["chatkit.thread_item"]: [make] sets it. *)
+    created_at : int;
+        (** Unix timestamp (in seconds) for when the item was created. *)
+    thread_id : string;  (** Identifier of the parent thread. *)
+    type_ : string;
+        (** Type discriminator that is always [chatkit.client_tool_call].
+
+Always ["chatkit.client_tool_call"]: [make] sets it. *)
     status : Client_tool_call_status.t;
         (** Execution status for the tool call. *)
     call_id : string;  (** Identifier for the client tool call. *)
@@ -753,6 +823,9 @@ module Client_tool_call_item : sig
   (** JSON codec. *)
 
   val make :
+    id:string ->
+    created_at:int ->
+    thread_id:string ->
     status:Client_tool_call_status.t ->
     call_id:string ->
     name:string ->
@@ -787,6 +860,18 @@ end
 @canonical Openai_api.Task_item *)
 module Task_item : sig
   type t = {
+    id : string;  (** Identifier of the thread item. *)
+    object_ : string;
+        (** Type discriminator that is always [chatkit.thread_item].
+
+Always ["chatkit.thread_item"]: [make] sets it. *)
+    created_at : int;
+        (** Unix timestamp (in seconds) for when the item was created. *)
+    thread_id : string;  (** Identifier of the parent thread. *)
+    type_ : string;
+        (** Type discriminator that is always [chatkit.task].
+
+Always ["chatkit.task"]: [make] sets it. *)
     task_type : Task_type.t;  (** Subtype for the task. *)
     heading : string option;
         (** Optional heading for the task. Defaults to null when not provided. *)
@@ -798,7 +883,14 @@ module Task_item : sig
   (** JSON codec. *)
 
   val make :
-    task_type:Task_type.t -> ?heading:string -> ?summary:string -> unit -> t
+    id:string ->
+    created_at:int ->
+    thread_id:string ->
+    task_type:Task_type.t ->
+    ?heading:string ->
+    ?summary:string ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -827,30 +919,6 @@ end
 @canonical Openai_api.Task_group_item *)
 module Task_group_item : sig
   type t = {
-    tasks : Task_group_task.t list;  (** Tasks included in the group. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : tasks:Task_group_task.t list -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** @canonical Openai_api.Thread_item *)
-module Thread_item : sig
-  type case =
-    | Chatkit_user_message of User_message_item.t
-    | Chatkit_assistant_message of Assistant_message_item.t
-    | Chatkit_widget of Widget_message_item.t
-    | Chatkit_client_tool_call of Client_tool_call_item.t
-    | Chatkit_task of Task_item.t
-    | Chatkit_task_group of Task_group_item.t
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
     id : string;  (** Identifier of the thread item. *)
     object_ : string;
         (** Type discriminator that is always [chatkit.thread_item].
@@ -859,15 +927,60 @@ Always ["chatkit.thread_item"]: [make] sets it. *)
     created_at : int;
         (** Unix timestamp (in seconds) for when the item was created. *)
     thread_id : string;  (** Identifier of the parent thread. *)
-    type_ : case;  (** The member [type] selects the case. *)
+    type_ : string;
+        (** Type discriminator that is always [chatkit.task_group].
+
+Always ["chatkit.task_group"]: [make] sets it. *)
+    tasks : Task_group_task.t list;  (** Tasks included in the group. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    id:string -> created_at:int -> thread_id:string -> type_:case -> unit -> t
+    id:string ->
+    created_at:int ->
+    thread_id:string ->
+    tasks:Task_group_task.t list ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Thread_item *)
+module Thread_item : sig
+  type t =
+    | Chatkit_user_message of User_message_item.t
+        (** [type = "chatkit.user_message"] *)
+    | Chatkit_assistant_message of Assistant_message_item.t
+        (** [type = "chatkit.assistant_message"] *)
+    | Chatkit_widget of Widget_message_item.t  (** [type = "chatkit.widget"] *)
+    | Chatkit_client_tool_call of Client_tool_call_item.t
+        (** [type = "chatkit.client_tool_call"] *)
+    | Chatkit_task of Task_item.t  (** [type = "chatkit.task"] *)
+    | Chatkit_task_group of Task_group_item.t
+        (** [type = "chatkit.task_group"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val id : t -> string
+  (** The member [id], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Identifier of the thread item. *)
+
+  val created_at : t -> int
+  (** The member [created_at], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Unix timestamp (in seconds) for when the item was created. *)
+
+  val thread_id : t -> string
+  (** The member [thread_id], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Identifier of the parent thread. *)
 end
 
 (** Indicates that a thread is locked and cannot accept new input.
@@ -875,6 +988,10 @@ end
 @canonical Openai_api.Locked_status *)
 module Locked_status : sig
   type t = {
+    type_ : string;
+        (** Status discriminator that is always [locked].
+
+Always ["locked"]: [make] sets it. *)
     reason : string option;
         (** Reason that the thread was locked. Defaults to null when no reason is recorded. *)
   }
@@ -891,6 +1008,10 @@ end
 @canonical Openai_api.Closed_status *)
 module Closed_status : sig
   type t = {
+    type_ : string;
+        (** Status discriminator that is always [closed].
+
+Always ["closed"]: [make] sets it. *)
     reason : string option;
         (** Reason that the thread was closed. Defaults to null when no reason is recorded. *)
   }
@@ -906,21 +1027,16 @@ end
 
 @canonical Openai_api.Thread_resource_status *)
 module Thread_resource_status : sig
-  type case =
-    | Active
-    | Locked of Locked_status.t
-    | Closed of Closed_status.t
+  type t =
+    | Active  (** [type = "active"] *)
+    | Locked of Locked_status.t  (** [type = "locked"] *)
+    | Closed of Closed_status.t  (** [type = "closed"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Represents a ChatKit thread and its current status.

@@ -2,429 +2,251 @@
 
 [@@@warning "-30"]
 
-module Function_tool_call_resource = struct
-  type t = {
-    id : string;
-    call_id : string;
-    caller : Schemas_a79e7e74.Tool_call_caller.t option;
-    namespace : string option;
-    name : string;
-    arguments : string;
-    status : Schemas_b79fe0b1.Function_call_status.t;
-    async : bool option;
-    created_by : string option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Function_tool_call_resource"
-           (fun
-             id
-             call_id
-             caller
-             namespace
-             name
-             arguments
-             status
-             async
-             created_by
-           ->
-             {
-               id;
-               call_id;
-               caller;
-               namespace;
-               name;
-               arguments;
-               status;
-               async;
-               created_by;
-             })
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
-        |> Jsont.Object.mem "caller"
-             (Jsont.option Schemas_a79e7e74.Tool_call_caller.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.caller)
-        |> Jsont.Object.mem "namespace" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.namespace)
-        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-        |> Jsont.Object.mem "arguments"
-             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-             ~enc:(fun (r : t) -> r.arguments)
-        |> Jsont.Object.mem "status" Schemas_b79fe0b1.Function_call_status.jsont
-             ~enc:(fun (r : t) -> r.status)
-        |> Jsont.Object.mem "async" (Jsont.option Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.async)
-        |> Jsont.Object.mem "created_by" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.created_by)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~id ~call_id ?caller ?namespace ~name ~arguments ~status ?async
-      ?created_by () =
-    {
-      id;
-      call_id;
-      caller;
-      namespace;
-      name;
-      arguments;
-      status;
-      async;
-      created_by;
-    }
-end
-
-module Response_configuration_update = struct
-  type t = {
-    id : string;
-    reasoning :
-      Schemas_b79fe0b1.Response_configuration_update_reasoning.t option;
-    text : Schemas_a79e7e74.Response_configuration_update_text.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Response_configuration_update"
-           (fun id reasoning text -> { id; reasoning; text })
-        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-        |> Jsont.Object.mem "reasoning"
-             (Jsont.option
-                Schemas_b79fe0b1.Response_configuration_update_reasoning.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.reasoning)
-        |> Jsont.Object.mem "text"
-             (Jsont.option
-                Schemas_a79e7e74.Response_configuration_update_text.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.text)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~id ?reasoning ?text () = { id; reasoning; text }
-end
-
 module Conversation_item = struct
-  type case =
+  type t =
     | Message of Schemas_b79fe0b1.Message.t
-    | Function_call of Function_tool_call_resource.t
+    | Function_call of Schemas_b79fe0b1.Function_tool_call_resource.t
     | Function_call_output of
         Schemas_b79fe0b1.Function_tool_call_output_resource.t
-    | File_search_call of Schemas_b79fe0b1.File_search_tool_call.t
-    | Web_search_call of Schemas_b79fe0b1.Web_search_tool_call.t
-    | Image_generation_call of Schemas_b79fe0b1.Image_gen_tool_call.t
-    | Computer_call of Schemas_b79fe0b1.Computer_tool_call.t
+    | File_search_call of Schemas_a79e7e74.File_search_tool_call.t
+    | Web_search_call of Schemas_a79e7e74.Web_search_tool_call.t
+    | Image_generation_call of Schemas_a79e7e74.Image_gen_tool_call.t
+    | Computer_call of Schemas_a79e7e74.Computer_tool_call.t
     | Computer_call_output of
         Schemas_b79fe0b1.Computer_tool_call_output_resource.t
     | Tool_search_call of Schemas_b79fe0b1.Tool_search_call.t
     | Tool_search_output of Schemas_b79fe0b1.Tool_search_output.t
     | Additional_tools of Schemas_b79fe0b1.Additional_tools.t
-    | Configuration_update of Response_configuration_update.t
-    | Reasoning of Schemas_b79fe0b1.Reasoning_item.t
+    | Configuration_update of Schemas_b79fe0b1.Response_configuration_update.t
+    | Reasoning of Schemas_a79e7e74.Reasoning_item.t
     | Program of Schemas_b79fe0b1.Program.t
     | Program_output of Schemas_b79fe0b1.Program_output.t
     | Compaction of Schemas_b79fe0b1.Compaction_body.t
-    | Code_interpreter_call of Schemas_b79fe0b1.Code_interpreter_tool_call.t
+    | Code_interpreter_call of Schemas_a79e7e74.Code_interpreter_tool_call.t
     | Shell_call of Schemas_b79fe0b1.Function_shell_call.t
     | Shell_call_output of Schemas_b79fe0b1.Function_shell_call_output.t
     | Apply_patch_call of Schemas_b79fe0b1.Apply_patch_tool_call.t
     | Apply_patch_call_output of Schemas_b79fe0b1.Apply_patch_tool_call_output.t
-    | Mcp_list_tools of Schemas_b79fe0b1.Mcp_list_tools.t
-    | Mcp_approval_request of Schemas_b79fe0b1.Mcp_approval_request.t
+    | Mcp_list_tools of Schemas_a79e7e74.Mcp_list_tools.t
+    | Mcp_approval_request of Schemas_a79e7e74.Mcp_approval_request.t
     | Mcp_approval_response of Schemas_b79fe0b1.Mcp_approval_response_resource.t
-    | Mcp_call of Schemas_b79fe0b1.Mcp_tool_call.t
-    | Custom_tool_call of Schemas_b79fe0b1.Custom_tool_call.t
-    | Custom_tool_call_output of Schemas_b79fe0b1.Custom_tool_call_output.t
+    | Mcp_call of Schemas_a79e7e74.Mcp_tool_call.t
+    | Custom_tool_call of Schemas_a79e7e74.Custom_tool_call.t
+    | Custom_tool_call_output of Schemas_a79e7e74.Custom_tool_call_output.t
     | Other of Jsont.json
-
-  type t = { type_ : case }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "message";
-             "function_call";
-             "function_call_output";
-             "file_search_call";
-             "web_search_call";
-             "image_generation_call";
-             "computer_call";
-             "computer_call_output";
-             "tool_search_call";
-             "tool_search_output";
-             "additional_tools";
-             "configuration_update";
-             "reasoning";
-             "program";
-             "program_output";
-             "compaction";
-             "code_interpreter_call";
-             "shell_call";
-             "shell_call_output";
-             "apply_patch_call";
-             "apply_patch_call_output";
-             "mcp_list_tools";
-             "mcp_approval_request";
-             "mcp_approval_response";
-             "mcp_call";
-             "custom_tool_call";
-             "custom_tool_call_output";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Message =
-           Jsont.Object.Case.map (Stdlib.Option.Some "message")
-             (object_codec Schemas_b79fe0b1.Message.jsont) ~dec:(fun x ->
-               Message x)
-         in
-         let case_Function_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "function_call")
-             (object_codec Function_tool_call_resource.jsont) ~dec:(fun x ->
-               Function_call x)
-         in
-         let case_Function_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "function_call_output")
-             (object_codec
-                Schemas_b79fe0b1.Function_tool_call_output_resource.jsont)
-             ~dec:(fun x -> Function_call_output x)
-         in
-         let case_File_search_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file_search_call")
-             (object_codec Schemas_b79fe0b1.File_search_tool_call.jsont)
-             ~dec:(fun x -> File_search_call x)
-         in
-         let case_Web_search_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "web_search_call")
-             (object_codec Schemas_b79fe0b1.Web_search_tool_call.jsont)
-             ~dec:(fun x -> Web_search_call x)
-         in
-         let case_Image_generation_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "image_generation_call")
-             (object_codec Schemas_b79fe0b1.Image_gen_tool_call.jsont)
-             ~dec:(fun x -> Image_generation_call x)
-         in
-         let case_Computer_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "computer_call")
-             (object_codec Schemas_b79fe0b1.Computer_tool_call.jsont)
-             ~dec:(fun x -> Computer_call x)
-         in
-         let case_Computer_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "computer_call_output")
-             (object_codec
-                Schemas_b79fe0b1.Computer_tool_call_output_resource.jsont)
-             ~dec:(fun x -> Computer_call_output x)
-         in
-         let case_Tool_search_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "tool_search_call")
-             (object_codec Schemas_b79fe0b1.Tool_search_call.jsont)
-             ~dec:(fun x -> Tool_search_call x)
-         in
-         let case_Tool_search_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "tool_search_output")
-             (object_codec Schemas_b79fe0b1.Tool_search_output.jsont)
-             ~dec:(fun x -> Tool_search_output x)
-         in
-         let case_Additional_tools =
-           Jsont.Object.Case.map (Stdlib.Option.Some "additional_tools")
-             (object_codec Schemas_b79fe0b1.Additional_tools.jsont)
-             ~dec:(fun x -> Additional_tools x)
-         in
-         let case_Configuration_update =
-           Jsont.Object.Case.map (Stdlib.Option.Some "configuration_update")
-             (object_codec Response_configuration_update.jsont) ~dec:(fun x ->
-               Configuration_update x)
-         in
-         let case_Reasoning =
-           Jsont.Object.Case.map (Stdlib.Option.Some "reasoning")
-             (object_codec Schemas_b79fe0b1.Reasoning_item.jsont) ~dec:(fun x ->
-               Reasoning x)
-         in
-         let case_Program =
-           Jsont.Object.Case.map (Stdlib.Option.Some "program")
-             (object_codec Schemas_b79fe0b1.Program.jsont) ~dec:(fun x ->
-               Program x)
-         in
-         let case_Program_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "program_output")
-             (object_codec Schemas_b79fe0b1.Program_output.jsont) ~dec:(fun x ->
-               Program_output x)
-         in
-         let case_Compaction =
-           Jsont.Object.Case.map (Stdlib.Option.Some "compaction")
-             (object_codec Schemas_b79fe0b1.Compaction_body.jsont)
-             ~dec:(fun x -> Compaction x)
-         in
-         let case_Code_interpreter_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "code_interpreter_call")
-             (object_codec Schemas_b79fe0b1.Code_interpreter_tool_call.jsont)
-             ~dec:(fun x -> Code_interpreter_call x)
-         in
-         let case_Shell_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "shell_call")
-             (object_codec Schemas_b79fe0b1.Function_shell_call.jsont)
-             ~dec:(fun x -> Shell_call x)
-         in
-         let case_Shell_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "shell_call_output")
-             (object_codec Schemas_b79fe0b1.Function_shell_call_output.jsont)
-             ~dec:(fun x -> Shell_call_output x)
-         in
-         let case_Apply_patch_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "apply_patch_call")
-             (object_codec Schemas_b79fe0b1.Apply_patch_tool_call.jsont)
-             ~dec:(fun x -> Apply_patch_call x)
-         in
-         let case_Apply_patch_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "apply_patch_call_output")
-             (object_codec Schemas_b79fe0b1.Apply_patch_tool_call_output.jsont)
-             ~dec:(fun x -> Apply_patch_call_output x)
-         in
-         let case_Mcp_list_tools =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_list_tools")
-             (object_codec Schemas_b79fe0b1.Mcp_list_tools.jsont) ~dec:(fun x ->
-               Mcp_list_tools x)
-         in
-         let case_Mcp_approval_request =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_approval_request")
-             (object_codec Schemas_b79fe0b1.Mcp_approval_request.jsont)
-             ~dec:(fun x -> Mcp_approval_request x)
-         in
-         let case_Mcp_approval_response =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_approval_response")
-             (object_codec Schemas_b79fe0b1.Mcp_approval_response_resource.jsont)
-             ~dec:(fun x -> Mcp_approval_response x)
-         in
-         let case_Mcp_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "mcp_call")
-             (object_codec Schemas_b79fe0b1.Mcp_tool_call.jsont) ~dec:(fun x ->
-               Mcp_call x)
-         in
-         let case_Custom_tool_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call")
-             (object_codec Schemas_b79fe0b1.Custom_tool_call.jsont)
-             ~dec:(fun x -> Custom_tool_call x)
-         in
-         let case_Custom_tool_call_output =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom_tool_call_output")
-             (object_codec Schemas_b79fe0b1.Custom_tool_call_output.jsont)
-             ~dec:(fun x -> Custom_tool_call_output x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Conversation_item" (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Message x -> Jsont.Object.Case.value case_Message x
-                | Function_call x ->
-                    Jsont.Object.Case.value case_Function_call x
-                | Function_call_output x ->
-                    Jsont.Object.Case.value case_Function_call_output x
-                | File_search_call x ->
-                    Jsont.Object.Case.value case_File_search_call x
-                | Web_search_call x ->
-                    Jsont.Object.Case.value case_Web_search_call x
-                | Image_generation_call x ->
-                    Jsont.Object.Case.value case_Image_generation_call x
-                | Computer_call x ->
-                    Jsont.Object.Case.value case_Computer_call x
-                | Computer_call_output x ->
-                    Jsont.Object.Case.value case_Computer_call_output x
-                | Tool_search_call x ->
-                    Jsont.Object.Case.value case_Tool_search_call x
-                | Tool_search_output x ->
-                    Jsont.Object.Case.value case_Tool_search_output x
-                | Additional_tools x ->
-                    Jsont.Object.Case.value case_Additional_tools x
-                | Configuration_update x ->
-                    Jsont.Object.Case.value case_Configuration_update x
-                | Reasoning x -> Jsont.Object.Case.value case_Reasoning x
-                | Program x -> Jsont.Object.Case.value case_Program x
-                | Program_output x ->
-                    Jsont.Object.Case.value case_Program_output x
-                | Compaction x -> Jsont.Object.Case.value case_Compaction x
-                | Code_interpreter_call x ->
-                    Jsont.Object.Case.value case_Code_interpreter_call x
-                | Shell_call x -> Jsont.Object.Case.value case_Shell_call x
-                | Shell_call_output x ->
-                    Jsont.Object.Case.value case_Shell_call_output x
-                | Apply_patch_call x ->
-                    Jsont.Object.Case.value case_Apply_patch_call x
-                | Apply_patch_call_output x ->
-                    Jsont.Object.Case.value case_Apply_patch_call_output x
-                | Mcp_list_tools x ->
-                    Jsont.Object.Case.value case_Mcp_list_tools x
-                | Mcp_approval_request x ->
-                    Jsont.Object.Case.value case_Mcp_approval_request x
-                | Mcp_approval_response x ->
-                    Jsont.Object.Case.value case_Mcp_approval_response x
-                | Mcp_call x -> Jsont.Object.Case.value case_Mcp_call x
-                | Custom_tool_call x ->
-                    Jsont.Object.Case.value case_Custom_tool_call x
-                | Custom_tool_call_output x ->
-                    Jsont.Object.Case.value case_Custom_tool_call_output x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Message;
-                  make case_Function_call;
-                  make case_Function_call_output;
-                  make case_File_search_call;
-                  make case_Web_search_call;
-                  make case_Image_generation_call;
-                  make case_Computer_call;
-                  make case_Computer_call_output;
-                  make case_Tool_search_call;
-                  make case_Tool_search_output;
-                  make case_Additional_tools;
-                  make case_Configuration_update;
-                  make case_Reasoning;
-                  make case_Program;
-                  make case_Program_output;
-                  make case_Compaction;
-                  make case_Code_interpreter_call;
-                  make case_Shell_call;
-                  make case_Shell_call_output;
-                  make case_Apply_patch_call;
-                  make case_Apply_patch_call_output;
-                  make case_Mcp_list_tools;
-                  make case_Mcp_approval_request;
-                  make case_Mcp_approval_response;
-                  make case_Mcp_call;
-                  make case_Custom_tool_call;
-                  make case_Custom_tool_call_output;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"Conversation_item" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "message" ->
+                 Message
+                   (Openapi_runtime.Tagged.case Schemas_b79fe0b1.Message.jsont j)
+             | Stdlib.Option.Some "function_call" ->
+                 Function_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Function_tool_call_resource.jsont j)
+             | Stdlib.Option.Some "function_call_output" ->
+                 Function_call_output
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Function_tool_call_output_resource.jsont
+                      j)
+             | Stdlib.Option.Some "file_search_call" ->
+                 File_search_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.File_search_tool_call.jsont j)
+             | Stdlib.Option.Some "web_search_call" ->
+                 Web_search_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.Web_search_tool_call.jsont j)
+             | Stdlib.Option.Some "image_generation_call" ->
+                 Image_generation_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.Image_gen_tool_call.jsont j)
+             | Stdlib.Option.Some "computer_call" ->
+                 Computer_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.Computer_tool_call.jsont j)
+             | Stdlib.Option.Some "computer_call_output" ->
+                 Computer_call_output
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Computer_tool_call_output_resource.jsont
+                      j)
+             | Stdlib.Option.Some "tool_search_call" ->
+                 Tool_search_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Tool_search_call.jsont j)
+             | Stdlib.Option.Some "tool_search_output" ->
+                 Tool_search_output
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Tool_search_output.jsont j)
+             | Stdlib.Option.Some "additional_tools" ->
+                 Additional_tools
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Additional_tools.jsont j)
+             | Stdlib.Option.Some "configuration_update" ->
+                 Configuration_update
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Response_configuration_update.jsont j)
+             | Stdlib.Option.Some "reasoning" ->
+                 Reasoning
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.Reasoning_item.jsont j)
+             | Stdlib.Option.Some "program" ->
+                 Program
+                   (Openapi_runtime.Tagged.case Schemas_b79fe0b1.Program.jsont j)
+             | Stdlib.Option.Some "program_output" ->
+                 Program_output
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Program_output.jsont j)
+             | Stdlib.Option.Some "compaction" ->
+                 Compaction
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Compaction_body.jsont j)
+             | Stdlib.Option.Some "code_interpreter_call" ->
+                 Code_interpreter_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.Code_interpreter_tool_call.jsont j)
+             | Stdlib.Option.Some "shell_call" ->
+                 Shell_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Function_shell_call.jsont j)
+             | Stdlib.Option.Some "shell_call_output" ->
+                 Shell_call_output
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Function_shell_call_output.jsont j)
+             | Stdlib.Option.Some "apply_patch_call" ->
+                 Apply_patch_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Apply_patch_tool_call.jsont j)
+             | Stdlib.Option.Some "apply_patch_call_output" ->
+                 Apply_patch_call_output
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Apply_patch_tool_call_output.jsont j)
+             | Stdlib.Option.Some "mcp_list_tools" ->
+                 Mcp_list_tools
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.Mcp_list_tools.jsont j)
+             | Stdlib.Option.Some "mcp_approval_request" ->
+                 Mcp_approval_request
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.Mcp_approval_request.jsont j)
+             | Stdlib.Option.Some "mcp_approval_response" ->
+                 Mcp_approval_response
+                   (Openapi_runtime.Tagged.case
+                      Schemas_b79fe0b1.Mcp_approval_response_resource.jsont j)
+             | Stdlib.Option.Some "mcp_call" ->
+                 Mcp_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.Mcp_tool_call.jsont j)
+             | Stdlib.Option.Some "custom_tool_call" ->
+                 Custom_tool_call
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.Custom_tool_call.jsont j)
+             | Stdlib.Option.Some "custom_tool_call_output" ->
+                 Custom_tool_call_output
+                   (Openapi_runtime.Tagged.case
+                      Schemas_a79e7e74.Custom_tool_call_output.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Message x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "message"
+                   Schemas_b79fe0b1.Message.jsont x
+             | Function_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "function_call"
+                   Schemas_b79fe0b1.Function_tool_call_resource.jsont x
+             | Function_call_output x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "function_call_output"
+                   Schemas_b79fe0b1.Function_tool_call_output_resource.jsont x
+             | File_search_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "file_search_call"
+                   Schemas_a79e7e74.File_search_tool_call.jsont x
+             | Web_search_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "web_search_call" Schemas_a79e7e74.Web_search_tool_call.jsont
+                   x
+             | Image_generation_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "image_generation_call"
+                   Schemas_a79e7e74.Image_gen_tool_call.jsont x
+             | Computer_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "computer_call"
+                   Schemas_a79e7e74.Computer_tool_call.jsont x
+             | Computer_call_output x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "computer_call_output"
+                   Schemas_b79fe0b1.Computer_tool_call_output_resource.jsont x
+             | Tool_search_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "tool_search_call" Schemas_b79fe0b1.Tool_search_call.jsont x
+             | Tool_search_output x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "tool_search_output"
+                   Schemas_b79fe0b1.Tool_search_output.jsont x
+             | Additional_tools x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "additional_tools" Schemas_b79fe0b1.Additional_tools.jsont x
+             | Configuration_update x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "configuration_update"
+                   Schemas_b79fe0b1.Response_configuration_update.jsont x
+             | Reasoning x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "reasoning"
+                   Schemas_a79e7e74.Reasoning_item.jsont x
+             | Program x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "program"
+                   Schemas_b79fe0b1.Program.jsont x
+             | Program_output x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "program_output"
+                   Schemas_b79fe0b1.Program_output.jsont x
+             | Compaction x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "compaction"
+                   Schemas_b79fe0b1.Compaction_body.jsont x
+             | Code_interpreter_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "code_interpreter_call"
+                   Schemas_a79e7e74.Code_interpreter_tool_call.jsont x
+             | Shell_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "shell_call"
+                   Schemas_b79fe0b1.Function_shell_call.jsont x
+             | Shell_call_output x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "shell_call_output"
+                   Schemas_b79fe0b1.Function_shell_call_output.jsont x
+             | Apply_patch_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "apply_patch_call"
+                   Schemas_b79fe0b1.Apply_patch_tool_call.jsont x
+             | Apply_patch_call_output x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "apply_patch_call_output"
+                   Schemas_b79fe0b1.Apply_patch_tool_call_output.jsont x
+             | Mcp_list_tools x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "mcp_list_tools"
+                   Schemas_a79e7e74.Mcp_list_tools.jsont x
+             | Mcp_approval_request x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "mcp_approval_request"
+                   Schemas_a79e7e74.Mcp_approval_request.jsont x
+             | Mcp_approval_response x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "mcp_approval_response"
+                   Schemas_b79fe0b1.Mcp_approval_response_resource.jsont x
+             | Mcp_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "mcp_call"
+                   Schemas_a79e7e74.Mcp_tool_call.jsont x
+             | Custom_tool_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "custom_tool_call" Schemas_a79e7e74.Custom_tool_call.jsont x
+             | Custom_tool_call_output x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "custom_tool_call_output"
+                   Schemas_a79e7e74.Custom_tool_call_output.jsont x
+             | Other j -> j)))
 end
 
 module Conversation_item_list = struct

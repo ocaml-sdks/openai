@@ -2,16 +2,21 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** Members specific to [type = "predicate"] in {!Openai_api.Answer_resource.t}.
-
-@canonical Openai_api.Answer_resource_predicate *)
+(** @canonical Openai_api.Answer_resource_predicate *)
 module Answer_resource_predicate : sig
-  type t = { probability : float }
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [predicate].
+
+Always ["predicate"]: [make] sets it. *)
+    name : string option;
+    probability : float;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : probability:float -> unit -> t
+  val make : ?name:string -> probability:float -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -45,11 +50,14 @@ module Choice_probability_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "choice"] in {!Openai_api.Answer_resource.t}.
-
-@canonical Openai_api.Answer_resource_choice *)
+(** @canonical Openai_api.Answer_resource_choice *)
 module Answer_resource_choice : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [choice].
+
+Always ["choice"]: [make] sets it. *)
+    name : string option;
     choice : Choice_value_resource.t;
         (** Choice values are typed: a string and a boolean with the same text are distinct. *)
     probabilities : Choice_probability_resource.t list;
@@ -60,6 +68,7 @@ module Answer_resource_choice : sig
   (** JSON codec. *)
 
   val make :
+    ?name:string ->
     choice:Choice_value_resource.t ->
     probabilities:Choice_probability_resource.t list ->
     confidence:float ->
@@ -81,11 +90,14 @@ module Score_probability_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "score"] in {!Openai_api.Answer_resource.t}.
-
-@canonical Openai_api.Answer_resource_score *)
+(** @canonical Openai_api.Answer_resource_score *)
 module Answer_resource_score : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [score].
+
+Always ["score"]: [make] sets it. *)
+    name : string option;
     score : float;
     probabilities : Score_probability_resource.t list;
     confidence : float;
@@ -95,6 +107,7 @@ module Answer_resource_score : sig
   (** JSON codec. *)
 
   val make :
+    ?name:string ->
     score:float ->
     probabilities:Score_probability_resource.t list ->
     confidence:float ->
@@ -103,29 +116,43 @@ module Answer_resource_score : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** A completed question always includes its name, including null when unnamed.
+(** The model declined to answer this question. Other questions in the same request can still receive answers.
 
-@canonical Openai_api.Answer_resource *)
-module Answer_resource : sig
-  type case =
-    | Predicate of Answer_resource_predicate.t
-    | Choice of Answer_resource_choice.t
-    | Score of Answer_resource_score.t
-    | Refusal
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
+@canonical Openai_api.Answer_resource_refusal *)
+module Answer_resource_refusal : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [refusal].
+
+Always ["refusal"]: [make] sets it. *)
     name : string option;
-    type_ : case;  (** The member [type] selects the case. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : ?name:string -> type_:case -> unit -> t
+  val make : ?name:string -> unit -> t
   (** A {!type-t}, from its fields. *)
+end
+
+(** A completed question always includes its name, including null when unnamed.
+
+@canonical Openai_api.Answer_resource *)
+module Answer_resource : sig
+  type t =
+    | Predicate of Answer_resource_predicate.t  (** [type = "predicate"] *)
+    | Choice of Answer_resource_choice.t  (** [type = "choice"] *)
+    | Score of Answer_resource_score.t  (** [type = "score"] *)
+    | Refusal of Answer_resource_refusal.t  (** [type = "refusal"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val name : t -> string option
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be. *)
 end
 
 (** Type of the [input_tokens_details] member of {!Openai_api.Response_usage_resource.t}.

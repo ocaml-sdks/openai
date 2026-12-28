@@ -430,29 +430,47 @@ Always ["mcp_list_tools"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Realtime MCP protocol error
-
-@canonical Openai_api.Realtime_mcp_protocol_error *)
+(** @canonical Openai_api.Realtime_mcp_protocol_error *)
 module Realtime_mcp_protocol_error : sig
-  type t = { code : int }
+  type t = {
+    type_ : string;  (** Always ["protocol_error"]: [make] sets it. *)
+    code : int;
+    message : string;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : code:int -> unit -> t
+  val make : code:int -> message:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Realtime MCP HTTP error
-
-@canonical Openai_api.Realtime_mcphttp_error *)
-module Realtime_mcphttp_error : sig
-  type t = { code : int }
+(** @canonical Openai_api.Realtime_mcp_tool_execution_error *)
+module Realtime_mcp_tool_execution_error : sig
+  type t = {
+    type_ : string;  (** Always ["tool_execution_error"]: [make] sets it. *)
+    message : string;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : code:int -> unit -> t
+  val make : message:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Realtime_mcphttp_error *)
+module Realtime_mcphttp_error : sig
+  type t = {
+    type_ : string;  (** Always ["http_error"]: [make] sets it. *)
+    code : int;
+    message : string;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : code:int -> message:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -460,24 +478,21 @@ end
 
 @canonical Openai_api.Realtime_mcp_tool_call_error *)
 module Realtime_mcp_tool_call_error : sig
-  type case =
+  type t =
     | Protocol_error of Realtime_mcp_protocol_error.t
-    | Tool_execution_error
-    | Http_error of Realtime_mcphttp_error.t
+        (** [type = "protocol_error"] *)
+    | Tool_execution_error of Realtime_mcp_tool_execution_error.t
+        (** [type = "tool_execution_error"] *)
+    | Http_error of Realtime_mcphttp_error.t  (** [type = "http_error"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    message : string;
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : message:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val message : t -> string
+  (** The member [message], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be. *)
 end
 
 (** A Realtime item representing an invocation of a tool on an MCP server.
@@ -589,6 +604,10 @@ module Realtime_client_event_conversation_item_create : sig
   type t = {
     event_id : string option;
         (** Optional client-generated ID used to identify this event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.create].
+
+Always ["conversation.item.create"]: [make] sets it. *)
     previous_item_id : string option;
         (** The ID of the preceding item after which the new item will be inserted. If not set, the new item will be appended to the end of the conversation.
 
@@ -618,6 +637,10 @@ module Realtime_client_event_conversation_item_delete : sig
   type t = {
     event_id : string option;
         (** Optional client-generated ID used to identify this event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.delete].
+
+Always ["conversation.item.delete"]: [make] sets it. *)
     item_id : string;  (** The ID of the item to delete. *)
   }
 
@@ -635,6 +658,10 @@ module Realtime_client_event_conversation_item_retrieve : sig
   type t = {
     event_id : string option;
         (** Optional client-generated ID used to identify this event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.retrieve].
+
+Always ["conversation.item.retrieve"]: [make] sets it. *)
     item_id : string;  (** The ID of the item to retrieve. *)
   }
 
@@ -656,6 +683,10 @@ module Realtime_client_event_conversation_item_truncate : sig
   type t = {
     event_id : string option;
         (** Optional client-generated ID used to identify this event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.truncate].
+
+Always ["conversation.item.truncate"]: [make] sets it. *)
     item_id : string;
         (** The ID of the assistant message item to truncate. Only assistant message items can be truncated. *)
     content_index : int;
@@ -688,6 +719,10 @@ module Realtime_client_event_input_audio_buffer_append : sig
   type t = {
     event_id : string option;
         (** Optional client-generated ID used to identify this event. *)
+    type_ : string;
+        (** The event type, must be [input_audio_buffer.append].
+
+Always ["input_audio_buffer.append"]: [make] sets it. *)
     audio : string;
         (** Base64-encoded audio bytes. This must be in the format specified by the [input_audio_format] field in the session configuration. *)
   }
@@ -706,6 +741,10 @@ module Realtime_client_event_input_audio_buffer_clear : sig
   type t = {
     event_id : string option;
         (** Optional client-generated ID used to identify this event. *)
+    type_ : string;
+        (** The event type, must be [input_audio_buffer.clear].
+
+Always ["input_audio_buffer.clear"]: [make] sets it. *)
   }
 
   val jsont : t Jsont.t
@@ -722,6 +761,10 @@ module Realtime_client_event_output_audio_buffer_clear : sig
   type t = {
     event_id : string option;
         (** The unique ID of the client event used for error handling. *)
+    type_ : string;
+        (** The event type, must be [output_audio_buffer.clear].
+
+Always ["output_audio_buffer.clear"]: [make] sets it. *)
   }
 
   val jsont : t Jsont.t
@@ -740,6 +783,10 @@ module Realtime_client_event_input_audio_buffer_commit : sig
   type t = {
     event_id : string option;
         (** Optional client-generated ID used to identify this event. *)
+    type_ : string;
+        (** The event type, must be [input_audio_buffer.commit].
+
+Always ["input_audio_buffer.commit"]: [make] sets it. *)
   }
 
   val jsont : t Jsont.t
@@ -756,6 +803,10 @@ module Realtime_client_event_response_cancel : sig
   type t = {
     event_id : string option;
         (** Optional client-generated ID used to identify this event. *)
+    type_ : string;
+        (** The event type, must be [response.cancel].
+
+Always ["response.cancel"]: [make] sets it. *)
     response_id : string option;
         (** A specific response ID to cancel - if not provided, will cancel an in-progress response in the default conversation. *)
   }
@@ -769,8 +820,8 @@ end
 
 (** The PCM audio format. Only a 24kHz sample rate is supported.
 
-@canonical Openai_api.Realtime_audio_formats_Audio_pcm *)
-module Realtime_audio_formats_Audio_pcm : sig
+@canonical Openai_api.Realtime_audio_formats_audio_pcm *)
+module Realtime_audio_formats_audio_pcm : sig
   type t = {
     rate : int option;  (** The sample rate of the audio. Always [24000]. *)
   }
@@ -786,21 +837,17 @@ end
 
 @canonical Openai_api.Realtime_audio_formats *)
 module Realtime_audio_formats : sig
-  type case =
-    | Audio_pcm of Realtime_audio_formats_Audio_pcm.t
-    | Audio_pcmu
-    | Audio_pcma
+  type t =
+    | Audio_pcm of Realtime_audio_formats_audio_pcm.t
+        (** [type = "audio/pcm"] *)
+    | Audio_pcmu  (** [type = "audio/pcmu"] *)
+    | Audio_pcma  (** [type = "audio/pcma"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [output] member of {!Openai_api.Realtime_response_create_params_audio.t}.
@@ -838,11 +885,12 @@ module Realtime_response_create_params_audio : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Function tool
+(** Type of the [tools] member of {!Openai_api.Realtime_session_create_response.t}.
 
 @canonical Openai_api.Realtime_function_tool *)
 module Realtime_function_tool : sig
   type t = {
+    type_ : string option;  (** The type of the tool, i.e. [function]. *)
     name : string option;  (** The name of the function. *)
     description : string option;
         (** The description of the function, including guidance on when and how to call it, and guidance about what to tell the user when calling (if anything). *)
@@ -854,80 +902,10 @@ module Realtime_function_tool : sig
   (** JSON codec. *)
 
   val make :
-    ?name:string -> ?description:string -> ?parameters:Jsont.json -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}.
-
-@canonical Openai_api.Mcp_tool_2 *)
-module Mcp_tool_2 : sig
-  type t = {
-    server_label : string;
-        (** A label for this MCP server, used to identify it in tool calls. *)
-    server_url : string option;
-        (** The URL for the MCP server. One of [server_url], [connector_id], or [tunnel_id] must be provided. *)
-    connector_id : Schemas_967c5751.Mcp_tool_connector_id.t option;
-        (** Identifier for service connectors, like those available in ChatGPT. One of [server_url], [connector_id], or [tunnel_id] must be provided. Learn more about service connectors {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp#connectors} here}.
-
-This field is deprecated for models released after September 1, 2026. Use [server_url] to connect to a remote MCP server, or [tunnel_id] to connect through a Secure MCP Tunnel.
-
-Currently supported [connector_id] values are:
-
-{ul
-{- Dropbox: [connector_dropbox]}
-{- Gmail: [connector_gmail]}
-{- Google Calendar: [connector_googlecalendar]}
-{- Google Drive: [connector_googledrive]}
-{- Microsoft Teams: [connector_microsoftteams]}
-{- Outlook Calendar: [connector_outlookcalendar]}
-{- Outlook Email: [connector_outlookemail]}
-{- SharePoint: [connector_sharepoint]}}
-
-{b Deprecated.} *)
-    tunnel_id : string option;
-        (** The Secure MCP Tunnel ID to use instead of a direct server URL. One of [server_url], [connector_id], or [tunnel_id] must be provided. *)
-    authorization : string option;
-        (** An OAuth access token that can be used with a remote MCP server, either with a custom MCP server URL or a service connector. Your application must handle the OAuth authorization flow and provide the token here. *)
-    server_description : string option;
-        (** Optional description of the MCP server, used to provide more context. *)
-    headers : string Openapi_runtime.String_map.t option option;
-        (** Optional HTTP headers to send to the MCP server. Use for authentication or other purposes.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with headers = Some None }]. *)
-    allowed_tools : Schemas_967c5751.Mcp_tool_allowed_tools.t option option;
-        (** List of allowed tool names or a filter object.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_tools = Some None }]. *)
-    allowed_callers :
-      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
-        (** The tool invocation context(s).
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
-    require_approval :
-      Schemas_967c5751.Mcp_tool_require_approval.t option option;
-        (** Specify which of the MCP server's tools require approval.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with require_approval = Some None }]. *)
-    defer_loading : bool option;
-        (** Whether this MCP tool is deferred and discovered via tool search. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    server_label:string ->
-    ?server_url:string ->
-    ?connector_id:Schemas_967c5751.Mcp_tool_connector_id.t ->
-    ?tunnel_id:string ->
-    ?authorization:string ->
-    ?server_description:string ->
-    ?headers:string Openapi_runtime.String_map.t ->
-    ?allowed_tools:Schemas_967c5751.Mcp_tool_allowed_tools.t ->
-    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
-    ?require_approval:Schemas_967c5751.Mcp_tool_require_approval.t ->
-    ?defer_loading:bool ->
+    ?type_:string ->
+    ?name:string ->
+    ?description:string ->
+    ?parameters:Jsont.json ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -937,20 +915,15 @@ end
 
 @canonical Openai_api.Realtime_response_create_params_tools_item *)
 module Realtime_response_create_params_tools_item : sig
-  type case =
-    | Function of Realtime_function_tool.t
-    | Mcp of Mcp_tool_2.t
+  type t =
+    | Function of Realtime_function_tool.t  (** [type = "function"] *)
+    | Mcp of Schemas_967c5751.Mcp_tool.t  (** [type = "mcp"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** How the model chooses tools. Provide one of the string modes or force a specific function/MCP tool.
@@ -1052,6 +1025,7 @@ end
 module Realtime_response_input_function_call : sig
   type t = {
     id : string option;
+    type_ : string;  (** Always ["function_call"]: [make] sets it. *)
     status : Realtime_response_input_function_call_status.t option;
     call_id : string;
     name : string;
@@ -1078,6 +1052,7 @@ end
 module Realtime_response_input_function_call_output : sig
   type t = {
     id : string option;
+    type_ : string;  (** Always ["function_call_output"]: [make] sets it. *)
     status : Realtime_response_input_function_call_status.t option;
     call_id : string;
     output : string;
@@ -1101,6 +1076,10 @@ end
 @canonical Openai_api.Realtime_response_item_reference *)
 module Realtime_response_item_reference : sig
   type t = {
+    type_ : string;
+        (** The type of this item. Always [item_reference].
+
+Always ["item_reference"]: [make] sets it. *)
     id : string;  (** The ID of an existing item in the same Realtime session. *)
   }
 
@@ -1115,22 +1094,20 @@ end
 
 @canonical Openai_api.Realtime_response_input_item *)
 module Realtime_response_input_item : sig
-  type case =
-    | Message
+  type t =
+    | Message  (** [type = "message"] *)
     | Function_call of Realtime_response_input_function_call.t
+        (** [type = "function_call"] *)
     | Function_call_output of Realtime_response_input_function_call_output.t
+        (** [type = "function_call_output"] *)
     | Item_reference of Realtime_response_item_reference.t
+        (** [type = "item_reference"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Create a new Realtime response with these parameters
@@ -1213,6 +1190,10 @@ module Realtime_client_event_response_create : sig
   type t = {
     event_id : string option;
         (** Optional client-generated ID used to identify this event. *)
+    type_ : string;
+        (** The event type, must be [response.create].
+
+Always ["response.create"]: [make] sets it. *)
     response : Realtime_response_create_params.t option;
         (** Create a new Realtime response with these parameters *)
   }
@@ -1320,8 +1301,8 @@ end
 
 (** Server-side voice activity detection (VAD) which flips on when user speech is detected and off after a period of silence.
 
-@canonical Openai_api.Realtime_turn_detection_Server_vad *)
-module Realtime_turn_detection_Server_vad : sig
+@canonical Openai_api.Realtime_turn_detection_server_vad *)
+module Realtime_turn_detection_server_vad : sig
   type t = {
     threshold : float option;
         (** Used only for [server_vad] mode. Activation threshold for VAD (0.0 to 1.0), this defaults to 0.5. A higher threshold will require louder audio to activate the model, and thus might perform better in noisy environments. *)
@@ -1364,8 +1345,8 @@ end
 
 (** Used only for [semantic_vad] mode. The eagerness of the model to respond. [low] will wait longer for the user to continue speaking, [high] will respond more quickly. [auto] is the default and is equivalent to [medium]. [low], [medium], and [high] have max timeouts of 8s, 4s, and 2s respectively.
 
-@canonical Openai_api.Realtime_turn_detection_Semantic_vad_eagerness *)
-module Realtime_turn_detection_Semantic_vad_eagerness : sig
+@canonical Openai_api.Realtime_turn_detection_semantic_vad_eagerness *)
+module Realtime_turn_detection_semantic_vad_eagerness : sig
   type t =
     | Low
     | Medium
@@ -1385,10 +1366,10 @@ end
 
 (** Server-side semantic turn detection which uses a model to determine when the user has finished speaking.
 
-@canonical Openai_api.Realtime_turn_detection_Semantic_vad *)
-module Realtime_turn_detection_Semantic_vad : sig
+@canonical Openai_api.Realtime_turn_detection_semantic_vad *)
+module Realtime_turn_detection_semantic_vad : sig
   type t = {
-    eagerness : Realtime_turn_detection_Semantic_vad_eagerness.t option;
+    eagerness : Realtime_turn_detection_semantic_vad_eagerness.t option;
         (** Used only for [semantic_vad] mode. The eagerness of the model to respond. [low] will wait longer for the user to continue speaking, [high] will respond more quickly. [auto] is the default and is equivalent to [medium]. [low], [medium], and [high] have max timeouts of 8s, 4s, and 2s respectively. *)
     create_response : bool option;
         (** Whether or not to automatically generate a response when a VAD stop event occurs. *)
@@ -1400,7 +1381,7 @@ module Realtime_turn_detection_Semantic_vad : sig
   (** JSON codec. *)
 
   val make :
-    ?eagerness:Realtime_turn_detection_Semantic_vad_eagerness.t ->
+    ?eagerness:Realtime_turn_detection_semantic_vad_eagerness.t ->
     ?create_response:bool ->
     ?interrupt_response:bool ->
     unit ->
@@ -1418,20 +1399,17 @@ For [gpt-realtime-whisper] transcription sessions, turn detection must be set to
 
 @canonical Openai_api.Realtime_turn_detection *)
 module Realtime_turn_detection : sig
-  type case =
-    | Server_vad of Realtime_turn_detection_Server_vad.t
-    | Semantic_vad of Realtime_turn_detection_Semantic_vad.t
+  type t =
+    | Server_vad of Realtime_turn_detection_server_vad.t
+        (** [type = "server_vad"] *)
+    | Semantic_vad of Realtime_turn_detection_semantic_vad.t
+        (** [type = "semantic_vad"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [input] member of {!Openai_api.Realtime_session_create_request_ga_audio.t}.
@@ -1654,6 +1632,10 @@ end
 @canonical Openai_api.Realtime_session_create_request_ga *)
 module Realtime_session_create_request_ga : sig
   type t = {
+    type_ : string;
+        (** The type of session to create. Always [realtime] for the Realtime API.
+
+Always ["realtime"]: [make] sets it. *)
     output_modalities : Schemas_2e9eb20a.Response_modalities_item.t list option;
         (** The set of modalities the model can respond with. It defaults to [["audio"]], indicating that the model will respond with audio plus a transcript. [["text"]] can be used to make the model respond with text only. It is not possible to request both [text] and [audio] at the same time. *)
     model : string option;
@@ -1666,6 +1648,10 @@ Example: [gpt-realtime-2.1]. *)
 Note that the server sets default instructions which will be used if this field is not set and are visible in the [session.created] event at the start of the session. *)
     audio : Realtime_session_create_request_ga_audio.t option;
         (** Configuration for input and output audio. *)
+    include_ : string list option;
+        (** Additional fields to include in server outputs.
+
+[item.input_audio_transcription.logprobs]: Include logprobs for input audio transcription. *)
     tracing : Realtime_session_create_request_ga_tracing.t option option;
         (** Realtime API can write session traces to the {{:https://platform.openai.com/logs?api=traces} Traces Dashboard}. Set to null to disable tracing. Once tracing is enabled for a session, the configuration cannot be modified.
 
@@ -1709,6 +1695,7 @@ This field is deprecated in favor of {{:https://developers.openai.com/api/docs/g
     ?model:string ->
     ?instructions:string ->
     ?audio:Realtime_session_create_request_ga_audio.t ->
+    ?include_:string list ->
     ?tracing:Realtime_session_create_request_ga_tracing.t ->
     ?tools:Realtime_response_create_params_tools_item.t list ->
     ?tool_choice:Realtime_response_create_params_tool_choice.t ->
@@ -1804,15 +1791,26 @@ end
 @canonical Openai_api.Realtime_transcription_session_create_request_ga *)
 module Realtime_transcription_session_create_request_ga : sig
   type t = {
+    type_ : string;
+        (** The type of session to create. Always [transcription] for transcription sessions.
+
+Always ["transcription"]: [make] sets it. *)
     audio : Realtime_transcription_session_create_request_ga_audio.t option;
         (** Configuration for input and output audio. *)
+    include_ : string list option;
+        (** Additional fields to include in server outputs.
+
+[item.input_audio_transcription.logprobs]: Include logprobs for input audio transcription. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    ?audio:Realtime_transcription_session_create_request_ga_audio.t -> unit -> t
+    ?audio:Realtime_transcription_session_create_request_ga_audio.t ->
+    ?include_:string list ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1820,26 +1818,17 @@ end
 
 @canonical Openai_api.Realtime_client_event_session_update_session *)
 module Realtime_client_event_session_update_session : sig
-  type case =
+  type t =
     | Realtime of Realtime_session_create_request_ga.t
+        (** [type = "realtime"] *)
     | Transcription of Realtime_transcription_session_create_request_ga.t
+        (** [type = "transcription"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    include_ : string list option;
-        (** Additional fields to include in server outputs.
-
-[item.input_audio_transcription.logprobs]: Include logprobs for input audio transcription. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : ?include_:string list -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Send this event to update the session’s configuration. The client may send this event at any time to update any field except for [voice] and [model]. [voice] can be updated only if there have been no other audio outputs yet.
@@ -1859,6 +1848,10 @@ module Realtime_client_event_session_update : sig
   type t = {
     event_id : string option;
         (** Optional client-generated ID used to identify this event. This is an arbitrary string that a client may assign. It will be passed back if there is an error with the event, but the corresponding [session.updated] event will not include it. *)
+    type_ : string;
+        (** The event type, must be [session.update].
+
+Always ["session.update"]: [make] sets it. *)
     session : Realtime_client_event_session_update_session.t;
         (** Update the Realtime session. Choose either a realtime session or a transcription session. *)
   }
@@ -1878,37 +1871,43 @@ end
 
 @canonical Openai_api.Realtime_client_event *)
 module Realtime_client_event : sig
-  type case =
+  type t =
     | Conversation_item_create of
         Realtime_client_event_conversation_item_create.t
+        (** [type = "conversation.item.create"] *)
     | Conversation_item_delete of
         Realtime_client_event_conversation_item_delete.t
+        (** [type = "conversation.item.delete"] *)
     | Conversation_item_retrieve of
         Realtime_client_event_conversation_item_retrieve.t
+        (** [type = "conversation.item.retrieve"] *)
     | Conversation_item_truncate of
         Realtime_client_event_conversation_item_truncate.t
+        (** [type = "conversation.item.truncate"] *)
     | Input_audio_buffer_append of
         Realtime_client_event_input_audio_buffer_append.t
+        (** [type = "input_audio_buffer.append"] *)
     | Input_audio_buffer_clear of
         Realtime_client_event_input_audio_buffer_clear.t
+        (** [type = "input_audio_buffer.clear"] *)
     | Output_audio_buffer_clear of
         Realtime_client_event_output_audio_buffer_clear.t
+        (** [type = "output_audio_buffer.clear"] *)
     | Input_audio_buffer_commit of
         Realtime_client_event_input_audio_buffer_commit.t
+        (** [type = "input_audio_buffer.commit"] *)
     | Response_cancel of Realtime_client_event_response_cancel.t
+        (** [type = "response.cancel"] *)
     | Response_create of Realtime_client_event_response_create.t
+        (** [type = "response.create"] *)
     | Session_update of Realtime_client_event_session_update.t
+        (** [type = "session.update"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Configuration for the client secret expiration. Expiration refers to the time after which a client secret will no longer be valid for creating sessions. The session itself may continue after that time once started. A secret can be used to create multiple sessions until it expires.
@@ -1933,26 +1932,17 @@ end
 
 @canonical Openai_api.Realtime_create_client_secret_request_session *)
 module Realtime_create_client_secret_request_session : sig
-  type case =
+  type t =
     | Realtime of Realtime_session_create_request_ga.t
+        (** [type = "realtime"] *)
     | Transcription of Realtime_transcription_session_create_request_ga.t
+        (** [type = "transcription"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    include_ : string list option;
-        (** Additional fields to include in server outputs.
-
-[item.input_audio_transcription.logprobs]: Include logprobs for input audio transcription. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : ?include_:string list -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Create a session and client secret for the Realtime API. The request can specify either a realtime or a transcription session configuration. {{:https://developers.openai.com/api/docs/guides/realtime} Learn more about the Realtime API}.
@@ -2100,10 +2090,18 @@ end
 @canonical Openai_api.Realtime_session_create_response_ga *)
 module Realtime_session_create_response_ga : sig
   type t = {
+    type_ : string;
+        (** The type of session to create. Always [realtime] for the Realtime API.
+
+Always ["realtime"]: [make] sets it. *)
+    id : string;
+        (** Unique identifier for the session that looks like [sess_1234567890abcdef]. *)
     object_ : string;
         (** The object type. Always [realtime.session].
 
 Always ["realtime.session"]: [make] sets it. *)
+    expires_at : int option;
+        (** Expiration timestamp for the session, in seconds since epoch. *)
     output_modalities : Schemas_2e9eb20a.Response_modalities_item.t list option;
         (** The set of modalities the model can respond with. It defaults to [["audio"]], indicating that the model will respond with audio plus a transcript. [["text"]] can be used to make the model respond with text only. It is not possible to request both [text] and [audio] at the same time. *)
     model : string option;
@@ -2153,6 +2151,8 @@ This field is deprecated in favor of {{:https://developers.openai.com/api/docs/g
   (** JSON codec. *)
 
   val make :
+    id:string ->
+    ?expires_at:int ->
     ?output_modalities:Schemas_2e9eb20a.Response_modalities_item.t list ->
     ?model:string ->
     ?instructions:string ->
@@ -2279,8 +2279,16 @@ end
 @canonical Openai_api.Realtime_transcription_session_create_response_ga *)
 module Realtime_transcription_session_create_response_ga : sig
   type t = {
+    type_ : string;
+        (** The type of session. Always [transcription] for transcription sessions.
+
+Always ["transcription"]: [make] sets it. *)
+    id : string;
+        (** Unique identifier for the session that looks like [sess_1234567890abcdef]. *)
     object_ : string;
         (** The object type. Always [realtime.transcription_session]. *)
+    expires_at : int option;
+        (** Expiration timestamp for the session, in seconds since epoch. *)
     include_ : string list option;
         (** Additional fields to include in server outputs.
 
@@ -2294,7 +2302,9 @@ module Realtime_transcription_session_create_response_ga : sig
   (** JSON codec. *)
 
   val make :
+    id:string ->
     object_:string ->
+    ?expires_at:int ->
     ?include_:string list ->
     ?audio:Realtime_transcription_session_create_response_ga_audio.t ->
     unit ->
@@ -2306,26 +2316,27 @@ end
 
 @canonical Openai_api.Realtime_create_client_secret_response_session *)
 module Realtime_create_client_secret_response_session : sig
-  type case =
+  type t =
     | Realtime of Realtime_session_create_response_ga.t
+        (** [type = "realtime"] *)
     | Transcription of Realtime_transcription_session_create_response_ga.t
+        (** [type = "transcription"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    id : string;
-        (** Unique identifier for the session that looks like [sess_1234567890abcdef]. *)
-    expires_at : int option;
-        (** Expiration timestamp for the session, in seconds since epoch. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : id:string -> ?expires_at:int -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val id : t -> string
+  (** The member [id], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Unique identifier for the session that looks like [sess_1234567890abcdef]. *)
+
+  val expires_at : t -> int option
+  (** The member [expires_at], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Expiration timestamp for the session, in seconds since epoch. *)
 end
 
 (** Response from creating a session and client secret for the Realtime API.
@@ -2375,6 +2386,10 @@ end
 module Realtime_server_event_conversation_created : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.created].
+
+Always ["conversation.created"]: [make] sets it. *)
     conversation : Realtime_server_event_conversation_created_conversation.t;
         (** The conversation resource. *)
   }
@@ -2401,6 +2416,10 @@ end
 module Realtime_server_event_conversation_item_created : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.created].
+
+Always ["conversation.item.created"]: [make] sets it. *)
     previous_item_id : string option;
         (** The ID of the preceding item in the Conversation context, allows the client to understand the order of the conversation. Can be [null] if the item has no predecessor. *)
     item : Realtime_conversation_item.t;
@@ -2425,6 +2444,10 @@ end
 module Realtime_server_event_conversation_item_deleted : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.deleted].
+
+Always ["conversation.item.deleted"]: [make] sets it. *)
     item_id : string;  (** The ID of the item that was deleted. *)
   }
 
@@ -2459,20 +2482,17 @@ end
 @canonical Openai_api.Realtime_server_event_conversation_item_input_audio_transcription_completed_usage *)
 module
   Realtime_server_event_conversation_item_input_audio_transcription_completed_usage : sig
-  type case =
+  type t =
     | Tokens of Schemas_67981508.Transcript_text_usage_tokens.t
+        (** [type = "tokens"] *)
     | Duration of Schemas_67981508.Transcript_text_usage_duration.t
+        (** [type = "duration"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** This event is the output of audio transcription for user audio written to the user audio buffer. Transcription begins when the input audio buffer is committed by the client or server (when VAD is enabled). Transcription runs asynchronously with Response creation, so this event may come before or after the Response events.
@@ -2484,6 +2504,10 @@ module
   Realtime_server_event_conversation_item_input_audio_transcription_completed : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.input_audio_transcription.completed].
+
+Always ["conversation.item.input_audio_transcription.completed"]: [make] sets it. *)
     item_id : string;
         (** The ID of the item containing the audio that is being transcribed. *)
     content_index : int;
@@ -2523,6 +2547,10 @@ end
 module Realtime_server_event_conversation_item_input_audio_transcription_delta : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.input_audio_transcription.delta].
+
+Always ["conversation.item.input_audio_transcription.delta"]: [make] sets it. *)
     item_id : string;
         (** The ID of the item containing the audio that is being transcribed. *)
     content_index : int option;
@@ -2577,6 +2605,10 @@ end
 module Realtime_server_event_conversation_item_input_audio_transcription_failed : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.input_audio_transcription.failed].
+
+Always ["conversation.item.input_audio_transcription.failed"]: [make] sets it. *)
     item_id : string;  (** The ID of the user message item. *)
     content_index : int;
         (** The index of the content part containing the audio. *)
@@ -2607,6 +2639,10 @@ end
 module Realtime_server_event_conversation_item_retrieved : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.retrieved].
+
+Always ["conversation.item.retrieved"]: [make] sets it. *)
     item : Realtime_conversation_item.t;
         (** A single item within a Realtime conversation. *)
   }

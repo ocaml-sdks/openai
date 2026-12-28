@@ -5,6 +5,7 @@
 module Answer_resource = Schemas_ef95e4cf.Answer_resource
 module Answer_resource_choice = Schemas_ef95e4cf.Answer_resource_choice
 module Answer_resource_predicate = Schemas_ef95e4cf.Answer_resource_predicate
+module Answer_resource_refusal = Schemas_ef95e4cf.Answer_resource_refusal
 module Answer_resource_score = Schemas_ef95e4cf.Answer_resource_score
 module Choice_option_param = Schemas_decisions.Choice_option_param
 
@@ -49,7 +50,6 @@ module Decision_input_function_call_output =
   Schemas_decisions.Decision_input_function_call_output
 
 module Decision_input_image = Schemas_decisions.Decision_input_image
-module Decision_input_image_2 = Schemas_decisions.Decision_input_image_2
 module Decision_input_json = Schemas_decisions.Decision_input_json
 module Decision_input_json_data = Schemas_decisions.Decision_input_json_data
 module Decision_input_output_text = Schemas_decisions.Decision_input_output_text
@@ -59,8 +59,6 @@ module Decision_input_system_message =
   Schemas_decisions.Decision_input_system_message
 
 module Decision_input_text = Schemas_decisions.Decision_input_text
-module Decision_input_text_2 = Schemas_decisions.Decision_input_text_2
-module Decision_input_text_3 = Schemas_decisions.Decision_input_text_3
 
 module Decision_input_text_prompt_cache_breakpoint =
   Schemas_decisions.Decision_input_text_prompt_cache_breakpoint
@@ -105,11 +103,12 @@ module Output_tokens_details_resource =
 
 module Question_param = Schemas_decisions.Question_param
 module Question_param_choice = Schemas_decisions.Question_param_choice
-
-module Question_param_instructions =
-  Schemas_decisions.Question_param_instructions
-
+module Question_param_predicate = Schemas_decisions.Question_param_predicate
 module Question_param_score = Schemas_decisions.Question_param_score
+
+module Question_param_score_instructions =
+  Schemas_decisions.Question_param_score_instructions
+
 module Response_usage_resource = Schemas_ef95e4cf.Response_usage_resource
 module Score_level_param = Schemas_decisions.Score_level_param
 module Score_probability_resource = Schemas_ef95e4cf.Score_probability_resource

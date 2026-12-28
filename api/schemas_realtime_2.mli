@@ -10,6 +10,10 @@ This action will truncate the audio and remove the server-side text transcript t
 module Realtime_server_event_conversation_item_truncated : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.truncated].
+
+Always ["conversation.item.truncated"]: [make] sets it. *)
     item_id : string;
         (** The ID of the assistant message item that was truncated. *)
     content_index : int;
@@ -65,6 +69,10 @@ end
 module Realtime_server_event_error : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [error].
+
+Always ["error"]: [make] sets it. *)
     error : Realtime_server_event_error_error.t;  (** Details of the error. *)
   }
 
@@ -80,7 +88,13 @@ end
 
 @canonical Openai_api.Realtime_server_event_input_audio_buffer_cleared *)
 module Realtime_server_event_input_audio_buffer_cleared : sig
-  type t = { event_id : string  (** The unique ID of the server event. *) }
+  type t = {
+    event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [input_audio_buffer.cleared].
+
+Always ["input_audio_buffer.cleared"]: [make] sets it. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -95,6 +109,10 @@ end
 module Realtime_server_event_input_audio_buffer_committed : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [input_audio_buffer.committed].
+
+Always ["input_audio_buffer.committed"]: [make] sets it. *)
     previous_item_id : string option;
         (** The ID of the preceding item after which the new item will be inserted. Can be [null] if the item has no predecessor. *)
     item_id : string;
@@ -114,6 +132,10 @@ end
 @canonical Openai_api.Realtime_server_event_input_audio_buffer_dtmf_event_received *)
 module Realtime_server_event_input_audio_buffer_dtmf_event_received : sig
   type t = {
+    type_ : string;
+        (** The event type, must be [input_audio_buffer.dtmf_event_received].
+
+Always ["input_audio_buffer.dtmf_event_received"]: [make] sets it. *)
     event : string;  (** The telephone keypad that was pressed by the user. *)
     received_at : int;
         (** UTC Unix Timestamp when DTMF Event was received by server. *)
@@ -134,6 +156,10 @@ The client should expect to receive a [input_audio_buffer.speech_stopped] event 
 module Realtime_server_event_input_audio_buffer_speech_started : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [input_audio_buffer.speech_started].
+
+Always ["input_audio_buffer.speech_started"]: [make] sets it. *)
     audio_start_ms : int;
         (** Milliseconds from the start of all audio written to the buffer during the session when speech was first detected. This will correspond to the beginning of audio sent to the model, and thus includes the [prefix_padding_ms] configured in the Session. *)
     item_id : string;
@@ -154,6 +180,10 @@ end
 module Realtime_server_event_input_audio_buffer_speech_stopped : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [input_audio_buffer.speech_stopped].
+
+Always ["input_audio_buffer.speech_stopped"]: [make] sets it. *)
     audio_end_ms : int;
         (** Milliseconds since the session started when speech stopped. This will correspond to the end of audio sent to the model, and thus includes the [min_silence_duration_ms] configured in the Session. *)
     item_id : string;
@@ -219,6 +249,10 @@ end
 module Realtime_server_event_rate_limits_updated : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [rate_limits.updated].
+
+Always ["rate_limits.updated"]: [make] sets it. *)
     rate_limits :
       Realtime_server_event_rate_limits_updated_rate_limits_item.t list;
         (** List of rate limit information. *)
@@ -242,6 +276,10 @@ end
 module Realtime_server_event_response_audio_delta : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.output_audio.delta].
+
+Always ["response.output_audio.delta"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -271,6 +309,10 @@ end
 module Realtime_server_event_response_audio_done : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.output_audio.done].
+
+Always ["response.output_audio.done"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -298,6 +340,10 @@ end
 module Realtime_server_event_response_audio_transcript_delta : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.output_audio_transcript.delta].
+
+Always ["response.output_audio_transcript.delta"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -327,6 +373,10 @@ end
 module Realtime_server_event_response_audio_transcript_done : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.output_audio_transcript.done].
+
+Always ["response.output_audio_transcript.done"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -402,6 +452,10 @@ end
 module Realtime_server_event_response_content_part_added : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.content_part.added].
+
+Always ["response.content_part.added"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;
         (** The ID of the item to which the content part was added. *)
@@ -460,6 +514,10 @@ end
 module Realtime_server_event_response_content_part_done : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.content_part.done].
+
+Always ["response.content_part.done"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -804,6 +862,10 @@ end
 module Realtime_server_event_response_created : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.created].
+
+Always ["response.created"]: [make] sets it. *)
     response : Realtime_response.t;  (** The response resource. *)
   }
 
@@ -824,6 +886,10 @@ A response will contain all output items that were generated during the response
 module Realtime_server_event_response_done : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.done].
+
+Always ["response.done"]: [make] sets it. *)
     response : Realtime_response.t;  (** The response resource. *)
   }
 
@@ -840,6 +906,10 @@ end
 module Realtime_server_event_response_function_call_arguments_delta : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.function_call_arguments.delta].
+
+Always ["response.function_call_arguments.delta"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the function call item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -868,6 +938,10 @@ end
 module Realtime_server_event_response_function_call_arguments_done : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.function_call_arguments.done].
+
+Always ["response.function_call_arguments.done"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the function call item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -898,6 +972,10 @@ end
 module Realtime_server_event_response_output_item_added : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.output_item.added].
+
+Always ["response.output_item.added"]: [make] sets it. *)
     response_id : string;
         (** The ID of the Response to which the item belongs. *)
     output_index : int;  (** The index of the output item in the Response. *)
@@ -924,6 +1002,10 @@ end
 module Realtime_server_event_response_output_item_done : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.output_item.done].
+
+Always ["response.output_item.done"]: [make] sets it. *)
     response_id : string;
         (** The ID of the Response to which the item belongs. *)
     output_index : int;  (** The index of the output item in the Response. *)
@@ -950,6 +1032,10 @@ end
 module Realtime_server_event_response_text_delta : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.output_text.delta].
+
+Always ["response.output_text.delta"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -979,6 +1065,10 @@ end
 module Realtime_server_event_response_text_done : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.output_text.done].
+
+Always ["response.output_text.done"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -1006,27 +1096,28 @@ end
 
 @canonical Openai_api.Realtime_server_event_session_created_session *)
 module Realtime_server_event_session_created_session : sig
-  type case =
+  type t =
     | Realtime of Schemas_realtime.Realtime_session_create_response_ga.t
+        (** [type = "realtime"] *)
     | Transcription of
         Schemas_realtime.Realtime_transcription_session_create_response_ga.t
+        (** [type = "transcription"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    id : string;
-        (** Unique identifier for the session that looks like [sess_1234567890abcdef]. *)
-    expires_at : int option;
-        (** Expiration timestamp for the session, in seconds since epoch. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : id:string -> ?expires_at:int -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val id : t -> string
+  (** The member [id], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Unique identifier for the session that looks like [sess_1234567890abcdef]. *)
+
+  val expires_at : t -> int option
+  (** The member [expires_at], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Expiration timestamp for the session, in seconds since epoch. *)
 end
 
 (** Returned when a Session is created. Emitted automatically when a new connection is established as the first server event. This event will contain the default Session configuration.
@@ -1035,6 +1126,10 @@ end
 module Realtime_server_event_session_created : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [session.created].
+
+Always ["session.created"]: [make] sets it. *)
     session : Realtime_server_event_session_created_session.t;
         (** The session configuration. *)
   }
@@ -1056,6 +1151,10 @@ end
 module Realtime_server_event_session_updated : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [session.updated].
+
+Always ["session.updated"]: [make] sets it. *)
     session : Realtime_server_event_session_created_session.t;
         (** The session configuration. *)
   }
@@ -1077,6 +1176,10 @@ end
 module Realtime_server_event_output_audio_buffer_started : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [output_audio_buffer.started].
+
+Always ["output_audio_buffer.started"]: [make] sets it. *)
     response_id : string;
         (** The unique ID of the response that produced the audio. *)
   }
@@ -1094,6 +1197,10 @@ end
 module Realtime_server_event_output_audio_buffer_stopped : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [output_audio_buffer.stopped].
+
+Always ["output_audio_buffer.stopped"]: [make] sets it. *)
     response_id : string;
         (** The unique ID of the response that produced the audio. *)
   }
@@ -1111,6 +1218,10 @@ end
 module Realtime_server_event_output_audio_buffer_cleared : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [output_audio_buffer.cleared].
+
+Always ["output_audio_buffer.cleared"]: [make] sets it. *)
     response_id : string;
         (** The unique ID of the response that produced the audio. *)
   }
@@ -1135,6 +1246,10 @@ The event will include the full content of the Item (except when model is genera
 module Realtime_server_event_conversation_item_added : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.added].
+
+Always ["conversation.item.added"]: [make] sets it. *)
     previous_item_id : string option;
         (** The ID of the item that precedes this one, if any. This is used to maintain ordering when items are inserted. *)
     item : Schemas_realtime.Realtime_conversation_item.t;
@@ -1161,6 +1276,10 @@ The event will include the full content of the Item except for audio data, which
 module Realtime_server_event_conversation_item_done : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.done].
+
+Always ["conversation.item.done"]: [make] sets it. *)
     previous_item_id : string option;
         (** The ID of the item that precedes this one, if any. This is used to maintain ordering when items are inserted. *)
     item : Schemas_realtime.Realtime_conversation_item.t;
@@ -1189,6 +1308,10 @@ The empty audio will be committed to the conversation as an [input_audio] item (
 module Realtime_server_event_input_audio_buffer_timeout_triggered : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [input_audio_buffer.timeout_triggered].
+
+Always ["input_audio_buffer.timeout_triggered"]: [make] sets it. *)
     audio_start_ms : int;
         (** Millisecond offset of audio written to the input audio buffer that was after the playback time of the last model response. *)
     audio_end_ms : int;
@@ -1215,6 +1338,10 @@ end
 module Realtime_server_event_conversation_item_input_audio_transcription_segment : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [conversation.item.input_audio_transcription.segment].
+
+Always ["conversation.item.input_audio_transcription.segment"]: [make] sets it. *)
     item_id : string;
         (** The ID of the item containing the input audio content. *)
     content_index : int;
@@ -1249,6 +1376,10 @@ end
 module Realtime_server_event_mcp_list_tools_in_progress : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [mcp_list_tools.in_progress].
+
+Always ["mcp_list_tools.in_progress"]: [make] sets it. *)
     item_id : string;  (** The ID of the MCP list tools item. *)
   }
 
@@ -1265,6 +1396,10 @@ end
 module Realtime_server_event_mcp_list_tools_completed : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [mcp_list_tools.completed].
+
+Always ["mcp_list_tools.completed"]: [make] sets it. *)
     item_id : string;  (** The ID of the MCP list tools item. *)
   }
 
@@ -1281,6 +1416,10 @@ end
 module Realtime_server_event_mcp_list_tools_failed : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [mcp_list_tools.failed].
+
+Always ["mcp_list_tools.failed"]: [make] sets it. *)
     item_id : string;  (** The ID of the MCP list tools item. *)
   }
 
@@ -1297,6 +1436,10 @@ end
 module Realtime_server_event_response_mcp_call_arguments_delta : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.mcp_call_arguments.delta].
+
+Always ["response.mcp_call_arguments.delta"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the MCP tool call item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -1326,6 +1469,10 @@ end
 module Realtime_server_event_response_mcp_call_arguments_done : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.mcp_call_arguments.done].
+
+Always ["response.mcp_call_arguments.done"]: [make] sets it. *)
     response_id : string;  (** The ID of the response. *)
     item_id : string;  (** The ID of the MCP tool call item. *)
     output_index : int;  (** The index of the output item in the response. *)
@@ -1352,6 +1499,10 @@ end
 module Realtime_server_event_response_mcp_call_in_progress : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.mcp_call.in_progress].
+
+Always ["response.mcp_call.in_progress"]: [make] sets it. *)
     output_index : int;  (** The index of the output item in the response. *)
     item_id : string;  (** The ID of the MCP tool call item. *)
   }
@@ -1369,6 +1520,10 @@ end
 module Realtime_server_event_response_mcp_call_completed : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.mcp_call.completed].
+
+Always ["response.mcp_call.completed"]: [make] sets it. *)
     output_index : int;  (** The index of the output item in the response. *)
     item_id : string;  (** The ID of the MCP tool call item. *)
   }
@@ -1386,6 +1541,10 @@ end
 module Realtime_server_event_response_mcp_call_failed : sig
   type t = {
     event_id : string;  (** The unique ID of the server event. *)
+    type_ : string;
+        (** The event type, must be [response.mcp_call.failed].
+
+Always ["response.mcp_call.failed"]: [make] sets it. *)
     output_index : int;  (** The index of the output item in the response. *)
     item_id : string;  (** The ID of the MCP tool call item. *)
   }
@@ -1401,105 +1560,143 @@ end
 
 @canonical Openai_api.Realtime_server_event *)
 module Realtime_server_event : sig
-  type case =
+  type t =
     | Conversation_created of
         Schemas_realtime.Realtime_server_event_conversation_created.t
+        (** [type = "conversation.created"] *)
     | Conversation_item_created of
         Schemas_realtime.Realtime_server_event_conversation_item_created.t
+        (** [type = "conversation.item.created"] *)
     | Conversation_item_deleted of
         Schemas_realtime.Realtime_server_event_conversation_item_deleted.t
+        (** [type = "conversation.item.deleted"] *)
     | Conversation_item_input_audio_transcription_completed of
         Schemas_realtime
         .Realtime_server_event_conversation_item_input_audio_transcription_completed
         .t
+        (** [type = "conversation.item.input_audio_transcription.completed"] *)
     | Conversation_item_input_audio_transcription_delta of
         Schemas_realtime
         .Realtime_server_event_conversation_item_input_audio_transcription_delta
-        .t
+        .t  (** [type = "conversation.item.input_audio_transcription.delta"] *)
     | Conversation_item_input_audio_transcription_failed of
         Schemas_realtime
         .Realtime_server_event_conversation_item_input_audio_transcription_failed
-        .t
+        .t  (** [type = "conversation.item.input_audio_transcription.failed"] *)
     | Conversation_item_retrieved of
         Schemas_realtime.Realtime_server_event_conversation_item_retrieved.t
+        (** [type = "conversation.item.retrieved"] *)
     | Conversation_item_truncated of
         Realtime_server_event_conversation_item_truncated.t
-    | Error of Realtime_server_event_error.t
+        (** [type = "conversation.item.truncated"] *)
+    | Error of Realtime_server_event_error.t  (** [type = "error"] *)
     | Input_audio_buffer_cleared of
         Realtime_server_event_input_audio_buffer_cleared.t
+        (** [type = "input_audio_buffer.cleared"] *)
     | Input_audio_buffer_committed of
         Realtime_server_event_input_audio_buffer_committed.t
+        (** [type = "input_audio_buffer.committed"] *)
     | Input_audio_buffer_dtmf_event_received of
         Realtime_server_event_input_audio_buffer_dtmf_event_received.t
+        (** [type = "input_audio_buffer.dtmf_event_received"] *)
     | Input_audio_buffer_speech_started of
         Realtime_server_event_input_audio_buffer_speech_started.t
+        (** [type = "input_audio_buffer.speech_started"] *)
     | Input_audio_buffer_speech_stopped of
         Realtime_server_event_input_audio_buffer_speech_stopped.t
+        (** [type = "input_audio_buffer.speech_stopped"] *)
     | Rate_limits_updated of Realtime_server_event_rate_limits_updated.t
+        (** [type = "rate_limits.updated"] *)
     | Response_output_audio_delta of
         Realtime_server_event_response_audio_delta.t
+        (** [type = "response.output_audio.delta"] *)
     | Response_output_audio_done of Realtime_server_event_response_audio_done.t
+        (** [type = "response.output_audio.done"] *)
     | Response_output_audio_transcript_delta of
         Realtime_server_event_response_audio_transcript_delta.t
+        (** [type = "response.output_audio_transcript.delta"] *)
     | Response_output_audio_transcript_done of
         Realtime_server_event_response_audio_transcript_done.t
+        (** [type = "response.output_audio_transcript.done"] *)
     | Response_content_part_added of
         Realtime_server_event_response_content_part_added.t
+        (** [type = "response.content_part.added"] *)
     | Response_content_part_done of
         Realtime_server_event_response_content_part_done.t
+        (** [type = "response.content_part.done"] *)
     | Response_created of Realtime_server_event_response_created.t
+        (** [type = "response.created"] *)
     | Response_done of Realtime_server_event_response_done.t
+        (** [type = "response.done"] *)
     | Response_function_call_arguments_delta of
         Realtime_server_event_response_function_call_arguments_delta.t
+        (** [type = "response.function_call_arguments.delta"] *)
     | Response_function_call_arguments_done of
         Realtime_server_event_response_function_call_arguments_done.t
+        (** [type = "response.function_call_arguments.done"] *)
     | Response_output_item_added of
         Realtime_server_event_response_output_item_added.t
+        (** [type = "response.output_item.added"] *)
     | Response_output_item_done of
         Realtime_server_event_response_output_item_done.t
+        (** [type = "response.output_item.done"] *)
     | Response_output_text_delta of Realtime_server_event_response_text_delta.t
+        (** [type = "response.output_text.delta"] *)
     | Response_output_text_done of Realtime_server_event_response_text_done.t
+        (** [type = "response.output_text.done"] *)
     | Session_created of Realtime_server_event_session_created.t
+        (** [type = "session.created"] *)
     | Session_updated of Realtime_server_event_session_updated.t
+        (** [type = "session.updated"] *)
     | Output_audio_buffer_started of
         Realtime_server_event_output_audio_buffer_started.t
+        (** [type = "output_audio_buffer.started"] *)
     | Output_audio_buffer_stopped of
         Realtime_server_event_output_audio_buffer_stopped.t
+        (** [type = "output_audio_buffer.stopped"] *)
     | Output_audio_buffer_cleared of
         Realtime_server_event_output_audio_buffer_cleared.t
+        (** [type = "output_audio_buffer.cleared"] *)
     | Conversation_item_added of Realtime_server_event_conversation_item_added.t
+        (** [type = "conversation.item.added"] *)
     | Conversation_item_done of Realtime_server_event_conversation_item_done.t
+        (** [type = "conversation.item.done"] *)
     | Input_audio_buffer_timeout_triggered of
         Realtime_server_event_input_audio_buffer_timeout_triggered.t
+        (** [type = "input_audio_buffer.timeout_triggered"] *)
     | Conversation_item_input_audio_transcription_segment of
         Realtime_server_event_conversation_item_input_audio_transcription_segment
         .t
+        (** [type = "conversation.item.input_audio_transcription.segment"] *)
     | Mcp_list_tools_in_progress of
         Realtime_server_event_mcp_list_tools_in_progress.t
+        (** [type = "mcp_list_tools.in_progress"] *)
     | Mcp_list_tools_completed of
         Realtime_server_event_mcp_list_tools_completed.t
+        (** [type = "mcp_list_tools.completed"] *)
     | Mcp_list_tools_failed of Realtime_server_event_mcp_list_tools_failed.t
+        (** [type = "mcp_list_tools.failed"] *)
     | Response_mcp_call_arguments_delta of
         Realtime_server_event_response_mcp_call_arguments_delta.t
+        (** [type = "response.mcp_call_arguments.delta"] *)
     | Response_mcp_call_arguments_done of
         Realtime_server_event_response_mcp_call_arguments_done.t
+        (** [type = "response.mcp_call_arguments.done"] *)
     | Response_mcp_call_in_progress of
         Realtime_server_event_response_mcp_call_in_progress.t
+        (** [type = "response.mcp_call.in_progress"] *)
     | Response_mcp_call_completed of
         Realtime_server_event_response_mcp_call_completed.t
+        (** [type = "response.mcp_call.completed"] *)
     | Response_mcp_call_failed of
         Realtime_server_event_response_mcp_call_failed.t
+        (** [type = "response.mcp_call.failed"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Ephemeral key returned by the API.
@@ -1712,94 +1909,6 @@ This field is deprecated in favor of {{:https://developers.openai.com/api/docs/g
   (** A {!type-t}, from its fields. *)
 end
 
-(** Realtime session object configuration.
-
-@canonical Openai_api.Realtime_session_create_request_ga_2 *)
-module Realtime_session_create_request_ga_2 : sig
-  type t = {
-    type_ : string;
-        (** The type of session to create. Always [realtime] for the Realtime API.
-
-Always ["realtime"]: [make] sets it. *)
-    output_modalities : Schemas_2e9eb20a.Response_modalities_item.t list option;
-        (** The set of modalities the model can respond with. It defaults to [["audio"]], indicating that the model will respond with audio plus a transcript. [["text"]] can be used to make the model respond with text only. It is not possible to request both [text] and [audio] at the same time. *)
-    model : string option;
-        (** The Realtime model used for this session.
-
-Example: [gpt-realtime-2.1]. *)
-    instructions : string option;
-        (** The default system instructions (i.e. system message) prepended to model calls. This field allows the client to guide the model on desired responses. The model can be instructed on response content and format, (e.g. "be extremely succinct", "act friendly", "here are examples of good responses") and on audio behavior (e.g. "talk quickly", "inject emotion into your voice", "laugh frequently"). The instructions are not guaranteed to be followed by the model, but they provide guidance to the model on the desired behavior.
-
-Note that the server sets default instructions which will be used if this field is not set and are visible in the [session.created] event at the start of the session. *)
-    audio : Schemas_realtime.Realtime_session_create_request_ga_audio.t option;
-        (** Configuration for input and output audio. *)
-    include_ : string list option;
-        (** Additional fields to include in server outputs.
-
-[item.input_audio_transcription.logprobs]: Include logprobs for input audio transcription. *)
-    tracing :
-      Schemas_realtime.Realtime_session_create_request_ga_tracing.t option
-      option;
-        (** Realtime API can write session traces to the {{:https://platform.openai.com/logs?api=traces} Traces Dashboard}. Set to null to disable tracing. Once tracing is enabled for a session, the configuration cannot be modified.
-
-[auto] will create a trace for the session with default values for the workflow name, group id, and metadata.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with tracing = Some None }]. *)
-    tools :
-      Schemas_realtime.Realtime_response_create_params_tools_item.t list option;
-        (** Tools available to the model. *)
-    tool_choice :
-      Schemas_realtime.Realtime_response_create_params_tool_choice.t option;
-        (** How the model chooses tools. Provide one of the string modes or force a specific function/MCP tool. *)
-    parallel_tool_calls : bool option;
-        (** Whether the model may call multiple tools in parallel. Only supported by reasoning Realtime models such as [gpt-realtime-2]. *)
-    reasoning : Schemas_realtime.Realtime_reasoning.t option;
-        (** Configuration for reasoning-capable Realtime models such as [gpt-realtime-2]. *)
-    max_output_tokens :
-      Schemas_realtime.Realtime_response_create_params_max_output_tokens.t
-      option;
-        (** Maximum number of output tokens for a single assistant response, inclusive of tool calls. Provide an integer between 1 and 4096 to limit output tokens, or [inf] for the maximum available tokens for a given model. Defaults to [inf]. *)
-    truncation : Schemas_realtime.Realtime_truncation.t option;
-        (** When the number of tokens in a conversation exceeds the model's input token limit, the conversation be truncated, meaning messages (starting from the oldest) will not be included in the model's context. A 32k context model with 4,096 max output tokens can only include 28,224 tokens in the context before truncation occurs.
-
-Clients can configure truncation behavior to truncate with a lower max token limit, which is an effective way to control token usage and cost.
-
-Truncation will reduce the number of cached tokens on the next turn (busting the cache), since messages are dropped from the beginning of the context. However, clients can also configure truncation to retain messages up to a fraction of the maximum context size, which will reduce the need for future truncations and thus improve the cache rate.
-
-Truncation can be disabled entirely, which means the server will never truncate but would instead return an error if the conversation exceeds the model's input token limit. *)
-    prompt : Schemas_22fa738d.Prompt.t option option;
-        (** Reference to a prompt template and its variables.
-
-This field is deprecated in favor of {{:https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object} prompts in application code}. OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt = Some None }].
-
-{b Deprecated.} *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?output_modalities:Schemas_2e9eb20a.Response_modalities_item.t list ->
-    ?model:string ->
-    ?instructions:string ->
-    ?audio:Schemas_realtime.Realtime_session_create_request_ga_audio.t ->
-    ?include_:string list ->
-    ?tracing:Schemas_realtime.Realtime_session_create_request_ga_tracing.t ->
-    ?tools:Schemas_realtime.Realtime_response_create_params_tools_item.t list ->
-    ?tool_choice:Schemas_realtime.Realtime_response_create_params_tool_choice.t ->
-    ?parallel_tool_calls:bool ->
-    ?reasoning:Schemas_realtime.Realtime_reasoning.t ->
-    ?max_output_tokens:
-      Schemas_realtime.Realtime_response_create_params_max_output_tokens.t ->
-    ?truncation:Schemas_realtime.Realtime_truncation.t ->
-    ?prompt:Schemas_22fa738d.Prompt.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Configuration for input audio noise reduction.
 
 @canonical Openai_api.Realtime_session_create_response_audio_input_noise_reduction *)
@@ -1942,32 +2051,6 @@ module Realtime_session_create_response_turn_detection : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [tools] member of {!Openai_api.Realtime_session_create_response.t}.
-
-@canonical Openai_api.Realtime_function_tool_2 *)
-module Realtime_function_tool_2 : sig
-  type t = {
-    type_ : string option;  (** The type of the tool, i.e. [function]. *)
-    name : string option;  (** The name of the function. *)
-    description : string option;
-        (** The description of the function, including guidance on when and how to call it, and guidance about what to tell the user when calling (if anything). *)
-    parameters : Jsont.json option;
-        (** Parameters of the function in JSON Schema. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?type_:string ->
-    ?name:string ->
-    ?description:string ->
-    ?parameters:Jsont.json ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** A Realtime session configuration object.
 
 @canonical Openai_api.Realtime_session_create_response *)
@@ -1998,7 +2081,7 @@ Note that the server sets default instructions which will be used if this field 
 [auto] will create a trace for the session with default values for the workflow name, group id, and metadata. *)
     turn_detection : Realtime_session_create_response_turn_detection.t option;
         (** Configuration for turn detection. Can be set to [null] to turn off. Server VAD means that the model will detect the start and end of speech based on audio volume and respond at the end of user speech. *)
-    tools : Realtime_function_tool_2.t list option;
+    tools : Schemas_realtime.Realtime_function_tool.t list option;
         (** Tools (functions) available to the model. *)
     tool_choice : string option;
         (** How the model chooses tools. Options are [auto], [none], [required], or specify a function. *)
@@ -2022,7 +2105,7 @@ Note that the server sets default instructions which will be used if this field 
     ?audio:Realtime_session_create_response_audio.t ->
     ?tracing:Realtime_session_create_request_tracing.t ->
     ?turn_detection:Realtime_session_create_response_turn_detection.t ->
-    ?tools:Realtime_function_tool_2.t list ->
+    ?tools:Schemas_realtime.Realtime_function_tool.t list ->
     ?tool_choice:string ->
     ?max_output_tokens:
       Schemas_realtime.Realtime_response_create_params_max_output_tokens.t ->

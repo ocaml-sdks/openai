@@ -4,8 +4,8 @@
 
 (** Contains either an image URL or a data URL for a base64 encoded image.
 
-@canonical Openai_api.Create_moderation_request_input_3_item_Image_url_image_url *)
-module Create_moderation_request_input_3_item_Image_url_image_url : sig
+@canonical Openai_api.Create_moderation_request_input_3_item_image_url_image_url *)
+module Create_moderation_request_input_3_item_image_url_image_url : sig
   type t = {
     url : string;
         (** Either a URL of the image or the base64 encoded image data.
@@ -22,10 +22,10 @@ end
 
 (** An object describing an image to classify.
 
-@canonical Openai_api.Create_moderation_request_input_3_item_Image_url *)
-module Create_moderation_request_input_3_item_Image_url : sig
+@canonical Openai_api.Create_moderation_request_input_3_item_image_url *)
+module Create_moderation_request_input_3_item_image_url : sig
   type t = {
-    image_url : Create_moderation_request_input_3_item_Image_url_image_url.t;
+    image_url : Create_moderation_request_input_3_item_image_url_image_url.t;
         (** Contains either an image URL or a data URL for a base64 encoded image. *)
   }
 
@@ -33,7 +33,7 @@ module Create_moderation_request_input_3_item_Image_url : sig
   (** JSON codec. *)
 
   val make :
-    image_url:Create_moderation_request_input_3_item_Image_url_image_url.t ->
+    image_url:Create_moderation_request_input_3_item_image_url_image_url.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -41,8 +41,8 @@ end
 
 (** An object describing text to classify.
 
-@canonical Openai_api.Create_moderation_request_input_3_item_Text *)
-module Create_moderation_request_input_3_item_Text : sig
+@canonical Openai_api.Create_moderation_request_input_3_item_text *)
+module Create_moderation_request_input_3_item_text : sig
   type t = {
     text : string;
         (** A string of text to classify.
@@ -61,20 +61,17 @@ end
 
 @canonical Openai_api.Create_moderation_request_input_3_item *)
 module Create_moderation_request_input_3_item : sig
-  type case =
-    | Image_url of Create_moderation_request_input_3_item_Image_url.t
-    | Text of Create_moderation_request_input_3_item_Text.t
+  type t =
+    | Image_url of Create_moderation_request_input_3_item_image_url.t
+        (** [type = "image_url"] *)
+    | Text of Create_moderation_request_input_3_item_text.t
+        (** [type = "text"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Input (or inputs) to classify. Can be a single string, an array of strings, or an array of multi-modal input objects similar to other models.

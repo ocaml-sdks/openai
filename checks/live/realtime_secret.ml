@@ -11,10 +11,8 @@ let () =
   let body =
     E.Realtime_create_client_secret_request.make
       ~session:
-        (E.Realtime_create_client_secret_request_session.make
-           ~type_:
-             (Realtime (E.Realtime_session_create_request_ga.make ~model ()))
-           ())
+        (E.Realtime_create_client_secret_request_session.Realtime
+           (E.Realtime_session_create_request_ga.make ~model ()))
       ()
   in
   match

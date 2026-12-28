@@ -24,6 +24,7 @@ end
 
 module Transcript_text_usage_tokens = struct
   type t = {
+    type_ : string;
     input_tokens : int;
     input_token_details :
       Transcript_text_usage_tokens_input_token_details.t option;
@@ -35,8 +36,22 @@ module Transcript_text_usage_tokens = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Transcript_text_usage_tokens"
-           (fun input_tokens input_token_details output_tokens total_tokens ->
-             { input_tokens; input_token_details; output_tokens; total_tokens })
+           (fun
+             type_
+             input_tokens
+             input_token_details
+             output_tokens
+             total_tokens
+           ->
+             {
+               type_;
+               input_tokens;
+               input_token_details;
+               output_tokens;
+               total_tokens;
+             })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "input_tokens" (Openapi_runtime.lenient 0 Jsont.int)
              ~dec_absent:0 ~enc:(fun (r : t) -> r.input_tokens)
         |> Jsont.Object.mem "input_token_details"
@@ -52,22 +67,30 @@ module Transcript_text_usage_tokens = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~input_tokens ?input_token_details ~output_tokens ~total_tokens () =
-    { input_tokens; input_token_details; output_tokens; total_tokens }
+    {
+      type_ = "tokens";
+      input_tokens;
+      input_token_details;
+      output_tokens;
+      total_tokens;
+    }
 end
 
 module Transcript_text_usage_duration = struct
-  type t = { seconds : float }
+  type t = { type_ : string; seconds : float }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Transcript_text_usage_duration" (fun seconds ->
-             { seconds })
+        (Jsont.Object.map ~kind:"Transcript_text_usage_duration"
+           (fun type_ seconds -> { type_; seconds })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "seconds" (Openapi_runtime.lenient 0. Jsont.number)
              ~dec_absent:0. ~enc:(fun (r : t) -> r.seconds)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~seconds () = { seconds }
+  let make ~seconds () = { type_ = "duration"; seconds }
 end
 
 module Transcription_language = struct

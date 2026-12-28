@@ -119,6 +119,11 @@ module Browser_authentication_field_resource =
 module Browser_authentication_history_request_kind_resource =
   Schemas_agents_2.Browser_authentication_history_request_kind_resource
 
+module
+  Browser_authentication_history_request_kind_resource_browser_authentication =
+  Schemas_agents_2
+  .Browser_authentication_history_request_kind_resource_browser_authentication
+
 module Browser_authentication_option_resource =
   Schemas_agents_2.Browser_authentication_option_resource
 
@@ -126,13 +131,13 @@ module Browser_authentication_request_item_resource =
   Schemas_agents_2.Browser_authentication_request_item_resource
 
 module Browser_origin_access_decision_param =
-  Schemas_agents_3.Browser_origin_access_decision_param
+  Schemas_agents_4.Browser_origin_access_decision_param
 
 module Close_subagent_call_item_resource =
   Schemas_agents_3.Close_subagent_call_item_resource
 
 module Command_execution_item_resource =
-  Schemas_agents_2.Command_execution_item_resource
+  Schemas_agents_3.Command_execution_item_resource
 
 module Compaction_param = Schemas_agents.Compaction_param
 module Compaction_resource = Schemas_agents.Compaction_resource
@@ -156,6 +161,11 @@ module Computer_use_approval_request_result_item_resource =
 
 module Computer_use_approval_response_kind_resource =
   Schemas_agents_2.Computer_use_approval_response_kind_resource
+
+module
+  Computer_use_approval_response_kind_resource_browser_authentication_cancel_resource =
+  Schemas_agents_2
+  .Computer_use_approval_response_kind_resource_browser_authentication_cancel_resource
 
 module
   Computer_use_approval_response_kind_resource_browser_authentication_submit_resource =
@@ -193,6 +203,9 @@ module Create_automation_params_periodic =
 
 module Create_environment_param = Schemas_agents_2.Create_environment_param
 
+module Create_environment_param_openai_hosted =
+  Schemas_agents_2.Create_environment_param_openai_hosted
+
 module Create_environment_template_params =
   Schemas_agents_3.Create_environment_template_params
 
@@ -204,7 +217,7 @@ module Create_session_events_params =
 module Create_session_input_param = Schemas_agents_3.Create_session_input_param
 
 module Create_subagent_call_item_resource =
-  Schemas_agents_2.Create_subagent_call_item_resource
+  Schemas_agents_3.Create_subagent_call_item_resource
 
 module Cyber_access_program_param = Schemas_agents_3.Cyber_access_program_param
 
@@ -225,9 +238,9 @@ module Deleted_history_store_resource =
 module Deleted_memory_resource = Schemas_agents_2.Deleted_memory_resource
 
 module Deleted_session_artifact_resource =
-  Schemas_agents_3.Deleted_session_artifact_resource
+  Schemas_agents_4.Deleted_session_artifact_resource
 
-module Deleted_session_resource = Schemas_agents_3.Deleted_session_resource
+module Deleted_session_resource = Schemas_agents_4.Deleted_session_resource
 module Desktop_param = Schemas_agents.Desktop_param
 module Desktop_resource = Schemas_agents.Desktop_resource
 module Encrypted_content_resource = Schemas_agents_2.Encrypted_content_resource
@@ -237,13 +250,13 @@ module Environment_packages_param = Schemas_agents.Environment_packages_param
 module Environment_packages_resource =
   Schemas_agents.Environment_packages_resource
 
-module Environment_param = Schemas_agents.Environment_param
+module Environment_param = Schemas_agents_2.Environment_param
 
 module Environment_param_openai_hosted =
-  Schemas_agents.Environment_param_openai_hosted
+  Schemas_agents_2.Environment_param_openai_hosted
 
 module Environment_param_self_hosted =
-  Schemas_agents.Environment_param_self_hosted
+  Schemas_agents_2.Environment_param_self_hosted
 
 module Environment_resource = Schemas_agents_2.Environment_resource
 
@@ -300,8 +313,16 @@ module Hosted_environment_file_resource =
 module Hosted_environment_file_resource_file_id =
   Schemas_agents_2.Hosted_environment_file_resource_file_id
 
+module Hosted_environment_file_resource_inline =
+  Schemas_agents_2.Hosted_environment_file_resource_inline
+
 module Hosted_plugin_param = Schemas_agents.Hosted_plugin_param
+module Hosted_plugin_param_inline = Schemas_agents.Hosted_plugin_param_inline
 module Hosted_plugin_resource = Schemas_agents.Hosted_plugin_resource
+
+module Hosted_plugin_resource_inline =
+  Schemas_agents.Hosted_plugin_resource_inline
+
 module Hosted_skill_param = Schemas_agents.Hosted_skill_param
 module Hosted_skill_param_inline = Schemas_agents.Hosted_skill_param_inline
 
@@ -309,6 +330,9 @@ module Hosted_skill_param_skill_reference =
   Schemas_agents.Hosted_skill_param_skill_reference
 
 module Hosted_skill_resource = Schemas_agents_2.Hosted_skill_resource
+
+module Hosted_skill_resource_inline =
+  Schemas_agents_2.Hosted_skill_resource_inline
 
 module Hosted_skill_resource_skill_reference =
   Schemas_agents_2.Hosted_skill_resource_skill_reference
@@ -333,6 +357,9 @@ module Hosted_template_skill_resource_skill_reference =
 
 module Inline_capability_source_param =
   Schemas_agents.Inline_capability_source_param
+
+module Inline_capability_source_param_base64 =
+  Schemas_agents.Inline_capability_source_param_base64
 
 module Input_content_param = Schemas_agents_2.Input_content_param
 
@@ -362,13 +389,19 @@ module Interrupt_subagent_call_item_resource =
 module List_order_param = Schemas_ca201fe1.List_order_param
 
 module Mcp_approval_decision_param =
-  Schemas_agents_3.Mcp_approval_decision_param
+  Schemas_agents_4.Mcp_approval_decision_param
 
 module Mcp_approval_request_resource =
   Schemas_agents_2.Mcp_approval_request_resource
 
+module Mcp_approval_request_resource_mcp_tool_call =
+  Schemas_agents_2.Mcp_approval_request_resource_mcp_tool_call
+
 module Mcp_approval_response_param =
-  Schemas_agents_3.Mcp_approval_response_param
+  Schemas_agents_4.Mcp_approval_response_param
+
+module Mcp_approval_response_param_mcp_tool_call =
+  Schemas_agents_4.Mcp_approval_response_param_mcp_tool_call
 
 module Mcp_call_item_resource = Schemas_agents_2.Mcp_call_item_resource
 module Mcp_connection_origin_param = Schemas_agents.Mcp_connection_origin_param
@@ -425,7 +458,6 @@ module Output_item_status_resource =
   Schemas_agents_2.Output_item_status_resource
 
 module Output_text_resource = Schemas_agents_2.Output_text_resource
-module Output_text_resource_2 = Schemas_agents_3.Output_text_resource_2
 
 module Output_tokens_details_resource_2 =
   Schemas_agents_2.Output_tokens_details_resource_2
@@ -520,16 +552,16 @@ module Reasoning_summary_param = Schemas_agents.Reasoning_summary_param
 module Reasoning_summary_resource = Schemas_agents.Reasoning_summary_resource
 
 module Resume_subagent_call_item_resource =
-  Schemas_agents_2.Resume_subagent_call_item_resource
+  Schemas_agents_3.Resume_subagent_call_item_resource
 
 module Send_subagent_input_call_item_resource =
-  Schemas_agents_2.Send_subagent_input_call_item_resource
+  Schemas_agents_3.Send_subagent_input_call_item_resource
 
 module Service_tier_param = Schemas_agents.Service_tier_param
 module Service_tier_resource = Schemas_agents.Service_tier_resource
 module Session_agent_config_param = Schemas_agents.Session_agent_config_param
 module Session_agent_resource = Schemas_agents_2.Session_agent_resource
-module Session_artifact_resource = Schemas_agents_3.Session_artifact_resource
+module Session_artifact_resource = Schemas_agents_4.Session_artifact_resource
 
 module Session_budget_control_params =
   Schemas_agents_3.Session_budget_control_params
@@ -657,7 +689,7 @@ module
   .Session_input_param_agent_session_input_computer_use_approval_request_result
 
 module Session_input_param_agent_session_input_mcp_approval_request_result =
-  Schemas_agents_3
+  Schemas_agents_4
   .Session_input_param_agent_session_input_mcp_approval_request_result
 
 module Session_input_param_agent_session_input_message =
@@ -727,7 +759,7 @@ module Turn_status_resource = Schemas_agents_3.Turn_status_resource
 module Update_agent_params = Schemas_agents_3.Update_agent_params
 
 module Update_agent_session_params =
-  Schemas_agents_3.Update_agent_session_params
+  Schemas_agents_4.Update_agent_session_params
 
 module Update_automation_params = Schemas_agents_2.Update_automation_params
 
@@ -744,21 +776,21 @@ module Verbosity_param = Schemas_agents.Verbosity_param
 module Verbosity_resource = Schemas_agents.Verbosity_resource
 
 module Wait_for_subagents_call_item_resource =
-  Schemas_agents_2.Wait_for_subagents_call_item_resource
+  Schemas_agents_3.Wait_for_subagents_call_item_resource
 
-module Web_search_action_resource = Schemas_agents_2.Web_search_action_resource
+module Web_search_action_resource = Schemas_agents_3.Web_search_action_resource
 
 module Web_search_action_resource_find_in_page =
-  Schemas_agents_2.Web_search_action_resource_find_in_page
+  Schemas_agents_3.Web_search_action_resource_find_in_page
 
 module Web_search_action_resource_open_page =
-  Schemas_agents_2.Web_search_action_resource_open_page
+  Schemas_agents_3.Web_search_action_resource_open_page
 
 module Web_search_action_resource_search =
   Schemas_agents_2.Web_search_action_resource_search
 
 module Web_search_call_item_resource =
-  Schemas_agents_2.Web_search_call_item_resource
+  Schemas_agents_3.Web_search_call_item_resource
 
 module Web_search_context_size_param =
   Schemas_agents.Web_search_context_size_param

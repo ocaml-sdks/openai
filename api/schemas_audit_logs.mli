@@ -494,23 +494,22 @@ end
 
 @canonical Openai_api.Audit_log_external_storage_registered_data_provider *)
 module Audit_log_external_storage_registered_data_provider : sig
-  type case =
+  type t =
     | Aws of Schemas_3922b989.Aws_external_storage_provider_response.t
+        (** [type = "aws"] *)
     | Azure of Schemas_3922b989.Azure_external_storage_provider_response.t
+        (** [type = "azure"] *)
     | Gcp of Schemas_3922b989.Gcp_external_storage_provider_response.t
+        (** [type = "gcp"] *)
     | Oci of Schemas_3922b989.Oci_external_storage_provider_response.t
-    | Custom_endpoint
+        (** [type = "oci"] *)
+    | Custom_endpoint  (** [type = "custom_endpoint"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** The configuration for the external storage.

@@ -11,19 +11,20 @@ module Annotation = Schemas_a79e7e74.Annotation
 module Answer_resource = Schemas_ef95e4cf.Answer_resource
 module Answer_resource_choice = Schemas_ef95e4cf.Answer_resource_choice
 module Answer_resource_predicate = Schemas_ef95e4cf.Answer_resource_predicate
+module Answer_resource_refusal = Schemas_ef95e4cf.Answer_resource_refusal
 module Answer_resource_score = Schemas_ef95e4cf.Answer_resource_score
 
 module Apply_patch_call_output_status_param =
   Schemas_a79e7e74_2.Apply_patch_call_output_status_param
 
 module Apply_patch_call_status_param =
-  Schemas_a79e7e74.Apply_patch_call_status_param
+  Schemas_a79e7e74_2.Apply_patch_call_status_param
 
 module Apply_patch_create_file_operation_param =
-  Schemas_a79e7e74.Apply_patch_create_file_operation_param
+  Schemas_a79e7e74_2.Apply_patch_create_file_operation_param
 
 module Apply_patch_delete_file_operation_param =
-  Schemas_a79e7e74.Apply_patch_delete_file_operation_param
+  Schemas_a79e7e74_2.Apply_patch_delete_file_operation_param
 
 module Apply_patch_operation_param =
   Schemas_a79e7e74_2.Apply_patch_operation_param
@@ -61,9 +62,7 @@ module Code_interpreter_output_logs =
   Schemas_a79e7e74.Code_interpreter_output_logs
 
 module Code_interpreter_tool = Schemas_c650895d.Code_interpreter_tool
-
-module Code_interpreter_tool_call_2 =
-  Schemas_a79e7e74.Code_interpreter_tool_call_2
+module Code_interpreter_tool_call = Schemas_a79e7e74.Code_interpreter_tool_call
 
 module Code_interpreter_tool_call_outputs_item =
   Schemas_a79e7e74.Code_interpreter_tool_call_outputs_item
@@ -104,7 +103,7 @@ module Computer_call_safety_check_param =
 module Computer_environment = Schemas_c650895d.Computer_environment
 module Computer_screenshot_image = Schemas_a79e7e74.Computer_screenshot_image
 module Computer_tool = Schemas_c650895d.Computer_tool
-module Computer_tool_call_2 = Schemas_a79e7e74.Computer_tool_call_2
+module Computer_tool_call = Schemas_a79e7e74.Computer_tool_call
 module Computer_use_preview_tool = Schemas_c650895d.Computer_use_preview_tool
 module Container_auto_param = Schemas_c650895d.Container_auto_param
 
@@ -131,14 +130,13 @@ module Coord_param = Schemas_a79e7e74.Coord_param
 module Custom_grammar_format_param =
   Schemas_c650895d.Custom_grammar_format_param
 
-module Custom_tool_call_2 = Schemas_a79e7e74_2.Custom_tool_call_2
-module Custom_tool_call_output_2 = Schemas_a79e7e74_2.Custom_tool_call_output_2
+module Custom_tool_call = Schemas_a79e7e74.Custom_tool_call
+module Custom_tool_call_output = Schemas_a79e7e74.Custom_tool_call_output
 
 module Custom_tool_call_output_output =
   Schemas_a79e7e74.Custom_tool_call_output_output
 
 module Custom_tool_param = Schemas_c650895d.Custom_tool_param
-module Custom_tool_param_2 = Schemas_c650895d.Custom_tool_param_2
 module Custom_tool_param_format = Schemas_c650895d.Custom_tool_param_format
 module Decision_response = Schemas_ef95e4cf.Decision_response
 module Delegation = Schemas_live.Delegation
@@ -154,7 +152,7 @@ module File_detail_enum = Schemas_a79e7e74.File_detail_enum
 module File_input_detail = Schemas_967c5751.File_input_detail
 module File_path = Schemas_a79e7e74.File_path
 module File_search_tool = Schemas_c650895d.File_search_tool
-module File_search_tool_call_2 = Schemas_a79e7e74.File_search_tool_call_2
+module File_search_tool_call = Schemas_a79e7e74.File_search_tool_call
 
 module File_search_tool_call_results_item =
   Schemas_a79e7e74.File_search_tool_call_results_item
@@ -188,13 +186,13 @@ module Function_shell_call_item_status =
   Schemas_a79e7e74.Function_shell_call_item_status
 
 module Function_shell_call_output_content_param =
-  Schemas_a79e7e74.Function_shell_call_output_content_param
+  Schemas_a79e7e74_2.Function_shell_call_output_content_param
 
 module Function_shell_call_output_exit_outcome_param =
   Schemas_a79e7e74.Function_shell_call_output_exit_outcome_param
 
 module Function_shell_call_output_item_param =
-  Schemas_a79e7e74.Function_shell_call_output_item_param
+  Schemas_a79e7e74_2.Function_shell_call_output_item_param
 
 module Function_shell_call_output_outcome_param =
   Schemas_a79e7e74.Function_shell_call_output_outcome_param
@@ -215,7 +213,7 @@ module Image_detail = Schemas_967c5751.Image_detail
 module Image_gen_action_enum = Schemas_c650895d.Image_gen_action_enum
 module Image_gen_tool = Schemas_c650895d.Image_gen_tool
 module Image_gen_tool_background = Schemas_c650895d.Image_gen_tool_background
-module Image_gen_tool_call_2 = Schemas_a79e7e74.Image_gen_tool_call_2
+module Image_gen_tool_call = Schemas_a79e7e74.Image_gen_tool_call
 module Image_gen_tool_call_error = Schemas_a79e7e74.Image_gen_tool_call_error
 
 module Image_gen_tool_call_moderation_details =
@@ -244,9 +242,9 @@ module Inline_skill_param = Schemas_40eb34e3.Inline_skill_param
 module Inline_skill_source_param = Schemas_40eb34e3.Inline_skill_source_param
 module Input_content = Schemas_c650895d.Input_content
 module Input_fidelity = Schemas_c489fd2c.Input_fidelity
-module Input_file_content_2 = Schemas_c650895d.Input_file_content_2
+module Input_file_content = Schemas_967c5751.Input_file_content
 module Input_file_content_param = Schemas_a79e7e74.Input_file_content_param
-module Input_image_content_2 = Schemas_c650895d.Input_image_content_2
+module Input_image_content = Schemas_967c5751.Input_image_content
 
 module Input_image_content_param_auto_param =
   Schemas_a79e7e74.Input_image_content_param_auto_param
@@ -255,7 +253,7 @@ module Input_item = Schemas_a79e7e74_2.Input_item
 module Input_message = Schemas_a79e7e74.Input_message
 module Input_message_role = Schemas_a79e7e74.Input_message_role
 module Input_message_status = Schemas_a79e7e74.Input_message_status
-module Input_text_content_2 = Schemas_c650895d.Input_text_content_2
+module Input_text_content = Schemas_afa3a584.Input_text_content
 module Input_text_content_param = Schemas_a79e7e74.Input_text_content_param
 
 module Input_tokens_details_resource =
@@ -367,13 +365,11 @@ module Live_decision_item_delete_param =
   Schemas_live_2.Live_decision_item_delete_param
 
 module Live_decision_item_deleted = Schemas_live_2.Live_decision_item_deleted
+
+module Live_decision_predicate_question_param =
+  Schemas_live.Live_decision_predicate_question_param
+
 module Live_decision_question = Schemas_live.Live_decision_question
-
-module Live_decision_question_instructions =
-  Schemas_live.Live_decision_question_instructions
-
-module Live_decision_question_instructions_2_item =
-  Schemas_live.Live_decision_question_instructions_2_item
 
 module Live_decision_questions_input_param =
   Schemas_live.Live_decision_questions_input_param
@@ -383,6 +379,12 @@ module Live_decision_score_level_param =
 
 module Live_decision_score_question_param =
   Schemas_live.Live_decision_score_question_param
+
+module Live_decision_score_question_param_instructions =
+  Schemas_live.Live_decision_score_question_param_instructions
+
+module Live_decision_score_question_param_instructions_2_item =
+  Schemas_live.Live_decision_score_question_param_instructions_2_item
 
 module Live_decision_stored_custom_tool_call_output_param =
   Schemas_live_2.Live_decision_stored_custom_tool_call_output_param
@@ -444,9 +446,6 @@ module Live_function_call_item_status =
 module Live_function_tool_choice_param =
   Schemas_live.Live_function_tool_choice_param
 
-module Live_function_tool_choice_param_2 =
-  Schemas_live.Live_function_tool_choice_param_2
-
 module Live_function_tool_input_param =
   Schemas_live.Live_function_tool_input_param
 
@@ -485,6 +484,9 @@ module Live_initial_input_text_content_part_param =
 module Live_initial_item = Schemas_live.Live_initial_item
 module Live_initial_message_status = Schemas_live.Live_initial_message_status
 
+module Live_initial_output_text_content_part_param =
+  Schemas_live.Live_initial_output_text_content_part_param
+
 module Live_initial_session_audio_output_param =
   Schemas_live.Live_initial_session_audio_output_param
 
@@ -496,6 +498,9 @@ module Live_initial_session_audio_output_param_voice_2 =
 
 module Live_initial_session_audio_param =
   Schemas_live.Live_initial_session_audio_param
+
+module Live_initial_text_content_part_param =
+  Schemas_live.Live_initial_text_content_part_param
 
 module Live_initial_user_message_item_param =
   Schemas_live.Live_initial_user_message_item_param
@@ -534,7 +539,6 @@ module Live_mcp_require_approval_filter_param =
   Schemas_live.Live_mcp_require_approval_filter_param
 
 module Live_mcp_tool_choice_param = Schemas_live.Live_mcp_tool_choice_param
-module Live_mcp_tool_choice_param_2 = Schemas_live.Live_mcp_tool_choice_param_2
 module Live_mcp_tool_filter_param = Schemas_live.Live_mcp_tool_filter_param
 module Live_mcp_tool_input_param = Schemas_live.Live_mcp_tool_input_param
 
@@ -592,9 +596,6 @@ module Live_responses_delegation_settings_update_input_param =
 
 module Live_responses_delegation_update_param =
   Schemas_live_2.Live_responses_delegation_update_param
-
-module Live_responses_delegation_update_param_2 =
-  Schemas_live_2.Live_responses_delegation_update_param_2
 
 module Live_responses_service_tier = Schemas_live.Live_responses_service_tier
 module Live_server_event = Schemas_live_2.Live_server_event
@@ -658,9 +659,6 @@ module Live_specific_computer_param = Schemas_live.Live_specific_computer_param
 module Live_specific_custom_tool_param =
   Schemas_live.Live_specific_custom_tool_param
 
-module Live_specific_custom_tool_param_2 =
-  Schemas_live.Live_specific_custom_tool_param_2
-
 module Live_specific_file_search_param =
   Schemas_live.Live_specific_file_search_param
 
@@ -700,18 +698,17 @@ module Live_transport_dtmf_sent = Schemas_live_2.Live_transport_dtmf_sent
 module Live_transport_failed = Schemas_live_2.Live_transport_failed
 module Live_transport_ringing = Schemas_live_2.Live_transport_ringing
 module Live_web_rtc_transport = Schemas_live_2.Live_web_rtc_transport
-module Live_web_rtc_transport_2 = Schemas_live_2.Live_web_rtc_transport_2
 module Local_environment_param = Schemas_c650895d.Local_environment_param
 module Local_skill_param = Schemas_c650895d.Local_skill_param
 module Log_prob = Schemas_a79e7e74.Log_prob
-module Mcp_approval_request_2 = Schemas_a79e7e74_2.Mcp_approval_request_2
+module Mcp_approval_request = Schemas_a79e7e74.Mcp_approval_request
 module Mcp_approval_response = Schemas_a79e7e74_2.Mcp_approval_response
-module Mcp_list_tools_2 = Schemas_a79e7e74_2.Mcp_list_tools_2
+module Mcp_list_tools = Schemas_a79e7e74.Mcp_list_tools
 module Mcp_list_tools_tool = Schemas_6e311004.Mcp_list_tools_tool
 module Mcp_protocol_error = Schemas_a79e7e74.Mcp_protocol_error
-module Mcp_tool = Schemas_c650895d.Mcp_tool
+module Mcp_tool = Schemas_967c5751.Mcp_tool
 module Mcp_tool_allowed_tools = Schemas_967c5751.Mcp_tool_allowed_tools
-module Mcp_tool_call_2 = Schemas_a79e7e74_2.Mcp_tool_call_2
+module Mcp_tool_call = Schemas_a79e7e74.Mcp_tool_call
 module Mcp_tool_call_error = Schemas_a79e7e74.Mcp_tool_call_error
 module Mcp_tool_call_status = Schemas_a79e7e74.Mcp_tool_call_status
 module Mcp_tool_connector_id = Schemas_967c5751.Mcp_tool_connector_id
@@ -767,9 +764,9 @@ module Ranker_version_type = Schemas_c650895d.Ranker_version_type
 module Ranking_options = Schemas_c650895d.Ranking_options
 module Reasoning_effort = Schemas_4e8922b2.Reasoning_effort
 module Reasoning_effort_enum = Schemas_c489fd2c.Reasoning_effort_enum
-module Reasoning_item_2 = Schemas_a79e7e74.Reasoning_item_2
+module Reasoning_item = Schemas_a79e7e74.Reasoning_item
 module Reasoning_item_status = Schemas_a79e7e74.Reasoning_item_status
-module Reasoning_text_content_2 = Schemas_a79e7e74.Reasoning_text_content_2
+module Reasoning_text_content = Schemas_a79e7e74.Reasoning_text_content
 module Refusal_content = Schemas_a79e7e74.Refusal_content
 
 module Response_configuration_update_item_param =
@@ -791,7 +788,7 @@ module Search_content_type = Schemas_c650895d.Search_content_type
 module Search_context_size = Schemas_c650895d.Search_context_size
 module Session = Schemas_live_2.Session
 module Skill_reference_param = Schemas_40eb34e3.Skill_reference_param
-module Summary_text_content_2 = Schemas_a79e7e74.Summary_text_content_2
+module Summary_text_content = Schemas_a79e7e74.Summary_text_content
 module Svg_param = Schemas_c489fd2c.Svg_param
 module Svg_reasoning_param = Schemas_c489fd2c.Svg_reasoning_param
 module Svg_usage = Schemas_f8064b1a.Svg_usage
@@ -852,7 +849,7 @@ module Web_search_preview_tool_type =
   Schemas_c650895d.Web_search_preview_tool_type
 
 module Web_search_tool = Schemas_c650895d.Web_search_tool
-module Web_search_tool_call_2 = Schemas_a79e7e74.Web_search_tool_call_2
+module Web_search_tool_call = Schemas_a79e7e74.Web_search_tool_call
 
 module Web_search_tool_call_action =
   Schemas_a79e7e74.Web_search_tool_call_action

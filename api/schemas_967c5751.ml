@@ -26,6 +26,48 @@ module Image_detail = struct
            Jsont.string))
 end
 
+module Input_image_content = struct
+  type t = {
+    type_ : string;
+    image_url : string option option;
+    file_id : string option option;
+    detail : Image_detail.t;
+    prompt_cache_breakpoint :
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Input_image_content"
+           (fun type_ image_url file_id detail prompt_cache_breakpoint ->
+             { type_; image_url; file_id; detail; prompt_cache_breakpoint })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "image_url" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.image_url)
+        |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_id)
+        |> Jsont.Object.mem "detail" Image_detail.jsont ~enc:(fun (r : t) ->
+            r.detail)
+        |> Jsont.Object.mem "prompt_cache_breakpoint"
+             (Jsont.option Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?image_url ?file_id ~detail ?prompt_cache_breakpoint () =
+    {
+      type_ = "input_image";
+      image_url = Stdlib.Option.map Stdlib.Option.some image_url;
+      file_id = Stdlib.Option.map Stdlib.Option.some file_id;
+      detail;
+      prompt_cache_breakpoint;
+    }
+end
+
 module File_input_detail = struct
   type t = Auto | Low | High | Other of string
 
@@ -46,6 +88,76 @@ module File_input_detail = struct
       (lazy
         (Jsont.map ~kind:"File_input_detail" ~dec:of_string ~enc:to_string
            Jsont.string))
+end
+
+module Input_file_content = struct
+  type t = {
+    type_ : string;
+    file_id : string option option;
+    filename : string option;
+    file_data : string option;
+    prompt_cache_breakpoint :
+      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
+    file_url : string option;
+    detail : File_input_detail.t option;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Input_file_content"
+           (fun
+             type_
+             file_id
+             filename
+             file_data
+             prompt_cache_breakpoint
+             file_url
+             detail
+           ->
+             {
+               type_;
+               file_id;
+               filename;
+               file_data;
+               prompt_cache_breakpoint;
+               file_url;
+               detail;
+             })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_id)
+        |> Jsont.Object.mem "filename" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.filename)
+        |> Jsont.Object.mem "file_data" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_data)
+        |> Jsont.Object.mem "prompt_cache_breakpoint"
+             (Jsont.option Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
+        |> Jsont.Object.mem "file_url" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.file_url)
+        |> Jsont.Object.mem "detail" (Jsont.option File_input_detail.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.detail)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?file_id ?filename ?file_data ?prompt_cache_breakpoint ?file_url
+      ?detail () =
+    {
+      type_ = "input_file";
+      file_id = Stdlib.Option.map Stdlib.Option.some file_id;
+      filename;
+      file_data;
+      prompt_cache_breakpoint;
+      file_url;
+      detail;
+    }
 end
 
 module Callable_tool_allowed_caller = struct
@@ -239,4 +351,115 @@ module Mcp_tool_require_approval = struct
            | Other j -> j
          in
          Jsont.map ~kind:"Mcp_tool_require_approval" ~dec ~enc Jsont.json))
+end
+
+module Mcp_tool = struct
+  type t = {
+    type_ : string;
+    server_label : string;
+    server_url : string option;
+    connector_id : Mcp_tool_connector_id.t option;
+    tunnel_id : string option;
+    authorization : string option;
+    server_description : string option;
+    headers : string Openapi_runtime.String_map.t option option;
+    allowed_tools : Mcp_tool_allowed_tools.t option option;
+    allowed_callers : Callable_tool_allowed_caller.t list option option;
+    require_approval : Mcp_tool_require_approval.t option option;
+    defer_loading : bool option;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Mcp_tool"
+           (fun
+             type_
+             server_label
+             server_url
+             connector_id
+             tunnel_id
+             authorization
+             server_description
+             headers
+             allowed_tools
+             allowed_callers
+             require_approval
+             defer_loading
+           ->
+             {
+               type_;
+               server_label;
+               server_url;
+               connector_id;
+               tunnel_id;
+               authorization;
+               server_description;
+               headers;
+               allowed_tools;
+               allowed_callers;
+               require_approval;
+               defer_loading;
+             })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "server_label"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.server_label)
+        |> Jsont.Object.mem "server_url" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.server_url)
+        |> Jsont.Object.mem "connector_id"
+             (Jsont.option Mcp_tool_connector_id.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.connector_id)
+        |> Jsont.Object.mem "tunnel_id" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.tunnel_id)
+        |> Jsont.Object.mem "authorization" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.authorization)
+        |> Jsont.Object.mem "server_description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.server_description)
+        |> Jsont.Object.mem "headers"
+             (Openapi_runtime.nullable
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.headers)
+        |> Jsont.Object.mem "allowed_tools"
+             (Openapi_runtime.nullable Mcp_tool_allowed_tools.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.allowed_tools)
+        |> Jsont.Object.mem "allowed_callers"
+             (Openapi_runtime.nullable
+                (Jsont.list Callable_tool_allowed_caller.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.allowed_callers)
+        |> Jsont.Object.mem "require_approval"
+             (Openapi_runtime.nullable Mcp_tool_require_approval.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.require_approval)
+        |> Jsont.Object.mem "defer_loading" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.defer_loading)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~server_label ?server_url ?connector_id ?tunnel_id ?authorization
+      ?server_description ?headers ?allowed_tools ?allowed_callers
+      ?require_approval ?defer_loading () =
+    {
+      type_ = "mcp";
+      server_label;
+      server_url;
+      connector_id;
+      tunnel_id;
+      authorization;
+      server_description;
+      headers = Stdlib.Option.map Stdlib.Option.some headers;
+      allowed_tools = Stdlib.Option.map Stdlib.Option.some allowed_tools;
+      allowed_callers = Stdlib.Option.map Stdlib.Option.some allowed_callers;
+      require_approval = Stdlib.Option.map Stdlib.Option.some require_approval;
+      defer_loading;
+    }
 end

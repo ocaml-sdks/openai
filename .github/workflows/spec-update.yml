@@ -21,7 +21,7 @@ jobs:
     # The same commits as in ci.yml.
     uses: ocaml-sdks/openapi-gen/.github/workflows/sdk-spec-update.yml@853112bf5be9bc6470f14907f88fcf8b40574f59
     with:
-      openapi-gen: git+https://github.com/ocaml-sdks/openapi-gen.git#0fafeea26b8d0e75b36cc1a8149e3c855eecc04a
+      openapi-gen: git+https://github.com/ocaml-sdks/openapi-gen.git#3c8d10c2104ab44e8b96ace4326cb59d07df5b3b
       navette: git+https://github.com/ocaml-sdks/navette.git#d46cc048e2d8cc9460f99e288507e29528568437
       paths: gen/spec api webhooks
       title: >-

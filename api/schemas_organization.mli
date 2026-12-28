@@ -244,32 +244,39 @@ module External_key_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "aws"] in {!Openai_api.V1_organization_external_keys_post_request.t}.
-
-@canonical Openai_api.Aws_external_key_params *)
+(** @canonical Openai_api.Aws_external_key_params *)
 module Aws_external_key_params : sig
   type t = {
+    name : string;  (** A friendly name to identify this config *)
+    type_ : string;  (** Always ["aws"]: [make] sets it. *)
     role_arn : string;
         (** The Role ARN that OpenAI will assume to call your KMS *)
     kms_arn : string;
         (** The Key Management System ARN for the master key you manage *)
     external_id : string;
         (** The ExternalID that OpenAI will pass in the AssumeRole call for the customer's AWS account. This must be the OpenAI organization ID or an API project ID that belongs to the organization. *)
+    purpose : External_key_purpose.t option;
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    role_arn:string -> kms_arn:string -> external_id:string -> unit -> t
+    name:string ->
+    role_arn:string ->
+    kms_arn:string ->
+    external_id:string ->
+    ?purpose:External_key_purpose.t ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "gcp"] in {!Openai_api.V1_organization_external_keys_post_request.t}.
-
-@canonical Openai_api.Gcp_external_key_params *)
+(** @canonical Openai_api.Gcp_external_key_params *)
 module Gcp_external_key_params : sig
   type t = {
+    name : string;  (** A friendly name to identify this config *)
+    type_ : string;  (** Always ["gcp"]: [make] sets it. *)
     workload_identity_project_number : string;
         (** The numeric GCP project number where you registered OpenAI's workload identity *)
     workload_identity_pool_id : string;
@@ -286,6 +293,7 @@ module Gcp_external_key_params : sig
         (** The region where your Key Management System master key is located *)
     audience : string;
         (** The aud field in the identity token OpenAI will pass in the call to the customer's GCP STS. This must be the OpenAI organization ID or an API project ID that belongs to the organization. *)
+    purpose : External_key_purpose.t option;
     kms_key_version : string option;
         (** An exact CryptoKeyVersion number. Required for PSP decryption; not accepted for EKM. *)
   }
@@ -294,6 +302,7 @@ module Gcp_external_key_params : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     workload_identity_project_number:string ->
     workload_identity_pool_id:string ->
     workload_identity_provider_id:string ->
@@ -302,22 +311,24 @@ module Gcp_external_key_params : sig
     kms_key_name:string ->
     kms_key_location:string ->
     audience:string ->
+    ?purpose:External_key_purpose.t ->
     ?kms_key_version:string ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "azure"] in {!Openai_api.V1_organization_external_keys_post_request.t}.
-
-@canonical Openai_api.Azure_external_key_params *)
+(** @canonical Openai_api.Azure_external_key_params *)
 module Azure_external_key_params : sig
   type t = {
+    name : string;  (** A friendly name to identify this config *)
+    type_ : string;  (** Always ["azure"]: [make] sets it. *)
     tenant_id : string;  (** Your Azure tenant UUID *)
     vault_uri : string;
         (** The URI of the Azure vault containing the master key you manage *)
     key_name : string;
         (** The name of the Azure Key Vault master key that you manage *)
+    purpose : External_key_purpose.t option;
     key_version : string option;
         (** An exact Azure Key Vault key version. Required for PSP decryption; not accepted for EKM. *)
   }
@@ -326,23 +337,26 @@ module Azure_external_key_params : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     tenant_id:string ->
     vault_uri:string ->
     key_name:string ->
+    ?purpose:External_key_purpose.t ->
     ?key_version:string ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "oci"] in {!Openai_api.V1_organization_external_keys_post_request.t}.
-
-@canonical Openai_api.Oci_external_key_params *)
+(** @canonical Openai_api.Oci_external_key_params *)
 module Oci_external_key_params : sig
   type t = {
+    name : string;  (** A friendly name to identify this config *)
+    type_ : string;  (** Always ["oci"]: [make] sets it. *)
     region : string;  (** The OCI region containing the vault *)
     vault_ocid : string;  (** The customer OCI Vault OCID *)
     key_ocid : string;  (** The OCI Vault key OCID *)
+    purpose : External_key_purpose.t option;
     key_version_ocid : string option;
         (** The exact OCI key version OCID for PSP decryption. *)
   }
@@ -351,9 +365,11 @@ module Oci_external_key_params : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     region:string ->
     vault_ocid:string ->
     key_ocid:string ->
+    ?purpose:External_key_purpose.t ->
     ?key_version_ocid:string ->
     unit ->
     t
@@ -362,27 +378,25 @@ end
 
 (** @canonical Openai_api.V1_organization_external_keys_post_request *)
 module V1_organization_external_keys_post_request : sig
-  type case =
-    | Aws of Aws_external_key_params.t
-    | Gcp of Gcp_external_key_params.t
-    | Azure of Azure_external_key_params.t
-    | Oci of Oci_external_key_params.t
+  type t =
+    | Aws of Aws_external_key_params.t  (** [type = "aws"] *)
+    | Gcp of Gcp_external_key_params.t  (** [type = "gcp"] *)
+    | Azure of Azure_external_key_params.t  (** [type = "azure"] *)
+    | Oci of Oci_external_key_params.t  (** [type = "oci"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    name : string;  (** A friendly name to identify this config *)
-    purpose : External_key_purpose.t option;
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make :
-    name:string -> ?purpose:External_key_purpose.t -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val name : t -> string
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+A friendly name to identify this config *)
+
+  val purpose : t -> External_key_purpose.t option
+  (** The member [purpose], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be. *)
 end
 
 (** @canonical Openai_api.Validate_external_key_resource *)
@@ -605,11 +619,12 @@ module Update_organization_api_key_settings_body : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "discovery"] in {!Openai_api.Platform_provider_verification.t}.
-
-@canonical Openai_api.Discovery_verification *)
+(** @canonical Openai_api.Discovery_verification *)
 module Discovery_verification : sig
-  type t = { discovery_url : string option }
+  type t = {
+    type_ : string;  (** Always ["discovery"]: [make] sets it. *)
+    discovery_url : string option;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -618,11 +633,12 @@ module Discovery_verification : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "uploaded_jwks"] in {!Openai_api.Platform_provider_verification.t}.
-
-@canonical Openai_api.Uploaded_jwks_verification *)
+(** @canonical Openai_api.Uploaded_jwks_verification *)
 module Uploaded_jwks_verification : sig
-  type t = { jwks : Jsont.json Openapi_runtime.String_map.t }
+  type t = {
+    type_ : string;  (** Always ["uploaded_jwks"]: [make] sets it. *)
+    jwks : Jsont.json Openapi_runtime.String_map.t;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -635,20 +651,16 @@ end
 
 @canonical Openai_api.Platform_provider_verification *)
 module Platform_provider_verification : sig
-  type case =
-    | Discovery of Discovery_verification.t
+  type t =
+    | Discovery of Discovery_verification.t  (** [type = "discovery"] *)
     | Uploaded_jwks of Uploaded_jwks_verification.t
+        (** [type = "uploaded_jwks"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [attribute_transformations] member of {!Openai_api.Platform_provider.t}.
@@ -701,11 +713,12 @@ module Platform_provider : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "discovery"] in {!Openai_api.Create_platform_workload_identity_provider_body_verification.t}.
-
-@canonical Openai_api.Discovery_verification_param *)
+(** @canonical Openai_api.Discovery_verification_param *)
 module Discovery_verification_param : sig
-  type t = { discovery_url : string option }
+  type t = {
+    type_ : string;  (** Always ["discovery"]: [make] sets it. *)
+    discovery_url : string option;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -714,11 +727,12 @@ module Discovery_verification_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "uploaded_jwks"] in {!Openai_api.Create_platform_workload_identity_provider_body_verification.t}.
-
-@canonical Openai_api.Uploaded_jwks_verification_param *)
+(** @canonical Openai_api.Uploaded_jwks_verification_param *)
 module Uploaded_jwks_verification_param : sig
-  type t = { jwks : Jsont.json Openapi_runtime.String_map.t }
+  type t = {
+    type_ : string;  (** Always ["uploaded_jwks"]: [make] sets it. *)
+    jwks : Jsont.json Openapi_runtime.String_map.t;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -731,20 +745,16 @@ end
 
 @canonical Openai_api.Create_platform_workload_identity_provider_body_verification *)
 module Create_platform_workload_identity_provider_body_verification : sig
-  type case =
-    | Discovery of Discovery_verification_param.t
+  type t =
+    | Discovery of Discovery_verification_param.t  (** [type = "discovery"] *)
     | Uploaded_jwks of Uploaded_jwks_verification_param.t
+        (** [type = "uploaded_jwks"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [attribute_transformations] member of {!Openai_api.Create_platform_workload_identity_provider_body.t}.
@@ -851,11 +861,12 @@ module Platform_federation_rule_attribute_matchers_value : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "restricted"] in {!Openai_api.Platform_federation_rule_permissions.t}.
-
-@canonical Openai_api.Restricted_permissions *)
+(** @canonical Openai_api.Restricted_permissions *)
 module Restricted_permissions : sig
-  type t = { scopes : string list }
+  type t = {
+    type_ : string;  (** Always ["restricted"]: [make] sets it. *)
+    scopes : string list;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -868,20 +879,15 @@ end
 
 @canonical Openai_api.Platform_federation_rule_permissions *)
 module Platform_federation_rule_permissions : sig
-  type case =
-    | Service_account_default
-    | Restricted of Restricted_permissions.t
+  type t =
+    | Service_account_default  (** [type = "service_account_default"] *)
+    | Restricted of Restricted_permissions.t  (** [type = "restricted"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** @canonical Openai_api.Platform_federation_rule *)
@@ -926,11 +932,12 @@ module Platform_federation_rule : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "restricted"] in {!Openai_api.Create_platform_workload_identity_federation_rule_body_permissions.t}.
-
-@canonical Openai_api.Restricted_permissions_param *)
+(** @canonical Openai_api.Restricted_permissions_param *)
 module Restricted_permissions_param : sig
-  type t = { scopes : string list }
+  type t = {
+    type_ : string;  (** Always ["restricted"]: [make] sets it. *)
+    scopes : string list;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -943,20 +950,15 @@ end
 
 @canonical Openai_api.Create_platform_workload_identity_federation_rule_body_permissions *)
 module Create_platform_workload_identity_federation_rule_body_permissions : sig
-  type case =
-    | Service_account_default
-    | Restricted of Restricted_permissions_param.t
+  type t =
+    | Service_account_default  (** [type = "service_account_default"] *)
+    | Restricted of Restricted_permissions_param.t  (** [type = "restricted"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** @canonical Openai_api.Create_platform_workload_identity_federation_rule_body *)
@@ -1230,11 +1232,13 @@ module External_storage_order : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "custom_endpoint"] in {!Openai_api.External_storage_response_provider.t}.
-
-@canonical Openai_api.Custom_endpoint_provider_response *)
+(** @canonical Openai_api.Custom_endpoint_provider_response *)
 module Custom_endpoint_provider_response : sig
-  type t = { endpoint_url : string; signing_secret_hint : string }
+  type t = {
+    type_ : string;  (** Always ["custom_endpoint"]: [make] sets it. *)
+    endpoint_url : string;
+    signing_secret_hint : string;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -1247,23 +1251,23 @@ end
 
 @canonical Openai_api.External_storage_response_provider *)
 module External_storage_response_provider : sig
-  type case =
+  type t =
     | Aws of Schemas_3922b989.Aws_external_storage_provider_response.t
+        (** [type = "aws"] *)
     | Azure of Schemas_3922b989.Azure_external_storage_provider_response.t
+        (** [type = "azure"] *)
     | Gcp of Schemas_3922b989.Gcp_external_storage_provider_response.t
+        (** [type = "gcp"] *)
     | Oci of Schemas_3922b989.Oci_external_storage_provider_response.t
+        (** [type = "oci"] *)
     | Custom_endpoint of Custom_endpoint_provider_response.t
+        (** [type = "custom_endpoint"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [status] member of {!Openai_api.External_storage_response.t}.
@@ -1315,11 +1319,13 @@ module External_storage_response : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "aws"] in {!Openai_api.Create_external_storage_body_provider.t}.
-
-@canonical Openai_api.Aws_external_storage_provider_params *)
+(** @canonical Openai_api.Aws_external_storage_provider_params *)
 module Aws_external_storage_provider_params : sig
-  type t = { bucket : string; role_arn : string }
+  type t = {
+    type_ : string;  (** Always ["aws"]: [make] sets it. *)
+    bucket : string;
+    role_arn : string;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -1328,11 +1334,10 @@ module Aws_external_storage_provider_params : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "azure"] in {!Openai_api.Create_external_storage_body_provider.t}.
-
-@canonical Openai_api.Azure_external_storage_provider_params *)
+(** @canonical Openai_api.Azure_external_storage_provider_params *)
 module Azure_external_storage_provider_params : sig
   type t = {
+    type_ : string;  (** Always ["azure"]: [make] sets it. *)
     tenant_id : string;
     subscription_id : string;
     resource_group : string;
@@ -1354,11 +1359,10 @@ module Azure_external_storage_provider_params : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "gcp"] in {!Openai_api.Create_external_storage_body_provider.t}.
-
-@canonical Openai_api.Gcp_external_storage_provider_params *)
+(** @canonical Openai_api.Gcp_external_storage_provider_params *)
 module Gcp_external_storage_provider_params : sig
   type t = {
+    type_ : string;  (** Always ["gcp"]: [make] sets it. *)
     bucket : string;
     workload_identity_project_number : string;
     workload_identity_pool_id : string;
@@ -1378,11 +1382,14 @@ module Gcp_external_storage_provider_params : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "oci"] in {!Openai_api.Create_external_storage_body_provider.t}.
-
-@canonical Openai_api.Oci_external_storage_provider_params *)
+(** @canonical Openai_api.Oci_external_storage_provider_params *)
 module Oci_external_storage_provider_params : sig
-  type t = { tenancy_ocid : string; region : string; bucket : string }
+  type t = {
+    type_ : string;  (** Always ["oci"]: [make] sets it. *)
+    tenancy_ocid : string;
+    region : string;
+    bucket : string;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -1391,11 +1398,10 @@ module Oci_external_storage_provider_params : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "custom_endpoint"] in {!Openai_api.Create_external_storage_body_provider.t}.
-
-@canonical Openai_api.Custom_endpoint_provider_params *)
+(** @canonical Openai_api.Custom_endpoint_provider_params *)
 module Custom_endpoint_provider_params : sig
   type t = {
+    type_ : string;  (** Always ["custom_endpoint"]: [make] sets it. *)
     endpoint_url : string;
         (** The base URL for your storage endpoint. Use an absolute [https://] URL of up to 2,048 characters without credentials, a query string, or a fragment. *)
     geography : string option;
@@ -1413,23 +1419,19 @@ end
 
 @canonical Openai_api.Create_external_storage_body_provider *)
 module Create_external_storage_body_provider : sig
-  type case =
-    | Aws of Aws_external_storage_provider_params.t
-    | Azure of Azure_external_storage_provider_params.t
-    | Gcp of Gcp_external_storage_provider_params.t
-    | Oci of Oci_external_storage_provider_params.t
+  type t =
+    | Aws of Aws_external_storage_provider_params.t  (** [type = "aws"] *)
+    | Azure of Azure_external_storage_provider_params.t  (** [type = "azure"] *)
+    | Gcp of Gcp_external_storage_provider_params.t  (** [type = "gcp"] *)
+    | Oci of Oci_external_storage_provider_params.t  (** [type = "oci"] *)
     | Custom_endpoint of Custom_endpoint_provider_params.t
+        (** [type = "custom_endpoint"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** @canonical Openai_api.Create_external_storage_body *)
@@ -1450,11 +1452,10 @@ module Create_external_storage_body : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "custom_endpoint"] in {!Openai_api.External_storage_create_resource_provider.t}.
-
-@canonical Openai_api.Created_custom_endpoint_provider_response *)
+(** @canonical Openai_api.Created_custom_endpoint_provider_response *)
 module Created_custom_endpoint_provider_response : sig
   type t = {
+    type_ : string;  (** Always ["custom_endpoint"]: [make] sets it. *)
     endpoint_url : string;
     signing_secret_hint : string;
     signing_secret : string;  (** Signing secret returned only on creation. *)
@@ -1476,23 +1477,23 @@ end
 
 @canonical Openai_api.External_storage_create_resource_provider *)
 module External_storage_create_resource_provider : sig
-  type case =
+  type t =
     | Aws of Schemas_3922b989.Aws_external_storage_provider_response.t
+        (** [type = "aws"] *)
     | Azure of Schemas_3922b989.Azure_external_storage_provider_response.t
+        (** [type = "azure"] *)
     | Gcp of Schemas_3922b989.Gcp_external_storage_provider_response.t
+        (** [type = "gcp"] *)
     | Oci of Schemas_3922b989.Oci_external_storage_provider_response.t
+        (** [type = "oci"] *)
     | Custom_endpoint of Created_custom_endpoint_provider_response.t
+        (** [type = "custom_endpoint"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** @canonical Openai_api.External_storage_create_resource *)
@@ -2036,12 +2037,12 @@ module Alert_window : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "error_rate"] in {!Openai_api.Health_alert_resource_measurement.t}.
-
-@canonical Openai_api.Error_rate_measurement *)
+(** @canonical Openai_api.Error_rate_measurement *)
 module Error_rate_measurement : sig
   type t = {
+    type_ : string;  (** Always ["error_rate"]: [make] sets it. *)
     value : float;
+    threshold : float;
     request_count : int;
         (** All matching requests, including successes and other HTTP statuses. *)
     error_count : int;
@@ -2051,16 +2052,22 @@ module Error_rate_measurement : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : value:float -> request_count:int -> error_count:int -> unit -> t
+  val make :
+    value:float ->
+    threshold:float ->
+    request_count:int ->
+    error_count:int ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "prompt_cache_hit_rate"] in {!Openai_api.Health_alert_resource_measurement.t}.
-
-@canonical Openai_api.Prompt_cache_hit_rate_measurement *)
+(** @canonical Openai_api.Prompt_cache_hit_rate_measurement *)
 module Prompt_cache_hit_rate_measurement : sig
   type t = {
+    type_ : string;  (** Always ["prompt_cache_hit_rate"]: [make] sets it. *)
     value : float;
+    threshold : float;
     input_token_count : int;
     cached_input_token_count : int;
   }
@@ -2070,6 +2077,7 @@ module Prompt_cache_hit_rate_measurement : sig
 
   val make :
     value:float ->
+    threshold:float ->
     input_token_count:int ->
     cached_input_token_count:int ->
     unit ->
@@ -2096,13 +2104,13 @@ module Rate_limit_metric : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "rate_limit_utilization"] in {!Openai_api.Health_alert_resource_measurement.t}.
-
-@canonical Openai_api.Rate_limit_utilization_measurement *)
+(** @canonical Openai_api.Rate_limit_utilization_measurement *)
 module Rate_limit_utilization_measurement : sig
   type t = {
+    type_ : string;  (** Always ["rate_limit_utilization"]: [make] sets it. *)
     value : float;
         (** Peak utilization of the enforced bucket in the evaluated minute. *)
+    threshold : float;
     metric : Rate_limit_metric.t;
     rate_limit_scope : string;
         (** Enforced quota scope, which can be shared by multiple models. *)
@@ -2115,6 +2123,7 @@ module Rate_limit_utilization_measurement : sig
 
   val make :
     value:float ->
+    threshold:float ->
     metric:Rate_limit_metric.t ->
     rate_limit_scope:string ->
     consecutive_minutes:int ->
@@ -2123,12 +2132,13 @@ module Rate_limit_utilization_measurement : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "service_tier_fallback_rate"] in {!Openai_api.Health_alert_resource_measurement.t}.
-
-@canonical Openai_api.Service_tier_fallback_rate_measurement *)
+(** @canonical Openai_api.Service_tier_fallback_rate_measurement *)
 module Service_tier_fallback_rate_measurement : sig
   type t = {
+    type_ : string;
+        (** Always ["service_tier_fallback_rate"]: [make] sets it. *)
     value : float;  (** Fallback count divided by eligible attempt count. *)
+    threshold : float;
     source_tier : string;
         (** Effective requested service tier.
 
@@ -2143,7 +2153,12 @@ Always ["fast"]: [make] sets it. *)
   (** JSON codec. *)
 
   val make :
-    value:float -> eligible_attempt_count:int -> fallback_count:int -> unit -> t
+    value:float ->
+    threshold:float ->
+    eligible_attempt_count:int ->
+    fallback_count:int ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -2151,25 +2166,23 @@ end
 
 @canonical Openai_api.Health_alert_resource_measurement *)
 module Health_alert_resource_measurement : sig
-  type case =
-    | Error_rate of Error_rate_measurement.t
+  type t =
+    | Error_rate of Error_rate_measurement.t  (** [type = "error_rate"] *)
     | Prompt_cache_hit_rate of Prompt_cache_hit_rate_measurement.t
+        (** [type = "prompt_cache_hit_rate"] *)
     | Rate_limit_utilization of Rate_limit_utilization_measurement.t
+        (** [type = "rate_limit_utilization"] *)
     | Service_tier_fallback_rate of Service_tier_fallback_rate_measurement.t
+        (** [type = "service_tier_fallback_rate"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    threshold : float;
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : threshold:float -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val threshold : t -> float
+  (** The member [threshold], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be. *)
 end
 
 (** @canonical Openai_api.Health_alert_resource *)
@@ -2245,11 +2258,11 @@ module Error_status_class : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "error_rate"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
-
-@canonical Openai_api.Error_rate_condition *)
+(** @canonical Openai_api.Error_rate_condition *)
 module Error_rate_condition : sig
   type t = {
+    type_ : string;  (** Always ["error_rate"]: [make] sets it. *)
+    threshold : float;
     window_seconds : int;
     status_class : Error_status_class.t;
     status_codes : int list option;
@@ -2259,11 +2272,26 @@ module Error_rate_condition : sig
   (** JSON codec. *)
 
   val make :
+    threshold:float ->
     window_seconds:int ->
     status_class:Error_status_class.t ->
     ?status_codes:int list ->
     unit ->
     t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Prompt_cache_hit_rate_condition *)
+module Prompt_cache_hit_rate_condition : sig
+  type t = {
+    type_ : string;  (** Always ["prompt_cache_hit_rate"]: [make] sets it. *)
+    threshold : float;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : threshold:float -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -2286,53 +2314,39 @@ module Rate_limit_metric1 : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "rate_limit_utilization"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
-
-@canonical Openai_api.Rate_limit_utilization_condition *)
+(** @canonical Openai_api.Rate_limit_utilization_condition *)
 module Rate_limit_utilization_condition : sig
-  type t = { metric : Rate_limit_metric1.t; consecutive_minutes : int }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : metric:Rate_limit_metric1.t -> consecutive_minutes:int -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "service_tier_fallback_rate"] in {!Openai_api.Health_alert_rule_resource_condition.t}.
-
-@canonical Openai_api.Service_tier_fallback_condition *)
-module Service_tier_fallback_condition : sig
-  type t = { source_tier : string  (** Always ["fast"]: [make] sets it. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [condition] member of {!Openai_api.Health_alert_rule_resource.t}.
-
-@canonical Openai_api.Health_alert_rule_resource_condition *)
-module Health_alert_rule_resource_condition : sig
-  type case =
-    | Error_rate of Error_rate_condition.t
-    | Prompt_cache_hit_rate
-    | Rate_limit_utilization of Rate_limit_utilization_condition.t
-    | Service_tier_fallback_rate of Service_tier_fallback_condition.t
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
   type t = {
+    type_ : string;  (** Always ["rate_limit_utilization"]: [make] sets it. *)
     threshold : float;
-    type_ : case;  (** The member [type] selects the case. *)
+    metric : Rate_limit_metric1.t;
+    consecutive_minutes : int;
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : threshold:float -> type_:case -> unit -> t
+  val make :
+    threshold:float ->
+    metric:Rate_limit_metric1.t ->
+    consecutive_minutes:int ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Service_tier_fallback_condition *)
+module Service_tier_fallback_condition : sig
+  type t = {
+    type_ : string;
+        (** Always ["service_tier_fallback_rate"]: [make] sets it. *)
+    threshold : float;
+    source_tier : string;  (** Always ["fast"]: [make] sets it. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : threshold:float -> unit -> t
   (** A {!type-t}, from its fields. *)
 end

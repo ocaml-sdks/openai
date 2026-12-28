@@ -14,19 +14,15 @@ Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensure
 
 @canonical Openai_api.Text_response_format_configuration *)
 module Text_response_format_configuration : sig
-  type case =
-    | Text
+  type t =
+    | Text  (** [type = "text"] *)
     | Json_schema of Schemas_c650895d.Text_response_format_json_schema.t
-    | Json_object
+        (** [type = "json_schema"] *)
+    | Json_object  (** [type = "json_object"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end

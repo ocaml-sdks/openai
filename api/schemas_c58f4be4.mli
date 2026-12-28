@@ -103,7 +103,7 @@ end
 module Eval_item_content_item : sig
   type t =
     | String of string  (** A text input to the model. *)
-    | Input_text_content_3 of Schemas_9d7f5e59.Input_text_content_3.t
+    | Input_text_content of Schemas_afa3a584.Input_text_content.t
         (** A text input to the model. *)
     | Eval_item_content_output_text of Eval_item_content_output_text.t
         (** A text output from the model. *)
@@ -122,7 +122,7 @@ end
 module Eval_item_content : sig
   type t =
     | String of string  (** A text input to the model. *)
-    | Input_text_content_3 of Schemas_9d7f5e59.Input_text_content_3.t
+    | Input_text_content of Schemas_afa3a584.Input_text_content.t
         (** A text input to the model. *)
     | Eval_item_content_output_text of Eval_item_content_output_text.t
         (** A text output from the model. *)

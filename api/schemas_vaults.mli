@@ -131,21 +131,16 @@ end
 
 @canonical Openai_api.Mcp_oauth_token_endpoint_auth_resource *)
 module Mcp_oauth_token_endpoint_auth_resource : sig
-  type case =
-    | None
-    | Client_secret_basic
-    | Client_secret_post
+  type t =
+    | None  (** [type = "none"] *)
+    | Client_secret_basic  (** [type = "client_secret_basic"] *)
+    | Client_secret_post  (** [type = "client_secret_post"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Configuration used to refresh an MCP OAuth access token, excluding secret values.
@@ -184,6 +179,10 @@ end
 @canonical Openai_api.Vault_credential_auth_resource_mcp_oauth *)
 module Vault_credential_auth_resource_mcp_oauth : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [mcp_oauth].
+
+Always ["mcp_oauth"]: [make] sets it. *)
     mcp_server_url : string;
         (** The HTTPS MCP server URL authorized by this credential. *)
     expires_at : string option;
@@ -209,6 +208,10 @@ end
 @canonical Openai_api.Vault_credential_auth_resource_static_bearer *)
 module Vault_credential_auth_resource_static_bearer : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [static_bearer].
+
+Always ["static_bearer"]: [make] sets it. *)
     mcp_server_url : string;
         (** The HTTPS MCP server URL authorized by this credential. *)
   }
@@ -225,6 +228,10 @@ end
 @canonical Openai_api.Vault_credential_networking_resource_limited *)
 module Vault_credential_networking_resource_limited : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [limited].
+
+Always ["limited"]: [make] sets it. *)
     allowed_hosts : string list;
         (** The 1 to 16 distinct allowed hostnames or IPv4 addresses, normalized to lowercase. Entries contain no scheme, path, port, or wildcard. IPv6 addresses are not supported. *)
   }
@@ -240,20 +247,16 @@ end
 
 @canonical Openai_api.Vault_credential_networking_resource *)
 module Vault_credential_networking_resource : sig
-  type case =
-    | Unrestricted
+  type t =
+    | Unrestricted  (** [type = "unrestricted"] *)
     | Limited of Vault_credential_networking_resource_limited.t
+        (** [type = "limited"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Metadata for an HTTP credential used only in OpenAI-hosted environments. Sandbox code receives a placeholder. The proxy substitutes the secret for allowed HTTPS destinations on ports 443 and 8443. The real secret is not available to sandbox code for local computation and is never returned in this resource.
@@ -261,6 +264,10 @@ end
 @canonical Openai_api.Vault_credential_auth_resource_environment_variable *)
 module Vault_credential_auth_resource_environment_variable : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [environment_variable].
+
+Always ["environment_variable"]: [make] sets it. *)
     secret_name : string;
         (** The environment variable name that receives the placeholder in the sandbox. *)
     networking : Vault_credential_networking_resource.t;
@@ -282,22 +289,20 @@ end
 
 @canonical Openai_api.Vault_credential_auth_resource *)
 module Vault_credential_auth_resource : sig
-  type case =
+  type t =
     | Mcp_oauth of Vault_credential_auth_resource_mcp_oauth.t
+        (** [type = "mcp_oauth"] *)
     | Static_bearer of Vault_credential_auth_resource_static_bearer.t
+        (** [type = "static_bearer"] *)
     | Environment_variable of
         Vault_credential_auth_resource_environment_variable.t
+        (** [type = "environment_variable"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Metadata for a stored credential. Secret values are never returned.
@@ -343,6 +348,10 @@ end
 @canonical Openai_api.Create_mcp_oauth_token_endpoint_auth_param_client_secret_basic *)
 module Create_mcp_oauth_token_endpoint_auth_param_client_secret_basic : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [client_secret_basic].
+
+Always ["client_secret_basic"]: [make] sets it. *)
     client_secret : string;
         (** The OAuth client secret to store. Never returned in credential resources. *)
   }
@@ -359,6 +368,10 @@ end
 @canonical Openai_api.Create_mcp_oauth_token_endpoint_auth_param_client_secret_post *)
 module Create_mcp_oauth_token_endpoint_auth_param_client_secret_post : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [client_secret_post].
+
+Always ["client_secret_post"]: [make] sets it. *)
     client_secret : string;
         (** The OAuth client secret to store. Never returned in credential resources. *)
   }
@@ -374,23 +387,20 @@ end
 
 @canonical Openai_api.Create_mcp_oauth_token_endpoint_auth_param *)
 module Create_mcp_oauth_token_endpoint_auth_param : sig
-  type case =
-    | None
+  type t =
+    | None  (** [type = "none"] *)
     | Client_secret_basic of
         Create_mcp_oauth_token_endpoint_auth_param_client_secret_basic.t
+        (** [type = "client_secret_basic"] *)
     | Client_secret_post of
         Create_mcp_oauth_token_endpoint_auth_param_client_secret_post.t
+        (** [type = "client_secret_post"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Configuration for refreshing the access token of an MCP OAuth credential.
@@ -436,6 +446,10 @@ end
 @canonical Openai_api.Create_vault_credential_auth_param_mcp_oauth *)
 module Create_vault_credential_auth_param_mcp_oauth : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [mcp_oauth].
+
+Always ["mcp_oauth"]: [make] sets it. *)
     mcp_server_url : string;
         (** The HTTPS MCP server URL authorized by this credential. *)
     access_token : string;
@@ -468,6 +482,10 @@ end
 @canonical Openai_api.Create_vault_credential_auth_param_static_bearer *)
 module Create_vault_credential_auth_param_static_bearer : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [static_bearer].
+
+Always ["static_bearer"]: [make] sets it. *)
     mcp_server_url : string;
         (** The HTTPS MCP server URL authorized by this credential. *)
     token : string;
@@ -486,6 +504,10 @@ end
 @canonical Openai_api.Vault_credential_networking_param_limited *)
 module Vault_credential_networking_param_limited : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [limited].
+
+Always ["limited"]: [make] sets it. *)
     allowed_hosts : string list;
         (** The 1 to 16 distinct allowed hostnames or IPv4 addresses, normalized to lowercase. Entries contain no scheme, path, port, or wildcard. IPv6 addresses are not supported. *)
   }
@@ -501,20 +523,16 @@ end
 
 @canonical Openai_api.Vault_credential_networking_param *)
 module Vault_credential_networking_param : sig
-  type case =
-    | Unrestricted
+  type t =
+    | Unrestricted  (** [type = "unrestricted"] *)
     | Limited of Vault_credential_networking_param_limited.t
+        (** [type = "limited"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** An HTTP credential for OpenAI-hosted environments only. The sandbox receives an environment variable containing a placeholder, not the secret. Use the placeholder unchanged in outgoing requests. The egress proxy replaces the placeholder with the secret for allowed HTTPS destinations on ports 443 and 8443. Sandbox code cannot read the real secret or use it for local computation, such as signing a request.
@@ -522,6 +540,10 @@ end
 @canonical Openai_api.Create_vault_credential_auth_param_environment_variable *)
 module Create_vault_credential_auth_param_environment_variable : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [environment_variable].
+
+Always ["environment_variable"]: [make] sets it. *)
     secret_name : string;
         (** The environment variable name that receives the placeholder, such as [SERVICE_API_KEY]. Use ASCII letters, digits, and underscores, starting with a letter or underscore. Names starting with [CODEX_] and managed proxy or certificate variable names are reserved. *)
     secret_value : string;
@@ -546,22 +568,20 @@ end
 
 @canonical Openai_api.Create_vault_credential_auth_param *)
 module Create_vault_credential_auth_param : sig
-  type case =
+  type t =
     | Mcp_oauth of Create_vault_credential_auth_param_mcp_oauth.t
+        (** [type = "mcp_oauth"] *)
     | Static_bearer of Create_vault_credential_auth_param_static_bearer.t
+        (** [type = "static_bearer"] *)
     | Environment_variable of
         Create_vault_credential_auth_param_environment_variable.t
+        (** [type = "environment_variable"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Parameters for storing a credential for an MCP server or an OpenAI-hosted environment.
@@ -589,30 +609,72 @@ module Create_vault_credential_params : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Client-secret updates that preserve the credential's OAuth authentication method.
+(** Updates credentials sent using HTTP Basic authentication.
 
-@canonical Openai_api.Rotate_mcp_oauth_token_endpoint_auth_param *)
-module Rotate_mcp_oauth_token_endpoint_auth_param : sig
-  type case =
-    | Client_secret_basic
-    | Client_secret_post
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
+@canonical Openai_api.Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_basic *)
+module Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_basic : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [client_secret_basic].
+
+Always ["client_secret_basic"]: [make] sets it. *)
     client_secret : string option option;
         (** The replacement OAuth client secret. Omit or pass [null] to keep the stored secret. This secret is never returned in resources.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with client_secret = Some None }]. *)
-    type_ : case;  (** The member [type] selects the case. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : ?client_secret:string -> type_:case -> unit -> t
+  val make : ?client_secret:string -> unit -> t
   (** A {!type-t}, from its fields. *)
+end
+
+(** Updates credentials sent in the token request body.
+
+@canonical Openai_api.Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_post *)
+module Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_post : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [client_secret_post].
+
+Always ["client_secret_post"]: [make] sets it. *)
+    client_secret : string option option;
+        (** The replacement OAuth client secret. Omit or pass [null] to keep the stored secret. This secret is never returned in resources.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with client_secret = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?client_secret:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Client-secret updates that preserve the credential's OAuth authentication method.
+
+@canonical Openai_api.Rotate_mcp_oauth_token_endpoint_auth_param *)
+module Rotate_mcp_oauth_token_endpoint_auth_param : sig
+  type t =
+    | Client_secret_basic of
+        Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_basic.t
+        (** [type = "client_secret_basic"] *)
+    | Client_secret_post of
+        Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_post.t
+        (** [type = "client_secret_post"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val client_secret : t -> string option option
+  (** The member [client_secret], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The replacement OAuth client secret. Omit or pass [null] to keep the stored secret. This secret is never returned in resources. *)
 end
 
 (** Updates to an MCP credential's existing OAuth refresh configuration.
@@ -652,6 +714,10 @@ end
 @canonical Openai_api.Rotate_vault_credential_auth_param_mcp_oauth *)
 module Rotate_vault_credential_auth_param_mcp_oauth : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [mcp_oauth].
+
+Always ["mcp_oauth"]: [make] sets it. *)
     access_token : string option option;
         (** A write-only replacement OAuth access token.
 
@@ -683,6 +749,10 @@ end
 @canonical Openai_api.Rotate_vault_credential_auth_param_static_bearer *)
 module Rotate_vault_credential_auth_param_static_bearer : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [static_bearer].
+
+Always ["static_bearer"]: [make] sets it. *)
     token : string;
         (** The replacement bearer token. This secret is never returned in credential resources. *)
   }
@@ -699,6 +769,10 @@ end
 @canonical Openai_api.Rotate_vault_credential_auth_param_environment_variable *)
 module Rotate_vault_credential_auth_param_environment_variable : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [environment_variable].
+
+Always ["environment_variable"]: [make] sets it. *)
     secret_value : string;
         (** The write-only replacement secret. Never returned in credential resources or supplied directly to sandbox code. Must be nonempty and must not contain carriage returns, newlines, or NUL bytes. *)
   }
@@ -714,22 +788,20 @@ end
 
 @canonical Openai_api.Rotate_vault_credential_auth_param *)
 module Rotate_vault_credential_auth_param : sig
-  type case =
+  type t =
     | Mcp_oauth of Rotate_vault_credential_auth_param_mcp_oauth.t
+        (** [type = "mcp_oauth"] *)
     | Static_bearer of Rotate_vault_credential_auth_param_static_bearer.t
+        (** [type = "static_bearer"] *)
     | Environment_variable of
         Rotate_vault_credential_auth_param_environment_variable.t
+        (** [type = "environment_variable"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Metadata, secret, expiry, and OAuth refresh scope updates for an existing vault credential. Supply at least one of [auth] or [metadata].

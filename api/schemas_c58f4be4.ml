@@ -90,7 +90,7 @@ end
 module Eval_item_content_item = struct
   type t =
     | String of string
-    | Input_text_content_3 of Schemas_9d7f5e59.Input_text_content_3.t
+    | Input_text_content of Schemas_afa3a584.Input_text_content.t
     | Eval_item_content_output_text of Eval_item_content_output_text.t
     | Eval_item_input_image of Eval_item_input_image.t
     | Input_audio of Input_audio.t
@@ -109,8 +109,8 @@ module Eval_item_content_item = struct
                  (Openapi_runtime.Untagged.Object
                     ( [ "type"; "text"; "prompt_cache_breakpoint" ],
                       [ "type"; "text" ] ))
-                 Schemas_9d7f5e59.Input_text_content_3.jsont
-                 (fun x -> Input_text_content_3 x);
+                 Schemas_afa3a584.Input_text_content.jsont
+                 (fun x -> Input_text_content x);
                Openapi_runtime.Untagged.case
                  (Openapi_runtime.Untagged.Object
                     ([ "type"; "text" ], [ "type"; "text" ]))
@@ -130,9 +130,9 @@ module Eval_item_content_item = struct
          in
          let enc = function
            | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-           | Input_text_content_3 x ->
+           | Input_text_content x ->
                Openapi_runtime.Untagged.encode
-                 Schemas_9d7f5e59.Input_text_content_3.jsont x
+                 Schemas_afa3a584.Input_text_content.jsont x
            | Eval_item_content_output_text x ->
                Openapi_runtime.Untagged.encode
                  Eval_item_content_output_text.jsont x
@@ -148,7 +148,7 @@ end
 module Eval_item_content = struct
   type t =
     | String of string
-    | Input_text_content_3 of Schemas_9d7f5e59.Input_text_content_3.t
+    | Input_text_content of Schemas_afa3a584.Input_text_content.t
     | Eval_item_content_output_text of Eval_item_content_output_text.t
     | Eval_item_input_image of Eval_item_input_image.t
     | Input_audio of Input_audio.t
@@ -168,8 +168,8 @@ module Eval_item_content = struct
                  (Openapi_runtime.Untagged.Object
                     ( [ "type"; "text"; "prompt_cache_breakpoint" ],
                       [ "type"; "text" ] ))
-                 Schemas_9d7f5e59.Input_text_content_3.jsont
-                 (fun x -> Input_text_content_3 x);
+                 Schemas_afa3a584.Input_text_content.jsont
+                 (fun x -> Input_text_content x);
                Openapi_runtime.Untagged.case
                  (Openapi_runtime.Untagged.Object
                     ([ "type"; "text" ], [ "type"; "text" ]))
@@ -191,9 +191,9 @@ module Eval_item_content = struct
          in
          let enc = function
            | String x -> Openapi_runtime.Untagged.encode Jsont.string x
-           | Input_text_content_3 x ->
+           | Input_text_content x ->
                Openapi_runtime.Untagged.encode
-                 Schemas_9d7f5e59.Input_text_content_3.jsont x
+                 Schemas_afa3a584.Input_text_content.jsont x
            | Eval_item_content_output_text x ->
                Openapi_runtime.Untagged.encode
                  Eval_item_content_output_text.jsont x

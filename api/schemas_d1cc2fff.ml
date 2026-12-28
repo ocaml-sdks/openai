@@ -39,19 +39,24 @@ module Response_format_json_schema_json_schema = struct
 end
 
 module Response_format_json_schema = struct
-  type t = { json_schema : Response_format_json_schema_json_schema.t }
+  type t = {
+    type_ : string;
+    json_schema : Response_format_json_schema_json_schema.t;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Response_format_json_schema"
-           (fun json_schema -> { json_schema })
+           (fun type_ json_schema -> { type_; json_schema })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "json_schema"
              Response_format_json_schema_json_schema.jsont ~enc:(fun (r : t) ->
                r.json_schema)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~json_schema () = { json_schema }
+  let make ~json_schema () = { type_ = "json_schema"; json_schema }
 end
 
 module Function_object = struct
@@ -88,4 +93,21 @@ module Function_object = struct
       parameters;
       strict = Stdlib.Option.map Stdlib.Option.some strict;
     }
+end
+
+module Chat_completion_tool = struct
+  type t = { type_ : string; function_ : Function_object.t }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Chat_completion_tool" (fun type_ function_ ->
+             { type_; function_ })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "function" Function_object.jsont
+             ~enc:(fun (r : t) -> r.function_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~function_ () = { type_ = "function"; function_ }
 end

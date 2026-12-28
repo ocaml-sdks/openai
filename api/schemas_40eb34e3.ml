@@ -23,6 +23,7 @@ end
 
 module Container_network_policy_allowlist_param = struct
   type t = {
+    type_ : string;
     allowed_domains : string list;
     domain_secrets : Container_network_policy_domain_secret_param.t list option;
   }
@@ -31,8 +32,10 @@ module Container_network_policy_allowlist_param = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Container_network_policy_allowlist_param"
-           (fun allowed_domains domain_secrets ->
-             { allowed_domains; domain_secrets })
+           (fun type_ allowed_domains domain_secrets ->
+             { type_; allowed_domains; domain_secrets })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "allowed_domains"
              (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
              ~dec_absent:[]
@@ -45,17 +48,19 @@ module Container_network_policy_allowlist_param = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~allowed_domains ?domain_secrets () =
-    { allowed_domains; domain_secrets }
+    { type_ = "allowlist"; allowed_domains; domain_secrets }
 end
 
 module Skill_reference_param = struct
-  type t = { skill_id : string; version : string option }
+  type t = { type_ : string; skill_id : string; version : string option }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Skill_reference_param" (fun skill_id version ->
-             { skill_id; version })
+        (Jsont.Object.map ~kind:"Skill_reference_param"
+           (fun type_ skill_id version -> { type_; skill_id; version })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "skill_id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.skill_id)
         |> Jsont.Object.mem "version" (Jsont.option Jsont.string)
@@ -63,7 +68,8 @@ module Skill_reference_param = struct
              ~enc:(fun (r : t) -> r.version)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~skill_id ?version () = { skill_id; version }
+  let make ~skill_id ?version () =
+    { type_ = "skill_reference"; skill_id; version }
 end
 
 module Inline_skill_source_param = struct
@@ -88,6 +94,7 @@ end
 
 module Inline_skill_param = struct
   type t = {
+    type_ : string;
     name : string;
     description : string;
     source : Inline_skill_source_param.t;
@@ -97,7 +104,10 @@ module Inline_skill_param = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Inline_skill_param"
-           (fun name description source -> { name; description; source })
+           (fun type_ name description source ->
+             { type_; name; description; source })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "description"
@@ -107,62 +117,35 @@ module Inline_skill_param = struct
              ~enc:(fun (r : t) -> r.source)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~name ~description ~source () = { name; description; source }
+  let make ~name ~description ~source () =
+    { type_ = "inline"; name; description; source }
 end
 
 module Container_auto_param_skills_item = struct
-  type case =
+  type t =
     | Skill_reference of Skill_reference_param.t
     | Inline of Inline_skill_param.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "skill_reference"; "inline" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Skill_reference =
-           Jsont.Object.Case.map (Stdlib.Option.Some "skill_reference")
-             (object_codec Skill_reference_param.jsont) ~dec:(fun x ->
-               Skill_reference x)
-         in
-         let case_Inline =
-           Jsont.Object.Case.map (Stdlib.Option.Some "inline")
-             (object_codec Inline_skill_param.jsont) ~dec:(fun x -> Inline x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Container_auto_param_skills_item" (fun type_ ->
-             { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Skill_reference x ->
-                    Jsont.Object.Case.value case_Skill_reference x
-                | Inline x -> Jsont.Object.Case.value case_Inline x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Skill_reference; make case_Inline; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"Container_auto_param_skills_item"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "skill_reference" ->
+                 Skill_reference
+                   (Openapi_runtime.Tagged.case Skill_reference_param.jsont j)
+             | Stdlib.Option.Some "inline" ->
+                 Inline (Openapi_runtime.Tagged.case Inline_skill_param.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Skill_reference x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "skill_reference" Skill_reference_param.jsont x
+             | Inline x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "inline"
+                   Inline_skill_param.jsont x
+             | Other j -> j)))
 end

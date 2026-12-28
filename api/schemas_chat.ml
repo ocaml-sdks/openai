@@ -89,6 +89,7 @@ end
 module Chat_completion_request_developer_message = struct
   type t = {
     content : Chat_completion_request_developer_message_content.t;
+    role : string;
     name : string option;
   }
 
@@ -96,71 +97,76 @@ module Chat_completion_request_developer_message = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Chat_completion_request_developer_message"
-           (fun content name -> { content; name })
+           (fun content role name -> { content; role; name })
         |> Jsont.Object.mem "content"
              Chat_completion_request_developer_message_content.jsont
              ~enc:(fun (r : t) -> r.content)
+        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
         |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~content ?name () = { content; name }
+  let make ~content ?name () = { content; role = "developer"; name }
 end
 
 module Chat_completion_request_system_message_content_part = struct
-  type case = Text | Other of Jsont.json
-
-  type t = {
-    text : string;
-    prompt_cache_breakpoint :
-      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
-    type_ : case;
-  }
+  type t =
+    | Text of Chat_completion_request_message_content_part_text.t
+    | Other of Jsont.json
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "text" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let case_Text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text")
-             (Jsont.Object.map ~kind:"text" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Text)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map
+        (Openapi_runtime.Tagged.union
            ~kind:"Chat_completion_request_system_message_content_part"
-           (fun text prompt_cache_breakpoint type_ ->
-             { text; prompt_cache_breakpoint; type_ })
-         |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
-         |> Jsont.Object.mem "prompt_cache_breakpoint"
-              (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
-              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-              ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Text -> Jsont.Object.Case.value case_Text ()
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.[ make case_Text; make case_other ]
-         |> Jsont.Object.finish))
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "text" ->
+                 Text
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_message_content_part_text.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Text x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "text"
+                   Chat_completion_request_message_content_part_text.jsont x
+             | Other j -> j)))
 
-  let make ~text ?prompt_cache_breakpoint ~type_ () =
-    { text; prompt_cache_breakpoint; type_ }
+  module Shared__ = struct
+    type t = {
+      text : string;
+      prompt_cache_breakpoint :
+        Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
+    }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map
+             ~kind:"Chat_completion_request_system_message_content_part"
+             (fun text prompt_cache_breakpoint ->
+               { text; prompt_cache_breakpoint })
+          |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
+               ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
+          |> Jsont.Object.mem "prompt_cache_breakpoint"
+               (Jsont.option
+                  Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
+               ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+               ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let text = function
+    | Text x -> x.text
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).text
+
+  let prompt_cache_breakpoint = function
+    | Text x -> x.prompt_cache_breakpoint
+    | Other j ->
+        (Openapi_runtime.Tagged.case Shared__.jsont j).prompt_cache_breakpoint
 end
 
 module Chat_completion_request_system_message_content = struct
@@ -201,6 +207,7 @@ end
 module Chat_completion_request_system_message = struct
   type t = {
     content : Chat_completion_request_system_message_content.t;
+    role : string;
     name : string option;
   }
 
@@ -208,32 +215,18 @@ module Chat_completion_request_system_message = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Chat_completion_request_system_message"
-           (fun content name -> { content; name })
+           (fun content role name -> { content; role; name })
         |> Jsont.Object.mem "content"
              Chat_completion_request_system_message_content.jsont
              ~enc:(fun (r : t) -> r.content)
+        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
         |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~content ?name () = { content; name }
-end
-
-module Chat_completion_request_message_content_part_text_2 = struct
-  type t = { text : string }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map
-           ~kind:"Chat_completion_request_message_content_part_text_2"
-           (fun text -> { text })
-        |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~text () = { text }
+  let make ~content ?name () = { content; role = "system"; name }
 end
 
 module Chat_completion_request_message_content_part_image_image_url_detail =
@@ -292,7 +285,10 @@ end
 
 module Chat_completion_request_message_content_part_image = struct
   type t = {
+    type_ : string;
     image_url : Chat_completion_request_message_content_part_image_image_url.t;
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
   }
 
   let jsont =
@@ -300,13 +296,21 @@ module Chat_completion_request_message_content_part_image = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Chat_completion_request_message_content_part_image"
-           (fun image_url -> { image_url })
+           (fun type_ image_url prompt_cache_breakpoint ->
+             { type_; image_url; prompt_cache_breakpoint })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "image_url"
              Chat_completion_request_message_content_part_image_image_url.jsont
              ~enc:(fun (r : t) -> r.image_url)
+        |> Jsont.Object.mem "prompt_cache_breakpoint"
+             (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~image_url () = { image_url }
+  let make ~image_url ?prompt_cache_breakpoint () =
+    { type_ = "image_url"; image_url; prompt_cache_breakpoint }
 end
 
 module Chat_completion_request_message_content_part_audio_input_audio_format =
@@ -351,8 +355,11 @@ end
 
 module Chat_completion_request_message_content_part_audio = struct
   type t = {
+    type_ : string;
     input_audio :
       Chat_completion_request_message_content_part_audio_input_audio.t;
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
   }
 
   let jsont =
@@ -360,13 +367,21 @@ module Chat_completion_request_message_content_part_audio = struct
       (lazy
         (Jsont.Object.map
            ~kind:"Chat_completion_request_message_content_part_audio"
-           (fun input_audio -> { input_audio })
+           (fun type_ input_audio prompt_cache_breakpoint ->
+             { type_; input_audio; prompt_cache_breakpoint })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "input_audio"
              Chat_completion_request_message_content_part_audio_input_audio
              .jsont ~enc:(fun (r : t) -> r.input_audio)
+        |> Jsont.Object.mem "prompt_cache_breakpoint"
+             (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~input_audio () = { input_audio }
+  let make ~input_audio ?prompt_cache_breakpoint () =
+    { type_ = "input_audio"; input_audio; prompt_cache_breakpoint }
 end
 
 module Chat_completion_request_message_content_part_file_file = struct
@@ -397,112 +412,109 @@ module Chat_completion_request_message_content_part_file_file = struct
 end
 
 module Chat_completion_request_message_content_part_file = struct
-  type t = { file : Chat_completion_request_message_content_part_file_file.t }
+  type t = {
+    type_ : string;
+    file : Chat_completion_request_message_content_part_file_file.t;
+    prompt_cache_breakpoint :
+      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map
            ~kind:"Chat_completion_request_message_content_part_file"
-           (fun file -> { file })
+           (fun type_ file prompt_cache_breakpoint ->
+             { type_; file; prompt_cache_breakpoint })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "file"
              Chat_completion_request_message_content_part_file_file.jsont
              ~enc:(fun (r : t) -> r.file)
+        |> Jsont.Object.mem "prompt_cache_breakpoint"
+             (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~file () = { file }
+  let make ~file ?prompt_cache_breakpoint () =
+    { type_ = "file"; file; prompt_cache_breakpoint }
 end
 
 module Chat_completion_request_user_message_content_part = struct
-  type case =
-    | Text of Chat_completion_request_message_content_part_text_2.t
+  type t =
+    | Text of Chat_completion_request_message_content_part_text.t
     | Image_url of Chat_completion_request_message_content_part_image.t
     | Input_audio of Chat_completion_request_message_content_part_audio.t
     | File of Chat_completion_request_message_content_part_file.t
     | Other of Jsont.json
 
-  type t = {
-    prompt_cache_breakpoint :
-      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
-    type_ : case;
-  }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "text"; "image_url"; "input_audio"; "file" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text")
-             (object_codec
-                Chat_completion_request_message_content_part_text_2.jsont)
-             ~dec:(fun x -> Text x)
-         in
-         let case_Image_url =
-           Jsont.Object.Case.map (Stdlib.Option.Some "image_url")
-             (object_codec
-                Chat_completion_request_message_content_part_image.jsont)
-             ~dec:(fun x -> Image_url x)
-         in
-         let case_Input_audio =
-           Jsont.Object.Case.map (Stdlib.Option.Some "input_audio")
-             (object_codec
-                Chat_completion_request_message_content_part_audio.jsont)
-             ~dec:(fun x -> Input_audio x)
-         in
-         let case_File =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file")
-             (object_codec
-                Chat_completion_request_message_content_part_file.jsont)
-             ~dec:(fun x -> File x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map
-           ~kind:"Chat_completion_request_user_message_content_part"
-           (fun prompt_cache_breakpoint type_ ->
-             { prompt_cache_breakpoint; type_ })
-         |> Jsont.Object.mem "prompt_cache_breakpoint"
-              (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
-              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-              ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Text x -> Jsont.Object.Case.value case_Text x
-                | Image_url x -> Jsont.Object.Case.value case_Image_url x
-                | Input_audio x -> Jsont.Object.Case.value case_Input_audio x
-                | File x -> Jsont.Object.Case.value case_File x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Text;
-                  make case_Image_url;
-                  make case_Input_audio;
-                  make case_File;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union
+           ~kind:"Chat_completion_request_user_message_content_part" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "text" ->
+                 Text
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_message_content_part_text.jsont j)
+             | Stdlib.Option.Some "image_url" ->
+                 Image_url
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_message_content_part_image.jsont j)
+             | Stdlib.Option.Some "input_audio" ->
+                 Input_audio
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_message_content_part_audio.jsont j)
+             | Stdlib.Option.Some "file" ->
+                 File
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_message_content_part_file.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Text x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "text"
+                   Chat_completion_request_message_content_part_text.jsont x
+             | Image_url x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "image_url"
+                   Chat_completion_request_message_content_part_image.jsont x
+             | Input_audio x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "input_audio"
+                   Chat_completion_request_message_content_part_audio.jsont x
+             | File x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "file"
+                   Chat_completion_request_message_content_part_file.jsont x
+             | Other j -> j)))
 
-  let make ?prompt_cache_breakpoint ~type_ () =
-    { prompt_cache_breakpoint; type_ }
+  module Shared__ = struct
+    type t = {
+      prompt_cache_breakpoint :
+        Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
+    }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map
+             ~kind:"Chat_completion_request_user_message_content_part"
+             (fun prompt_cache_breakpoint -> { prompt_cache_breakpoint })
+          |> Jsont.Object.mem "prompt_cache_breakpoint"
+               (Jsont.option
+                  Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
+               ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+               ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let prompt_cache_breakpoint = function
+    | Text x -> x.prompt_cache_breakpoint
+    | Image_url x -> x.prompt_cache_breakpoint
+    | Input_audio x -> x.prompt_cache_breakpoint
+    | File x -> x.prompt_cache_breakpoint
+    | Other j ->
+        (Openapi_runtime.Tagged.case Shared__.jsont j).prompt_cache_breakpoint
 end
 
 module Chat_completion_request_user_message_content = struct
@@ -543,6 +555,7 @@ end
 module Chat_completion_request_user_message = struct
   type t = {
     content : Chat_completion_request_user_message_content.t;
+    role : string;
     name : string option;
   }
 
@@ -550,117 +563,70 @@ module Chat_completion_request_user_message = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Chat_completion_request_user_message"
-           (fun content name -> { content; name })
+           (fun content role name -> { content; role; name })
         |> Jsont.Object.mem "content"
              Chat_completion_request_user_message_content.jsont
              ~enc:(fun (r : t) -> r.content)
+        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
         |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~content ?name () = { content; name }
-end
-
-module Chat_completion_request_message_content_part_text_3 = struct
-  type t = {
-    text : string;
-    prompt_cache_breakpoint :
-      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map
-           ~kind:"Chat_completion_request_message_content_part_text_3"
-           (fun text prompt_cache_breakpoint ->
-             { text; prompt_cache_breakpoint })
-        |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
-        |> Jsont.Object.mem "prompt_cache_breakpoint"
-             (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~text ?prompt_cache_breakpoint () = { text; prompt_cache_breakpoint }
+  let make ~content ?name () = { content; role = "user"; name }
 end
 
 module Chat_completion_request_message_content_part_refusal = struct
-  type t = { refusal : string }
+  type t = { type_ : string; refusal : string }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map
            ~kind:"Chat_completion_request_message_content_part_refusal"
-           (fun refusal -> { refusal })
+           (fun type_ refusal -> { type_; refusal })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "refusal" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.refusal)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~refusal () = { refusal }
+  let make ~refusal () = { type_ = "refusal"; refusal }
 end
 
 module Chat_completion_request_assistant_message_content_part = struct
-  type case =
-    | Text of Chat_completion_request_message_content_part_text_3.t
+  type t =
+    | Text of Chat_completion_request_message_content_part_text.t
     | Refusal of Chat_completion_request_message_content_part_refusal.t
     | Other of Jsont.json
-
-  type t = { type_ : case }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "text"; "refusal" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text")
-             (object_codec
-                Chat_completion_request_message_content_part_text_3.jsont)
-             ~dec:(fun x -> Text x)
-         in
-         let case_Refusal =
-           Jsont.Object.Case.map (Stdlib.Option.Some "refusal")
-             (object_codec
-                Chat_completion_request_message_content_part_refusal.jsont)
-             ~dec:(fun x -> Refusal x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map
+        (Openapi_runtime.Tagged.union
            ~kind:"Chat_completion_request_assistant_message_content_part"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Text x -> Jsont.Object.Case.value case_Text x
-                | Refusal x -> Jsont.Object.Case.value case_Refusal x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Text; make case_Refusal; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "text" ->
+                 Text
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_message_content_part_text.jsont j)
+             | Stdlib.Option.Some "refusal" ->
+                 Refusal
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_message_content_part_refusal.jsont
+                      j)
+             | _ -> Other j)
+           ~enc:(function
+             | Text x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "text"
+                   Chat_completion_request_message_content_part_text.jsont x
+             | Refusal x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "refusal"
+                   Chat_completion_request_message_content_part_refusal.jsont x
+             | Other j -> j)))
 end
 
 module Chat_completion_request_assistant_message_content = struct
@@ -733,19 +699,27 @@ module Chat_completion_message_tool_call_function = struct
 end
 
 module Chat_completion_message_tool_call = struct
-  type t = { function_ : Chat_completion_message_tool_call_function.t }
+  type t = {
+    id : string;
+    type_ : string;
+    function_ : Chat_completion_message_tool_call_function.t;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Chat_completion_message_tool_call"
-           (fun function_ -> { function_ })
+           (fun id type_ function_ -> { id; type_; function_ })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "function"
              Chat_completion_message_tool_call_function.jsont
              ~enc:(fun (r : t) -> r.function_)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~function_ () = { function_ }
+  let make ~id ~function_ () = { id; type_ = "function"; function_ }
 end
 
 module Chat_completion_message_custom_tool_call_custom = struct
@@ -767,78 +741,77 @@ module Chat_completion_message_custom_tool_call_custom = struct
 end
 
 module Chat_completion_message_custom_tool_call = struct
-  type t = { custom : Chat_completion_message_custom_tool_call_custom.t }
+  type t = {
+    id : string;
+    type_ : string;
+    custom : Chat_completion_message_custom_tool_call_custom.t;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Chat_completion_message_custom_tool_call"
-           (fun custom -> { custom })
+           (fun id type_ custom -> { id; type_; custom })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "custom"
              Chat_completion_message_custom_tool_call_custom.jsont
              ~enc:(fun (r : t) -> r.custom)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~custom () = { custom }
+  let make ~id ~custom () = { id; type_ = "custom"; custom }
 end
 
 module Chat_completion_message_tool_calls_item = struct
-  type case =
+  type t =
     | Function of Chat_completion_message_tool_call.t
     | Custom of Chat_completion_message_custom_tool_call.t
     | Other of Jsont.json
 
-  type t = { id : string; type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "function"; "custom" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Function =
-           Jsont.Object.Case.map (Stdlib.Option.Some "function")
-             (object_codec Chat_completion_message_tool_call.jsont)
-             ~dec:(fun x -> Function x)
-         in
-         let case_Custom =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom")
-             (object_codec Chat_completion_message_custom_tool_call.jsont)
-             ~dec:(fun x -> Custom x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Chat_completion_message_tool_calls_item"
-           (fun id type_ -> { id; type_ })
-         |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Function x -> Jsont.Object.Case.value case_Function x
-                | Custom x -> Jsont.Object.Case.value case_Custom x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Function; make case_Custom; make case_other ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union
+           ~kind:"Chat_completion_message_tool_calls_item" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "function" ->
+                 Function
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_message_tool_call.jsont j)
+             | Stdlib.Option.Some "custom" ->
+                 Custom
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_message_custom_tool_call.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Function x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "function"
+                   Chat_completion_message_tool_call.jsont x
+             | Custom x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "custom"
+                   Chat_completion_message_custom_tool_call.jsont x
+             | Other j -> j)))
 
-  let make ~id ~type_ () = { id; type_ }
+  module Shared__ = struct
+    type t = { id : string }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Chat_completion_message_tool_calls_item"
+             (fun id -> { id })
+          |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+               ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let id = function
+    | Function x -> x.id
+    | Custom x -> x.id
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).id
 end
 
 module Chat_completion_request_assistant_message_function_call = struct
@@ -864,6 +837,7 @@ module Chat_completion_request_assistant_message = struct
   type t = {
     content : Chat_completion_request_assistant_message_content.t option option;
     refusal : string option option;
+    role : string;
     name : string option;
     audio : Chat_completion_request_assistant_message_audio.t option option;
     tool_calls : Chat_completion_message_tool_calls_item.t list option;
@@ -875,8 +849,8 @@ module Chat_completion_request_assistant_message = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Chat_completion_request_assistant_message"
-           (fun content refusal name audio tool_calls function_call ->
-             { content; refusal; name; audio; tool_calls; function_call })
+           (fun content refusal role name audio tool_calls function_call ->
+             { content; refusal; role; name; audio; tool_calls; function_call })
         |> Jsont.Object.mem "content"
              (Openapi_runtime.nullable
                 Chat_completion_request_assistant_message_content.jsont)
@@ -885,6 +859,8 @@ module Chat_completion_request_assistant_message = struct
         |> Jsont.Object.mem "refusal" (Openapi_runtime.nullable Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.refusal)
+        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
         |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.name)
@@ -909,6 +885,7 @@ module Chat_completion_request_assistant_message = struct
     {
       content = Stdlib.Option.map Stdlib.Option.some content;
       refusal = Stdlib.Option.map Stdlib.Option.some refusal;
+      role = "assistant";
       name;
       audio = Stdlib.Option.map Stdlib.Option.some audio;
       tool_calls;
@@ -917,58 +894,60 @@ module Chat_completion_request_assistant_message = struct
 end
 
 module Chat_completion_request_tool_message_content_part = struct
-  type case = Text | Other of Jsont.json
-
-  type t = {
-    text : string;
-    prompt_cache_breakpoint :
-      Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
-    type_ : case;
-  }
+  type t =
+    | Text of Chat_completion_request_message_content_part_text.t
+    | Other of Jsont.json
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "text" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let case_Text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text")
-             (Jsont.Object.map ~kind:"text" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Text)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map
-           ~kind:"Chat_completion_request_tool_message_content_part"
-           (fun text prompt_cache_breakpoint type_ ->
-             { text; prompt_cache_breakpoint; type_ })
-         |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
-         |> Jsont.Object.mem "prompt_cache_breakpoint"
-              (Jsont.option Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
-              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-              ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Text -> Jsont.Object.Case.value case_Text ()
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.[ make case_Text; make case_other ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union
+           ~kind:"Chat_completion_request_tool_message_content_part" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "text" ->
+                 Text
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_message_content_part_text.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Text x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "text"
+                   Chat_completion_request_message_content_part_text.jsont x
+             | Other j -> j)))
 
-  let make ~text ?prompt_cache_breakpoint ~type_ () =
-    { text; prompt_cache_breakpoint; type_ }
+  module Shared__ = struct
+    type t = {
+      text : string;
+      prompt_cache_breakpoint :
+        Schemas_8b7d3adc.Prompt_cache_breakpoint_param.t option;
+    }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map
+             ~kind:"Chat_completion_request_tool_message_content_part"
+             (fun text prompt_cache_breakpoint ->
+               { text; prompt_cache_breakpoint })
+          |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
+               ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
+          |> Jsont.Object.mem "prompt_cache_breakpoint"
+               (Jsont.option
+                  Schemas_8b7d3adc.Prompt_cache_breakpoint_param.jsont)
+               ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+               ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let text = function
+    | Text x -> x.text
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).text
+
+  let prompt_cache_breakpoint = function
+    | Text x -> x.prompt_cache_breakpoint
+    | Other j ->
+        (Openapi_runtime.Tagged.case Shared__.jsont j).prompt_cache_breakpoint
 end
 
 module Chat_completion_request_tool_message_content = struct
@@ -1008,6 +987,7 @@ end
 
 module Chat_completion_request_tool_message = struct
   type t = {
+    role : string;
     content : Chat_completion_request_tool_message_content.t;
     tool_call_id : string;
   }
@@ -1016,7 +996,9 @@ module Chat_completion_request_tool_message = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Chat_completion_request_tool_message"
-           (fun content tool_call_id -> { content; tool_call_id })
+           (fun role content tool_call_id -> { role; content; tool_call_id })
+        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
         |> Jsont.Object.mem "content"
              Chat_completion_request_tool_message_content.jsont
              ~enc:(fun (r : t) -> r.content)
@@ -1025,28 +1007,30 @@ module Chat_completion_request_tool_message = struct
              ~enc:(fun (r : t) -> r.tool_call_id)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~content ~tool_call_id () = { content; tool_call_id }
+  let make ~content ~tool_call_id () = { role = "tool"; content; tool_call_id }
 end
 
 module Chat_completion_request_function_message = struct
-  type t = { content : string option; name : string }
+  type t = { role : string; content : string option; name : string }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Chat_completion_request_function_message"
-           (fun content name -> { content; name })
+           (fun role content name -> { role; content; name })
+        |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
         |> Jsont.Object.mem "content" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.content)
         |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?content ~name () = { content; name }
+  let make ?content ~name () = { role = "function"; content; name }
 end
 
 module Chat_completion_request_message = struct
-  type case =
+  type t =
     | Developer of Chat_completion_request_developer_message.t
     | System of Chat_completion_request_system_message.t
     | User of Chat_completion_request_user_message.t
@@ -1055,89 +1039,58 @@ module Chat_completion_request_message = struct
     | Function of Chat_completion_request_function_message.t
     | Other of Jsont.json
 
-  type t = { role : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"role" in
-         let known =
-           [ "developer"; "system"; "user"; "assistant"; "tool"; "function" ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Developer =
-           Jsont.Object.Case.map (Stdlib.Option.Some "developer")
-             (object_codec Chat_completion_request_developer_message.jsont)
-             ~dec:(fun x -> Developer x)
-         in
-         let case_System =
-           Jsont.Object.Case.map (Stdlib.Option.Some "system")
-             (object_codec Chat_completion_request_system_message.jsont)
-             ~dec:(fun x -> System x)
-         in
-         let case_User =
-           Jsont.Object.Case.map (Stdlib.Option.Some "user")
-             (object_codec Chat_completion_request_user_message.jsont)
-             ~dec:(fun x -> User x)
-         in
-         let case_Assistant =
-           Jsont.Object.Case.map (Stdlib.Option.Some "assistant")
-             (object_codec Chat_completion_request_assistant_message.jsont)
-             ~dec:(fun x -> Assistant x)
-         in
-         let case_Tool =
-           Jsont.Object.Case.map (Stdlib.Option.Some "tool")
-             (object_codec Chat_completion_request_tool_message.jsont)
-             ~dec:(fun x -> Tool x)
-         in
-         let case_Function =
-           Jsont.Object.Case.map (Stdlib.Option.Some "function")
-             (object_codec Chat_completion_request_function_message.jsont)
-             ~dec:(fun x -> Function x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Chat_completion_request_message" (fun role ->
-             { role })
-         |> Jsont.Object.case_mem "role"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.role)
-              ~enc_case:(function
-                | Developer x -> Jsont.Object.Case.value case_Developer x
-                | System x -> Jsont.Object.Case.value case_System x
-                | User x -> Jsont.Object.Case.value case_User x
-                | Assistant x -> Jsont.Object.Case.value case_Assistant x
-                | Tool x -> Jsont.Object.Case.value case_Tool x
-                | Function x -> Jsont.Object.Case.value case_Function x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Developer;
-                  make case_System;
-                  make case_User;
-                  make case_Assistant;
-                  make case_Tool;
-                  make case_Function;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~role () = { role }
+        (Openapi_runtime.Tagged.union ~kind:"Chat_completion_request_message"
+           ~tag:"role"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "developer" ->
+                 Developer
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_developer_message.jsont j)
+             | Stdlib.Option.Some "system" ->
+                 System
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_system_message.jsont j)
+             | Stdlib.Option.Some "user" ->
+                 User
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_user_message.jsont j)
+             | Stdlib.Option.Some "assistant" ->
+                 Assistant
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_assistant_message.jsont j)
+             | Stdlib.Option.Some "tool" ->
+                 Tool
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_tool_message.jsont j)
+             | Stdlib.Option.Some "function" ->
+                 Function
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_request_function_message.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Developer x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"role" "developer"
+                   Chat_completion_request_developer_message.jsont x
+             | System x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"role" "system"
+                   Chat_completion_request_system_message.jsont x
+             | User x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"role" "user"
+                   Chat_completion_request_user_message.jsont x
+             | Assistant x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"role" "assistant"
+                   Chat_completion_request_assistant_message.jsont x
+             | Tool x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"role" "tool"
+                   Chat_completion_request_tool_message.jsont x
+             | Function x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"role" "function"
+                   Chat_completion_request_function_message.jsont x
+             | Other j -> j)))
 end
 
 module Service_tier = struct
@@ -1276,74 +1229,34 @@ module Create_chat_completion_request_web_search_options = struct
 end
 
 module Create_chat_completion_request_response_format = struct
-  type case =
+  type t =
     | Text
     | Json_schema of Schemas_d1cc2fff.Response_format_json_schema.t
     | Json_object
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "text"; "json_schema"; "json_object" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text")
-             (Jsont.Object.map ~kind:"text" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Text)
-         in
-         let case_Json_schema =
-           Jsont.Object.Case.map (Stdlib.Option.Some "json_schema")
-             (object_codec Schemas_d1cc2fff.Response_format_json_schema.jsont)
-             ~dec:(fun x -> Json_schema x)
-         in
-         let case_Json_object =
-           Jsont.Object.Case.map (Stdlib.Option.Some "json_object")
-             (Jsont.Object.map ~kind:"json_object" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Json_object)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_chat_completion_request_response_format"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Text -> Jsont.Object.Case.value case_Text ()
-                | Json_schema x -> Jsont.Object.Case.value case_Json_schema x
-                | Json_object -> Jsont.Object.Case.value case_Json_object ()
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Text;
-                  make case_Json_schema;
-                  make case_Json_object;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_chat_completion_request_response_format" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "text" -> Text
+             | Stdlib.Option.Some "json_schema" ->
+                 Json_schema
+                   (Openapi_runtime.Tagged.case
+                      Schemas_d1cc2fff.Response_format_json_schema.jsont j)
+             | Stdlib.Option.Some "json_object" -> Json_object
+             | _ -> Other j)
+           ~enc:(function
+             | Text -> Openapi_runtime.Tagged.tag_only ~tag:"type" "text"
+             | Json_schema x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "json_schema"
+                   Schemas_d1cc2fff.Response_format_json_schema.jsont x
+             | Json_object ->
+                 Openapi_runtime.Tagged.tag_only ~tag:"type" "json_object"
+             | Other j -> j)))
 end
 
 module Create_chat_completion_request_audio_format = struct
@@ -1447,22 +1360,7 @@ module Prediction_content = struct
   let make ~content () = { type_ = "content"; content }
 end
 
-module Chat_completion_tool = struct
-  type t = { function_ : Schemas_d1cc2fff.Function_object.t }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Chat_completion_tool" (fun function_ ->
-             { function_ })
-        |> Jsont.Object.mem "function" Schemas_d1cc2fff.Function_object.jsont
-             ~enc:(fun (r : t) -> r.function_)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~function_ () = { function_ }
-end
-
-module Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax =
+module Custom_tool_chat_completions_custom_format_grammar_grammar_syntax =
 struct
   type t = Lark | Regex | Other of string
 
@@ -1474,46 +1372,46 @@ struct
       (lazy
         (Jsont.map
            ~kind:
-             "Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax"
+             "Custom_tool_chat_completions_custom_format_grammar_grammar_syntax"
            ~dec:of_string ~enc:to_string Jsont.string))
 end
 
-module Custom_tool_chat_completions_custom_format_Grammar_grammar = struct
+module Custom_tool_chat_completions_custom_format_grammar_grammar = struct
   type t = {
     definition : string;
-    syntax : Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax.t;
+    syntax : Custom_tool_chat_completions_custom_format_grammar_grammar_syntax.t;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map
-           ~kind:"Custom_tool_chat_completions_custom_format_Grammar_grammar"
+           ~kind:"Custom_tool_chat_completions_custom_format_grammar_grammar"
            (fun definition syntax -> { definition; syntax })
         |> Jsont.Object.mem "definition"
              (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
              ~enc:(fun (r : t) -> r.definition)
         |> Jsont.Object.mem "syntax"
-             Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax
+             Custom_tool_chat_completions_custom_format_grammar_grammar_syntax
              .jsont ~enc:(fun (r : t) -> r.syntax)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~definition ~syntax () = { definition; syntax }
 end
 
-module Custom_tool_chat_completions_custom_format_Grammar = struct
+module Custom_tool_chat_completions_custom_format_grammar = struct
   type t = {
-    grammar : Custom_tool_chat_completions_custom_format_Grammar_grammar.t;
+    grammar : Custom_tool_chat_completions_custom_format_grammar_grammar.t;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map
-           ~kind:"Custom_tool_chat_completions_custom_format_Grammar"
+           ~kind:"Custom_tool_chat_completions_custom_format_grammar"
            (fun grammar -> { grammar })
         |> Jsont.Object.mem "grammar"
-             Custom_tool_chat_completions_custom_format_Grammar_grammar.jsont
+             Custom_tool_chat_completions_custom_format_grammar_grammar.jsont
              ~enc:(fun (r : t) -> r.grammar)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
@@ -1521,62 +1419,30 @@ module Custom_tool_chat_completions_custom_format_Grammar = struct
 end
 
 module Custom_tool_chat_completions_custom_format = struct
-  type case =
+  type t =
     | Text
-    | Grammar of Custom_tool_chat_completions_custom_format_Grammar.t
+    | Grammar of Custom_tool_chat_completions_custom_format_grammar.t
     | Other of Jsont.json
-
-  type t = { type_ : case }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "text"; "grammar" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text")
-             (Jsont.Object.map ~kind:"text" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Text)
-         in
-         let case_Grammar =
-           Jsont.Object.Case.map (Stdlib.Option.Some "grammar")
-             (object_codec
-                Custom_tool_chat_completions_custom_format_Grammar.jsont)
-             ~dec:(fun x -> Grammar x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Custom_tool_chat_completions_custom_format"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Text -> Jsont.Object.Case.value case_Text ()
-                | Grammar x -> Jsont.Object.Case.value case_Grammar x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Text; make case_Grammar; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Custom_tool_chat_completions_custom_format" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "text" -> Text
+             | Stdlib.Option.Some "grammar" ->
+                 Grammar
+                   (Openapi_runtime.Tagged.case
+                      Custom_tool_chat_completions_custom_format_grammar.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Text -> Openapi_runtime.Tagged.tag_only ~tag:"type" "text"
+             | Grammar x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "grammar"
+                   Custom_tool_chat_completions_custom_format_grammar.jsont x
+             | Other j -> j)))
 end
 
 module Custom_tool_chat_completions_custom = struct
@@ -1606,75 +1472,52 @@ module Custom_tool_chat_completions_custom = struct
 end
 
 module Custom_tool_chat_completions = struct
-  type t = { custom : Custom_tool_chat_completions_custom.t }
+  type t = { type_ : string; custom : Custom_tool_chat_completions_custom.t }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Custom_tool_chat_completions" (fun custom ->
-             { custom })
+        (Jsont.Object.map ~kind:"Custom_tool_chat_completions"
+           (fun type_ custom -> { type_; custom })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "custom" Custom_tool_chat_completions_custom.jsont
              ~enc:(fun (r : t) -> r.custom)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~custom () = { custom }
+  let make ~custom () = { type_ = "custom"; custom }
 end
 
 module Create_chat_completion_request_tools_item = struct
-  type case =
-    | Function of Chat_completion_tool.t
+  type t =
+    | Function of Schemas_d1cc2fff.Chat_completion_tool.t
     | Custom of Custom_tool_chat_completions.t
     | Other of Jsont.json
-
-  type t = { type_ : case }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "function"; "custom" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Function =
-           Jsont.Object.Case.map (Stdlib.Option.Some "function")
-             (object_codec Chat_completion_tool.jsont) ~dec:(fun x ->
-               Function x)
-         in
-         let case_Custom =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom")
-             (object_codec Custom_tool_chat_completions.jsont) ~dec:(fun x ->
-               Custom x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_chat_completion_request_tools_item"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Function x -> Jsont.Object.Case.value case_Function x
-                | Custom x -> Jsont.Object.Case.value case_Custom x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Function; make case_Custom; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_chat_completion_request_tools_item" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "function" ->
+                 Function
+                   (Openapi_runtime.Tagged.case
+                      Schemas_d1cc2fff.Chat_completion_tool.jsont j)
+             | Stdlib.Option.Some "custom" ->
+                 Custom
+                   (Openapi_runtime.Tagged.case
+                      Custom_tool_chat_completions.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Function x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "function"
+                   Schemas_d1cc2fff.Chat_completion_tool.jsont x
+             | Custom x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "custom"
+                   Custom_tool_chat_completions.jsont x
+             | Other j -> j)))
 end
 
 module Chat_completion_tool_choice_option_tool_choice_mode = struct
@@ -2588,228 +2431,115 @@ module Create_chat_completion_response_choices_item = struct
     { finish_reason; index; message; logprobs }
 end
 
-module Moderation_result_body = struct
+module Chat_completion_moderation_results = struct
   type t = {
     type_ : string;
     model : string;
-    flagged : bool;
-    categories : bool Openapi_runtime.String_map.t;
-    category_scores : float Openapi_runtime.String_map.t;
-    category_applied_input_types :
-      Schemas_9e5aebac.Moderation_input_type.t list Openapi_runtime.String_map.t;
+    results : Schemas_9e5aebac.Moderation_result_body.t list;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Moderation_result_body"
-           (fun
-             type_
-             model
-             flagged
-             categories
-             category_scores
-             category_applied_input_types
-           ->
-             {
-               type_;
-               model;
-               flagged;
-               categories;
-               category_scores;
-               category_applied_input_types;
-             })
+        (Jsont.Object.map ~kind:"Chat_completion_moderation_results"
+           (fun type_ model results -> { type_; model; results })
         |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
-        |> Jsont.Object.mem "flagged" (Openapi_runtime.lenient false Jsont.bool)
-             ~dec_absent:false ~enc:(fun (r : t) -> r.flagged)
-        |> Jsont.Object.mem "categories"
-             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-                (Jsont.Object.as_string_map Jsont.bool))
-             ~dec_absent:Openapi_runtime.String_map.empty
-             ~enc:(fun (r : t) -> r.categories)
-        |> Jsont.Object.mem "category_scores"
-             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-                (Jsont.Object.as_string_map Jsont.number))
-             ~dec_absent:Openapi_runtime.String_map.empty
-             ~enc:(fun (r : t) -> r.category_scores)
-        |> Jsont.Object.mem "category_applied_input_types"
-             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-                (Jsont.Object.as_string_map
-                   (Jsont.list Schemas_9e5aebac.Moderation_input_type.jsont)))
-             ~dec_absent:Openapi_runtime.String_map.empty
-             ~enc:(fun (r : t) -> r.category_applied_input_types)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~model ~flagged ~categories ~category_scores
-      ~category_applied_input_types () =
-    {
-      type_ = "moderation_result";
-      model;
-      flagged;
-      categories;
-      category_scores;
-      category_applied_input_types;
-    }
-end
-
-module Chat_completion_moderation_results = struct
-  type t = { model : string; results : Moderation_result_body.t list }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Chat_completion_moderation_results"
-           (fun model results -> { model; results })
-        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
         |> Jsont.Object.mem "results"
              (Openapi_runtime.lenient []
-                (Jsont.list Moderation_result_body.jsont))
+                (Jsont.list Schemas_9e5aebac.Moderation_result_body.jsont))
              ~dec_absent:[]
              ~enc:(fun (r : t) -> r.results)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~model ~results () = { model; results }
+  let make ~model ~results () = { type_ = "moderation_results"; model; results }
 end
 
 module Chat_completion_moderation_error = struct
-  type t = { code : string; message : string }
+  type t = { type_ : string; code : string; message : string }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Chat_completion_moderation_error"
-           (fun code message -> { code; message })
+           (fun type_ code message -> { type_; code; message })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "code" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.code)
         |> Jsont.Object.mem "message" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.message)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~code ~message () = { code; message }
+  let make ~code ~message () = { type_ = "error"; code; message }
 end
 
 module Chat_completion_moderation_input = struct
-  type case =
+  type t =
     | Moderation_results of Chat_completion_moderation_results.t
     | Error of Chat_completion_moderation_error.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "moderation_results"; "error" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Moderation_results =
-           Jsont.Object.Case.map (Stdlib.Option.Some "moderation_results")
-             (object_codec Chat_completion_moderation_results.jsont)
-             ~dec:(fun x -> Moderation_results x)
-         in
-         let case_Error =
-           Jsont.Object.Case.map (Stdlib.Option.Some "error")
-             (object_codec Chat_completion_moderation_error.jsont)
-             ~dec:(fun x -> Error x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Chat_completion_moderation_input" (fun type_ ->
-             { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Moderation_results x ->
-                    Jsont.Object.Case.value case_Moderation_results x
-                | Error x -> Jsont.Object.Case.value case_Error x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Moderation_results; make case_Error; make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"Chat_completion_moderation_input"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "moderation_results" ->
+                 Moderation_results
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_moderation_results.jsont j)
+             | Stdlib.Option.Some "error" ->
+                 Error
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_moderation_error.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Moderation_results x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "moderation_results" Chat_completion_moderation_results.jsont
+                   x
+             | Error x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "error"
+                   Chat_completion_moderation_error.jsont x
+             | Other j -> j)))
 end
 
 module Chat_completion_moderation_output = struct
-  type case =
+  type t =
     | Moderation_results of Chat_completion_moderation_results.t
     | Error of Chat_completion_moderation_error.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "moderation_results"; "error" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Moderation_results =
-           Jsont.Object.Case.map (Stdlib.Option.Some "moderation_results")
-             (object_codec Chat_completion_moderation_results.jsont)
-             ~dec:(fun x -> Moderation_results x)
-         in
-         let case_Error =
-           Jsont.Object.Case.map (Stdlib.Option.Some "error")
-             (object_codec Chat_completion_moderation_error.jsont)
-             ~dec:(fun x -> Error x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Chat_completion_moderation_output"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Moderation_results x ->
-                    Jsont.Object.Case.value case_Moderation_results x
-                | Error x -> Jsont.Object.Case.value case_Error x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Moderation_results; make case_Error; make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"Chat_completion_moderation_output"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "moderation_results" ->
+                 Moderation_results
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_moderation_results.jsont j)
+             | Stdlib.Option.Some "error" ->
+                 Error
+                   (Openapi_runtime.Tagged.case
+                      Chat_completion_moderation_error.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Moderation_results x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "moderation_results" Chat_completion_moderation_results.jsont
+                   x
+             | Error x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "error"
+                   Chat_completion_moderation_error.jsont x
+             | Other j -> j)))
 end
 
 module Chat_completion_moderation = struct

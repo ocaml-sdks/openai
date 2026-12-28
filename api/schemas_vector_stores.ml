@@ -24,76 +24,47 @@ module Static_chunking_strategy = struct
 end
 
 module Static_chunking_strategy_request_param = struct
-  type t = { static : Static_chunking_strategy.t }
+  type t = { type_ : string; static : Static_chunking_strategy.t }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Static_chunking_strategy_request_param"
-           (fun static -> { static })
+           (fun type_ static -> { type_; static })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "static" Static_chunking_strategy.jsont
              ~enc:(fun (r : t) -> r.static)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~static () = { static }
+  let make ~static () = { type_ = "static"; static }
 end
 
 module Chunking_strategy_request_param = struct
-  type case =
+  type t =
     | Auto
     | Static of Static_chunking_strategy_request_param.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "auto"; "static" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Auto =
-           Jsont.Object.Case.map (Stdlib.Option.Some "auto")
-             (Jsont.Object.map ~kind:"auto" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Auto)
-         in
-         let case_Static =
-           Jsont.Object.Case.map (Stdlib.Option.Some "static")
-             (object_codec Static_chunking_strategy_request_param.jsont)
-             ~dec:(fun x -> Static x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Chunking_strategy_request_param" (fun type_ ->
-             { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Auto -> Jsont.Object.Case.value case_Auto ()
-                | Static x -> Jsont.Object.Case.value case_Static x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Auto; make case_Static; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"Chunking_strategy_request_param"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "auto" -> Auto
+             | Stdlib.Option.Some "static" ->
+                 Static
+                   (Openapi_runtime.Tagged.case
+                      Static_chunking_strategy_request_param.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Auto -> Openapi_runtime.Tagged.tag_only ~tag:"type" "auto"
+             | Static x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "static"
+                   Static_chunking_strategy_request_param.jsont x
+             | Other j -> j)))
 end
 
 module Create_vector_store_file_request = struct
@@ -200,61 +171,30 @@ module Vector_store_expiration_after = struct
 end
 
 module Create_vector_store_request_chunking_strategy = struct
-  type case =
+  type t =
     | Auto
     | Static of Static_chunking_strategy_request_param.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "auto"; "static" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Auto =
-           Jsont.Object.Case.map (Stdlib.Option.Some "auto")
-             (Jsont.Object.map ~kind:"auto" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Auto)
-         in
-         let case_Static =
-           Jsont.Object.Case.map (Stdlib.Option.Some "static")
-             (object_codec Static_chunking_strategy_request_param.jsont)
-             ~dec:(fun x -> Static x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_vector_store_request_chunking_strategy"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Auto -> Jsont.Object.Case.value case_Auto ()
-                | Static x -> Jsont.Object.Case.value case_Static x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Auto; make case_Static; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_vector_store_request_chunking_strategy" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "auto" -> Auto
+             | Stdlib.Option.Some "static" ->
+                 Static
+                   (Openapi_runtime.Tagged.case
+                      Static_chunking_strategy_request_param.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Auto -> Openapi_runtime.Tagged.tag_only ~tag:"type" "auto"
+             | Static x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "static"
+                   Static_chunking_strategy_request_param.jsont x
+             | Other j -> j)))
 end
 
 module Create_vector_store_request = struct
@@ -656,76 +596,47 @@ module Vector_store_file_object_last_error = struct
 end
 
 module Static_chunking_strategy_response_param = struct
-  type t = { static : Static_chunking_strategy.t }
+  type t = { type_ : string; static : Static_chunking_strategy.t }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Static_chunking_strategy_response_param"
-           (fun static -> { static })
+           (fun type_ static -> { type_; static })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "static" Static_chunking_strategy.jsont
              ~enc:(fun (r : t) -> r.static)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~static () = { static }
+  let make ~static () = { type_ = "static"; static }
 end
 
 module Vector_store_file_object_chunking_strategy = struct
-  type case =
+  type t =
     | Static of Static_chunking_strategy_response_param.t
     | Other_2
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "static"; "other" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Static =
-           Jsont.Object.Case.map (Stdlib.Option.Some "static")
-             (object_codec Static_chunking_strategy_response_param.jsont)
-             ~dec:(fun x -> Static x)
-         in
-         let case_Other_2 =
-           Jsont.Object.Case.map (Stdlib.Option.Some "other")
-             (Jsont.Object.map ~kind:"other" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Other_2)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Vector_store_file_object_chunking_strategy"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Static x -> Jsont.Object.Case.value case_Static x
-                | Other_2 -> Jsont.Object.Case.value case_Other_2 ()
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Static; make case_Other_2; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Vector_store_file_object_chunking_strategy" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "static" ->
+                 Static
+                   (Openapi_runtime.Tagged.case
+                      Static_chunking_strategy_response_param.jsont j)
+             | Stdlib.Option.Some "other" -> Other_2
+             | _ -> Other j)
+           ~enc:(function
+             | Static x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "static"
+                   Static_chunking_strategy_response_param.jsont x
+             | Other_2 -> Openapi_runtime.Tagged.tag_only ~tag:"type" "other"
+             | Other j -> j)))
 end
 
 module Vector_store_file_object = struct

@@ -26,7 +26,12 @@ end
 
 @canonical Openai_api.Static_chunking_strategy_request_param *)
 module Static_chunking_strategy_request_param : sig
-  type t = { static : Static_chunking_strategy.t }
+  type t = {
+    type_ : string;  (** Always [static].
+
+Always ["static"]: [make] sets it. *)
+    static : Static_chunking_strategy.t;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -39,20 +44,16 @@ end
 
 @canonical Openai_api.Chunking_strategy_request_param *)
 module Chunking_strategy_request_param : sig
-  type case =
-    | Auto
+  type t =
+    | Auto  (** [type = "auto"] *)
     | Static of Static_chunking_strategy_request_param.t
+        (** [type = "static"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [files] member of {!Openai_api.Create_vector_store_file_batch_request.t}.
@@ -146,20 +147,16 @@ end
 
 @canonical Openai_api.Create_vector_store_request_chunking_strategy *)
 module Create_vector_store_request_chunking_strategy : sig
-  type case =
-    | Auto
+  type t =
+    | Auto  (** [type = "auto"] *)
     | Static of Static_chunking_strategy_request_param.t
+        (** [type = "static"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** @canonical Openai_api.Create_vector_store_request *)
@@ -485,11 +482,14 @@ module Vector_store_file_object_last_error : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Static Chunking Strategy
-
-@canonical Openai_api.Static_chunking_strategy_response_param *)
+(** @canonical Openai_api.Static_chunking_strategy_response_param *)
 module Static_chunking_strategy_response_param : sig
-  type t = { static : Static_chunking_strategy.t }
+  type t = {
+    type_ : string;  (** Always [static].
+
+Always ["static"]: [make] sets it. *)
+    static : Static_chunking_strategy.t;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -502,20 +502,16 @@ end
 
 @canonical Openai_api.Vector_store_file_object_chunking_strategy *)
 module Vector_store_file_object_chunking_strategy : sig
-  type case =
+  type t =
     | Static of Static_chunking_strategy_response_param.t
-    | Other_2
+        (** [type = "static"] *)
+    | Other_2  (** [type = "other"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A list of files attached to a vector store.

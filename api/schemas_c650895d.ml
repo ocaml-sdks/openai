@@ -2,93 +2,6 @@
 
 [@@@warning "-30"]
 
-module Input_text_content_2 = struct
-  type t = { text : string }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Input_text_content_2" (fun text -> { text })
-        |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~text () = { text }
-end
-
-module Input_image_content_2 = struct
-  type t = {
-    image_url : string option option;
-    file_id : string option option;
-    detail : Schemas_967c5751.Image_detail.t;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Input_image_content_2"
-           (fun image_url file_id detail -> { image_url; file_id; detail })
-        |> Jsont.Object.mem "image_url" (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.image_url)
-        |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.file_id)
-        |> Jsont.Object.mem "detail" Schemas_967c5751.Image_detail.jsont
-             ~enc:(fun (r : t) -> r.detail)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?image_url ?file_id ~detail () =
-    {
-      image_url = Stdlib.Option.map Stdlib.Option.some image_url;
-      file_id = Stdlib.Option.map Stdlib.Option.some file_id;
-      detail;
-    }
-end
-
-module Input_file_content_2 = struct
-  type t = {
-    file_id : string option option;
-    filename : string option;
-    file_data : string option;
-    file_url : string option;
-    detail : Schemas_967c5751.File_input_detail.t option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Input_file_content_2"
-           (fun file_id filename file_data file_url detail ->
-             { file_id; filename; file_data; file_url; detail })
-        |> Jsont.Object.mem "file_id" (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.file_id)
-        |> Jsont.Object.mem "filename" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.filename)
-        |> Jsont.Object.mem "file_data" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.file_data)
-        |> Jsont.Object.mem "file_url" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.file_url)
-        |> Jsont.Object.mem "detail"
-             (Jsont.option Schemas_967c5751.File_input_detail.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.detail)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?file_id ?filename ?file_data ?file_url ?detail () =
-    {
-      file_id = Stdlib.Option.map Stdlib.Option.some file_id;
-      filename;
-      file_data;
-      file_url;
-      detail;
-    }
-end
-
 module Image_gen_action_enum = struct
   type t = Generate | Edit | Auto | Other of string
 
@@ -608,121 +521,6 @@ module Web_search_tool = struct
     }
 end
 
-module Mcp_tool = struct
-  type t = {
-    type_ : string;
-    server_label : string;
-    server_url : string option;
-    connector_id : Schemas_967c5751.Mcp_tool_connector_id.t option;
-    tunnel_id : string option;
-    authorization : string option;
-    server_description : string option;
-    headers : string Openapi_runtime.String_map.t option option;
-    allowed_tools : Schemas_967c5751.Mcp_tool_allowed_tools.t option option;
-    allowed_callers :
-      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
-    require_approval :
-      Schemas_967c5751.Mcp_tool_require_approval.t option option;
-    defer_loading : bool option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Mcp_tool"
-           (fun
-             type_
-             server_label
-             server_url
-             connector_id
-             tunnel_id
-             authorization
-             server_description
-             headers
-             allowed_tools
-             allowed_callers
-             require_approval
-             defer_loading
-           ->
-             {
-               type_;
-               server_label;
-               server_url;
-               connector_id;
-               tunnel_id;
-               authorization;
-               server_description;
-               headers;
-               allowed_tools;
-               allowed_callers;
-               require_approval;
-               defer_loading;
-             })
-        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-        |> Jsont.Object.mem "server_label"
-             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-             ~enc:(fun (r : t) -> r.server_label)
-        |> Jsont.Object.mem "server_url" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.server_url)
-        |> Jsont.Object.mem "connector_id"
-             (Jsont.option Schemas_967c5751.Mcp_tool_connector_id.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.connector_id)
-        |> Jsont.Object.mem "tunnel_id" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.tunnel_id)
-        |> Jsont.Object.mem "authorization" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.authorization)
-        |> Jsont.Object.mem "server_description" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.server_description)
-        |> Jsont.Object.mem "headers"
-             (Openapi_runtime.nullable
-                (Jsont.Object.as_string_map Jsont.string))
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.headers)
-        |> Jsont.Object.mem "allowed_tools"
-             (Openapi_runtime.nullable
-                Schemas_967c5751.Mcp_tool_allowed_tools.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.allowed_tools)
-        |> Jsont.Object.mem "allowed_callers"
-             (Openapi_runtime.nullable
-                (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.allowed_callers)
-        |> Jsont.Object.mem "require_approval"
-             (Openapi_runtime.nullable
-                Schemas_967c5751.Mcp_tool_require_approval.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.require_approval)
-        |> Jsont.Object.mem "defer_loading" (Jsont.option Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.defer_loading)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~server_label ?server_url ?connector_id ?tunnel_id ?authorization
-      ?server_description ?headers ?allowed_tools ?allowed_callers
-      ?require_approval ?defer_loading () =
-    {
-      type_ = "mcp";
-      server_label;
-      server_url;
-      connector_id;
-      tunnel_id;
-      authorization;
-      server_description;
-      headers = Stdlib.Option.map Stdlib.Option.some headers;
-      allowed_tools = Stdlib.Option.map Stdlib.Option.some allowed_tools;
-      allowed_callers = Stdlib.Option.map Stdlib.Option.some allowed_callers;
-      require_approval = Stdlib.Option.map Stdlib.Option.some require_approval;
-      defer_loading;
-    }
-end
-
 module Container_memory_limit = struct
   type t = M1g | M4g | M16g | M64g | Other of string
 
@@ -748,62 +546,33 @@ module Container_memory_limit = struct
 end
 
 module Container_auto_param_network_policy = struct
-  type case =
+  type t =
     | Disabled
     | Allowlist of Schemas_40eb34e3.Container_network_policy_allowlist_param.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "disabled"; "allowlist" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Disabled =
-           Jsont.Object.Case.map (Stdlib.Option.Some "disabled")
-             (Jsont.Object.map ~kind:"disabled" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Disabled)
-         in
-         let case_Allowlist =
-           Jsont.Object.Case.map (Stdlib.Option.Some "allowlist")
-             (object_codec
-                Schemas_40eb34e3.Container_network_policy_allowlist_param.jsont)
-             ~dec:(fun x -> Allowlist x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Container_auto_param_network_policy"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Disabled -> Jsont.Object.Case.value case_Disabled ()
-                | Allowlist x -> Jsont.Object.Case.value case_Allowlist x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Disabled; make case_Allowlist; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Container_auto_param_network_policy" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "disabled" -> Disabled
+             | Stdlib.Option.Some "allowlist" ->
+                 Allowlist
+                   (Openapi_runtime.Tagged.case
+                      Schemas_40eb34e3.Container_network_policy_allowlist_param
+                      .jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Disabled ->
+                 Openapi_runtime.Tagged.tag_only ~tag:"type" "disabled"
+             | Allowlist x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "allowlist"
+                   Schemas_40eb34e3.Container_network_policy_allowlist_param
+                   .jsont x
+             | Other j -> j)))
 end
 
 module Auto_code_interpreter_tool_param = struct
@@ -1198,6 +967,7 @@ end
 
 module Container_auto_param = struct
   type t = {
+    type_ : string;
     file_ids : string list option;
     memory_limit : Container_memory_limit.t option option;
     network_policy : Container_auto_param_network_policy.t option;
@@ -1208,8 +978,10 @@ module Container_auto_param = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Container_auto_param"
-           (fun file_ids memory_limit network_policy skills ->
-             { file_ids; memory_limit; network_policy; skills })
+           (fun type_ file_ids memory_limit network_policy skills ->
+             { type_; file_ids; memory_limit; network_policy; skills })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "file_ids"
              (Jsont.option (Jsont.list Jsont.string))
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
@@ -1232,6 +1004,7 @@ module Container_auto_param = struct
 
   let make ?file_ids ?memory_limit ?network_policy ?skills () =
     {
+      type_ = "container_auto";
       file_ids;
       memory_limit = Stdlib.Option.map Stdlib.Option.some memory_limit;
       network_policy;
@@ -1260,107 +1033,78 @@ module Local_skill_param = struct
 end
 
 module Local_environment_param = struct
-  type t = { skills : Local_skill_param.t list option }
+  type t = { type_ : string; skills : Local_skill_param.t list option }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Local_environment_param" (fun skills ->
-             { skills })
+        (Jsont.Object.map ~kind:"Local_environment_param" (fun type_ skills ->
+             { type_; skills })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "skills"
              (Jsont.option (Jsont.list Local_skill_param.jsont))
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.skills)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?skills () = { skills }
+  let make ?skills () = { type_ = "local"; skills }
 end
 
 module Container_reference_param = struct
-  type t = { container_id : string }
+  type t = { type_ : string; container_id : string }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Container_reference_param" (fun container_id ->
-             { container_id })
+        (Jsont.Object.map ~kind:"Container_reference_param"
+           (fun type_ container_id -> { type_; container_id })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "container_id"
              (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
              ~enc:(fun (r : t) -> r.container_id)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~container_id () = { container_id }
+  let make ~container_id () = { type_ = "container_reference"; container_id }
 end
 
 module Function_shell_tool_param_environment = struct
-  type case =
+  type t =
     | Container_auto of Container_auto_param.t
     | Local of Local_environment_param.t
     | Container_reference of Container_reference_param.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "container_auto"; "local"; "container_reference" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Container_auto =
-           Jsont.Object.Case.map (Stdlib.Option.Some "container_auto")
-             (object_codec Container_auto_param.jsont) ~dec:(fun x ->
-               Container_auto x)
-         in
-         let case_Local =
-           Jsont.Object.Case.map (Stdlib.Option.Some "local")
-             (object_codec Local_environment_param.jsont) ~dec:(fun x ->
-               Local x)
-         in
-         let case_Container_reference =
-           Jsont.Object.Case.map (Stdlib.Option.Some "container_reference")
-             (object_codec Container_reference_param.jsont) ~dec:(fun x ->
-               Container_reference x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Function_shell_tool_param_environment"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Container_auto x ->
-                    Jsont.Object.Case.value case_Container_auto x
-                | Local x -> Jsont.Object.Case.value case_Local x
-                | Container_reference x ->
-                    Jsont.Object.Case.value case_Container_reference x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Container_auto;
-                  make case_Local;
-                  make case_Container_reference;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Function_shell_tool_param_environment" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "container_auto" ->
+                 Container_auto
+                   (Openapi_runtime.Tagged.case Container_auto_param.jsont j)
+             | Stdlib.Option.Some "local" ->
+                 Local
+                   (Openapi_runtime.Tagged.case Local_environment_param.jsont j)
+             | Stdlib.Option.Some "container_reference" ->
+                 Container_reference
+                   (Openapi_runtime.Tagged.case Container_reference_param.jsont
+                      j)
+             | _ -> Other j)
+           ~enc:(function
+             | Container_auto x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "container_auto"
+                   Container_auto_param.jsont x
+             | Local x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "local"
+                   Local_environment_param.jsont x
+             | Container_reference x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "container_reference" Container_reference_param.jsont x
+             | Other j -> j)))
 end
 
 module Function_shell_tool_param = struct
@@ -1413,13 +1157,15 @@ module Grammar_syntax1 = struct
 end
 
 module Custom_grammar_format_param = struct
-  type t = { syntax : Grammar_syntax1.t; definition : string }
+  type t = { type_ : string; syntax : Grammar_syntax1.t; definition : string }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Custom_grammar_format_param"
-           (fun syntax definition -> { syntax; definition })
+           (fun type_ syntax definition -> { type_; syntax; definition })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "syntax" Grammar_syntax1.jsont ~enc:(fun (r : t) ->
             r.syntax)
         |> Jsont.Object.mem "definition"
@@ -1427,65 +1173,34 @@ module Custom_grammar_format_param = struct
              ~enc:(fun (r : t) -> r.definition)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~syntax ~definition () = { syntax; definition }
+  let make ~syntax ~definition () = { type_ = "grammar"; syntax; definition }
 end
 
 module Custom_tool_param_format = struct
-  type case =
+  type t =
     | Text
     | Grammar of Custom_grammar_format_param.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "text"; "grammar" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text")
-             (Jsont.Object.map ~kind:"text" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Text)
-         in
-         let case_Grammar =
-           Jsont.Object.Case.map (Stdlib.Option.Some "grammar")
-             (object_codec Custom_grammar_format_param.jsont) ~dec:(fun x ->
-               Grammar x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Custom_tool_param_format" (fun type_ ->
-             { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Text -> Jsont.Object.Case.value case_Text ()
-                | Grammar x -> Jsont.Object.Case.value case_Grammar x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Text; make case_Grammar; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"Custom_tool_param_format"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "text" -> Text
+             | Stdlib.Option.Some "grammar" ->
+                 Grammar
+                   (Openapi_runtime.Tagged.case
+                      Custom_grammar_format_param.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Text -> Openapi_runtime.Tagged.tag_only ~tag:"type" "text"
+             | Grammar x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "grammar"
+                   Custom_grammar_format_param.jsont x
+             | Other j -> j)))
 end
 
 module Custom_tool_param = struct
@@ -1571,8 +1286,12 @@ module Function_tool_param = struct
     description : string option option;
     parameters : Empty_model_param.t option option;
     strict : bool option option;
+    type_ : string;
+    async : bool option;
     output_schema : Jsont.json Openapi_runtime.String_map.t option option;
     defer_loading : bool option;
+    allowed_callers :
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
   }
 
   let jsont =
@@ -1580,14 +1299,26 @@ module Function_tool_param = struct
       (lazy
         (Jsont.Object.map ~kind:"Function_tool_param"
            (fun
-             name description parameters strict output_schema defer_loading ->
+             name
+             description
+             parameters
+             strict
+             type_
+             async
+             output_schema
+             defer_loading
+             allowed_callers
+           ->
              {
                name;
                description;
                parameters;
                strict;
+               type_;
+               async;
                output_schema;
                defer_loading;
+               allowed_callers;
              })
         |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
@@ -1602,6 +1333,11 @@ module Function_tool_param = struct
         |> Jsont.Object.mem "strict" (Openapi_runtime.nullable Jsont.bool)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.strict)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "async" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.async)
         |> Jsont.Object.mem "output_schema"
              (Openapi_runtime.nullable (Jsont.Object.as_string_map Jsont.json))
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
@@ -1609,124 +1345,89 @@ module Function_tool_param = struct
         |> Jsont.Object.mem "defer_loading" (Jsont.option Jsont.bool)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.defer_loading)
+        |> Jsont.Object.mem "allowed_callers"
+             (Openapi_runtime.nullable
+                (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.allowed_callers)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~name ?description ?parameters ?strict ?output_schema ?defer_loading
-      () =
+  let make ~name ?description ?parameters ?strict ?async ?output_schema
+      ?defer_loading ?allowed_callers () =
     {
       name;
       description = Stdlib.Option.map Stdlib.Option.some description;
       parameters = Stdlib.Option.map Stdlib.Option.some parameters;
       strict = Stdlib.Option.map Stdlib.Option.some strict;
+      type_ = "function";
+      async;
       output_schema = Stdlib.Option.map Stdlib.Option.some output_schema;
       defer_loading;
+      allowed_callers = Stdlib.Option.map Stdlib.Option.some allowed_callers;
     }
-end
-
-module Custom_tool_param_2 = struct
-  type t = {
-    name : string;
-    description : string option;
-    format : Custom_tool_param_format.t option;
-    defer_loading : bool option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Custom_tool_param_2"
-           (fun name description format defer_loading ->
-             { name; description; format; defer_loading })
-        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.description)
-        |> Jsont.Object.mem "format"
-             (Jsont.option Custom_tool_param_format.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.format)
-        |> Jsont.Object.mem "defer_loading" (Jsont.option Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.defer_loading)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~name ?description ?format ?defer_loading () =
-    { name; description; format; defer_loading }
 end
 
 module Namespace_tool_param_tools_item = struct
-  type case =
+  type t =
     | Function of Function_tool_param.t
-    | Custom of Custom_tool_param_2.t
+    | Custom of Custom_tool_param.t
     | Other of Jsont.json
-
-  type t = {
-    async : bool option;
-    allowed_callers :
-      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
-    type_ : case;
-  }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "function"; "custom" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Function =
-           Jsont.Object.Case.map (Stdlib.Option.Some "function")
-             (object_codec Function_tool_param.jsont) ~dec:(fun x -> Function x)
-         in
-         let case_Custom =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom")
-             (object_codec Custom_tool_param_2.jsont) ~dec:(fun x -> Custom x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Namespace_tool_param_tools_item"
-           (fun async allowed_callers type_ ->
-             { async; allowed_callers; type_ })
-         |> Jsont.Object.mem "async" (Jsont.option Jsont.bool)
-              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-              ~enc:(fun (r : t) -> r.async)
-         |> Jsont.Object.mem "allowed_callers"
-              (Openapi_runtime.nullable
-                 (Jsont.list Schemas_967c5751.Callable_tool_allowed_caller.jsont))
-              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-              ~enc:(fun (r : t) -> r.allowed_callers)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Function x -> Jsont.Object.Case.value case_Function x
-                | Custom x -> Jsont.Object.Case.value case_Custom x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Function; make case_Custom; make case_other ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union ~kind:"Namespace_tool_param_tools_item"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "function" ->
+                 Function
+                   (Openapi_runtime.Tagged.case Function_tool_param.jsont j)
+             | Stdlib.Option.Some "custom" ->
+                 Custom (Openapi_runtime.Tagged.case Custom_tool_param.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Function x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "function"
+                   Function_tool_param.jsont x
+             | Custom x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "custom"
+                   Custom_tool_param.jsont x
+             | Other j -> j)))
 
-  let make ?async ?allowed_callers ~type_ () =
-    {
-      async;
-      allowed_callers = Stdlib.Option.map Stdlib.Option.some allowed_callers;
-      type_;
+  module Shared__ = struct
+    type t = {
+      async : bool option;
+      allowed_callers :
+        Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
     }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Namespace_tool_param_tools_item"
+             (fun async allowed_callers -> { async; allowed_callers })
+          |> Jsont.Object.mem "async" (Jsont.option Jsont.bool)
+               ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+               ~enc:(fun (r : t) -> r.async)
+          |> Jsont.Object.mem "allowed_callers"
+               (Openapi_runtime.nullable
+                  (Jsont.list
+                     Schemas_967c5751.Callable_tool_allowed_caller.jsont))
+               ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+               ~enc:(fun (r : t) -> r.allowed_callers)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let async = function
+    | Function x -> x.async
+    | Custom x -> x.async
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).async
+
+  let allowed_callers = function
+    | Function x -> x.allowed_callers
+    | Custom x -> x.allowed_callers
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).allowed_callers
 end
 
 module Namespace_tool_param = struct
@@ -1975,7 +1676,7 @@ module Tool = struct
     | Computer_tool of Computer_tool.t
     | Computer_use_preview_tool of Computer_use_preview_tool.t
     | Web_search_tool of Web_search_tool.t
-    | Mcp_tool of Mcp_tool.t
+    | Mcp_tool of Schemas_967c5751.Mcp_tool.t
     | Code_interpreter_tool of Code_interpreter_tool.t
     | Programmatic_tool_calling_param of Programmatic_tool_calling_param.t
     | Image_gen_tool of Image_gen_tool.t
@@ -2065,7 +1766,7 @@ module Tool = struct
                         "defer_loading";
                       ],
                       [ "type"; "server_label" ] ))
-                 Mcp_tool.jsont
+                 Schemas_967c5751.Mcp_tool.jsont
                  (fun x -> Mcp_tool x);
                Openapi_runtime.Untagged.case
                  (Openapi_runtime.Untagged.Object
@@ -2160,7 +1861,8 @@ module Tool = struct
                Openapi_runtime.Untagged.encode Computer_use_preview_tool.jsont x
            | Web_search_tool x ->
                Openapi_runtime.Untagged.encode Web_search_tool.jsont x
-           | Mcp_tool x -> Openapi_runtime.Untagged.encode Mcp_tool.jsont x
+           | Mcp_tool x ->
+               Openapi_runtime.Untagged.encode Schemas_967c5751.Mcp_tool.jsont x
            | Code_interpreter_tool x ->
                Openapi_runtime.Untagged.encode Code_interpreter_tool.jsont x
            | Programmatic_tool_calling_param x ->
@@ -2187,6 +1889,7 @@ end
 
 module Text_response_format_json_schema = struct
   type t = {
+    type_ : string;
     description : string option;
     name : string;
     schema : Jsont.json;
@@ -2197,8 +1900,10 @@ module Text_response_format_json_schema = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Text_response_format_json_schema"
-           (fun description name schema strict ->
-             { description; name; schema; strict })
+           (fun type_ description name schema strict ->
+             { type_; description; name; schema; strict })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.description)
@@ -2212,6 +1917,7 @@ module Text_response_format_json_schema = struct
 
   let make ?description ~name ~schema ?strict () =
     {
+      type_ = "json_schema";
       description;
       name;
       schema;
@@ -2220,83 +1926,68 @@ module Text_response_format_json_schema = struct
 end
 
 module Input_content = struct
-  type case =
-    | Input_text of Input_text_content_2.t
-    | Input_image of Input_image_content_2.t
-    | Input_file of Input_file_content_2.t
+  type t =
+    | Input_text of Schemas_afa3a584.Input_text_content.t
+    | Input_image of Schemas_967c5751.Input_image_content.t
+    | Input_file of Schemas_967c5751.Input_file_content.t
     | Other of Jsont.json
-
-  type t = {
-    prompt_cache_breakpoint :
-      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
-    type_ : case;
-  }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "input_text"; "input_image"; "input_file" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Input_text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "input_text")
-             (object_codec Input_text_content_2.jsont) ~dec:(fun x ->
-               Input_text x)
-         in
-         let case_Input_image =
-           Jsont.Object.Case.map (Stdlib.Option.Some "input_image")
-             (object_codec Input_image_content_2.jsont) ~dec:(fun x ->
-               Input_image x)
-         in
-         let case_Input_file =
-           Jsont.Object.Case.map (Stdlib.Option.Some "input_file")
-             (object_codec Input_file_content_2.jsont) ~dec:(fun x ->
-               Input_file x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Input_content"
-           (fun prompt_cache_breakpoint type_ ->
-             { prompt_cache_breakpoint; type_ })
-         |> Jsont.Object.mem "prompt_cache_breakpoint"
-              (Jsont.option
-                 Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
-              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-              ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Input_text x -> Jsont.Object.Case.value case_Input_text x
-                | Input_image x -> Jsont.Object.Case.value case_Input_image x
-                | Input_file x -> Jsont.Object.Case.value case_Input_file x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Input_text;
-                  make case_Input_image;
-                  make case_Input_file;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union ~kind:"Input_content" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "input_text" ->
+                 Input_text
+                   (Openapi_runtime.Tagged.case
+                      Schemas_afa3a584.Input_text_content.jsont j)
+             | Stdlib.Option.Some "input_image" ->
+                 Input_image
+                   (Openapi_runtime.Tagged.case
+                      Schemas_967c5751.Input_image_content.jsont j)
+             | Stdlib.Option.Some "input_file" ->
+                 Input_file
+                   (Openapi_runtime.Tagged.case
+                      Schemas_967c5751.Input_file_content.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Input_text x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "input_text"
+                   Schemas_afa3a584.Input_text_content.jsont x
+             | Input_image x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "input_image"
+                   Schemas_967c5751.Input_image_content.jsont x
+             | Input_file x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "input_file"
+                   Schemas_967c5751.Input_file_content.jsont x
+             | Other j -> j)))
 
-  let make ?prompt_cache_breakpoint ~type_ () =
-    { prompt_cache_breakpoint; type_ }
+  module Shared__ = struct
+    type t = {
+      prompt_cache_breakpoint :
+        Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
+    }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Input_content"
+             (fun prompt_cache_breakpoint -> { prompt_cache_breakpoint })
+          |> Jsont.Object.mem "prompt_cache_breakpoint"
+               (Jsont.option
+                  Schemas_afa3a584.Prompt_cache_breakpoint_config.jsont)
+               ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+               ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let prompt_cache_breakpoint = function
+    | Input_text x -> x.prompt_cache_breakpoint
+    | Input_image x -> x.prompt_cache_breakpoint
+    | Input_file x -> x.prompt_cache_breakpoint
+    | Other j ->
+        (Openapi_runtime.Tagged.case Shared__.jsont j).prompt_cache_breakpoint
 end
 
 module Easy_input_message_content = struct

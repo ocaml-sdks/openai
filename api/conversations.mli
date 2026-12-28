@@ -20,19 +20,19 @@ module Apply_patch_call_output_status_param =
 module Apply_patch_call_status = Schemas_b79fe0b1.Apply_patch_call_status
 
 module Apply_patch_call_status_param =
-  Schemas_a79e7e74.Apply_patch_call_status_param
+  Schemas_a79e7e74_2.Apply_patch_call_status_param
 
 module Apply_patch_create_file_operation =
   Schemas_b79fe0b1.Apply_patch_create_file_operation
 
 module Apply_patch_create_file_operation_param =
-  Schemas_a79e7e74.Apply_patch_create_file_operation_param
+  Schemas_a79e7e74_2.Apply_patch_create_file_operation_param
 
 module Apply_patch_delete_file_operation =
   Schemas_b79fe0b1.Apply_patch_delete_file_operation
 
 module Apply_patch_delete_file_operation_param =
-  Schemas_a79e7e74.Apply_patch_delete_file_operation_param
+  Schemas_a79e7e74_2.Apply_patch_delete_file_operation_param
 
 module Apply_patch_operation_param =
   Schemas_a79e7e74_2.Apply_patch_operation_param
@@ -77,10 +77,7 @@ module Code_interpreter_output_logs =
   Schemas_a79e7e74.Code_interpreter_output_logs
 
 module Code_interpreter_tool = Schemas_c650895d.Code_interpreter_tool
-module Code_interpreter_tool_call = Schemas_b79fe0b1.Code_interpreter_tool_call
-
-module Code_interpreter_tool_call_2 =
-  Schemas_a79e7e74.Code_interpreter_tool_call_2
+module Code_interpreter_tool_call = Schemas_a79e7e74.Code_interpreter_tool_call
 
 module Code_interpreter_tool_call_outputs_item =
   Schemas_a79e7e74.Code_interpreter_tool_call_outputs_item
@@ -130,8 +127,7 @@ module Computer_screenshot_content =
 
 module Computer_screenshot_image = Schemas_a79e7e74.Computer_screenshot_image
 module Computer_tool = Schemas_c650895d.Computer_tool
-module Computer_tool_call = Schemas_b79fe0b1.Computer_tool_call
-module Computer_tool_call_2 = Schemas_a79e7e74.Computer_tool_call_2
+module Computer_tool_call = Schemas_a79e7e74.Computer_tool_call
 
 module Computer_tool_call_output_resource =
   Schemas_b79fe0b1.Computer_tool_call_output_resource
@@ -170,16 +166,13 @@ module Create_conversation_body = Schemas_conversations.Create_conversation_body
 module Custom_grammar_format_param =
   Schemas_c650895d.Custom_grammar_format_param
 
-module Custom_tool_call = Schemas_b79fe0b1.Custom_tool_call
-module Custom_tool_call_2 = Schemas_a79e7e74_2.Custom_tool_call_2
-module Custom_tool_call_output = Schemas_b79fe0b1.Custom_tool_call_output
-module Custom_tool_call_output_2 = Schemas_a79e7e74_2.Custom_tool_call_output_2
+module Custom_tool_call = Schemas_a79e7e74.Custom_tool_call
+module Custom_tool_call_output = Schemas_a79e7e74.Custom_tool_call_output
 
 module Custom_tool_call_output_output =
   Schemas_a79e7e74.Custom_tool_call_output_output
 
 module Custom_tool_param = Schemas_c650895d.Custom_tool_param
-module Custom_tool_param_2 = Schemas_c650895d.Custom_tool_param_2
 module Custom_tool_param_format = Schemas_c650895d.Custom_tool_param_format
 
 module Deleted_conversation_resource =
@@ -197,8 +190,7 @@ module File_detail_enum = Schemas_a79e7e74.File_detail_enum
 module File_input_detail = Schemas_967c5751.File_input_detail
 module File_path = Schemas_a79e7e74.File_path
 module File_search_tool = Schemas_c650895d.File_search_tool
-module File_search_tool_call = Schemas_b79fe0b1.File_search_tool_call
-module File_search_tool_call_2 = Schemas_a79e7e74.File_search_tool_call_2
+module File_search_tool_call = Schemas_a79e7e74.File_search_tool_call
 
 module File_search_tool_call_results_item =
   Schemas_a79e7e74.File_search_tool_call_results_item
@@ -251,7 +243,7 @@ module Function_shell_call_output_content_outcome =
   Schemas_b79fe0b1.Function_shell_call_output_content_outcome
 
 module Function_shell_call_output_content_param =
-  Schemas_a79e7e74.Function_shell_call_output_content_param
+  Schemas_a79e7e74_2.Function_shell_call_output_content_param
 
 module Function_shell_call_output_exit_outcome =
   Schemas_b79fe0b1.Function_shell_call_output_exit_outcome
@@ -260,7 +252,7 @@ module Function_shell_call_output_exit_outcome_param =
   Schemas_a79e7e74.Function_shell_call_output_exit_outcome_param
 
 module Function_shell_call_output_item_param =
-  Schemas_a79e7e74.Function_shell_call_output_item_param
+  Schemas_a79e7e74_2.Function_shell_call_output_item_param
 
 module Function_shell_call_output_outcome_param =
   Schemas_a79e7e74.Function_shell_call_output_outcome_param
@@ -284,7 +276,7 @@ module Function_tool_call_output_resource =
   Schemas_b79fe0b1.Function_tool_call_output_resource
 
 module Function_tool_call_resource =
-  Schemas_conversations.Function_tool_call_resource
+  Schemas_b79fe0b1.Function_tool_call_resource
 
 module Function_tool_param = Schemas_c650895d.Function_tool_param
 module Grammar_syntax1 = Schemas_c650895d.Grammar_syntax1
@@ -295,8 +287,7 @@ module Image_detail = Schemas_967c5751.Image_detail
 module Image_gen_action_enum = Schemas_c650895d.Image_gen_action_enum
 module Image_gen_tool = Schemas_c650895d.Image_gen_tool
 module Image_gen_tool_background = Schemas_c650895d.Image_gen_tool_background
-module Image_gen_tool_call = Schemas_b79fe0b1.Image_gen_tool_call
-module Image_gen_tool_call_2 = Schemas_a79e7e74.Image_gen_tool_call_2
+module Image_gen_tool_call = Schemas_a79e7e74.Image_gen_tool_call
 module Image_gen_tool_call_error = Schemas_a79e7e74.Image_gen_tool_call_error
 
 module Image_gen_tool_call_moderation_details =
@@ -326,11 +317,9 @@ module Inline_skill_param = Schemas_40eb34e3.Inline_skill_param
 module Inline_skill_source_param = Schemas_40eb34e3.Inline_skill_source_param
 module Input_content = Schemas_c650895d.Input_content
 module Input_fidelity = Schemas_c489fd2c.Input_fidelity
-module Input_file_content = Schemas_b79fe0b1.Input_file_content
-module Input_file_content_2 = Schemas_c650895d.Input_file_content_2
+module Input_file_content = Schemas_967c5751.Input_file_content
 module Input_file_content_param = Schemas_a79e7e74.Input_file_content_param
-module Input_image_content = Schemas_b79fe0b1.Input_image_content
-module Input_image_content_2 = Schemas_c650895d.Input_image_content_2
+module Input_image_content = Schemas_967c5751.Input_image_content
 
 module Input_image_content_param_auto_param =
   Schemas_a79e7e74.Input_image_content_param_auto_param
@@ -339,29 +328,25 @@ module Input_item = Schemas_a79e7e74_2.Input_item
 module Input_message = Schemas_a79e7e74.Input_message
 module Input_message_role = Schemas_a79e7e74.Input_message_role
 module Input_message_status = Schemas_a79e7e74.Input_message_status
-module Input_text_content = Schemas_b79fe0b1.Input_text_content
-module Input_text_content_2 = Schemas_c650895d.Input_text_content_2
+module Input_text_content = Schemas_afa3a584.Input_text_content
 module Input_text_content_param = Schemas_a79e7e74.Input_text_content_param
 module Item_reference_param = Schemas_a79e7e74_2.Item_reference_param
 module Key_press_action = Schemas_a79e7e74.Key_press_action
 module Local_environment_param = Schemas_c650895d.Local_environment_param
 module Local_skill_param = Schemas_c650895d.Local_skill_param
 module Log_prob = Schemas_a79e7e74.Log_prob
-module Mcp_approval_request = Schemas_b79fe0b1.Mcp_approval_request
-module Mcp_approval_request_2 = Schemas_a79e7e74_2.Mcp_approval_request_2
+module Mcp_approval_request = Schemas_a79e7e74.Mcp_approval_request
 module Mcp_approval_response = Schemas_a79e7e74_2.Mcp_approval_response
 
 module Mcp_approval_response_resource =
   Schemas_b79fe0b1.Mcp_approval_response_resource
 
-module Mcp_list_tools = Schemas_b79fe0b1.Mcp_list_tools
-module Mcp_list_tools_2 = Schemas_a79e7e74_2.Mcp_list_tools_2
+module Mcp_list_tools = Schemas_a79e7e74.Mcp_list_tools
 module Mcp_list_tools_tool = Schemas_6e311004.Mcp_list_tools_tool
 module Mcp_protocol_error = Schemas_a79e7e74.Mcp_protocol_error
-module Mcp_tool = Schemas_c650895d.Mcp_tool
+module Mcp_tool = Schemas_967c5751.Mcp_tool
 module Mcp_tool_allowed_tools = Schemas_967c5751.Mcp_tool_allowed_tools
-module Mcp_tool_call = Schemas_b79fe0b1.Mcp_tool_call
-module Mcp_tool_call_2 = Schemas_a79e7e74_2.Mcp_tool_call_2
+module Mcp_tool_call = Schemas_a79e7e74.Mcp_tool_call
 module Mcp_tool_call_error = Schemas_a79e7e74.Mcp_tool_call_error
 module Mcp_tool_call_status = Schemas_a79e7e74.Mcp_tool_call_status
 module Mcp_tool_connector_id = Schemas_967c5751.Mcp_tool_connector_id
@@ -421,15 +406,13 @@ module Ranker_version_type = Schemas_c650895d.Ranker_version_type
 module Ranking_options = Schemas_c650895d.Ranking_options
 module Reasoning_effort = Schemas_4e8922b2.Reasoning_effort
 module Reasoning_effort_enum = Schemas_c489fd2c.Reasoning_effort_enum
-module Reasoning_item = Schemas_b79fe0b1.Reasoning_item
-module Reasoning_item_2 = Schemas_a79e7e74.Reasoning_item_2
+module Reasoning_item = Schemas_a79e7e74.Reasoning_item
 module Reasoning_item_status = Schemas_a79e7e74.Reasoning_item_status
-module Reasoning_text_content = Schemas_b79fe0b1.Reasoning_text_content
-module Reasoning_text_content_2 = Schemas_a79e7e74.Reasoning_text_content_2
+module Reasoning_text_content = Schemas_a79e7e74.Reasoning_text_content
 module Refusal_content = Schemas_a79e7e74.Refusal_content
 
 module Response_configuration_update =
-  Schemas_conversations.Response_configuration_update
+  Schemas_b79fe0b1.Response_configuration_update
 
 module Response_configuration_update_item_param =
   Schemas_a79e7e74.Response_configuration_update_item_param
@@ -450,8 +433,7 @@ module Scroll_param = Schemas_a79e7e74.Scroll_param
 module Search_content_type = Schemas_c650895d.Search_content_type
 module Search_context_size = Schemas_c650895d.Search_context_size
 module Skill_reference_param = Schemas_40eb34e3.Skill_reference_param
-module Summary_text_content = Schemas_b79fe0b1.Summary_text_content
-module Summary_text_content_2 = Schemas_a79e7e74.Summary_text_content_2
+module Summary_text_content = Schemas_a79e7e74.Summary_text_content
 module Svg_param = Schemas_c489fd2c.Svg_param
 module Svg_reasoning_param = Schemas_c489fd2c.Svg_reasoning_param
 module Svg_usage = Schemas_f8064b1a.Svg_usage
@@ -516,8 +498,7 @@ module Web_search_preview_tool_type =
   Schemas_c650895d.Web_search_preview_tool_type
 
 module Web_search_tool = Schemas_c650895d.Web_search_tool
-module Web_search_tool_call = Schemas_b79fe0b1.Web_search_tool_call
-module Web_search_tool_call_2 = Schemas_a79e7e74.Web_search_tool_call_2
+module Web_search_tool_call = Schemas_a79e7e74.Web_search_tool_call
 
 module Web_search_tool_call_action =
   Schemas_a79e7e74.Web_search_tool_call_action

@@ -22,13 +22,13 @@
     {!Openai_realtime.headers} gives them: the server reads no key in a
     subprotocol, so a browser cannot open this WebSocket. *)
 
-type client_event = Openai_api.Responses.Responses_client_event.case
+type client_event = Openai_api.Responses.Responses_client_event.t
 (** An event that the client sends: [Response_create], whose [stream]
     and [background] are not used over WebSocket, or [Response_steer]. *)
 
 (** An event that the server sends. *)
 type event =
-  | Stream of Openai_api.Responses.Response_stream_event.case
+  | Stream of Openai_api.Responses.Response_stream_event.t
       (** An event of a response's stream, the same as over HTTP. *)
   | Error of Openai_api.Responses.Response_ws_error.t
       (** A request's error, such as a [previous_response_id] that is not

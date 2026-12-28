@@ -47,6 +47,12 @@ module Rotate_mcp_oauth_refresh_param =
 module Rotate_mcp_oauth_token_endpoint_auth_param =
   Schemas_vaults.Rotate_mcp_oauth_token_endpoint_auth_param
 
+module Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_basic =
+  Schemas_vaults.Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_basic
+
+module Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_post =
+  Schemas_vaults.Rotate_mcp_oauth_token_endpoint_auth_param_client_secret_post
+
 module Rotate_vault_credential_auth_param =
   Schemas_vaults.Rotate_vault_credential_auth_param
 

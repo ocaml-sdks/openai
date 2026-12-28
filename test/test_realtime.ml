@@ -87,8 +87,8 @@ let () =
     (fun (name, example) ->
       report name
         (match Jsont_bytesrw.decode_string C.jsont example with
-        | Ok { type_ = Other _ } | Error _ -> false
-        | Ok { type_ } ->
+        | Ok (Other _) | Error _ -> false
+        | Ok type_ ->
             (* The JSON of the example, but in the codec's order: what
                the encoder writes. *)
             let again = json (Openai_realtime.encode type_) in
@@ -98,7 +98,7 @@ let () =
                    (Openai_realtime.encode type_))
             in
             (* Not [=]: decoded JSON holds where it was read. *)
-            equal again (json (Openai_realtime.encode decoded.type_))
+            equal again (json (Openai_realtime.encode decoded))
             && equal (get [ "type" ] again) (get [ "type" ] (json example))))
     client;
   Printf.printf "%d server events, %d client events, %d failures\n"

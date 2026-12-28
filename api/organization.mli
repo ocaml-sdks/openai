@@ -173,7 +173,7 @@ module Health_alert_rule_resource =
   Schemas_organization_2.Health_alert_rule_resource
 
 module Health_alert_rule_resource_condition =
-  Schemas_organization.Health_alert_rule_resource_condition
+  Schemas_organization_2.Health_alert_rule_resource_condition
 
 module Oci_external_key_params = Schemas_organization.Oci_external_key_params
 
@@ -236,6 +236,9 @@ module Project_spend_limit_deleted_resource =
 
 module Project_spend_limit_resource =
   Schemas_organization.Project_spend_limit_resource
+
+module Prompt_cache_hit_rate_condition =
+  Schemas_organization.Prompt_cache_hit_rate_condition
 
 module Prompt_cache_hit_rate_condition_params =
   Schemas_organization_2.Prompt_cache_hit_rate_condition_params

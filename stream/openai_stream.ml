@@ -334,7 +334,7 @@ let speech () =
   let audio = Buffer.create 65536 and finished = ref false in
   R.Stream.sse ~stop:"[DONE]" (fun (e : Openapi_runtime.Sse.event) ->
       let ev = typed A.Audio.Create_speech_response_stream_event.jsont e.data in
-      (match ev.type_ with
+      (match ev with
       | Speech_audio_delta d -> (
           match Jsont.Json.decode Openapi_runtime.base64 (string d.audio) with
           | Ok b -> Buffer.add_string audio b
@@ -358,7 +358,7 @@ let transcription () =
       let ev =
         typed A.Audio.Create_transcription_response_stream_event.jsont e.data
       in
-      (match ev.type_ with
+      (match ev with
       | Transcript_text_done _ -> final := Some (without_type (parse e.data))
       | Other j -> error_event e.data j
       | Transcript_text_delta _ | Transcript_text_segment _ -> ());
@@ -416,7 +416,7 @@ let images () =
   images_with A.Images.Image_gen_stream_event.jsont
     ~completed:"image_generation.completed"
     ~kind:(fun (ev : A.Images.Image_gen_stream_event.t) ->
-      match ev.type_ with
+      match ev with
       | Image_generation_completed _ -> `Completed
       | Image_generation_partial_image _ -> `Partial
       | Other j -> `Other j)
@@ -426,7 +426,7 @@ let image_edits () =
   images_with A.Images.Image_edit_stream_event.jsont
     ~completed:"image_edit.completed"
     ~kind:(fun (ev : A.Images.Image_edit_stream_event.t) ->
-      match ev.type_ with
+      match ev with
       | Image_edit_completed _ -> `Completed
       | Image_edit_partial_image _ -> `Partial
       | Other j -> `Other j)
@@ -438,7 +438,7 @@ let image_edits () =
    the stream ends before the session stops. *)
 
 let session_end (ev : A.Agents.Session_event.t) =
-  match ev.type_ with
+  match ev with
   | Agent_session_idle e -> Some e.session
   | Agent_session_requires_action e -> Some e.session
   | Agent_session_budget_reached e -> Some e.session
@@ -452,7 +452,7 @@ let agent_session () =
       | Some _ -> None
       | None ->
           let ev = typed A.Agents.Session_event.jsont e.data in
-          (match ev.type_ with Error _ -> error := Some e.data | _ -> ());
+          (match ev with Error _ -> error := Some e.data | _ -> ());
           ended := session_end ev;
           Some ev)
   |> R.Stream.map (fun _ ->

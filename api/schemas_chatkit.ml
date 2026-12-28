@@ -552,89 +552,67 @@ module Create_chat_session_body = struct
 end
 
 module User_message_input_text = struct
-  type t = { text : string }
+  type t = { type_ : string; text : string }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"User_message_input_text" (fun text -> { text })
+        (Jsont.Object.map ~kind:"User_message_input_text" (fun type_ text ->
+             { type_; text })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~text () = { text }
+  let make ~text () = { type_ = "input_text"; text }
 end
 
 module User_message_quoted_text = struct
-  type t = { text : string }
+  type t = { type_ : string; text : string }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"User_message_quoted_text" (fun text ->
-             { text })
+        (Jsont.Object.map ~kind:"User_message_quoted_text" (fun type_ text ->
+             { type_; text })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~text () = { text }
+  let make ~text () = { type_ = "quoted_text"; text }
 end
 
 module User_message_item_content_item = struct
-  type case =
+  type t =
     | Input_text of User_message_input_text.t
     | Quoted_text of User_message_quoted_text.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "input_text"; "quoted_text" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Input_text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "input_text")
-             (object_codec User_message_input_text.jsont) ~dec:(fun x ->
-               Input_text x)
-         in
-         let case_Quoted_text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "quoted_text")
-             (object_codec User_message_quoted_text.jsont) ~dec:(fun x ->
-               Quoted_text x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"User_message_item_content_item" (fun type_ ->
-             { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Input_text x -> Jsont.Object.Case.value case_Input_text x
-                | Quoted_text x -> Jsont.Object.Case.value case_Quoted_text x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Input_text; make case_Quoted_text; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"User_message_item_content_item"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "input_text" ->
+                 Input_text
+                   (Openapi_runtime.Tagged.case User_message_input_text.jsont j)
+             | Stdlib.Option.Some "quoted_text" ->
+                 Quoted_text
+                   (Openapi_runtime.Tagged.case User_message_quoted_text.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Input_text x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "input_text"
+                   User_message_input_text.jsont x
+             | Quoted_text x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "quoted_text"
+                   User_message_quoted_text.jsont x
+             | Other j -> j)))
 end
 
 module Attachment_type = struct
@@ -715,6 +693,11 @@ end
 
 module User_message_item = struct
   type t = {
+    id : string;
+    object_ : string;
+    created_at : int;
+    thread_id : string;
+    type_ : string;
     content : User_message_item_content_item.t list;
     attachments : Attachment.t list;
     inference_options : Inference_options.t option;
@@ -724,8 +707,37 @@ module User_message_item = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"User_message_item"
-           (fun content attachments inference_options ->
-             { content; attachments; inference_options })
+           (fun
+             id
+             object_
+             created_at
+             thread_id
+             type_
+             content
+             attachments
+             inference_options
+           ->
+             {
+               id;
+               object_;
+               created_at;
+               thread_id;
+               type_;
+               content;
+               attachments;
+               inference_options;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "thread_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.thread_id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "content"
              (Openapi_runtime.lenient []
                 (Jsont.list User_message_item_content_item.jsont))
@@ -741,8 +753,18 @@ module User_message_item = struct
                r.inference_options)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~content ~attachments ?inference_options () =
-    { content; attachments; inference_options }
+  let make ~id ~created_at ~thread_id ~content ~attachments ?inference_options
+      () =
+    {
+      id;
+      object_ = "chatkit.thread_item";
+      created_at;
+      thread_id;
+      type_ = "chatkit.user_message";
+      content;
+      attachments;
+      inference_options;
+    }
 end
 
 module File_annotation_source = struct
@@ -763,17 +785,20 @@ module File_annotation_source = struct
 end
 
 module File_annotation = struct
-  type t = { source : File_annotation_source.t }
+  type t = { type_ : string; source : File_annotation_source.t }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"File_annotation" (fun source -> { source })
+        (Jsont.Object.map ~kind:"File_annotation" (fun type_ source ->
+             { type_; source })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "source" File_annotation_source.jsont
              ~enc:(fun (r : t) -> r.source)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~source () = { source }
+  let make ~source () = { type_ = "file"; source }
 end
 
 module Url_annotation_source = struct
@@ -794,72 +819,48 @@ module Url_annotation_source = struct
 end
 
 module Url_annotation = struct
-  type t = { source : Url_annotation_source.t }
+  type t = { type_ : string; source : Url_annotation_source.t }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Url_annotation" (fun source -> { source })
+        (Jsont.Object.map ~kind:"Url_annotation" (fun type_ source ->
+             { type_; source })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "source" Url_annotation_source.jsont
              ~enc:(fun (r : t) -> r.source)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~source () = { source }
+  let make ~source () = { type_ = "url"; source }
 end
 
 module Response_output_text_annotations_item = struct
-  type case =
+  type t =
     | File of File_annotation.t
     | Url of Url_annotation.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "file"; "url" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_File =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file")
-             (object_codec File_annotation.jsont) ~dec:(fun x -> File x)
-         in
-         let case_Url =
-           Jsont.Object.Case.map (Stdlib.Option.Some "url")
-             (object_codec Url_annotation.jsont) ~dec:(fun x -> Url x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Response_output_text_annotations_item"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | File x -> Jsont.Object.Case.value case_File x
-                | Url x -> Jsont.Object.Case.value case_Url x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_File; make case_Url; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Response_output_text_annotations_item" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "file" ->
+                 File (Openapi_runtime.Tagged.case File_annotation.jsont j)
+             | Stdlib.Option.Some "url" ->
+                 Url (Openapi_runtime.Tagged.case Url_annotation.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | File x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "file"
+                   File_annotation.jsont x
+             | Url x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "url"
+                   Url_annotation.jsont x
+             | Other j -> j)))
 end
 
 module Response_output_text = struct
@@ -889,13 +890,32 @@ module Response_output_text = struct
 end
 
 module Assistant_message_item = struct
-  type t = { content : Response_output_text.t list }
+  type t = {
+    id : string;
+    object_ : string;
+    created_at : int;
+    thread_id : string;
+    type_ : string;
+    content : Response_output_text.t list;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Assistant_message_item" (fun content ->
-             { content })
+        (Jsont.Object.map ~kind:"Assistant_message_item"
+           (fun id object_ created_at thread_id type_ content ->
+             { id; object_; created_at; thread_id; type_; content })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "thread_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.thread_id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "content"
              (Openapi_runtime.lenient []
                 (Jsont.list Response_output_text.jsont))
@@ -903,21 +923,57 @@ module Assistant_message_item = struct
              ~enc:(fun (r : t) -> r.content)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~content () = { content }
+  let make ~id ~created_at ~thread_id ~content () =
+    {
+      id;
+      object_ = "chatkit.thread_item";
+      created_at;
+      thread_id;
+      type_ = "chatkit.assistant_message";
+      content;
+    }
 end
 
 module Widget_message_item = struct
-  type t = { widget : string }
+  type t = {
+    id : string;
+    object_ : string;
+    created_at : int;
+    thread_id : string;
+    type_ : string;
+    widget : string;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Widget_message_item" (fun widget -> { widget })
+        (Jsont.Object.map ~kind:"Widget_message_item"
+           (fun id object_ created_at thread_id type_ widget ->
+             { id; object_; created_at; thread_id; type_; widget })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "thread_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.thread_id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "widget" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.widget)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~widget () = { widget }
+  let make ~id ~created_at ~thread_id ~widget () =
+    {
+      id;
+      object_ = "chatkit.thread_item";
+      created_at;
+      thread_id;
+      type_ = "chatkit.widget";
+      widget;
+    }
 end
 
 module Client_tool_call_status = struct
@@ -942,6 +998,11 @@ end
 
 module Client_tool_call_item = struct
   type t = {
+    id : string;
+    object_ : string;
+    created_at : int;
+    thread_id : string;
+    type_ : string;
     status : Client_tool_call_status.t;
     call_id : string;
     name : string;
@@ -953,8 +1014,41 @@ module Client_tool_call_item = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Client_tool_call_item"
-           (fun status call_id name arguments output ->
-             { status; call_id; name; arguments; output })
+           (fun
+             id
+             object_
+             created_at
+             thread_id
+             type_
+             status
+             call_id
+             name
+             arguments
+             output
+           ->
+             {
+               id;
+               object_;
+               created_at;
+               thread_id;
+               type_;
+               status;
+               call_id;
+               name;
+               arguments;
+               output;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "thread_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.thread_id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "status" Client_tool_call_status.jsont
              ~enc:(fun (r : t) -> r.status)
         |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
@@ -968,8 +1062,20 @@ module Client_tool_call_item = struct
              ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.output)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~status ~call_id ~name ~arguments ?output () =
-    { status; call_id; name; arguments; output }
+  let make ~id ~created_at ~thread_id ~status ~call_id ~name ~arguments ?output
+      () =
+    {
+      id;
+      object_ = "chatkit.thread_item";
+      created_at;
+      thread_id;
+      type_ = "chatkit.client_tool_call";
+      status;
+      call_id;
+      name;
+      arguments;
+      output;
+    }
 end
 
 module Task_type = struct
@@ -993,6 +1099,11 @@ end
 
 module Task_item = struct
   type t = {
+    id : string;
+    object_ : string;
+    created_at : int;
+    thread_id : string;
+    type_ : string;
     task_type : Task_type.t;
     heading : string option;
     summary : string option;
@@ -1001,8 +1112,30 @@ module Task_item = struct
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Task_item" (fun task_type heading summary ->
-             { task_type; heading; summary })
+        (Jsont.Object.map ~kind:"Task_item"
+           (fun
+             id object_ created_at thread_id type_ task_type heading summary ->
+             {
+               id;
+               object_;
+               created_at;
+               thread_id;
+               type_;
+               task_type;
+               heading;
+               summary;
+             })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "thread_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.thread_id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "task_type" Task_type.jsont ~enc:(fun (r : t) ->
             r.task_type)
         |> Jsont.Object.mem "heading" (Jsont.option Jsont.string)
@@ -1011,7 +1144,17 @@ module Task_item = struct
              ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.summary)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~task_type ?heading ?summary () = { task_type; heading; summary }
+  let make ~id ~created_at ~thread_id ~task_type ?heading ?summary () =
+    {
+      id;
+      object_ = "chatkit.thread_item";
+      created_at;
+      thread_id;
+      type_ = "chatkit.task";
+      task_type;
+      heading;
+      summary;
+    }
 end
 
 module Task_group_task = struct
@@ -1037,23 +1180,51 @@ module Task_group_task = struct
 end
 
 module Task_group_item = struct
-  type t = { tasks : Task_group_task.t list }
+  type t = {
+    id : string;
+    object_ : string;
+    created_at : int;
+    thread_id : string;
+    type_ : string;
+    tasks : Task_group_task.t list;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Task_group_item" (fun tasks -> { tasks })
+        (Jsont.Object.map ~kind:"Task_group_item"
+           (fun id object_ created_at thread_id type_ tasks ->
+             { id; object_; created_at; thread_id; type_; tasks })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "thread_id"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.thread_id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "tasks"
              (Openapi_runtime.lenient [] (Jsont.list Task_group_task.jsont))
              ~dec_absent:[]
              ~enc:(fun (r : t) -> r.tasks)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~tasks () = { tasks }
+  let make ~id ~created_at ~thread_id ~tasks () =
+    {
+      id;
+      object_ = "chatkit.thread_item";
+      created_at;
+      thread_id;
+      type_ = "chatkit.task_group";
+      tasks;
+    }
 end
 
 module Thread_item = struct
-  type case =
+  type t =
     | Chatkit_user_message of User_message_item.t
     | Chatkit_assistant_message of Assistant_message_item.t
     | Chatkit_widget of Widget_message_item.t
@@ -1062,214 +1233,159 @@ module Thread_item = struct
     | Chatkit_task_group of Task_group_item.t
     | Other of Jsont.json
 
-  type t = {
-    id : string;
-    object_ : string;
-    created_at : int;
-    thread_id : string;
-    type_ : case;
-  }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "chatkit.user_message";
-             "chatkit.assistant_message";
-             "chatkit.widget";
-             "chatkit.client_tool_call";
-             "chatkit.task";
-             "chatkit.task_group";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Chatkit_user_message =
-           Jsont.Object.Case.map (Stdlib.Option.Some "chatkit.user_message")
-             (object_codec User_message_item.jsont) ~dec:(fun x ->
-               Chatkit_user_message x)
-         in
-         let case_Chatkit_assistant_message =
-           Jsont.Object.Case.map
-             (Stdlib.Option.Some "chatkit.assistant_message")
-             (object_codec Assistant_message_item.jsont) ~dec:(fun x ->
-               Chatkit_assistant_message x)
-         in
-         let case_Chatkit_widget =
-           Jsont.Object.Case.map (Stdlib.Option.Some "chatkit.widget")
-             (object_codec Widget_message_item.jsont) ~dec:(fun x ->
-               Chatkit_widget x)
-         in
-         let case_Chatkit_client_tool_call =
-           Jsont.Object.Case.map (Stdlib.Option.Some "chatkit.client_tool_call")
-             (object_codec Client_tool_call_item.jsont) ~dec:(fun x ->
-               Chatkit_client_tool_call x)
-         in
-         let case_Chatkit_task =
-           Jsont.Object.Case.map (Stdlib.Option.Some "chatkit.task")
-             (object_codec Task_item.jsont) ~dec:(fun x -> Chatkit_task x)
-         in
-         let case_Chatkit_task_group =
-           Jsont.Object.Case.map (Stdlib.Option.Some "chatkit.task_group")
-             (object_codec Task_group_item.jsont) ~dec:(fun x ->
-               Chatkit_task_group x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Thread_item"
-           (fun id object_ created_at thread_id type_ ->
-             { id; object_; created_at; thread_id; type_ })
-         |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-         |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
-         |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-              ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-         |> Jsont.Object.mem "thread_id"
-              (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-              ~enc:(fun (r : t) -> r.thread_id)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Chatkit_user_message x ->
-                    Jsont.Object.Case.value case_Chatkit_user_message x
-                | Chatkit_assistant_message x ->
-                    Jsont.Object.Case.value case_Chatkit_assistant_message x
-                | Chatkit_widget x ->
-                    Jsont.Object.Case.value case_Chatkit_widget x
-                | Chatkit_client_tool_call x ->
-                    Jsont.Object.Case.value case_Chatkit_client_tool_call x
-                | Chatkit_task x -> Jsont.Object.Case.value case_Chatkit_task x
-                | Chatkit_task_group x ->
-                    Jsont.Object.Case.value case_Chatkit_task_group x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Chatkit_user_message;
-                  make case_Chatkit_assistant_message;
-                  make case_Chatkit_widget;
-                  make case_Chatkit_client_tool_call;
-                  make case_Chatkit_task;
-                  make case_Chatkit_task_group;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union ~kind:"Thread_item" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "chatkit.user_message" ->
+                 Chatkit_user_message
+                   (Openapi_runtime.Tagged.case User_message_item.jsont j)
+             | Stdlib.Option.Some "chatkit.assistant_message" ->
+                 Chatkit_assistant_message
+                   (Openapi_runtime.Tagged.case Assistant_message_item.jsont j)
+             | Stdlib.Option.Some "chatkit.widget" ->
+                 Chatkit_widget
+                   (Openapi_runtime.Tagged.case Widget_message_item.jsont j)
+             | Stdlib.Option.Some "chatkit.client_tool_call" ->
+                 Chatkit_client_tool_call
+                   (Openapi_runtime.Tagged.case Client_tool_call_item.jsont j)
+             | Stdlib.Option.Some "chatkit.task" ->
+                 Chatkit_task (Openapi_runtime.Tagged.case Task_item.jsont j)
+             | Stdlib.Option.Some "chatkit.task_group" ->
+                 Chatkit_task_group
+                   (Openapi_runtime.Tagged.case Task_group_item.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Chatkit_user_message x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "chatkit.user_message" User_message_item.jsont x
+             | Chatkit_assistant_message x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "chatkit.assistant_message" Assistant_message_item.jsont x
+             | Chatkit_widget x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "chatkit.widget"
+                   Widget_message_item.jsont x
+             | Chatkit_client_tool_call x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "chatkit.client_tool_call" Client_tool_call_item.jsont x
+             | Chatkit_task x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "chatkit.task"
+                   Task_item.jsont x
+             | Chatkit_task_group x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "chatkit.task_group" Task_group_item.jsont x
+             | Other j -> j)))
 
-  let make ~id ~created_at ~thread_id ~type_ () =
-    { id; object_ = "chatkit.thread_item"; created_at; thread_id; type_ }
+  module Shared__ = struct
+    type t = { id : string; created_at : int; thread_id : string }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Thread_item" (fun id created_at thread_id ->
+               { id; created_at; thread_id })
+          |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+               ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+          |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+               ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+          |> Jsont.Object.mem "thread_id"
+               (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+               ~enc:(fun (r : t) -> r.thread_id)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let id = function
+    | Chatkit_user_message x -> x.id
+    | Chatkit_assistant_message x -> x.id
+    | Chatkit_widget x -> x.id
+    | Chatkit_client_tool_call x -> x.id
+    | Chatkit_task x -> x.id
+    | Chatkit_task_group x -> x.id
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).id
+
+  let created_at = function
+    | Chatkit_user_message x -> x.created_at
+    | Chatkit_assistant_message x -> x.created_at
+    | Chatkit_widget x -> x.created_at
+    | Chatkit_client_tool_call x -> x.created_at
+    | Chatkit_task x -> x.created_at
+    | Chatkit_task_group x -> x.created_at
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).created_at
+
+  let thread_id = function
+    | Chatkit_user_message x -> x.thread_id
+    | Chatkit_assistant_message x -> x.thread_id
+    | Chatkit_widget x -> x.thread_id
+    | Chatkit_client_tool_call x -> x.thread_id
+    | Chatkit_task x -> x.thread_id
+    | Chatkit_task_group x -> x.thread_id
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).thread_id
 end
 
 module Locked_status = struct
-  type t = { reason : string option }
+  type t = { type_ : string; reason : string option }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Locked_status" (fun reason -> { reason })
+        (Jsont.Object.map ~kind:"Locked_status" (fun type_ reason ->
+             { type_; reason })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "reason" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.reason)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?reason () = { reason }
+  let make ?reason () = { type_ = "locked"; reason }
 end
 
 module Closed_status = struct
-  type t = { reason : string option }
+  type t = { type_ : string; reason : string option }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Closed_status" (fun reason -> { reason })
+        (Jsont.Object.map ~kind:"Closed_status" (fun type_ reason ->
+             { type_; reason })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "reason" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.reason)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?reason () = { reason }
+  let make ?reason () = { type_ = "closed"; reason }
 end
 
 module Thread_resource_status = struct
-  type case =
+  type t =
     | Active
     | Locked of Locked_status.t
     | Closed of Closed_status.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "active"; "locked"; "closed" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Active =
-           Jsont.Object.Case.map (Stdlib.Option.Some "active")
-             (Jsont.Object.map ~kind:"active" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Active)
-         in
-         let case_Locked =
-           Jsont.Object.Case.map (Stdlib.Option.Some "locked")
-             (object_codec Locked_status.jsont) ~dec:(fun x -> Locked x)
-         in
-         let case_Closed =
-           Jsont.Object.Case.map (Stdlib.Option.Some "closed")
-             (object_codec Closed_status.jsont) ~dec:(fun x -> Closed x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Thread_resource_status" (fun type_ ->
-             { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Active -> Jsont.Object.Case.value case_Active ()
-                | Locked x -> Jsont.Object.Case.value case_Locked x
-                | Closed x -> Jsont.Object.Case.value case_Closed x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Active;
-                  make case_Locked;
-                  make case_Closed;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"Thread_resource_status" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "active" -> Active
+             | Stdlib.Option.Some "locked" ->
+                 Locked (Openapi_runtime.Tagged.case Locked_status.jsont j)
+             | Stdlib.Option.Some "closed" ->
+                 Closed (Openapi_runtime.Tagged.case Closed_status.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Active -> Openapi_runtime.Tagged.tag_only ~tag:"type" "active"
+             | Locked x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "locked"
+                   Locked_status.jsont x
+             | Closed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "closed"
+                   Closed_status.jsont x
+             | Other j -> j)))
 end
 
 module Thread_resource = struct

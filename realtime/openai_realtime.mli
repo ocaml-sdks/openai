@@ -9,10 +9,10 @@
     them: [Openai_websocket_eio], [Openai_websocket_lwt] or
     [Openai_websocket_js]. *)
 
-type client_event = Openai_api.Realtime.Realtime_client_event.case
+type client_event = Openai_api.Realtime.Realtime_client_event.t
 (** An event that the client sends. *)
 
-type server_event = Openai_api.Realtime.Realtime_server_event.case
+type server_event = Openai_api.Realtime.Realtime_server_event.t
 (** An event that the server sends. Those that were not known when these
     bindings were generated are [Other]. *)
 

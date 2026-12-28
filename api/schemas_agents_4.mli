@@ -2,22 +2,249 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** Members specific to [type = "browser_origin_access"] in {!Openai_api.Computer_use_approval_response_param.t}.
+(** Fields to update on an existing session.
 
-@canonical Openai_api.Computer_use_approval_response_param_browser_origin_access_param *)
-module Computer_use_approval_response_param_browser_origin_access_param : sig
+@canonical Openai_api.Update_agent_session_params *)
+module Update_agent_session_params : sig
   type t = {
-    decision : Schemas_agents_3.Browser_origin_access_decision_param.t;
-        (** Whether to allow, deny, or cancel the requested origin access. *)
+    access_programs :
+      Schemas_agents_3.Access_programs_update_param.t option option;
+        (** Cyber program for subsequent turns. Send null to restore the model default.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with access_programs = Some None }]. *)
+    prompt_cache_options :
+      Schemas_agents_3.Prompt_cache_options_param_2.t option option;
+        (** Default prompt cache lifetime for future turns. Send null to clear the session default.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with prompt_cache_options = Some None }]. *)
+    vault_ids : string list option option;
+        (** Replaces the session's referenced vaults. Omit to retain them; null or \[\] clears them.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with vault_ids = Some None }]. *)
+    review : Schemas_agents_3.Session_review_param.t option;
+        (** Default action review for new root turns. Existing turns and their subagents keep their review mode. *)
+    spend_control :
+      Schemas_agents_3.Session_budget_control_params.t option option;
+        (** Omit to retain the limit; null or a null limit removes it without resetting spend.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with spend_control = Some None }]. *)
+    agent : Schemas_agents_3.Update_session_agent_param.t option;
+        (** Agent settings to update on this session. Omitted fields stay unchanged. *)
+    metadata : string Openapi_runtime.String_map.t option option;
+        (** Replaces all metadata. Omit to leave unchanged, or pass null or \{\} to clear it. Up to 16 string key-value pairs, with keys up to 64 and values up to 512 characters.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with metadata = Some None }]. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make :
-    decision:Schemas_agents_3.Browser_origin_access_decision_param.t ->
+    ?access_programs:Schemas_agents_3.Access_programs_update_param.t ->
+    ?prompt_cache_options:Schemas_agents_3.Prompt_cache_options_param_2.t ->
+    ?vault_ids:string list ->
+    ?review:Schemas_agents_3.Session_review_param.t ->
+    ?spend_control:Schemas_agents_3.Session_budget_control_params.t ->
+    ?agent:Schemas_agents_3.Update_session_agent_param.t ->
+    ?metadata:string Openapi_runtime.String_map.t ->
     unit ->
     t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A Managed Agents session removed from the public API. Physical cleanup may continue asynchronously.
+
+@canonical Openai_api.Deleted_session_resource *)
+module Deleted_session_resource : sig
+  type t = {
+    id : string;  (** The ID of the deleted session. *)
+    object_ : string;
+        (** The object type. Always [agent.session.deleted].
+
+Always ["agent.session.deleted"]: [make] sets it. *)
+    deleted : bool;
+        (** Whether the session has been removed from the public API. Always [true]. Physical cleanup may still be in progress. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> deleted:bool -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An immutable file published by a completed hosted session turn.
+
+@canonical Openai_api.Session_artifact_resource *)
+module Session_artifact_resource : sig
+  type t = {
+    id : string;  (** The immutable artifact ID. *)
+    object_ : string;
+        (** The object type. Always [agent.session.artifact].
+
+Always ["agent.session.artifact"]: [make] sets it. *)
+    session_id : string;  (** The ID of the session that owns the artifact. *)
+    environment_id : string;
+        (** The ID of the environment that produced the artifact. *)
+    turn_id : string;
+        (** The ID of the completed turn that published the artifact. *)
+    path : string;
+        (** The original absolute file path in the execution environment. *)
+    size_bytes : int64;  (** The immutable artifact size in bytes. *)
+    created_at : int64;
+        (** The Unix timestamp, in seconds, when the artifact was published. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    session_id:string ->
+    environment_id:string ->
+    turn_id:string ->
+    path:string ->
+    size_bytes:int64 ->
+    created_at:int64 ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Confirmation that an immutable session artifact was deleted.
+
+@canonical Openai_api.Deleted_session_artifact_resource *)
+module Deleted_session_artifact_resource : sig
+  type t = {
+    id : string;  (** The ID of the deleted session artifact. *)
+    object_ : string;
+        (** The object type. Always [agent.session.artifact.deleted].
+
+Always ["agent.session.artifact.deleted"]: [make] sets it. *)
+    deleted : bool;
+        (** Whether the session artifact was deleted. Always [true]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : id:string -> deleted:bool -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [decision] member of {!Openai_api.Mcp_approval_response_param_mcp_tool_call.t}.
+
+@canonical Openai_api.Mcp_approval_decision_param *)
+module Mcp_approval_decision_param : sig
+  type t =
+    | Approve
+    | Deny
+    | Cancel
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** @canonical Openai_api.Mcp_approval_response_param_mcp_tool_call *)
+module Mcp_approval_response_param_mcp_tool_call : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [mcp_tool_call].
+
+Always ["mcp_tool_call"]: [make] sets it. *)
+    decision : Mcp_approval_decision_param.t;
+        (** Cancel dismisses this request without cancelling the session or turn. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : decision:Mcp_approval_decision_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The user's decision for a pending MCP tool call.
+
+@canonical Openai_api.Mcp_approval_response_param *)
+module Mcp_approval_response_param : sig
+  type t =
+    | Mcp_tool_call of Mcp_approval_response_param_mcp_tool_call.t
+        (** [type = "mcp_tool_call"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val decision : t -> Mcp_approval_decision_param.t
+  (** The member [decision], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Cancel dismisses this request without cancelling the session or turn. *)
+end
+
+(** Responds to a pending MCP tool-call approval request.
+
+@canonical Openai_api.Session_input_param_agent_session_input_mcp_approval_request_result *)
+module Session_input_param_agent_session_input_mcp_approval_request_result : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [agent.session.input.mcp_approval_request_result].
+
+Always ["agent.session.input.mcp_approval_request_result"]: [make] sets it. *)
+    request_id : string;
+        (** The opaque approval ID from the required action. *)
+    response : Mcp_approval_response_param.t;
+        (** The user's decision for a pending MCP tool call. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    request_id:string -> response:Mcp_approval_response_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The user's decision for a browser origin access request.
+
+@canonical Openai_api.Browser_origin_access_decision_param *)
+module Browser_origin_access_decision_param : sig
+  type t =
+    | Approve
+    | Deny
+    | Cancel
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** @canonical Openai_api.Computer_use_approval_response_param_browser_origin_access_param *)
+module Computer_use_approval_response_param_browser_origin_access_param : sig
+  type t = {
+    type_ : string;  (** Always ["browser_origin_access"]: [make] sets it. *)
+    decision : Browser_origin_access_decision_param.t;
+        (** Whether to allow, deny, or cancel the requested origin access. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : decision:Browser_origin_access_decision_param.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -25,21 +252,17 @@ end
 
 @canonical Openai_api.Computer_use_approval_response_param *)
 module Computer_use_approval_response_param : sig
-  type case =
-    | Browser_authentication
+  type t =
+    | Browser_authentication  (** [type = "browser_authentication"] *)
     | Browser_origin_access of
         Computer_use_approval_response_param_browser_origin_access_param.t
+        (** [type = "browser_origin_access"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Responds to a pending Computer Use approval request.
@@ -48,6 +271,10 @@ end
 module
   Session_input_param_agent_session_input_computer_use_approval_request_result : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [agent.session.input.computer_use_approval_request_result].
+
+Always ["agent.session.input.computer_use_approval_request_result"]: [make] sets it. *)
     request_id : string;
         (** The registered request ID from the required action. *)
     response : Computer_use_approval_response_param.t;
@@ -70,6 +297,10 @@ end
 @canonical Openai_api.Session_input_param_agent_session_input_message *)
 module Session_input_param_agent_session_input_message : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [agent.session.input.message].
+
+Always ["agent.session.input.message"]: [make] sets it. *)
     input : Schemas_agents_2.Input_message_param.t list;
         (** The user messages to add to the session. *)
   }
@@ -99,6 +330,10 @@ end
 @canonical Openai_api.Session_input_param_agent_session_input_tool_result *)
 module Session_input_param_agent_session_input_tool_result : sig
   type t = {
+    type_ : string;
+        (** The type of the object. Always [agent.session.input.tool_result].
+
+Always ["agent.session.input.tool_result"]: [make] sets it. *)
     turn_id : string;
         (** The ID of the turn that requested the function call. *)
     call_id : string;  (** The ID of the function call. *)
@@ -131,30 +366,27 @@ end
 
 @canonical Openai_api.Session_input_param *)
 module Session_input_param : sig
-  type case =
+  type t =
     | Agent_session_input_mcp_approval_request_result of
-        Schemas_agents_3
-        .Session_input_param_agent_session_input_mcp_approval_request_result
-        .t
+        Session_input_param_agent_session_input_mcp_approval_request_result.t
+        (** [type = "agent.session.input.mcp_approval_request_result"] *)
     | Agent_session_input_computer_use_approval_request_result of
         Session_input_param_agent_session_input_computer_use_approval_request_result
         .t
+        (** [type = "agent.session.input.computer_use_approval_request_result"] *)
     | Agent_session_input_message of
         Session_input_param_agent_session_input_message.t
-    | Agent_session_input_cancel
+        (** [type = "agent.session.input.message"] *)
+    | Agent_session_input_cancel  (** [type = "agent.session.input.cancel"] *)
     | Agent_session_input_tool_result of
         Session_input_param_agent_session_input_tool_result.t
+        (** [type = "agent.session.input.tool_result"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Input events submitted to an existing session.

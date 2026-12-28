@@ -26,23 +26,21 @@ let session_path session_id =
   "/live/sessions/" ^ Openai_realtime.query_value session_id
 
 module Primary = struct
-  type client_event = L.Live_client_event.case
-  type server_event = L.Live_server_event.case
+  type client_event = L.Live_client_event.t
+  type server_event = L.Live_server_event.t
 
   let url ?base_url () =
     Openai_realtime.websocket_url ?base_url "/live/sessions"
 
   let encode e =
-    encode "Primary" L.Live_client_event.jsont
-      (L.Live_client_event.make ~type_:e ())
+    encode "Primary" L.Live_client_event.jsont (e : L.Live_client_event.t)
 
-  let decode s =
-    (decode L.Live_server_event.jsont s : L.Live_server_event.t).type_
+  let decode s = (decode L.Live_server_event.jsont s : L.Live_server_event.t)
 end
 
 module Sideband = struct
-  type client_event = L.Live_sideband_client_event.case
-  type server_event = L.Live_sideband_server_event.case
+  type client_event = L.Live_sideband_client_event.t
+  type server_event = L.Live_sideband_server_event.t
 
   let url ?base_url ?graceful_close ~session_id () =
     Openai_realtime.websocket_url ?base_url
@@ -54,16 +52,15 @@ module Sideband = struct
 
   let encode e =
     encode "Sideband" L.Live_sideband_client_event.jsont
-      (L.Live_sideband_client_event.make ~type_:e ())
+      (e : L.Live_sideband_client_event.t)
 
   let decode s =
     (decode L.Live_sideband_server_event.jsont s
       : L.Live_sideband_server_event.t)
-      .type_
 end
 
 module Fork = struct
-  type client_event = L.Live_fork_client_event.case
+  type client_event = L.Live_fork_client_event.t
   type server_event = Primary.server_event
 
   let url ?base_url ~session_id () =
@@ -71,7 +68,7 @@ module Fork = struct
 
   let encode e =
     encode "Fork" L.Live_fork_client_event.jsont
-      (L.Live_fork_client_event.make ~type_:e ())
+      (e : L.Live_fork_client_event.t)
 
   let decode = Primary.decode
 end

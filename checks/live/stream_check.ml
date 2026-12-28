@@ -39,10 +39,7 @@ let () =
                          (A.Chat.Chat_completion_stream_options.make
                             ~include_usage:true ())
                        ~messages:
-                         [
-                           A.Chat.Chat_completion_request_message.make
-                             ~role:(User user) ();
-                         ]
+                         [ A.Chat.Chat_completion_request_message.User user ]
                        ())
                   ())
            in
@@ -65,7 +62,7 @@ let () =
            Openai_lwt.responses_stream client
              ~on_event:(fun (e : A.Responses.Response_stream_event.t) ->
                incr events;
-               (match e.type_ with
+               (match e with
                | Response_output_text_delta _ -> incr deltas
                | _ -> ());
                Lwt.return_unit)

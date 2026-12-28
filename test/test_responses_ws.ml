@@ -106,16 +106,15 @@ let () =
                Jsont_bytesrw.decode_string A.Responses_client_event.jsont
                  (text j)
              with
-            | Error _ | Ok { type_ = Other _ } -> false
-            | Ok { type_ } ->
+            | Error _ | Ok (Other _) -> false
+            | Ok type_ ->
                 let again = Openai_responses_ws.encode type_ in
                 let v =
                   Result.get_ok
                     (Jsont_bytesrw.decode_string A.Responses_client_event.jsont
                        again)
                 in
-                text (json again)
-                = text (json (Openai_responses_ws.encode v.type_))
+                text (json again) = text (json (Openai_responses_ws.encode v))
                 && text (get [ "type" ] (json again)) = text (get [ "type" ] j)))
     clients;
   Printf.printf "client: %d events\n" (List.length clients);

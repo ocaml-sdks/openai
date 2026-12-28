@@ -70,95 +70,17 @@ Always ["mcp"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}.
-
-@canonical Openai_api.Input_image_content_3 *)
-module Input_image_content_3 : sig
-  type t = {
-    type_ : string;
-        (** The type of the input item. Always [input_image].
-
-Always ["input_image"]: [make] sets it. *)
-    image_url : string option option;
-        (** The URL of the image to be sent to the model. A fully qualified URL or base64 encoded image in a data URL.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with image_url = Some None }]. *)
-    file_id : string option option;
-        (** The ID of the file to be sent to the model.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
-    detail : Schemas_967c5751.Image_detail.t;
-        (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
-    prompt_cache_breakpoint :
-      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?image_url:string ->
-    ?file_id:string ->
-    detail:Schemas_967c5751.Image_detail.t ->
-    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A file input to the model.
-
-@canonical Openai_api.Input_file_content_3 *)
-module Input_file_content_3 : sig
-  type t = {
-    type_ : string;
-        (** The type of the input item. Always [input_file].
-
-Always ["input_file"]: [make] sets it. *)
-    file_id : string option option;
-        (** The ID of the file to be sent to the model.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
-    filename : string option;
-        (** The name of the file to be sent to the model. *)
-    file_data : string option;
-        (** The content of the file to be sent to the model. *)
-    prompt_cache_breakpoint :
-      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-    file_url : string option;
-        (** The URL of the file to be sent to the model. *)
-    detail : Schemas_967c5751.File_input_detail.t option;
-        (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?file_id:string ->
-    ?filename:string ->
-    ?file_data:string ->
-    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
-    ?file_url:string ->
-    ?detail:Schemas_967c5751.File_input_detail.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Type of the [variables] member of {!Openai_api.Prompt.t}.
 
 @canonical Openai_api.Response_prompt_variables_value *)
 module Response_prompt_variables_value : sig
   type t =
     | String of string
-    | Input_text_content_3 of Schemas_9d7f5e59.Input_text_content_3.t
+    | Input_text_content of Schemas_afa3a584.Input_text_content.t
         (** A text input to the model. *)
-    | Input_image_content_3 of Input_image_content_3.t
+    | Input_image_content of Schemas_967c5751.Input_image_content.t
         (** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}. *)
-    | Input_file_content_3 of Input_file_content_3.t
+    | Input_file_content of Schemas_967c5751.Input_file_content.t
         (** A file input to the model. *)
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 

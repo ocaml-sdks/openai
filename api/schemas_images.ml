@@ -721,7 +721,10 @@ end
 
 module Image_edit_partial_image_event = struct
   type t = {
+    type_ : string;
     b64_json : string;
+    created_at : int;
+    size : string;
     quality : Image_edit_partial_image_event_quality.t;
     background : Image_edit_partial_image_event_background.t;
     output_format : Image_edit_partial_image_event_output_format.t;
@@ -732,16 +735,34 @@ module Image_edit_partial_image_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Image_edit_partial_image_event"
-           (fun b64_json quality background output_format partial_image_index ->
+           (fun
+             type_
+             b64_json
+             created_at
+             size
+             quality
+             background
+             output_format
+             partial_image_index
+           ->
              {
+               type_;
                b64_json;
+               created_at;
+               size;
                quality;
                background;
                output_format;
                partial_image_index;
              })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "size" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.size)
         |> Jsont.Object.mem "quality"
              Image_edit_partial_image_event_quality.jsont ~enc:(fun (r : t) ->
                r.quality)
@@ -756,9 +777,18 @@ module Image_edit_partial_image_event = struct
              ~enc:(fun (r : t) -> r.partial_image_index)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~b64_json ~quality ~background ~output_format ~partial_image_index ()
-      =
-    { b64_json; quality; background; output_format; partial_image_index }
+  let make ~b64_json ~created_at ~size ~quality ~background ~output_format
+      ~partial_image_index () =
+    {
+      type_ = "image_edit.partial_image";
+      b64_json;
+      created_at;
+      size;
+      quality;
+      background;
+      output_format;
+      partial_image_index;
+    }
 end
 
 module Image_edit_completed_event_quality = struct
@@ -884,7 +914,10 @@ module Image_edit_completed_event = struct
   type t = {
     model : string option;
     safety_identifier : string option;
+    type_ : string;
     b64_json : string;
+    created_at : int;
+    size : string;
     quality : Image_edit_completed_event_quality.t;
     background : Image_edit_completed_event_background.t;
     output_format : Image_edit_completed_event_output_format.t;
@@ -898,7 +931,10 @@ module Image_edit_completed_event = struct
            (fun
              model
              safety_identifier
+             type_
              b64_json
+             created_at
+             size
              quality
              background
              output_format
@@ -907,7 +943,10 @@ module Image_edit_completed_event = struct
              {
                model;
                safety_identifier;
+               type_;
                b64_json;
+               created_at;
+               size;
                quality;
                background;
                output_format;
@@ -919,8 +958,14 @@ module Image_edit_completed_event = struct
         |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.safety_identifier)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "size" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.size)
         |> Jsont.Object.mem "quality" Image_edit_completed_event_quality.jsont
              ~enc:(fun (r : t) -> r.quality)
         |> Jsont.Object.mem "background"
@@ -933,12 +978,15 @@ module Image_edit_completed_event = struct
             r.usage)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?model ?safety_identifier ~b64_json ~quality ~background
-      ~output_format ~usage () =
+  let make ?model ?safety_identifier ~b64_json ~created_at ~size ~quality
+      ~background ~output_format ~usage () =
     {
       model;
       safety_identifier;
+      type_ = "image_edit.completed";
       b64_json;
+      created_at;
+      size;
       quality;
       background;
       output_format;
@@ -947,70 +995,54 @@ module Image_edit_completed_event = struct
 end
 
 module Image_edit_stream_event = struct
-  type case =
+  type t =
     | Image_edit_partial_image of Image_edit_partial_image_event.t
     | Image_edit_completed of Image_edit_completed_event.t
     | Other of Jsont.json
 
-  type t = { created_at : int; size : string; type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "image_edit.partial_image"; "image_edit.completed" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Image_edit_partial_image =
-           Jsont.Object.Case.map (Stdlib.Option.Some "image_edit.partial_image")
-             (object_codec Image_edit_partial_image_event.jsont) ~dec:(fun x ->
-               Image_edit_partial_image x)
-         in
-         let case_Image_edit_completed =
-           Jsont.Object.Case.map (Stdlib.Option.Some "image_edit.completed")
-             (object_codec Image_edit_completed_event.jsont) ~dec:(fun x ->
-               Image_edit_completed x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Image_edit_stream_event"
-           (fun created_at size type_ -> { created_at; size; type_ })
-         |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-              ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-         |> Jsont.Object.mem "size" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.size)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Image_edit_partial_image x ->
-                    Jsont.Object.Case.value case_Image_edit_partial_image x
-                | Image_edit_completed x ->
-                    Jsont.Object.Case.value case_Image_edit_completed x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Image_edit_partial_image;
-                  make case_Image_edit_completed;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union ~kind:"Image_edit_stream_event"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "image_edit.partial_image" ->
+                 Image_edit_partial_image
+                   (Openapi_runtime.Tagged.case
+                      Image_edit_partial_image_event.jsont j)
+             | Stdlib.Option.Some "image_edit.completed" ->
+                 Image_edit_completed
+                   (Openapi_runtime.Tagged.case Image_edit_completed_event.jsont
+                      j)
+             | _ -> Other j)
+           ~enc:(function
+             | Image_edit_partial_image x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "image_edit.partial_image"
+                   Image_edit_partial_image_event.jsont x
+             | Image_edit_completed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "image_edit.completed" Image_edit_completed_event.jsont x
+             | Other j -> j)))
 
-  let make ~created_at ~size ~type_ () = { created_at; size; type_ }
+  module Shared__ = struct
+    type t = { created_at : int }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Image_edit_stream_event" (fun created_at ->
+               { created_at })
+          |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+               ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let created_at = function
+    | Image_edit_partial_image x -> x.created_at
+    | Image_edit_completed x -> x.created_at
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).created_at
 end
 
 module Image_gen_partial_image_event_quality = struct
@@ -1087,7 +1119,10 @@ end
 
 module Image_gen_partial_image_event = struct
   type t = {
+    type_ : string;
     b64_json : string;
+    created_at : int;
+    size : string;
     quality : Image_gen_partial_image_event_quality.t;
     background : Image_gen_partial_image_event_background.t;
     output_format : Image_gen_partial_image_event_output_format.t;
@@ -1098,16 +1133,34 @@ module Image_gen_partial_image_event = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Image_gen_partial_image_event"
-           (fun b64_json quality background output_format partial_image_index ->
+           (fun
+             type_
+             b64_json
+             created_at
+             size
+             quality
+             background
+             output_format
+             partial_image_index
+           ->
              {
+               type_;
                b64_json;
+               created_at;
+               size;
                quality;
                background;
                output_format;
                partial_image_index;
              })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "size" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.size)
         |> Jsont.Object.mem "quality"
              Image_gen_partial_image_event_quality.jsont ~enc:(fun (r : t) ->
                r.quality)
@@ -1122,9 +1175,18 @@ module Image_gen_partial_image_event = struct
              ~enc:(fun (r : t) -> r.partial_image_index)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~b64_json ~quality ~background ~output_format ~partial_image_index ()
-      =
-    { b64_json; quality; background; output_format; partial_image_index }
+  let make ~b64_json ~created_at ~size ~quality ~background ~output_format
+      ~partial_image_index () =
+    {
+      type_ = "image_generation.partial_image";
+      b64_json;
+      created_at;
+      size;
+      quality;
+      background;
+      output_format;
+      partial_image_index;
+    }
 end
 
 module Image_gen_completed_event_quality = struct
@@ -1203,7 +1265,10 @@ module Image_gen_completed_event = struct
   type t = {
     model : string option;
     safety_identifier : string option;
+    type_ : string;
     b64_json : string;
+    created_at : int;
+    size : string;
     quality : Image_gen_completed_event_quality.t;
     background : Image_gen_completed_event_background.t;
     output_format : Image_gen_completed_event_output_format.t;
@@ -1217,7 +1282,10 @@ module Image_gen_completed_event = struct
            (fun
              model
              safety_identifier
+             type_
              b64_json
+             created_at
+             size
              quality
              background
              output_format
@@ -1226,7 +1294,10 @@ module Image_gen_completed_event = struct
              {
                model;
                safety_identifier;
+               type_;
                b64_json;
+               created_at;
+               size;
                quality;
                background;
                output_format;
@@ -1238,8 +1309,14 @@ module Image_gen_completed_event = struct
         |> Jsont.Object.mem "safety_identifier" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.safety_identifier)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "b64_json" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.b64_json)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "size" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.size)
         |> Jsont.Object.mem "quality" Image_gen_completed_event_quality.jsont
              ~enc:(fun (r : t) -> r.quality)
         |> Jsont.Object.mem "background"
@@ -1252,12 +1329,15 @@ module Image_gen_completed_event = struct
             r.usage)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?model ?safety_identifier ~b64_json ~quality ~background
-      ~output_format ~usage () =
+  let make ?model ?safety_identifier ~b64_json ~created_at ~size ~quality
+      ~background ~output_format ~usage () =
     {
       model;
       safety_identifier;
+      type_ = "image_generation.completed";
       b64_json;
+      created_at;
+      size;
       quality;
       background;
       output_format;
@@ -1266,75 +1346,54 @@ module Image_gen_completed_event = struct
 end
 
 module Image_gen_stream_event = struct
-  type case =
+  type t =
     | Image_generation_partial_image of Image_gen_partial_image_event.t
     | Image_generation_completed of Image_gen_completed_event.t
     | Other of Jsont.json
 
-  type t = { created_at : int; size : string; type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [ "image_generation.partial_image"; "image_generation.completed" ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Image_generation_partial_image =
-           Jsont.Object.Case.map
-             (Stdlib.Option.Some "image_generation.partial_image")
-             (object_codec Image_gen_partial_image_event.jsont) ~dec:(fun x ->
-               Image_generation_partial_image x)
-         in
-         let case_Image_generation_completed =
-           Jsont.Object.Case.map
-             (Stdlib.Option.Some "image_generation.completed")
-             (object_codec Image_gen_completed_event.jsont) ~dec:(fun x ->
-               Image_generation_completed x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Image_gen_stream_event"
-           (fun created_at size type_ -> { created_at; size; type_ })
-         |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
-              ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
-         |> Jsont.Object.mem "size" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.size)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Image_generation_partial_image x ->
-                    Jsont.Object.Case.value case_Image_generation_partial_image
-                      x
-                | Image_generation_completed x ->
-                    Jsont.Object.Case.value case_Image_generation_completed x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Image_generation_partial_image;
-                  make case_Image_generation_completed;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union ~kind:"Image_gen_stream_event" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "image_generation.partial_image" ->
+                 Image_generation_partial_image
+                   (Openapi_runtime.Tagged.case
+                      Image_gen_partial_image_event.jsont j)
+             | Stdlib.Option.Some "image_generation.completed" ->
+                 Image_generation_completed
+                   (Openapi_runtime.Tagged.case Image_gen_completed_event.jsont
+                      j)
+             | _ -> Other j)
+           ~enc:(function
+             | Image_generation_partial_image x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "image_generation.partial_image"
+                   Image_gen_partial_image_event.jsont x
+             | Image_generation_completed x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "image_generation.completed" Image_gen_completed_event.jsont
+                   x
+             | Other j -> j)))
 
-  let make ~created_at ~size ~type_ () = { created_at; size; type_ }
+  module Shared__ = struct
+    type t = { created_at : int }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Image_gen_stream_event" (fun created_at ->
+               { created_at })
+          |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+               ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let created_at = function
+    | Image_generation_partial_image x -> x.created_at
+    | Image_generation_completed x -> x.created_at
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).created_at
 end
 
 module Image = struct

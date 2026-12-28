@@ -57,10 +57,10 @@ let text (r : A.Responses.Response.t) =
   String.concat ""
     (List.concat_map
        (fun (item : A.Responses.Output_item.t) ->
-         match item.type_ with
+         match item with
          | Message m ->
              List.filter_map
-               (function { A.Responses.Output_message_content.type_ = Output_text t } -> Some t.text | _ -> None)
+               (function A.Responses.Output_message_content.Output_text t -> Some t.text | _ -> None)
                m.content
          | _ -> [])
        r.output)
@@ -96,7 +96,7 @@ stream ends, as `run` would have:
 ```ocaml
 let ask client question =
   let print (e : A.Responses.Response_stream_event.t) =
-    (match e.type_ with Response_output_text_delta d -> print_string d.delta | _ -> ());
+    (match e with Response_output_text_delta d -> print_string d.delta | _ -> ());
     Lwt.return_unit
   in
   let op =
@@ -125,7 +125,7 @@ let chat client question =
     A.Chat.create_completion
       ~body:
         (A.Chat.Create_chat_completion_request.make ~model:"gpt-6.2-astra" ~stream:true
-           ~messages:[ A.Chat.Chat_completion_request_message.make ~role:(User user) () ]
+           ~messages:[ A.Chat.Chat_completion_request_message.User user ]
            ())
       ()
   in
@@ -150,7 +150,7 @@ transcription:
 ```ocaml
 let transcribe client ~filename audio =
   let print (e : A.Audio.Create_transcription_response_stream_event.t) =
-    (match e.type_ with Transcript_text_delta d -> print_string d.delta | _ -> ());
+    (match e with Transcript_text_delta d -> print_string d.delta | _ -> ());
     Lwt.return_unit
   in
   let file = Openapi_runtime.Multipart.file ~filename ~content_type:"audio/wav" audio in
@@ -179,21 +179,21 @@ for:
 ```ocaml
 let ask_agent client ~agent_id question =
   let print (e : A.Agents.Session_event.t) =
-    (match e.type_ with Agent_session_turn_output_text_delta d -> print_string d.delta | _ -> ());
+    (match e with Agent_session_turn_output_text_delta d -> print_string d.delta | _ -> ());
     Lwt.return_unit
   in
   let op =
     A.Agents.create_session
       ~body:
         (A.Agents.Create_agent_session_params.make
-           ~environment:(A.Agents.Environment_param.make ~type_:None ())
+           ~environment:A.Agents.Environment_param.None
            ~agent_id ~input:(String question) ~stream:true ())
       ()
   in
   Openai_lwt.agent_session_stream ~on_event:print client op
 ```
 
-A session with no environment (`~type_:None`) runs no hosted sandbox,
+A session with no environment (`Environment_param.None`) runs no hosted sandbox,
 and is billed for its model's tokens. `~spend_control` sets a limit, in
 US cents, at which the session pauses
 (`A.Agents.Session_budget_control_params.make ~limit:5L ()`).

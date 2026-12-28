@@ -3,14 +3,20 @@
 [@@@warning "-30"]
 
 module Create_eval_custom_data_source_config = struct
-  type t = { item_schema : Jsont.json; include_sample_schema : bool option }
+  type t = {
+    type_ : string;
+    item_schema : Jsont.json;
+    include_sample_schema : bool option;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Create_eval_custom_data_source_config"
-           (fun item_schema include_sample_schema ->
-             { item_schema; include_sample_schema })
+           (fun type_ item_schema include_sample_schema ->
+             { type_; item_schema; include_sample_schema })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "item_schema" Jsont.json ~enc:(fun (r : t) ->
             r.item_schema)
         |> Jsont.Object.mem "include_sample_schema" (Jsont.option Jsont.bool)
@@ -19,111 +25,85 @@ module Create_eval_custom_data_source_config = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~item_schema ?include_sample_schema () =
-    { item_schema; include_sample_schema }
+    { type_ = "custom"; item_schema; include_sample_schema }
 end
 
 module Create_eval_logs_data_source_config = struct
-  type t = { metadata : Jsont.json option }
+  type t = { type_ : string; metadata : Jsont.json option }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Create_eval_logs_data_source_config"
-           (fun metadata -> { metadata })
+           (fun type_ metadata -> { type_; metadata })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "metadata" (Jsont.option Jsont.json)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.metadata)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?metadata () = { metadata }
+  let make ?metadata () = { type_ = "logs"; metadata }
 end
 
 module Create_eval_stored_completions_data_source_config = struct
-  type t = { metadata : Jsont.json option }
+  type t = { type_ : string; metadata : Jsont.json option }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map
            ~kind:"Create_eval_stored_completions_data_source_config"
-           (fun metadata -> { metadata })
+           (fun type_ metadata -> { type_; metadata })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "metadata" (Jsont.option Jsont.json)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.metadata)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?metadata () = { metadata }
+  let make ?metadata () = { type_ = "stored_completions"; metadata }
 end
 
 module Create_eval_request_data_source_config = struct
-  type case =
+  type t =
     | Custom of Create_eval_custom_data_source_config.t
     | Logs of Create_eval_logs_data_source_config.t
     | Stored_completions of Create_eval_stored_completions_data_source_config.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "custom"; "logs"; "stored_completions" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Custom =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom")
-             (object_codec Create_eval_custom_data_source_config.jsont)
-             ~dec:(fun x -> Custom x)
-         in
-         let case_Logs =
-           Jsont.Object.Case.map (Stdlib.Option.Some "logs")
-             (object_codec Create_eval_logs_data_source_config.jsont)
-             ~dec:(fun x -> Logs x)
-         in
-         let case_Stored_completions =
-           Jsont.Object.Case.map (Stdlib.Option.Some "stored_completions")
-             (object_codec
-                Create_eval_stored_completions_data_source_config.jsont)
-             ~dec:(fun x -> Stored_completions x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_eval_request_data_source_config"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Custom x -> Jsont.Object.Case.value case_Custom x
-                | Logs x -> Jsont.Object.Case.value case_Logs x
-                | Stored_completions x ->
-                    Jsont.Object.Case.value case_Stored_completions x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Custom;
-                  make case_Logs;
-                  make case_Stored_completions;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_eval_request_data_source_config" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "custom" ->
+                 Custom
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_custom_data_source_config.jsont j)
+             | Stdlib.Option.Some "logs" ->
+                 Logs
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_logs_data_source_config.jsont j)
+             | Stdlib.Option.Some "stored_completions" ->
+                 Stored_completions
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_stored_completions_data_source_config.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Custom x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "custom"
+                   Create_eval_custom_data_source_config.jsont x
+             | Logs x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "logs"
+                   Create_eval_logs_data_source_config.jsont x
+             | Stored_completions x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "stored_completions"
+                   Create_eval_stored_completions_data_source_config.jsont x
+             | Other j -> j)))
 end
 
 module Create_eval_item_simple_input_message = struct
@@ -182,6 +162,8 @@ end
 
 module Create_eval_label_model_grader = struct
   type t = {
+    type_ : string;
+    name : string;
     model : string;
     input : Create_eval_item.t list;
     labels : string list;
@@ -192,8 +174,12 @@ module Create_eval_label_model_grader = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Create_eval_label_model_grader"
-           (fun model input labels passing_labels ->
-             { model; input; labels; passing_labels })
+           (fun type_ name model input labels passing_labels ->
+             { type_; name; model; input; labels; passing_labels })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
         |> Jsont.Object.mem "input"
@@ -210,12 +196,14 @@ module Create_eval_label_model_grader = struct
              ~enc:(fun (r : t) -> r.passing_labels)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~model ~input ~labels ~passing_labels () =
-    { model; input; labels; passing_labels }
+  let make ~name ~model ~input ~labels ~passing_labels () =
+    { type_ = "label_model"; name; model; input; labels; passing_labels }
 end
 
 module Eval_grader_string_check = struct
   type t = {
+    type_ : string;
+    name : string;
     input : string;
     reference : string;
     operation : Schemas_c58f4be4.Grader_string_check_operation.t;
@@ -225,7 +213,12 @@ module Eval_grader_string_check = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Eval_grader_string_check"
-           (fun input reference operation -> { input; reference; operation })
+           (fun type_ name input reference operation ->
+             { type_; name; input; reference; operation })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
         |> Jsont.Object.mem "reference"
@@ -236,11 +229,14 @@ module Eval_grader_string_check = struct
              ~enc:(fun (r : t) -> r.operation)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~input ~reference ~operation () = { input; reference; operation }
+  let make ~name ~input ~reference ~operation () =
+    { type_ = "string_check"; name; input; reference; operation }
 end
 
 module Eval_grader_text_similarity = struct
   type t = {
+    type_ : string;
+    name : string;
     input : string;
     reference : string;
     evaluation_metric :
@@ -252,8 +248,19 @@ module Eval_grader_text_similarity = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Eval_grader_text_similarity"
-           (fun input reference evaluation_metric pass_threshold ->
-             { input; reference; evaluation_metric; pass_threshold })
+           (fun type_ name input reference evaluation_metric pass_threshold ->
+             {
+               type_;
+               name;
+               input;
+               reference;
+               evaluation_metric;
+               pass_threshold;
+             })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "input" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.input)
         |> Jsont.Object.mem "reference"
@@ -267,12 +274,21 @@ module Eval_grader_text_similarity = struct
              ~enc:(fun (r : t) -> r.pass_threshold)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~input ~reference ~evaluation_metric ~pass_threshold () =
-    { input; reference; evaluation_metric; pass_threshold }
+  let make ~name ~input ~reference ~evaluation_metric ~pass_threshold () =
+    {
+      type_ = "text_similarity";
+      name;
+      input;
+      reference;
+      evaluation_metric;
+      pass_threshold;
+    }
 end
 
 module Eval_grader_python = struct
   type t = {
+    type_ : string;
+    name : string;
     source : string;
     image_tag : string option;
     pass_threshold : float option;
@@ -282,8 +298,12 @@ module Eval_grader_python = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Eval_grader_python"
-           (fun source image_tag pass_threshold ->
-             { source; image_tag; pass_threshold })
+           (fun type_ name source image_tag pass_threshold ->
+             { type_; name; source; image_tag; pass_threshold })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "source" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.source)
         |> Jsont.Object.mem "image_tag" (Jsont.option Jsont.string)
@@ -294,12 +314,14 @@ module Eval_grader_python = struct
              ~enc:(fun (r : t) -> r.pass_threshold)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~source ?image_tag ?pass_threshold () =
-    { source; image_tag; pass_threshold }
+  let make ~name ~source ?image_tag ?pass_threshold () =
+    { type_ = "python"; name; source; image_tag; pass_threshold }
 end
 
 module Eval_grader_score_model = struct
   type t = {
+    type_ : string;
+    name : string;
     model : string;
     sampling_params :
       Schemas_c58f4be4.Grader_score_model_sampling_params.t option;
@@ -312,8 +334,20 @@ module Eval_grader_score_model = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Eval_grader_score_model"
-           (fun model sampling_params input range pass_threshold ->
-             { model; sampling_params; input; range; pass_threshold })
+           (fun type_ name model sampling_params input range pass_threshold ->
+             {
+               type_;
+               name;
+               model;
+               sampling_params;
+               input;
+               range;
+               pass_threshold;
+             })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
         |> Jsont.Object.mem "sampling_params"
@@ -335,12 +369,20 @@ module Eval_grader_score_model = struct
              ~enc:(fun (r : t) -> r.pass_threshold)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~model ?sampling_params ~input ?range ?pass_threshold () =
-    { model; sampling_params; input; range; pass_threshold }
+  let make ~name ~model ?sampling_params ~input ?range ?pass_threshold () =
+    {
+      type_ = "score_model";
+      name;
+      model;
+      sampling_params;
+      input;
+      range;
+      pass_threshold;
+    }
 end
 
 module Create_eval_request_testing_criteria_item = struct
-  type case =
+  type t =
     | Label_model of Create_eval_label_model_grader.t
     | String_check of Eval_grader_string_check.t
     | Text_similarity of Eval_grader_text_similarity.t
@@ -348,90 +390,68 @@ module Create_eval_request_testing_criteria_item = struct
     | Score_model of Eval_grader_score_model.t
     | Other of Jsont.json
 
-  type t = { name : string; type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "label_model";
-             "string_check";
-             "text_similarity";
-             "python";
-             "score_model";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Label_model =
-           Jsont.Object.Case.map (Stdlib.Option.Some "label_model")
-             (object_codec Create_eval_label_model_grader.jsont) ~dec:(fun x ->
-               Label_model x)
-         in
-         let case_String_check =
-           Jsont.Object.Case.map (Stdlib.Option.Some "string_check")
-             (object_codec Eval_grader_string_check.jsont) ~dec:(fun x ->
-               String_check x)
-         in
-         let case_Text_similarity =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text_similarity")
-             (object_codec Eval_grader_text_similarity.jsont) ~dec:(fun x ->
-               Text_similarity x)
-         in
-         let case_Python =
-           Jsont.Object.Case.map (Stdlib.Option.Some "python")
-             (object_codec Eval_grader_python.jsont) ~dec:(fun x -> Python x)
-         in
-         let case_Score_model =
-           Jsont.Object.Case.map (Stdlib.Option.Some "score_model")
-             (object_codec Eval_grader_score_model.jsont) ~dec:(fun x ->
-               Score_model x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_eval_request_testing_criteria_item"
-           (fun name type_ -> { name; type_ })
-         |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Label_model x -> Jsont.Object.Case.value case_Label_model x
-                | String_check x -> Jsont.Object.Case.value case_String_check x
-                | Text_similarity x ->
-                    Jsont.Object.Case.value case_Text_similarity x
-                | Python x -> Jsont.Object.Case.value case_Python x
-                | Score_model x -> Jsont.Object.Case.value case_Score_model x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Label_model;
-                  make case_String_check;
-                  make case_Text_similarity;
-                  make case_Python;
-                  make case_Score_model;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_eval_request_testing_criteria_item" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "label_model" ->
+                 Label_model
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_label_model_grader.jsont j)
+             | Stdlib.Option.Some "string_check" ->
+                 String_check
+                   (Openapi_runtime.Tagged.case Eval_grader_string_check.jsont j)
+             | Stdlib.Option.Some "text_similarity" ->
+                 Text_similarity
+                   (Openapi_runtime.Tagged.case
+                      Eval_grader_text_similarity.jsont j)
+             | Stdlib.Option.Some "python" ->
+                 Python (Openapi_runtime.Tagged.case Eval_grader_python.jsont j)
+             | Stdlib.Option.Some "score_model" ->
+                 Score_model
+                   (Openapi_runtime.Tagged.case Eval_grader_score_model.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Label_model x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "label_model"
+                   Create_eval_label_model_grader.jsont x
+             | String_check x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "string_check"
+                   Eval_grader_string_check.jsont x
+             | Text_similarity x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "text_similarity" Eval_grader_text_similarity.jsont x
+             | Python x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "python"
+                   Eval_grader_python.jsont x
+             | Score_model x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "score_model"
+                   Eval_grader_score_model.jsont x
+             | Other j -> j)))
 
-  let make ~name ~type_ () = { name; type_ }
+  module Shared__ = struct
+    type t = { name : string }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Create_eval_request_testing_criteria_item"
+             (fun name -> { name })
+          |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+               ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let name = function
+    | Label_model x -> x.name
+    | String_check x -> x.name
+    | Text_similarity x -> x.name
+    | Python x -> x.name
+    | Score_model x -> x.name
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).name
 end
 
 module Create_eval_request = struct
@@ -493,13 +513,18 @@ module Eval_jsonl_file_content_source_content_item = struct
 end
 
 module Eval_jsonl_file_content_source = struct
-  type t = { content : Eval_jsonl_file_content_source_content_item.t list }
+  type t = {
+    type_ : string;
+    content : Eval_jsonl_file_content_source_content_item.t list;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Eval_jsonl_file_content_source" (fun content ->
-             { content })
+        (Jsont.Object.map ~kind:"Eval_jsonl_file_content_source"
+           (fun type_ content -> { type_; content })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "content"
              (Openapi_runtime.lenient []
                 (Jsont.list Eval_jsonl_file_content_source_content_item.jsont))
@@ -507,98 +532,81 @@ module Eval_jsonl_file_content_source = struct
              ~enc:(fun (r : t) -> r.content)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~content () = { content }
+  let make ~content () = { type_ = "file_content"; content }
 end
 
 module Eval_jsonl_file_id_source = struct
-  type t = { id : string }
+  type t = { type_ : string; id : string }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Eval_jsonl_file_id_source" (fun id -> { id })
+        (Jsont.Object.map ~kind:"Eval_jsonl_file_id_source" (fun type_ id ->
+             { type_; id })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~id () = { id }
+  let make ~id () = { type_ = "file_id"; id }
 end
 
 module Create_eval_jsonl_run_data_source_source = struct
-  type case =
+  type t =
     | File_content of Eval_jsonl_file_content_source.t
     | File_id of Eval_jsonl_file_id_source.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "file_content"; "file_id" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_File_content =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file_content")
-             (object_codec Eval_jsonl_file_content_source.jsont) ~dec:(fun x ->
-               File_content x)
-         in
-         let case_File_id =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file_id")
-             (object_codec Eval_jsonl_file_id_source.jsont) ~dec:(fun x ->
-               File_id x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_eval_jsonl_run_data_source_source"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | File_content x -> Jsont.Object.Case.value case_File_content x
-                | File_id x -> Jsont.Object.Case.value case_File_id x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_File_content; make case_File_id; make case_other ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_eval_jsonl_run_data_source_source" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "file_content" ->
+                 File_content
+                   (Openapi_runtime.Tagged.case
+                      Eval_jsonl_file_content_source.jsont j)
+             | Stdlib.Option.Some "file_id" ->
+                 File_id
+                   (Openapi_runtime.Tagged.case Eval_jsonl_file_id_source.jsont
+                      j)
+             | _ -> Other j)
+           ~enc:(function
+             | File_content x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "file_content"
+                   Eval_jsonl_file_content_source.jsont x
+             | File_id x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "file_id"
+                   Eval_jsonl_file_id_source.jsont x
+             | Other j -> j)))
 end
 
 module Create_eval_jsonl_run_data_source = struct
-  type t = { source : Create_eval_jsonl_run_data_source_source.t }
+  type t = {
+    type_ : string;
+    source : Create_eval_jsonl_run_data_source_source.t;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Create_eval_jsonl_run_data_source"
-           (fun source -> { source })
+           (fun type_ source -> { type_; source })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "source"
              Create_eval_jsonl_run_data_source_source.jsont ~enc:(fun (r : t) ->
                r.source)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~source () = { source }
+  let make ~source () = { type_ = "jsonl"; source }
 end
 
 module
-  Create_eval_completions_run_data_source_input_messages_Template_template_item =
+  Create_eval_completions_run_data_source_input_messages_template_template_item =
 struct
   type t =
     | Easy_input_message of Schemas_c650895d.Easy_input_message.t
@@ -636,14 +644,14 @@ struct
          in
          Jsont.map
            ~kind:
-             "Create_eval_completions_run_data_source_input_messages_Template_template_item"
+             "Create_eval_completions_run_data_source_input_messages_template_template_item"
            ~dec ~enc Jsont.json))
 end
 
-module Create_eval_completions_run_data_source_input_messages_Template = struct
+module Create_eval_completions_run_data_source_input_messages_template = struct
   type t = {
     template :
-      Create_eval_completions_run_data_source_input_messages_Template_template_item
+      Create_eval_completions_run_data_source_input_messages_template_template_item
       .t
       list;
   }
@@ -653,12 +661,12 @@ module Create_eval_completions_run_data_source_input_messages_Template = struct
       (lazy
         (Jsont.Object.map
            ~kind:
-             "Create_eval_completions_run_data_source_input_messages_Template"
+             "Create_eval_completions_run_data_source_input_messages_template"
            (fun template -> { template })
         |> Jsont.Object.mem "template"
              (Openapi_runtime.lenient []
                 (Jsont.list
-                   Create_eval_completions_run_data_source_input_messages_Template_template_item
+                   Create_eval_completions_run_data_source_input_messages_template_template_item
                    .jsont))
              ~dec_absent:[]
              ~enc:(fun (r : t) -> r.template)
@@ -667,7 +675,7 @@ module Create_eval_completions_run_data_source_input_messages_Template = struct
   let make ~template () = { template }
 end
 
-module Create_eval_completions_run_data_source_input_messages_Item_reference =
+module Create_eval_completions_run_data_source_input_messages_item_reference =
 struct
   type t = { item_reference : string }
 
@@ -676,7 +684,7 @@ struct
       (lazy
         (Jsont.Object.map
            ~kind:
-             "Create_eval_completions_run_data_source_input_messages_Item_reference"
+             "Create_eval_completions_run_data_source_input_messages_item_reference"
            (fun item_reference -> { item_reference })
         |> Jsont.Object.mem "item_reference"
              (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
@@ -687,159 +695,76 @@ struct
 end
 
 module Create_eval_completions_run_data_source_input_messages = struct
-  type case =
+  type t =
     | Template of
-        Create_eval_completions_run_data_source_input_messages_Template.t
+        Create_eval_completions_run_data_source_input_messages_template.t
     | Item_reference of
-        Create_eval_completions_run_data_source_input_messages_Item_reference.t
+        Create_eval_completions_run_data_source_input_messages_item_reference.t
     | Other of Jsont.json
-
-  type t = { type_ : case }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "template"; "item_reference" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Template =
-           Jsont.Object.Case.map (Stdlib.Option.Some "template")
-             (object_codec
-                Create_eval_completions_run_data_source_input_messages_Template
-                .jsont) ~dec:(fun x -> Template x)
-         in
-         let case_Item_reference =
-           Jsont.Object.Case.map (Stdlib.Option.Some "item_reference")
-             (object_codec
-                Create_eval_completions_run_data_source_input_messages_Item_reference
-                .jsont) ~dec:(fun x -> Item_reference x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map
+        (Openapi_runtime.Tagged.union
            ~kind:"Create_eval_completions_run_data_source_input_messages"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Template x -> Jsont.Object.Case.value case_Template x
-                | Item_reference x ->
-                    Jsont.Object.Case.value case_Item_reference x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Template; make case_Item_reference; make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "template" ->
+                 Template
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_completions_run_data_source_input_messages_template
+                      .jsont j)
+             | Stdlib.Option.Some "item_reference" ->
+                 Item_reference
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_completions_run_data_source_input_messages_item_reference
+                      .jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Template x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "template"
+                   Create_eval_completions_run_data_source_input_messages_template
+                   .jsont x
+             | Item_reference x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "item_reference"
+                   Create_eval_completions_run_data_source_input_messages_item_reference
+                   .jsont x
+             | Other j -> j)))
 end
 
 module Create_eval_completions_run_data_source_sampling_params_response_format =
 struct
-  type case =
+  type t =
     | Text
     | Json_schema of Schemas_d1cc2fff.Response_format_json_schema.t
     | Json_object
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "text"; "json_schema"; "json_object" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Text =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text")
-             (Jsont.Object.map ~kind:"text" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Text)
-         in
-         let case_Json_schema =
-           Jsont.Object.Case.map (Stdlib.Option.Some "json_schema")
-             (object_codec Schemas_d1cc2fff.Response_format_json_schema.jsont)
-             ~dec:(fun x -> Json_schema x)
-         in
-         let case_Json_object =
-           Jsont.Object.Case.map (Stdlib.Option.Some "json_object")
-             (Jsont.Object.map ~kind:"json_object" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Json_object)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map
+        (Openapi_runtime.Tagged.union
            ~kind:
              "Create_eval_completions_run_data_source_sampling_params_response_format"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Text -> Jsont.Object.Case.value case_Text ()
-                | Json_schema x -> Jsont.Object.Case.value case_Json_schema x
-                | Json_object -> Jsont.Object.Case.value case_Json_object ()
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Text;
-                  make case_Json_schema;
-                  make case_Json_object;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
-end
-
-module Chat_completion_tool_2 = struct
-  type t = { type_ : string; function_ : Schemas_d1cc2fff.Function_object.t }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map ~kind:"Chat_completion_tool_2" (fun type_ function_ ->
-             { type_; function_ })
-        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-        |> Jsont.Object.mem "function" Schemas_d1cc2fff.Function_object.jsont
-             ~enc:(fun (r : t) -> r.function_)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ~function_ () = { type_ = "function"; function_ }
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "text" -> Text
+             | Stdlib.Option.Some "json_schema" ->
+                 Json_schema
+                   (Openapi_runtime.Tagged.case
+                      Schemas_d1cc2fff.Response_format_json_schema.jsont j)
+             | Stdlib.Option.Some "json_object" -> Json_object
+             | _ -> Other j)
+           ~enc:(function
+             | Text -> Openapi_runtime.Tagged.tag_only ~tag:"type" "text"
+             | Json_schema x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "json_schema"
+                   Schemas_d1cc2fff.Response_format_json_schema.jsont x
+             | Json_object ->
+                 Openapi_runtime.Tagged.tag_only ~tag:"type" "json_object"
+             | Other j -> j)))
 end
 
 module Create_eval_completions_run_data_source_sampling_params = struct
@@ -852,7 +777,7 @@ module Create_eval_completions_run_data_source_sampling_params = struct
     response_format :
       Create_eval_completions_run_data_source_sampling_params_response_format.t
       option;
-    tools : Chat_completion_tool_2.t list option;
+    tools : Schemas_d1cc2fff.Chat_completion_tool.t list option;
   }
 
   let jsont =
@@ -901,7 +826,8 @@ module Create_eval_completions_run_data_source_sampling_params = struct
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.response_format)
         |> Jsont.Object.mem "tools"
-             (Jsont.option (Jsont.list Chat_completion_tool_2.jsont))
+             (Jsont.option
+                (Jsont.list Schemas_d1cc2fff.Chat_completion_tool.jsont))
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.tools)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
@@ -921,6 +847,7 @@ end
 
 module Eval_stored_completions_source = struct
   type t = {
+    type_ : string;
     metadata : string Openapi_runtime.String_map.t option option;
     model : string option option;
     created_after : int option option;
@@ -932,8 +859,10 @@ module Eval_stored_completions_source = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Eval_stored_completions_source"
-           (fun metadata model created_after created_before limit ->
-             { metadata; model; created_after; created_before; limit })
+           (fun type_ metadata model created_after created_before limit ->
+             { type_; metadata; model; created_after; created_before; limit })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "metadata"
              (Openapi_runtime.nullable
                 (Jsont.Object.as_string_map Jsont.string))
@@ -956,6 +885,7 @@ module Eval_stored_completions_source = struct
 
   let make ?metadata ?model ?created_after ?created_before ?limit () =
     {
+      type_ = "stored_completions";
       metadata = Stdlib.Option.map Stdlib.Option.some metadata;
       model = Stdlib.Option.map Stdlib.Option.some model;
       created_after = Stdlib.Option.map Stdlib.Option.some created_after;
@@ -965,77 +895,48 @@ module Eval_stored_completions_source = struct
 end
 
 module Create_eval_completions_run_data_source_source = struct
-  type case =
+  type t =
     | File_content of Eval_jsonl_file_content_source.t
     | File_id of Eval_jsonl_file_id_source.t
     | Stored_completions of Eval_stored_completions_source.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "file_content"; "file_id"; "stored_completions" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_File_content =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file_content")
-             (object_codec Eval_jsonl_file_content_source.jsont) ~dec:(fun x ->
-               File_content x)
-         in
-         let case_File_id =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file_id")
-             (object_codec Eval_jsonl_file_id_source.jsont) ~dec:(fun x ->
-               File_id x)
-         in
-         let case_Stored_completions =
-           Jsont.Object.Case.map (Stdlib.Option.Some "stored_completions")
-             (object_codec Eval_stored_completions_source.jsont) ~dec:(fun x ->
-               Stored_completions x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_eval_completions_run_data_source_source"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | File_content x -> Jsont.Object.Case.value case_File_content x
-                | File_id x -> Jsont.Object.Case.value case_File_id x
-                | Stored_completions x ->
-                    Jsont.Object.Case.value case_Stored_completions x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_File_content;
-                  make case_File_id;
-                  make case_Stored_completions;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_eval_completions_run_data_source_source" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "file_content" ->
+                 File_content
+                   (Openapi_runtime.Tagged.case
+                      Eval_jsonl_file_content_source.jsont j)
+             | Stdlib.Option.Some "file_id" ->
+                 File_id
+                   (Openapi_runtime.Tagged.case Eval_jsonl_file_id_source.jsont
+                      j)
+             | Stdlib.Option.Some "stored_completions" ->
+                 Stored_completions
+                   (Openapi_runtime.Tagged.case
+                      Eval_stored_completions_source.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | File_content x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "file_content"
+                   Eval_jsonl_file_content_source.jsont x
+             | File_id x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "file_id"
+                   Eval_jsonl_file_id_source.jsont x
+             | Stored_completions x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "stored_completions" Eval_stored_completions_source.jsont x
+             | Other j -> j)))
 end
 
 module Create_eval_completions_run_data_source = struct
   type t = {
+    type_ : string;
     input_messages :
       Create_eval_completions_run_data_source_input_messages.t option;
     sampling_params :
@@ -1048,8 +949,10 @@ module Create_eval_completions_run_data_source = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Create_eval_completions_run_data_source"
-           (fun input_messages sampling_params model source ->
-             { input_messages; sampling_params; model; source })
+           (fun type_ input_messages sampling_params model source ->
+             { type_; input_messages; sampling_params; model; source })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "input_messages"
              (Jsont.option
                 Create_eval_completions_run_data_source_input_messages.jsont)
@@ -1069,11 +972,11 @@ module Create_eval_completions_run_data_source = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?input_messages ?sampling_params ?model ~source () =
-    { input_messages; sampling_params; model; source }
+    { type_ = "completions"; input_messages; sampling_params; model; source }
 end
 
 module
-  Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message =
+  Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message =
 struct
   type t = { role : string; content : string }
 
@@ -1082,7 +985,7 @@ struct
       (lazy
         (Jsont.Object.map
            ~kind:
-             "Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message"
+             "Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message"
            (fun role content -> { role; content })
         |> Jsont.Object.mem "role" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.role)
@@ -1094,11 +997,11 @@ struct
 end
 
 module
-  Create_eval_responses_run_data_source_input_messages_Template_template_item =
+  Create_eval_responses_run_data_source_input_messages_template_template_item =
 struct
   type t =
     | Chat_message of
-        Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message
+        Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message
         .t
     | Eval_item of Schemas_c58f4be4.Eval_item.t
     | Other of Jsont.json
@@ -1113,7 +1016,7 @@ struct
                Openapi_runtime.Untagged.case
                  (Openapi_runtime.Untagged.Object
                     ([ "role"; "content" ], [ "role"; "content" ]))
-                 Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message
+                 Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message
                  .jsont
                  (fun x -> Chat_message x);
                Openapi_runtime.Untagged.case
@@ -1126,7 +1029,7 @@ struct
          let enc = function
            | Chat_message x ->
                Openapi_runtime.Untagged.encode
-                 Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message
+                 Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message
                  .jsont x
            | Eval_item x ->
                Openapi_runtime.Untagged.encode Schemas_c58f4be4.Eval_item.jsont
@@ -1135,14 +1038,14 @@ struct
          in
          Jsont.map
            ~kind:
-             "Create_eval_responses_run_data_source_input_messages_Template_template_item"
+             "Create_eval_responses_run_data_source_input_messages_template_template_item"
            ~dec ~enc Jsont.json))
 end
 
-module Create_eval_responses_run_data_source_input_messages_Template = struct
+module Create_eval_responses_run_data_source_input_messages_template = struct
   type t = {
     template :
-      Create_eval_responses_run_data_source_input_messages_Template_template_item
+      Create_eval_responses_run_data_source_input_messages_template_template_item
       .t
       list;
   }
@@ -1151,12 +1054,12 @@ module Create_eval_responses_run_data_source_input_messages_Template = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map
-           ~kind:"Create_eval_responses_run_data_source_input_messages_Template"
+           ~kind:"Create_eval_responses_run_data_source_input_messages_template"
            (fun template -> { template })
         |> Jsont.Object.mem "template"
              (Openapi_runtime.lenient []
                 (Jsont.list
-                   Create_eval_responses_run_data_source_input_messages_Template_template_item
+                   Create_eval_responses_run_data_source_input_messages_template_template_item
                    .jsont))
              ~dec_absent:[]
              ~enc:(fun (r : t) -> r.template)
@@ -1165,7 +1068,7 @@ module Create_eval_responses_run_data_source_input_messages_Template = struct
   let make ~template () = { template }
 end
 
-module Create_eval_responses_run_data_source_input_messages_Item_reference =
+module Create_eval_responses_run_data_source_input_messages_item_reference =
 struct
   type t = { item_reference : string }
 
@@ -1174,7 +1077,7 @@ struct
       (lazy
         (Jsont.Object.map
            ~kind:
-             "Create_eval_responses_run_data_source_input_messages_Item_reference"
+             "Create_eval_responses_run_data_source_input_messages_item_reference"
            (fun item_reference -> { item_reference })
         |> Jsont.Object.mem "item_reference"
              (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
@@ -1185,68 +1088,42 @@ struct
 end
 
 module Create_eval_responses_run_data_source_input_messages = struct
-  type case =
+  type t =
     | Template of
-        Create_eval_responses_run_data_source_input_messages_Template.t
+        Create_eval_responses_run_data_source_input_messages_template.t
     | Item_reference of
-        Create_eval_responses_run_data_source_input_messages_Item_reference.t
+        Create_eval_responses_run_data_source_input_messages_item_reference.t
     | Other of Jsont.json
-
-  type t = { type_ : case }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "template"; "item_reference" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Template =
-           Jsont.Object.Case.map (Stdlib.Option.Some "template")
-             (object_codec
-                Create_eval_responses_run_data_source_input_messages_Template
-                .jsont) ~dec:(fun x -> Template x)
-         in
-         let case_Item_reference =
-           Jsont.Object.Case.map (Stdlib.Option.Some "item_reference")
-             (object_codec
-                Create_eval_responses_run_data_source_input_messages_Item_reference
-                .jsont) ~dec:(fun x -> Item_reference x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map
+        (Openapi_runtime.Tagged.union
            ~kind:"Create_eval_responses_run_data_source_input_messages"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Template x -> Jsont.Object.Case.value case_Template x
-                | Item_reference x ->
-                    Jsont.Object.Case.value case_Item_reference x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Template; make case_Item_reference; make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "template" ->
+                 Template
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_responses_run_data_source_input_messages_template
+                      .jsont j)
+             | Stdlib.Option.Some "item_reference" ->
+                 Item_reference
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_responses_run_data_source_input_messages_item_reference
+                      .jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Template x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "template"
+                   Create_eval_responses_run_data_source_input_messages_template
+                   .jsont x
+             | Item_reference x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "item_reference"
+                   Create_eval_responses_run_data_source_input_messages_item_reference
+                   .jsont x
+             | Other j -> j)))
 end
 
 module Create_eval_responses_run_data_source_sampling_params_text = struct
@@ -1346,6 +1223,7 @@ end
 
 module Eval_responses_source = struct
   type t = {
+    type_ : string;
     metadata : Jsont.json option option;
     model : string option option;
     instructions_search : string option option;
@@ -1363,6 +1241,7 @@ module Eval_responses_source = struct
       (lazy
         (Jsont.Object.map ~kind:"Eval_responses_source"
            (fun
+             type_
              metadata
              model
              instructions_search
@@ -1375,6 +1254,7 @@ module Eval_responses_source = struct
              tools
            ->
              {
+               type_;
                metadata;
                model;
                instructions_search;
@@ -1386,6 +1266,8 @@ module Eval_responses_source = struct
                users;
                tools;
              })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "metadata" (Openapi_runtime.nullable Jsont.json)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.metadata)
@@ -1427,6 +1309,7 @@ module Eval_responses_source = struct
   let make ?metadata ?model ?instructions_search ?created_after ?created_before
       ?reasoning_effort ?temperature ?top_p ?users ?tools () =
     {
+      type_ = "responses";
       metadata = Stdlib.Option.map Stdlib.Option.some metadata;
       model = Stdlib.Option.map Stdlib.Option.some model;
       instructions_search =
@@ -1442,76 +1325,47 @@ module Eval_responses_source = struct
 end
 
 module Create_eval_responses_run_data_source_source = struct
-  type case =
+  type t =
     | File_content of Eval_jsonl_file_content_source.t
     | File_id of Eval_jsonl_file_id_source.t
     | Responses of Eval_responses_source.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "file_content"; "file_id"; "responses" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_File_content =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file_content")
-             (object_codec Eval_jsonl_file_content_source.jsont) ~dec:(fun x ->
-               File_content x)
-         in
-         let case_File_id =
-           Jsont.Object.Case.map (Stdlib.Option.Some "file_id")
-             (object_codec Eval_jsonl_file_id_source.jsont) ~dec:(fun x ->
-               File_id x)
-         in
-         let case_Responses =
-           Jsont.Object.Case.map (Stdlib.Option.Some "responses")
-             (object_codec Eval_responses_source.jsont) ~dec:(fun x ->
-               Responses x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_eval_responses_run_data_source_source"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | File_content x -> Jsont.Object.Case.value case_File_content x
-                | File_id x -> Jsont.Object.Case.value case_File_id x
-                | Responses x -> Jsont.Object.Case.value case_Responses x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_File_content;
-                  make case_File_id;
-                  make case_Responses;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_eval_responses_run_data_source_source" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "file_content" ->
+                 File_content
+                   (Openapi_runtime.Tagged.case
+                      Eval_jsonl_file_content_source.jsont j)
+             | Stdlib.Option.Some "file_id" ->
+                 File_id
+                   (Openapi_runtime.Tagged.case Eval_jsonl_file_id_source.jsont
+                      j)
+             | Stdlib.Option.Some "responses" ->
+                 Responses
+                   (Openapi_runtime.Tagged.case Eval_responses_source.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | File_content x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "file_content"
+                   Eval_jsonl_file_content_source.jsont x
+             | File_id x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "file_id"
+                   Eval_jsonl_file_id_source.jsont x
+             | Responses x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "responses"
+                   Eval_responses_source.jsont x
+             | Other j -> j)))
 end
 
 module Create_eval_responses_run_data_source = struct
   type t = {
+    type_ : string;
     input_messages :
       Create_eval_responses_run_data_source_input_messages.t option;
     sampling_params :
@@ -1524,8 +1378,10 @@ module Create_eval_responses_run_data_source = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Create_eval_responses_run_data_source"
-           (fun input_messages sampling_params model source ->
-             { input_messages; sampling_params; model; source })
+           (fun type_ input_messages sampling_params model source ->
+             { type_; input_messages; sampling_params; model; source })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "input_messages"
              (Jsont.option
                 Create_eval_responses_run_data_source_input_messages.jsont)
@@ -1545,76 +1401,47 @@ module Create_eval_responses_run_data_source = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?input_messages ?sampling_params ?model ~source () =
-    { input_messages; sampling_params; model; source }
+    { type_ = "responses"; input_messages; sampling_params; model; source }
 end
 
 module Create_eval_run_request_data_source = struct
-  type case =
+  type t =
     | Jsonl of Create_eval_jsonl_run_data_source.t
     | Completions of Create_eval_completions_run_data_source.t
     | Responses of Create_eval_responses_run_data_source.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "jsonl"; "completions"; "responses" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Jsonl =
-           Jsont.Object.Case.map (Stdlib.Option.Some "jsonl")
-             (object_codec Create_eval_jsonl_run_data_source.jsont)
-             ~dec:(fun x -> Jsonl x)
-         in
-         let case_Completions =
-           Jsont.Object.Case.map (Stdlib.Option.Some "completions")
-             (object_codec Create_eval_completions_run_data_source.jsont)
-             ~dec:(fun x -> Completions x)
-         in
-         let case_Responses =
-           Jsont.Object.Case.map (Stdlib.Option.Some "responses")
-             (object_codec Create_eval_responses_run_data_source.jsont)
-             ~dec:(fun x -> Responses x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_eval_run_request_data_source"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Jsonl x -> Jsont.Object.Case.value case_Jsonl x
-                | Completions x -> Jsont.Object.Case.value case_Completions x
-                | Responses x -> Jsont.Object.Case.value case_Responses x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Jsonl;
-                  make case_Completions;
-                  make case_Responses;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_eval_run_request_data_source" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "jsonl" ->
+                 Jsonl
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_jsonl_run_data_source.jsont j)
+             | Stdlib.Option.Some "completions" ->
+                 Completions
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_completions_run_data_source.jsont j)
+             | Stdlib.Option.Some "responses" ->
+                 Responses
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_responses_run_data_source.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Jsonl x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "jsonl"
+                   Create_eval_jsonl_run_data_source.jsont x
+             | Completions x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "completions"
+                   Create_eval_completions_run_data_source.jsont x
+             | Responses x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "responses"
+                   Create_eval_responses_run_data_source.jsont x
+             | Other j -> j)))
 end
 
 module Create_eval_run_request = struct
@@ -1651,21 +1478,24 @@ module Create_eval_run_request = struct
 end
 
 module Eval_custom_data_source_config = struct
-  type t = { schema : Jsont.json }
+  type t = { type_ : string; schema : Jsont.json }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Eval_custom_data_source_config" (fun schema ->
-             { schema })
+        (Jsont.Object.map ~kind:"Eval_custom_data_source_config"
+           (fun type_ schema -> { type_; schema })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "schema" Jsont.json ~enc:(fun (r : t) -> r.schema)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~schema () = { schema }
+  let make ~schema () = { type_ = "custom"; schema }
 end
 
 module Eval_logs_data_source_config = struct
   type t = {
+    type_ : string;
     metadata : string Openapi_runtime.String_map.t option;
     schema : Jsont.json;
   }
@@ -1674,7 +1504,9 @@ module Eval_logs_data_source_config = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Eval_logs_data_source_config"
-           (fun metadata schema -> { metadata; schema })
+           (fun type_ metadata schema -> { type_; metadata; schema })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "metadata"
              (Jsont.option (Jsont.Object.as_string_map Jsont.string))
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
@@ -1682,11 +1514,12 @@ module Eval_logs_data_source_config = struct
         |> Jsont.Object.mem "schema" Jsont.json ~enc:(fun (r : t) -> r.schema)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?metadata ~schema () = { metadata; schema }
+  let make ?metadata ~schema () = { type_ = "logs"; metadata; schema }
 end
 
 module Eval_stored_completions_data_source_config = struct
   type t = {
+    type_ : string;
     metadata : string Openapi_runtime.String_map.t option;
     schema : Jsont.json;
   }
@@ -1695,7 +1528,9 @@ module Eval_stored_completions_data_source_config = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Eval_stored_completions_data_source_config"
-           (fun metadata schema -> { metadata; schema })
+           (fun type_ metadata schema -> { type_; metadata; schema })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "metadata"
              (Jsont.option (Jsont.Object.as_string_map Jsont.string))
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
@@ -1703,81 +1538,55 @@ module Eval_stored_completions_data_source_config = struct
         |> Jsont.Object.mem "schema" Jsont.json ~enc:(fun (r : t) -> r.schema)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?metadata ~schema () = { metadata; schema }
+  let make ?metadata ~schema () =
+    { type_ = "stored_completions"; metadata; schema }
 end
 
 module Eval_data_source_config = struct
-  type case =
+  type t =
     | Custom of Eval_custom_data_source_config.t
     | Logs of Eval_logs_data_source_config.t
     | Stored_completions of Eval_stored_completions_data_source_config.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "custom"; "logs"; "stored_completions" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Custom =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom")
-             (object_codec Eval_custom_data_source_config.jsont) ~dec:(fun x ->
-               Custom x)
-         in
-         let case_Logs =
-           Jsont.Object.Case.map (Stdlib.Option.Some "logs")
-             (object_codec Eval_logs_data_source_config.jsont) ~dec:(fun x ->
-               Logs x)
-         in
-         let case_Stored_completions =
-           Jsont.Object.Case.map (Stdlib.Option.Some "stored_completions")
-             (object_codec Eval_stored_completions_data_source_config.jsont)
-             ~dec:(fun x -> Stored_completions x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Eval_data_source_config" (fun type_ ->
-             { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Custom x -> Jsont.Object.Case.value case_Custom x
-                | Logs x -> Jsont.Object.Case.value case_Logs x
-                | Stored_completions x ->
-                    Jsont.Object.Case.value case_Stored_completions x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Custom;
-                  make case_Logs;
-                  make case_Stored_completions;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"Eval_data_source_config"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "custom" ->
+                 Custom
+                   (Openapi_runtime.Tagged.case
+                      Eval_custom_data_source_config.jsont j)
+             | Stdlib.Option.Some "logs" ->
+                 Logs
+                   (Openapi_runtime.Tagged.case
+                      Eval_logs_data_source_config.jsont j)
+             | Stdlib.Option.Some "stored_completions" ->
+                 Stored_completions
+                   (Openapi_runtime.Tagged.case
+                      Eval_stored_completions_data_source_config.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Custom x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "custom"
+                   Eval_custom_data_source_config.jsont x
+             | Logs x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "logs"
+                   Eval_logs_data_source_config.jsont x
+             | Stored_completions x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "stored_completions"
+                   Eval_stored_completions_data_source_config.jsont x
+             | Other j -> j)))
 end
 
 module Eval_grader_label_model = struct
   type t = {
+    type_ : string;
+    name : string;
     model : string;
     input : Schemas_c58f4be4.Eval_item.t list;
     labels : string list;
@@ -1788,8 +1597,12 @@ module Eval_grader_label_model = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Eval_grader_label_model"
-           (fun model input labels passing_labels ->
-             { model; input; labels; passing_labels })
+           (fun type_ name model input labels passing_labels ->
+             { type_; name; model; input; labels; passing_labels })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
         |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
         |> Jsont.Object.mem "input"
@@ -1807,12 +1620,12 @@ module Eval_grader_label_model = struct
              ~enc:(fun (r : t) -> r.passing_labels)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~model ~input ~labels ~passing_labels () =
-    { model; input; labels; passing_labels }
+  let make ~name ~model ~input ~labels ~passing_labels () =
+    { type_ = "label_model"; name; model; input; labels; passing_labels }
 end
 
 module Eval_testing_criteria_item = struct
-  type case =
+  type t =
     | Label_model of Eval_grader_label_model.t
     | String_check of Eval_grader_string_check.t
     | Text_similarity of Eval_grader_text_similarity.t
@@ -1820,90 +1633,67 @@ module Eval_testing_criteria_item = struct
     | Score_model of Eval_grader_score_model.t
     | Other of Jsont.json
 
-  type t = { name : string; type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "label_model";
-             "string_check";
-             "text_similarity";
-             "python";
-             "score_model";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Label_model =
-           Jsont.Object.Case.map (Stdlib.Option.Some "label_model")
-             (object_codec Eval_grader_label_model.jsont) ~dec:(fun x ->
-               Label_model x)
-         in
-         let case_String_check =
-           Jsont.Object.Case.map (Stdlib.Option.Some "string_check")
-             (object_codec Eval_grader_string_check.jsont) ~dec:(fun x ->
-               String_check x)
-         in
-         let case_Text_similarity =
-           Jsont.Object.Case.map (Stdlib.Option.Some "text_similarity")
-             (object_codec Eval_grader_text_similarity.jsont) ~dec:(fun x ->
-               Text_similarity x)
-         in
-         let case_Python =
-           Jsont.Object.Case.map (Stdlib.Option.Some "python")
-             (object_codec Eval_grader_python.jsont) ~dec:(fun x -> Python x)
-         in
-         let case_Score_model =
-           Jsont.Object.Case.map (Stdlib.Option.Some "score_model")
-             (object_codec Eval_grader_score_model.jsont) ~dec:(fun x ->
-               Score_model x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Eval_testing_criteria_item" (fun name type_ ->
-             { name; type_ })
-         |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Label_model x -> Jsont.Object.Case.value case_Label_model x
-                | String_check x -> Jsont.Object.Case.value case_String_check x
-                | Text_similarity x ->
-                    Jsont.Object.Case.value case_Text_similarity x
-                | Python x -> Jsont.Object.Case.value case_Python x
-                | Score_model x -> Jsont.Object.Case.value case_Score_model x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Label_model;
-                  make case_String_check;
-                  make case_Text_similarity;
-                  make case_Python;
-                  make case_Score_model;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union ~kind:"Eval_testing_criteria_item"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "label_model" ->
+                 Label_model
+                   (Openapi_runtime.Tagged.case Eval_grader_label_model.jsont j)
+             | Stdlib.Option.Some "string_check" ->
+                 String_check
+                   (Openapi_runtime.Tagged.case Eval_grader_string_check.jsont j)
+             | Stdlib.Option.Some "text_similarity" ->
+                 Text_similarity
+                   (Openapi_runtime.Tagged.case
+                      Eval_grader_text_similarity.jsont j)
+             | Stdlib.Option.Some "python" ->
+                 Python (Openapi_runtime.Tagged.case Eval_grader_python.jsont j)
+             | Stdlib.Option.Some "score_model" ->
+                 Score_model
+                   (Openapi_runtime.Tagged.case Eval_grader_score_model.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Label_model x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "label_model"
+                   Eval_grader_label_model.jsont x
+             | String_check x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "string_check"
+                   Eval_grader_string_check.jsont x
+             | Text_similarity x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "text_similarity" Eval_grader_text_similarity.jsont x
+             | Python x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "python"
+                   Eval_grader_python.jsont x
+             | Score_model x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "score_model"
+                   Eval_grader_score_model.jsont x
+             | Other j -> j)))
 
-  let make ~name ~type_ () = { name; type_ }
+  module Shared__ = struct
+    type t = { name : string }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Eval_testing_criteria_item" (fun name ->
+               { name })
+          |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+               ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let name = function
+    | Label_model x -> x.name
+    | String_check x -> x.name
+    | Text_similarity x -> x.name
+    | Python x -> x.name
+    | Score_model x -> x.name
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).name
 end
 
 module Eval = struct
@@ -2080,71 +1870,42 @@ module Eval_run_per_testing_criteria_results_item = struct
 end
 
 module Eval_run_data_source = struct
-  type case =
+  type t =
     | Jsonl of Create_eval_jsonl_run_data_source.t
     | Completions of Create_eval_completions_run_data_source.t
     | Responses of Create_eval_responses_run_data_source.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "jsonl"; "completions"; "responses" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Jsonl =
-           Jsont.Object.Case.map (Stdlib.Option.Some "jsonl")
-             (object_codec Create_eval_jsonl_run_data_source.jsont)
-             ~dec:(fun x -> Jsonl x)
-         in
-         let case_Completions =
-           Jsont.Object.Case.map (Stdlib.Option.Some "completions")
-             (object_codec Create_eval_completions_run_data_source.jsont)
-             ~dec:(fun x -> Completions x)
-         in
-         let case_Responses =
-           Jsont.Object.Case.map (Stdlib.Option.Some "responses")
-             (object_codec Create_eval_responses_run_data_source.jsont)
-             ~dec:(fun x -> Responses x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Eval_run_data_source" (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Jsonl x -> Jsont.Object.Case.value case_Jsonl x
-                | Completions x -> Jsont.Object.Case.value case_Completions x
-                | Responses x -> Jsont.Object.Case.value case_Responses x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Jsonl;
-                  make case_Completions;
-                  make case_Responses;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union ~kind:"Eval_run_data_source" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "jsonl" ->
+                 Jsonl
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_jsonl_run_data_source.jsont j)
+             | Stdlib.Option.Some "completions" ->
+                 Completions
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_completions_run_data_source.jsont j)
+             | Stdlib.Option.Some "responses" ->
+                 Responses
+                   (Openapi_runtime.Tagged.case
+                      Create_eval_responses_run_data_source.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Jsonl x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "jsonl"
+                   Create_eval_jsonl_run_data_source.jsont x
+             | Completions x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "completions"
+                   Create_eval_completions_run_data_source.jsont x
+             | Responses x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "responses"
+                   Create_eval_responses_run_data_source.jsont x
+             | Other j -> j)))
 end
 
 module Eval_api_error = struct

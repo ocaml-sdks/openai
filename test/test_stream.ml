@@ -142,7 +142,7 @@ let read f = In_channel.with_open_bin f In_channel.input_all
 let example = read "data/responses.sse"
 
 let event_name (e : A.Responses.Response_stream_event.t) =
-  match e.type_ with
+  match e with
   | Response_created _ -> "created"
   | Response_in_progress _ -> "in_progress"
   | Response_output_item_added _ -> "output_item.added"

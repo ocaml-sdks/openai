@@ -6,8 +6,8 @@ end
 module Client_event = Openai_api.Realtime.Realtime_client_event
 module Server_event = Openai_api.Realtime.Realtime_server_event
 
-type client_event = Client_event.case
-type server_event = Server_event.case
+type client_event = Client_event.t
+type server_event = Server_event.t
 
 let default_base_url = "https://api.openai.com/v1"
 
@@ -56,16 +56,13 @@ let headers : R.auth -> _ = function
   | Headers h -> h
 
 let encode e =
-  match
-    Jsont_bytesrw.encode_string Client_event.jsont
-      (Client_event.make ~type_:e ())
-  with
+  match Jsont_bytesrw.encode_string Client_event.jsont (e : Client_event.t) with
   | Ok s -> s
   | Error e -> invalid_arg ("Openai_realtime.encode: " ^ e)
 
 let decode s =
   match Jsont_bytesrw.decode_string' Server_event.jsont s with
-  | Ok (e : Server_event.t) -> e.type_
+  | Ok (e : Server_event.t) -> e
   | Error e ->
       let reason = "not a Realtime event: " ^ R.json_error e in
       let body =

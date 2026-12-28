@@ -191,20 +191,16 @@ end
 
 @canonical Openai_api.Create_container_body_network_policy *)
 module Create_container_body_network_policy : sig
-  type case =
-    | Disabled
+  type t =
+    | Disabled  (** [type = "disabled"] *)
     | Allowlist of Schemas_40eb34e3.Container_network_policy_allowlist_param.t
+        (** [type = "allowlist"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** @canonical Openai_api.Create_container_body *)

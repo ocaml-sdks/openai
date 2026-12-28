@@ -2,11 +2,10 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** Members specific to [type = "aws"] in {!Openai_api.Audit_log_external_storage_registered_data_provider.t}.
-
-@canonical Openai_api.Aws_external_storage_provider_response *)
+(** @canonical Openai_api.Aws_external_storage_provider_response *)
 module Aws_external_storage_provider_response : sig
   type t = {
+    type_ : string;  (** Always ["aws"]: [make] sets it. *)
     account_id : string;
     region : string;
     bucket : string;
@@ -28,11 +27,10 @@ module Aws_external_storage_provider_response : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "azure"] in {!Openai_api.Audit_log_external_storage_registered_data_provider.t}.
-
-@canonical Openai_api.Azure_external_storage_provider_response *)
+(** @canonical Openai_api.Azure_external_storage_provider_response *)
 module Azure_external_storage_provider_response : sig
   type t = {
+    type_ : string;  (** Always ["azure"]: [make] sets it. *)
     tenant_id : string;
     subscription_id : string;
     resource_group : string;
@@ -56,11 +54,10 @@ module Azure_external_storage_provider_response : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "gcp"] in {!Openai_api.Audit_log_external_storage_registered_data_provider.t}.
-
-@canonical Openai_api.Gcp_external_storage_provider_response *)
+(** @canonical Openai_api.Gcp_external_storage_provider_response *)
 module Gcp_external_storage_provider_response : sig
   type t = {
+    type_ : string;  (** Always ["gcp"]: [make] sets it. *)
     bucket : string;
     workload_identity_project_number : string;
     workload_identity_pool_id : string;
@@ -84,11 +81,14 @@ module Gcp_external_storage_provider_response : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "oci"] in {!Openai_api.Audit_log_external_storage_registered_data_provider.t}.
-
-@canonical Openai_api.Oci_external_storage_provider_response *)
+(** @canonical Openai_api.Oci_external_storage_provider_response *)
 module Oci_external_storage_provider_response : sig
-  type t = { tenancy_ocid : string; region : string; bucket : string }
+  type t = {
+    type_ : string;  (** Always ["oci"]: [make] sets it. *)
+    tenancy_ocid : string;
+    region : string;
+    bucket : string;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)

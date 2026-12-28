@@ -205,3 +205,39 @@ module Moderation_input_type : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 end
+
+(** A moderation result produced for the response input or output.
+
+@canonical Openai_api.Moderation_result_body *)
+module Moderation_result_body : sig
+  type t = {
+    type_ : string;
+        (** The object type, which was always [moderation_result] for successful moderation results.
+
+Always ["moderation_result"]: [make] sets it. *)
+    model : string;  (** The moderation model that produced this result. *)
+    flagged : bool;
+        (** A boolean indicating whether the content was flagged by any category. *)
+    categories : bool Openapi_runtime.String_map.t;
+        (** A dictionary of moderation categories to booleans, True if the input is flagged under this category. *)
+    category_scores : float Openapi_runtime.String_map.t;
+        (** A dictionary of moderation categories to scores. *)
+    category_applied_input_types :
+      Moderation_input_type.t list Openapi_runtime.String_map.t;
+        (** Which modalities of input are reflected by the score for each category. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    model:string ->
+    flagged:bool ->
+    categories:bool Openapi_runtime.String_map.t ->
+    category_scores:float Openapi_runtime.String_map.t ->
+    category_applied_input_types:
+      Moderation_input_type.t list Openapi_runtime.String_map.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end

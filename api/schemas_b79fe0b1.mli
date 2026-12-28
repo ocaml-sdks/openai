@@ -47,95 +47,19 @@ module Message_role : sig
   (** JSON codec. *)
 end
 
-(** A text input to the model.
-
-@canonical Openai_api.Input_text_content *)
-module Input_text_content : sig
-  type t = {
-    text : string;  (** The text input to the model. *)
-    prompt_cache_breakpoint :
-      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    text:string ->
-    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** A text content.
 
 @canonical Openai_api.Text_content *)
 module Text_content : sig
-  type t = { text : string }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : text:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A summary text from the model.
-
-@canonical Openai_api.Summary_text_content *)
-module Summary_text_content : sig
   type t = {
+    type_ : string;  (** Always ["text"]: [make] sets it. *)
     text : string;
-        (** A summary of the reasoning output from the model so far. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
   val make : text:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Reasoning text from the model.
-
-@canonical Openai_api.Reasoning_text_content *)
-module Reasoning_text_content : sig
-  type t = { text : string  (** The reasoning text from the model. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : text:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}.
-
-@canonical Openai_api.Input_image_content *)
-module Input_image_content : sig
-  type t = {
-    image_url : string option;
-        (** The URL of the image to be sent to the model. A fully qualified URL or base64 encoded image in a data URL. *)
-    file_id : string option;  (** The ID of the file to be sent to the model. *)
-    detail : Schemas_967c5751.Image_detail.t;
-        (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
-    prompt_cache_breakpoint :
-      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?image_url:string ->
-    ?file_id:string ->
-    detail:Schemas_967c5751.Image_detail.t ->
-    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
-    unit ->
-    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -144,6 +68,10 @@ end
 @canonical Openai_api.Computer_screenshot_content *)
 module Computer_screenshot_content : sig
   type t = {
+    type_ : string;
+        (** Specifies the event type. For a computer screenshot, this property is always set to [computer_screenshot].
+
+Always ["computer_screenshot"]: [make] sets it. *)
     image_url : string option;  (** The URL of the screenshot image. *)
     file_id : string option;
         (** The identifier of an uploaded file that contains the screenshot. *)
@@ -167,65 +95,33 @@ module Computer_screenshot_content : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** A file input to the model.
-
-@canonical Openai_api.Input_file_content *)
-module Input_file_content : sig
-  type t = {
-    file_id : string option;  (** The ID of the file to be sent to the model. *)
-    filename : string option;
-        (** The name of the file to be sent to the model. *)
-    file_data : string option;
-        (** The content of the file to be sent to the model. *)
-    prompt_cache_breakpoint :
-      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-    file_url : string option;
-        (** The URL of the file to be sent to the model. *)
-    detail : Schemas_967c5751.File_input_detail.t option;
-        (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?file_id:string ->
-    ?filename:string ->
-    ?file_data:string ->
-    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
-    ?file_url:string ->
-    ?detail:Schemas_967c5751.File_input_detail.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** A content part that makes up an input or output item.
 
 @canonical Openai_api.Message_content_item *)
 module Message_content_item : sig
-  type case =
-    | Input_text of Input_text_content.t
+  type t =
+    | Input_text of Schemas_afa3a584.Input_text_content.t
+        (** [type = "input_text"] *)
     | Output_text of Schemas_a79e7e74.Output_text_content.t
-    | Text of Text_content.t
-    | Summary_text of Summary_text_content.t
-    | Reasoning_text of Reasoning_text_content.t
-    | Refusal of Schemas_a79e7e74.Refusal_content.t
-    | Input_image of Input_image_content.t
+        (** [type = "output_text"] *)
+    | Text of Text_content.t  (** [type = "text"] *)
+    | Summary_text of Schemas_a79e7e74.Summary_text_content.t
+        (** [type = "summary_text"] *)
+    | Reasoning_text of Schemas_a79e7e74.Reasoning_text_content.t
+        (** [type = "reasoning_text"] *)
+    | Refusal of Schemas_a79e7e74.Refusal_content.t  (** [type = "refusal"] *)
+    | Input_image of Schemas_967c5751.Input_image_content.t
+        (** [type = "input_image"] *)
     | Computer_screenshot of Computer_screenshot_content.t
-    | Input_file of Input_file_content.t
+        (** [type = "computer_screenshot"] *)
+    | Input_file of Schemas_967c5751.Input_file_content.t
+        (** [type = "input_file"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [phase] member of {!Openai_api.Message.t}.
@@ -252,6 +148,10 @@ end
 @canonical Openai_api.Message *)
 module Message : sig
   type t = {
+    type_ : string;
+        (** The type of the message. Always set to [message].
+
+Always ["message"]: [make] sets it. *)
     id : string;  (** The unique ID of the message. *)
     status : Message_status.t;
         (** The status of item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
@@ -296,6 +196,50 @@ module Function_call_status : sig
   (** JSON codec. *)
 end
 
+(** A tool call to run a function. See the {{:https://developers.openai.com/api/docs/guides/function-calling} function calling guide} for more information.
+
+@canonical Openai_api.Function_tool_call_resource *)
+module Function_tool_call_resource : sig
+  type t = {
+    id : string;  (** The unique ID of the function tool call. *)
+    type_ : string;
+        (** The type of the function tool call. Always [function_call].
+
+Always ["function_call"]: [make] sets it. *)
+    call_id : string;
+        (** The unique ID of the function tool call generated by the model. *)
+    caller : Schemas_a79e7e74.Tool_call_caller.t option;
+        (** The execution context that produced this tool call. *)
+    namespace : string option;  (** The namespace of the function to run. *)
+    name : string;  (** The name of the function to run. *)
+    arguments : string;
+        (** A JSON string of the arguments to pass to the function. *)
+    status : Function_call_status.t;
+        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
+    async : bool option;
+        (** Whether the function tool call runs asynchronously. *)
+    created_by : string option;
+        (** The identifier of the actor that created the item. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    call_id:string ->
+    ?caller:Schemas_a79e7e74.Tool_call_caller.t ->
+    ?namespace:string ->
+    name:string ->
+    arguments:string ->
+    status:Function_call_status.t ->
+    ?async:bool ->
+    ?created_by:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** The output from the function call generated by your code. Can be a string or an list of output content.
 
 @canonical Openai_api.Function_tool_call_output_output *)
@@ -338,6 +282,10 @@ end
 module Function_tool_call_output_resource : sig
   type t = {
     id : string;  (** The unique ID of the function call tool output. *)
+    type_ : string;
+        (** The type of the function tool call output. Always [function_call_output].
+
+Always ["function_call_output"]: [make] sets it. *)
     call_id : string option;
         (** The unique ID of the function tool call generated by the model. *)
     name : string option;  (** The name of the tool that produced the output. *)
@@ -370,136 +318,6 @@ module Function_tool_call_output_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** The results of a file search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-file-search} file search guide} for more information.
-
-@canonical Openai_api.File_search_tool_call *)
-module File_search_tool_call : sig
-  type t = {
-    id : string;  (** The unique ID of the file search tool call. *)
-    status : Schemas_a79e7e74.File_search_tool_call_status.t;
-        (** The status of the file search tool call. One of [in_progress], [searching], [incomplete] or [failed], *)
-    queries : string list;  (** The queries used to search for files. *)
-    results : Schemas_a79e7e74.File_search_tool_call_results_item.t list option;
-        (** The results of the file search tool call. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    status:Schemas_a79e7e74.File_search_tool_call_status.t ->
-    queries:string list ->
-    ?results:Schemas_a79e7e74.File_search_tool_call_results_item.t list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The results of a web search tool call. See the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search guide} for more information.
-
-@canonical Openai_api.Web_search_tool_call *)
-module Web_search_tool_call : sig
-  type t = {
-    id : string;  (** The unique ID of the web search tool call. *)
-    status : Schemas_a79e7e74.Web_search_call_status.t;
-        (** The status of the web search tool call. *)
-    action : Schemas_a79e7e74.Web_search_tool_call_action.t option;
-        (** An object describing the specific action taken in this web search call. Includes details on how the model used the web (search, open_page, find_in_page). *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    status:Schemas_a79e7e74.Web_search_call_status.t ->
-    ?action:Schemas_a79e7e74.Web_search_tool_call_action.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An image generation request made by the model.
-
-@canonical Openai_api.Image_gen_tool_call *)
-module Image_gen_tool_call : sig
-  type t = {
-    id : string;  (** The unique ID of the image generation call. *)
-    status : Schemas_a79e7e74.Image_gen_tool_call_status.t;
-        (** The status of the image generation call. *)
-    result : string option;  (** The generated image encoded in base64. *)
-    error : Schemas_a79e7e74.Image_gen_tool_call_error.t option;
-        (** Details of a moderation failure, when available. *)
-    size : string option;
-        (** The image dimensions as a [WIDTHxHEIGHT] string, for example [1536x864]. *)
-    quality : Schemas_a79e7e74.Image_gen_tool_call_quality.t option;
-        (** The quality of the image generated by the image generation tool call. One of [low], [medium], [high], [xhigh], [max], or [auto]. *)
-    action : Schemas_c650895d.Image_gen_action_enum.t option;
-        (** The action used for image generation. *)
-    background : Schemas_a79e7e74.Image_background.t option;
-        (** The background setting used for generation. *)
-    output_format : Schemas_a79e7e74.Image_output_format.t option;
-        (** The output format used for generation. *)
-    svg_usage : Schemas_f8064b1a.Svg_usage.t option;
-    revised_prompt : string option;
-        (** The prompt that was used after any model prompt rewriting. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    status:Schemas_a79e7e74.Image_gen_tool_call_status.t ->
-    ?result:string ->
-    ?error:Schemas_a79e7e74.Image_gen_tool_call_error.t ->
-    ?size:string ->
-    ?quality:Schemas_a79e7e74.Image_gen_tool_call_quality.t ->
-    ?action:Schemas_c650895d.Image_gen_action_enum.t ->
-    ?background:Schemas_a79e7e74.Image_background.t ->
-    ?output_format:Schemas_a79e7e74.Image_output_format.t ->
-    ?svg_usage:Schemas_f8064b1a.Svg_usage.t ->
-    ?revised_prompt:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A tool call to a computer use tool. See the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer use guide} for more information.
-
-@canonical Openai_api.Computer_tool_call *)
-module Computer_tool_call : sig
-  type t = {
-    id : string;  (** The unique ID of the computer call. *)
-    call_id : string;
-        (** An identifier used when responding to the tool call with output. *)
-    action : Schemas_a79e7e74.Computer_action.t option;
-    actions : Schemas_a79e7e74.Computer_action.t list option;
-        (** Flattened batched actions for [computer_use]. Each action includes an [type] discriminator and action-specific fields. *)
-    pending_safety_checks :
-      Schemas_a79e7e74.Computer_call_safety_check_param.t list;
-        (** The pending safety checks for the computer call. *)
-    status : Schemas_a79e7e74.Reasoning_item_status.t;
-        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    call_id:string ->
-    ?action:Schemas_a79e7e74.Computer_action.t ->
-    ?actions:Schemas_a79e7e74.Computer_action.t list ->
-    pending_safety_checks:
-      Schemas_a79e7e74.Computer_call_safety_check_param.t list ->
-    status:Schemas_a79e7e74.Reasoning_item_status.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Type of the [status] member of {!Openai_api.Computer_tool_call_output_resource.t}.
 
 @canonical Openai_api.Computer_call_output_status *)
@@ -525,6 +343,10 @@ end
 @canonical Openai_api.Computer_tool_call_output_resource *)
 module Computer_tool_call_output_resource : sig
   type t = {
+    type_ : string;
+        (** The type of the computer tool call output. Always [computer_call_output].
+
+Always ["computer_call_output"]: [make] sets it. *)
     id : string;  (** The ID of the computer tool call output. *)
     call_id : string;
         (** The ID of the computer tool call that produced the output. *)
@@ -555,11 +377,15 @@ module Computer_tool_call_output_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "tool_search_call"] in {!Openai_api.Conversation_item.t}.
+(** An alternative of {!Openai_api.Item_resource.t}.
 
 @canonical Openai_api.Tool_search_call *)
 module Tool_search_call : sig
   type t = {
+    type_ : string;
+        (** The type of the item. Always [tool_search_call].
+
+Always ["tool_search_call"]: [make] sets it. *)
     id : string;  (** The unique ID of the tool search call item. *)
     call_id : string option;
         (** The unique ID of the tool search call generated by the model. *)
@@ -587,11 +413,15 @@ module Tool_search_call : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "tool_search_output"] in {!Openai_api.Conversation_item.t}.
+(** An alternative of {!Openai_api.Item_resource.t}.
 
 @canonical Openai_api.Tool_search_output *)
 module Tool_search_output : sig
   type t = {
+    type_ : string;
+        (** The type of the item. Always [tool_search_output].
+
+Always ["tool_search_output"]: [make] sets it. *)
     id : string;  (** The unique ID of the tool search output item. *)
     call_id : string option;
         (** The unique ID of the tool search call generated by the model. *)
@@ -620,11 +450,15 @@ module Tool_search_output : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "additional_tools"] in {!Openai_api.Conversation_item.t}.
+(** An alternative of {!Openai_api.Item_resource.t}.
 
 @canonical Openai_api.Additional_tools *)
 module Additional_tools : sig
   type t = {
+    type_ : string;
+        (** The type of the item. Always [additional_tools].
+
+Always ["additional_tools"]: [make] sets it. *)
     id : string;  (** The unique ID of the additional tools item. *)
     role : Message_role.t;  (** The role that provided the additional tools. *)
     tools : Schemas_c650895d.Tool.t list;
@@ -659,22 +493,23 @@ module Response_configuration_update_reasoning : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** A description of the chain of thought used by a reasoning model while generating a response. Be sure to include these items in your [input] to the Responses API for subsequent turns of a conversation if you are manually {{:https://developers.openai.com/api/docs/guides/conversation-state} managing context}.
+(** A configuration update for subsequent responses. Each setting stays in effect until a later update replaces that setting.
 
-@canonical Openai_api.Reasoning_item *)
-module Reasoning_item : sig
+@canonical Openai_api.Response_configuration_update *)
+module Response_configuration_update : sig
   type t = {
-    id : string;  (** The unique identifier of the reasoning content. *)
-    encrypted_content : string option;
-        (** The encrypted content of the reasoning item. This is populated by default for reasoning items returned by [POST /v1/responses] and WebSocket [response.create] requests.
+    id : string;
+        (** The unique ID of the configuration update item.
 
-When streaming, use the completed reasoning item and its [encrypted_content] from the [response.output_item.done] event in subsequent requests. The [encrypted_content] in [response.output_item.added] may be incomplete. This is especially important when [store] is [false] or when using Zero Data Retention. *)
-    summary : Schemas_a79e7e74.Summary_text_content_2.t list;
-        (** Reasoning summary content. *)
-    content : Schemas_a79e7e74.Reasoning_text_content_2.t list option;
-        (** Reasoning text content. *)
-    status : Schemas_a79e7e74.Reasoning_item_status.t option;
-        (** The status of the item. One of [in_progress], [completed], or [incomplete]. Populated when items are returned via API. *)
+Example: [cnfu_123]. *)
+    type_ : string;
+        (** The item type. Always [configuration_update].
+
+Always ["configuration_update"]: [make] sets it. *)
+    reasoning : Response_configuration_update_reasoning.t option;
+        (** The reasoning configuration applied by this update. *)
+    text : Schemas_a79e7e74.Response_configuration_update_text.t option;
+        (** The text output configuration for subsequent responses. *)
   }
 
   val jsont : t Jsont.t
@@ -682,20 +517,22 @@ When streaming, use the completed reasoning item and its [encrypted_content] fro
 
   val make :
     id:string ->
-    ?encrypted_content:string ->
-    summary:Schemas_a79e7e74.Summary_text_content_2.t list ->
-    ?content:Schemas_a79e7e74.Reasoning_text_content_2.t list ->
-    ?status:Schemas_a79e7e74.Reasoning_item_status.t ->
+    ?reasoning:Response_configuration_update_reasoning.t ->
+    ?text:Schemas_a79e7e74.Response_configuration_update_text.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "program"] in {!Openai_api.Conversation_item.t}.
+(** An alternative of {!Openai_api.Item_resource.t}.
 
 @canonical Openai_api.Program *)
 module Program : sig
   type t = {
+    type_ : string;
+        (** The type of the item. Always [program].
+
+Always ["program"]: [make] sets it. *)
     id : string;  (** The unique ID of the program item. *)
     call_id : string;  (** The stable call ID of the program item. *)
     code : string;
@@ -736,11 +573,15 @@ module Program_output_status : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "program_output"] in {!Openai_api.Conversation_item.t}.
+(** An alternative of {!Openai_api.Item_resource.t}.
 
 @canonical Openai_api.Program_output *)
 module Program_output : sig
   type t = {
+    type_ : string;
+        (** The type of the item. Always [program_output].
+
+Always ["program_output"]: [make] sets it. *)
     id : string;  (** The unique ID of the program output item. *)
     call_id : string;  (** The call ID of the program item. *)
     result : string;  (** The result produced by the program item. *)
@@ -766,6 +607,10 @@ end
 @canonical Openai_api.Compaction_body *)
 module Compaction_body : sig
   type t = {
+    type_ : string;
+        (** The type of the item. Always [compaction].
+
+Always ["compaction"]: [make] sets it. *)
     id : string;  (** The unique ID of the compaction item. *)
     encrypted_content : string;
         (** The encrypted content that was produced by compaction. *)
@@ -778,35 +623,6 @@ module Compaction_body : sig
 
   val make :
     id:string -> encrypted_content:string -> ?created_by:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A tool call to run code.
-
-@canonical Openai_api.Code_interpreter_tool_call *)
-module Code_interpreter_tool_call : sig
-  type t = {
-    id : string;  (** The unique ID of the code interpreter tool call. *)
-    status : Schemas_a79e7e74.Code_interpreter_tool_call_status.t;
-        (** The status of the code interpreter tool call. Valid values are [in_progress], [completed], [incomplete], [interpreting], and [failed]. *)
-    container_id : string;  (** The ID of the container used to run the code. *)
-    code : string option;  (** The code to run, or null if not available. *)
-    outputs :
-      Schemas_a79e7e74.Code_interpreter_tool_call_outputs_item.t list option;
-        (** The outputs generated by the code interpreter, such as logs or images. Can be null if no outputs are available. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    status:Schemas_a79e7e74.Code_interpreter_tool_call_status.t ->
-    container_id:string ->
-    ?code:string ->
-    ?outputs:Schemas_a79e7e74.Code_interpreter_tool_call_outputs_item.t list ->
-    unit ->
-    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -858,7 +674,13 @@ end
 
 @canonical Openai_api.Container_reference_resource *)
 module Container_reference_resource : sig
-  type t = { container_id : string }
+  type t = {
+    type_ : string;
+        (** The environment type. Always [container_reference].
+
+Always ["container_reference"]: [make] sets it. *)
+    container_id : string;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -871,20 +693,16 @@ end
 
 @canonical Openai_api.Function_shell_call_environment *)
 module Function_shell_call_environment : sig
-  type case =
-    | Local
+  type t =
+    | Local  (** [type = "local"] *)
     | Container_reference of Container_reference_resource.t
+        (** [type = "container_reference"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A tool call that executes one or more shell commands in a managed environment.
@@ -892,6 +710,10 @@ end
 @canonical Openai_api.Function_shell_call *)
 module Function_shell_call : sig
   type t = {
+    type_ : string;
+        (** The type of the item. Always [shell_call].
+
+Always ["shell_call"]: [make] sets it. *)
     id : string;
         (** The unique ID of the shell tool call. Populated when this item is returned via API. *)
     call_id : string;
@@ -947,7 +769,13 @@ end
 
 @canonical Openai_api.Function_shell_call_output_exit_outcome *)
 module Function_shell_call_output_exit_outcome : sig
-  type t = { exit_code : int  (** Exit code from the shell process. *) }
+  type t = {
+    type_ : string;
+        (** The outcome type. Always [exit].
+
+Always ["exit"]: [make] sets it. *)
+    exit_code : int;  (** Exit code from the shell process. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -960,20 +788,15 @@ end
 
 @canonical Openai_api.Function_shell_call_output_content_outcome *)
 module Function_shell_call_output_content_outcome : sig
-  type case =
-    | Timeout
-    | Exit of Function_shell_call_output_exit_outcome.t
+  type t =
+    | Timeout  (** [type = "timeout"] *)
+    | Exit of Function_shell_call_output_exit_outcome.t  (** [type = "exit"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** The content of a shell tool call output that was emitted.
@@ -1007,6 +830,10 @@ end
 @canonical Openai_api.Function_shell_call_output *)
 module Function_shell_call_output : sig
   type t = {
+    type_ : string;
+        (** The type of the shell call output. Always [shell_call_output].
+
+Always ["shell_call_output"]: [make] sets it. *)
     id : string;
         (** The unique ID of the shell call output. Populated when this item is returned via API. *)
     call_id : string;
@@ -1063,6 +890,10 @@ end
 @canonical Openai_api.Apply_patch_create_file_operation *)
 module Apply_patch_create_file_operation : sig
   type t = {
+    type_ : string;
+        (** Create a new file with the provided diff.
+
+Always ["create_file"]: [make] sets it. *)
     path : string;  (** Path of the file to create. *)
     diff : string;  (** Diff to apply. *)
   }
@@ -1078,7 +909,13 @@ end
 
 @canonical Openai_api.Apply_patch_delete_file_operation *)
 module Apply_patch_delete_file_operation : sig
-  type t = { path : string  (** Path of the file to delete. *) }
+  type t = {
+    type_ : string;
+        (** Delete the specified file.
+
+Always ["delete_file"]: [make] sets it. *)
+    path : string;  (** Path of the file to delete. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -1092,6 +929,10 @@ end
 @canonical Openai_api.Apply_patch_update_file_operation *)
 module Apply_patch_update_file_operation : sig
   type t = {
+    type_ : string;
+        (** Update an existing file with the provided diff.
+
+Always ["update_file"]: [make] sets it. *)
     path : string;  (** Path of the file to update. *)
     diff : string;  (** Diff to apply. *)
   }
@@ -1107,21 +948,19 @@ end
 
 @canonical Openai_api.Apply_patch_tool_call_operation *)
 module Apply_patch_tool_call_operation : sig
-  type case =
+  type t =
     | Create_file of Apply_patch_create_file_operation.t
+        (** [type = "create_file"] *)
     | Delete_file of Apply_patch_delete_file_operation.t
+        (** [type = "delete_file"] *)
     | Update_file of Apply_patch_update_file_operation.t
+        (** [type = "update_file"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A tool call that applies file diffs by creating, deleting, or updating files.
@@ -1129,6 +968,10 @@ end
 @canonical Openai_api.Apply_patch_tool_call *)
 module Apply_patch_tool_call : sig
   type t = {
+    type_ : string;
+        (** The type of the item. Always [apply_patch_call].
+
+Always ["apply_patch_call"]: [make] sets it. *)
     id : string;
         (** The unique ID of the apply patch tool call. Populated when this item is returned via API. *)
     call_id : string;
@@ -1182,6 +1025,10 @@ end
 @canonical Openai_api.Apply_patch_tool_call_output *)
 module Apply_patch_tool_call_output : sig
   type t = {
+    type_ : string;
+        (** The type of the item. Always [apply_patch_call_output].
+
+Always ["apply_patch_call_output"]: [make] sets it. *)
     id : string;
         (** The unique ID of the apply patch tool call output. Populated when this item is returned via API. *)
     call_id : string;
@@ -1211,62 +1058,15 @@ module Apply_patch_tool_call_output : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** A list of tools available on an MCP server.
-
-@canonical Openai_api.Mcp_list_tools *)
-module Mcp_list_tools : sig
-  type t = {
-    id : string;  (** The unique ID of the list. *)
-    server_label : string;  (** The label of the MCP server. *)
-    tools : Schemas_6e311004.Mcp_list_tools_tool.t list;
-        (** The tools available on the server. *)
-    error : string option;
-        (** Error message if the server could not list tools. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    server_label:string ->
-    tools:Schemas_6e311004.Mcp_list_tools_tool.t list ->
-    ?error:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A request for human approval of a tool invocation.
-
-@canonical Openai_api.Mcp_approval_request *)
-module Mcp_approval_request : sig
-  type t = {
-    id : string;  (** The unique ID of the approval request. *)
-    server_label : string;
-        (** The label of the MCP server making the request. *)
-    name : string;  (** The name of the tool to run. *)
-    arguments : string;  (** A JSON string of arguments for the tool. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    server_label:string ->
-    name:string ->
-    arguments:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** A response to an MCP approval request.
 
 @canonical Openai_api.Mcp_approval_response_resource *)
 module Mcp_approval_response_resource : sig
   type t = {
+    type_ : string;
+        (** The type of the item. Always [mcp_approval_response].
+
+Always ["mcp_approval_response"]: [make] sets it. *)
     id : string;  (** The unique ID of the approval response *)
     approval_request_id : string;
         (** The ID of the approval request being answered. *)
@@ -1282,106 +1082,6 @@ module Mcp_approval_response_resource : sig
     approval_request_id:string ->
     approve:bool ->
     ?reason:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An invocation of a tool on an MCP server.
-
-@canonical Openai_api.Mcp_tool_call *)
-module Mcp_tool_call : sig
-  type t = {
-    id : string;  (** The unique ID of the tool call. *)
-    server_label : string;  (** The label of the MCP server running the tool. *)
-    name : string;  (** The name of the tool that was run. *)
-    arguments : string;
-        (** A JSON string of the arguments passed to the tool. *)
-    output : string option;  (** The output from the tool call. *)
-    error : Schemas_a79e7e74.Mcp_tool_call_error.t option;
-        (** The error from the tool call, if any. *)
-    status : Schemas_a79e7e74.Mcp_tool_call_status.t option;
-        (** The status of the tool call. One of [in_progress], [completed], [incomplete], [calling], or [failed]. *)
-    approval_request_id : string option;
-        (** Unique identifier for the MCP tool call approval request. Include this value in a subsequent [mcp_approval_response] input to approve or reject the corresponding tool call. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    server_label:string ->
-    name:string ->
-    arguments:string ->
-    ?output:string ->
-    ?error:Schemas_a79e7e74.Mcp_tool_call_error.t ->
-    ?status:Schemas_a79e7e74.Mcp_tool_call_status.t ->
-    ?approval_request_id:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A call to a custom tool created by the model.
-
-@canonical Openai_api.Custom_tool_call *)
-module Custom_tool_call : sig
-  type t = {
-    id : string option;
-        (** The unique ID of the custom tool call in the OpenAI platform. *)
-    call_id : string;
-        (** An identifier used to map this custom tool call to a tool call output. *)
-    caller : Schemas_a79e7e74.Tool_call_caller.t option;
-        (** The execution context that produced this tool call. *)
-    namespace : string option;
-        (** The namespace of the custom tool being called. *)
-    name : string;  (** The name of the custom tool being called. *)
-    input : string;
-        (** The input for the custom tool call generated by the model. *)
-    async : bool option;
-        (** Whether the custom tool call runs asynchronously. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?id:string ->
-    call_id:string ->
-    ?caller:Schemas_a79e7e74.Tool_call_caller.t ->
-    ?namespace:string ->
-    name:string ->
-    input:string ->
-    ?async:bool ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The output of a custom tool call from your code, being sent back to the model.
-
-@canonical Openai_api.Custom_tool_call_output *)
-module Custom_tool_call_output : sig
-  type t = {
-    id : string option;
-        (** The unique ID of the custom tool call output in the OpenAI platform. *)
-    call_id : string;
-        (** The call ID, used to map this custom tool call output to a custom tool call. *)
-    caller : Schemas_a79e7e74.Tool_call_caller_param.t option;
-        (** The execution context that produced this tool call. *)
-    output : Schemas_a79e7e74.Custom_tool_call_output_output.t;
-        (** The output from the custom tool call generated by your code. Can be a string or an list of output content. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?id:string ->
-    call_id:string ->
-    ?caller:Schemas_a79e7e74.Tool_call_caller_param.t ->
-    output:Schemas_a79e7e74.Custom_tool_call_output_output.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)

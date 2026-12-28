@@ -304,8 +304,7 @@ let show_event : Openai_realtime.server_event -> string = function
   | _ -> "another event"
 
 let live_client s =
-  (Result.get_ok (Jsont_bytesrw.decode_string L.Live_client_event.jsont s))
-    .type_
+  Result.get_ok (Jsont_bytesrw.decode_string L.Live_client_event.jsont s)
 
 let session_start =
   live_client
@@ -328,7 +327,7 @@ let response_create =
       Openai_api.Responses.Responses_client_event.jsont
       {|{"type":"response.create","stream_id":"lane_1","model":"gpt-6.2-astra","input":"Say hello."}|}
   with
-  | Ok e -> e.type_
+  | Ok e -> e
   | Error e -> failwith e
 
 let show_responses (e : Rw.server_event) =

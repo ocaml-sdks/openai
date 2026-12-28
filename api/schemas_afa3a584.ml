@@ -24,3 +24,30 @@ module Prompt_cache_breakpoint_config = struct
 
   let make ?ttl () = { mode = "explicit"; ttl }
 end
+
+module Input_text_content = struct
+  type t = {
+    type_ : string;
+    text : string;
+    prompt_cache_breakpoint : Prompt_cache_breakpoint_config.t option;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Input_text_content"
+           (fun type_ text prompt_cache_breakpoint ->
+             { type_; text; prompt_cache_breakpoint })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "text" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.text)
+        |> Jsont.Object.mem "prompt_cache_breakpoint"
+             (Jsont.option Prompt_cache_breakpoint_config.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.prompt_cache_breakpoint)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~text ?prompt_cache_breakpoint () =
+    { type_ = "input_text"; text; prompt_cache_breakpoint }
+end

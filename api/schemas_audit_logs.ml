@@ -921,7 +921,7 @@ module Audit_log_external_key_removed = struct
 end
 
 module Audit_log_external_storage_registered_data_provider = struct
-  type case =
+  type t =
     | Aws of Schemas_3922b989.Aws_external_storage_provider_response.t
     | Azure of Schemas_3922b989.Azure_external_storage_provider_response.t
     | Gcp of Schemas_3922b989.Gcp_external_storage_provider_response.t
@@ -929,87 +929,56 @@ module Audit_log_external_storage_registered_data_provider = struct
     | Custom_endpoint
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "aws"; "azure"; "gcp"; "oci"; "custom_endpoint" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Aws =
-           Jsont.Object.Case.map (Stdlib.Option.Some "aws")
-             (object_codec
-                Schemas_3922b989.Aws_external_storage_provider_response.jsont)
-             ~dec:(fun x -> Aws x)
-         in
-         let case_Azure =
-           Jsont.Object.Case.map (Stdlib.Option.Some "azure")
-             (object_codec
-                Schemas_3922b989.Azure_external_storage_provider_response.jsont)
-             ~dec:(fun x -> Azure x)
-         in
-         let case_Gcp =
-           Jsont.Object.Case.map (Stdlib.Option.Some "gcp")
-             (object_codec
-                Schemas_3922b989.Gcp_external_storage_provider_response.jsont)
-             ~dec:(fun x -> Gcp x)
-         in
-         let case_Oci =
-           Jsont.Object.Case.map (Stdlib.Option.Some "oci")
-             (object_codec
-                Schemas_3922b989.Oci_external_storage_provider_response.jsont)
-             ~dec:(fun x -> Oci x)
-         in
-         let case_Custom_endpoint =
-           Jsont.Object.Case.map (Stdlib.Option.Some "custom_endpoint")
-             (Jsont.Object.map ~kind:"custom_endpoint" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Custom_endpoint)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map
+        (Openapi_runtime.Tagged.union
            ~kind:"Audit_log_external_storage_registered_data_provider"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Aws x -> Jsont.Object.Case.value case_Aws x
-                | Azure x -> Jsont.Object.Case.value case_Azure x
-                | Gcp x -> Jsont.Object.Case.value case_Gcp x
-                | Oci x -> Jsont.Object.Case.value case_Oci x
-                | Custom_endpoint ->
-                    Jsont.Object.Case.value case_Custom_endpoint ()
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Aws;
-                  make case_Azure;
-                  make case_Gcp;
-                  make case_Oci;
-                  make case_Custom_endpoint;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "aws" ->
+                 Aws
+                   (Openapi_runtime.Tagged.case
+                      Schemas_3922b989.Aws_external_storage_provider_response
+                      .jsont j)
+             | Stdlib.Option.Some "azure" ->
+                 Azure
+                   (Openapi_runtime.Tagged.case
+                      Schemas_3922b989.Azure_external_storage_provider_response
+                      .jsont j)
+             | Stdlib.Option.Some "gcp" ->
+                 Gcp
+                   (Openapi_runtime.Tagged.case
+                      Schemas_3922b989.Gcp_external_storage_provider_response
+                      .jsont j)
+             | Stdlib.Option.Some "oci" ->
+                 Oci
+                   (Openapi_runtime.Tagged.case
+                      Schemas_3922b989.Oci_external_storage_provider_response
+                      .jsont j)
+             | Stdlib.Option.Some "custom_endpoint" -> Custom_endpoint
+             | _ -> Other j)
+           ~enc:(function
+             | Aws x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "aws"
+                   Schemas_3922b989.Aws_external_storage_provider_response.jsont
+                   x
+             | Azure x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "azure"
+                   Schemas_3922b989.Azure_external_storage_provider_response
+                   .jsont x
+             | Gcp x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "gcp"
+                   Schemas_3922b989.Gcp_external_storage_provider_response.jsont
+                   x
+             | Oci x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "oci"
+                   Schemas_3922b989.Oci_external_storage_provider_response.jsont
+                   x
+             | Custom_endpoint ->
+                 Openapi_runtime.Tagged.tag_only ~tag:"type" "custom_endpoint"
+             | Other j -> j)))
 end
 
 module Audit_log_external_storage_registered_data = struct

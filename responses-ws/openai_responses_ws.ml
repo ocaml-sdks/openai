@@ -5,10 +5,10 @@ end
 
 module A = Openai_api.Responses
 
-type client_event = A.Responses_client_event.case
+type client_event = A.Responses_client_event.t
 
 type event =
-  | Stream of A.Response_stream_event.case
+  | Stream of A.Response_stream_event.t
   | Error of A.Response_ws_error.t
   | Steer_accepted of A.Response_steer_accepted_event.t
   | Steer_pending of A.Response_steer_pending_event.t
@@ -21,7 +21,7 @@ let url ?base_url () = Openai_realtime.websocket_url ?base_url "/responses"
 let encode e =
   match
     Jsont_bytesrw.encode_string A.Responses_client_event.jsont
-      (A.Responses_client_event.make ~type_:e ())
+      (e : A.Responses_client_event.t)
   with
   | Ok s -> s
   | Error e -> invalid_arg ("Openai_responses_ws.encode: " ^ e)
@@ -64,6 +64,6 @@ let decode s =
         as_ A.Response_steer_failed_event.jsont (fun e -> Steer_failed e)
     | _ ->
         as_ A.Response_stream_event.jsont
-          (fun (e : A.Response_stream_event.t) -> Stream e.type_)
+          (fun (e : A.Response_stream_event.t) -> Stream e)
   in
   { stream_id; event }

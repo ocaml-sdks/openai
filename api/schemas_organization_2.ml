@@ -2,6 +2,84 @@
 
 [@@@warning "-30"]
 
+module Health_alert_rule_resource_condition = struct
+  type t =
+    | Error_rate of Schemas_organization.Error_rate_condition.t
+    | Prompt_cache_hit_rate of
+        Schemas_organization.Prompt_cache_hit_rate_condition.t
+    | Rate_limit_utilization of
+        Schemas_organization.Rate_limit_utilization_condition.t
+    | Service_tier_fallback_rate of
+        Schemas_organization.Service_tier_fallback_condition.t
+    | Other of Jsont.json
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Openapi_runtime.Tagged.union
+           ~kind:"Health_alert_rule_resource_condition" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "error_rate" ->
+                 Error_rate
+                   (Openapi_runtime.Tagged.case
+                      Schemas_organization.Error_rate_condition.jsont j)
+             | Stdlib.Option.Some "prompt_cache_hit_rate" ->
+                 Prompt_cache_hit_rate
+                   (Openapi_runtime.Tagged.case
+                      Schemas_organization.Prompt_cache_hit_rate_condition.jsont
+                      j)
+             | Stdlib.Option.Some "rate_limit_utilization" ->
+                 Rate_limit_utilization
+                   (Openapi_runtime.Tagged.case
+                      Schemas_organization.Rate_limit_utilization_condition
+                      .jsont j)
+             | Stdlib.Option.Some "service_tier_fallback_rate" ->
+                 Service_tier_fallback_rate
+                   (Openapi_runtime.Tagged.case
+                      Schemas_organization.Service_tier_fallback_condition.jsont
+                      j)
+             | _ -> Other j)
+           ~enc:(function
+             | Error_rate x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "error_rate"
+                   Schemas_organization.Error_rate_condition.jsont x
+             | Prompt_cache_hit_rate x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "prompt_cache_hit_rate"
+                   Schemas_organization.Prompt_cache_hit_rate_condition.jsont x
+             | Rate_limit_utilization x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "rate_limit_utilization"
+                   Schemas_organization.Rate_limit_utilization_condition.jsont x
+             | Service_tier_fallback_rate x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "service_tier_fallback_rate"
+                   Schemas_organization.Service_tier_fallback_condition.jsont x
+             | Other j -> j)))
+
+  module Shared__ = struct
+    type t = { threshold : float }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Health_alert_rule_resource_condition"
+             (fun threshold -> { threshold })
+          |> Jsont.Object.mem "threshold"
+               (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+               ~enc:(fun (r : t) -> r.threshold)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let threshold = function
+    | Error_rate x -> x.threshold
+    | Prompt_cache_hit_rate x -> x.threshold
+    | Rate_limit_utilization x -> x.threshold
+    | Service_tier_fallback_rate x -> x.threshold
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).threshold
+end
+
 module Service_tier_2 = struct
   type t = Default | Priority | Flex | Scale | Other of string
 
@@ -131,7 +209,7 @@ module Health_alert_rule_resource = struct
     organization_id : string;
     name : string;
     enabled : bool;
-    condition : Schemas_organization.Health_alert_rule_resource_condition.t;
+    condition : Health_alert_rule_resource_condition.t;
     filters : Alert_rule_filters.t;
     notifications : Alert_rule_notifications.t;
     version : int;
@@ -181,8 +259,8 @@ module Health_alert_rule_resource = struct
         |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
              ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
         |> Jsont.Object.mem "condition"
-             Schemas_organization.Health_alert_rule_resource_condition.jsont
-             ~enc:(fun (r : t) -> r.condition)
+             Health_alert_rule_resource_condition.jsont ~enc:(fun (r : t) ->
+               r.condition)
         |> Jsont.Object.mem "filters" Alert_rule_filters.jsont
              ~enc:(fun (r : t) -> r.filters)
         |> Jsont.Object.mem "notifications" Alert_rule_notifications.jsont
@@ -214,6 +292,7 @@ end
 
 module Error_rate_condition_params = struct
   type t = {
+    type_ : string;
     threshold : float;
     window_seconds : int;
     status_class : Schemas_organization.Error_status_class.t option;
@@ -224,8 +303,10 @@ module Error_rate_condition_params = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Error_rate_condition_params"
-           (fun threshold window_seconds status_class status_codes ->
-             { threshold; window_seconds; status_class; status_codes })
+           (fun type_ threshold window_seconds status_class status_codes ->
+             { type_; threshold; window_seconds; status_class; status_codes })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "threshold"
              (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
              ~enc:(fun (r : t) -> r.threshold)
@@ -244,6 +325,7 @@ module Error_rate_condition_params = struct
 
   let make ~threshold ~window_seconds ?status_class ?status_codes () =
     {
+      type_ = "error_rate";
       threshold;
       window_seconds;
       status_class;
@@ -252,23 +334,26 @@ module Error_rate_condition_params = struct
 end
 
 module Prompt_cache_hit_rate_condition_params = struct
-  type t = { threshold : float }
+  type t = { type_ : string; threshold : float }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Prompt_cache_hit_rate_condition_params"
-           (fun threshold -> { threshold })
+           (fun type_ threshold -> { type_; threshold })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "threshold"
              (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
              ~enc:(fun (r : t) -> r.threshold)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~threshold () = { threshold }
+  let make ~threshold () = { type_ = "prompt_cache_hit_rate"; threshold }
 end
 
 module Rate_limit_utilization_condition_params = struct
   type t = {
+    type_ : string;
     metric : Schemas_organization.Rate_limit_metric1.t;
     threshold : float option option;
     consecutive_minutes : int option option;
@@ -278,8 +363,10 @@ module Rate_limit_utilization_condition_params = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Rate_limit_utilization_condition_params"
-           (fun metric threshold consecutive_minutes ->
-             { metric; threshold; consecutive_minutes })
+           (fun type_ metric threshold consecutive_minutes ->
+             { type_; metric; threshold; consecutive_minutes })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "metric"
              Schemas_organization.Rate_limit_metric1.jsont ~enc:(fun (r : t) ->
                r.metric)
@@ -294,6 +381,7 @@ module Rate_limit_utilization_condition_params = struct
 
   let make ~metric ?threshold ?consecutive_minutes () =
     {
+      type_ = "rate_limit_utilization";
       metric;
       threshold = Stdlib.Option.map Stdlib.Option.some threshold;
       consecutive_minutes =
@@ -302,13 +390,20 @@ module Rate_limit_utilization_condition_params = struct
 end
 
 module Service_tier_fallback_condition_params = struct
-  type t = { threshold : float; source_tier : string option option }
+  type t = {
+    type_ : string;
+    threshold : float;
+    source_tier : string option option;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Service_tier_fallback_condition_params"
-           (fun threshold source_tier -> { threshold; source_tier })
+           (fun type_ threshold source_tier ->
+             { type_; threshold; source_tier })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "threshold"
              (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
              ~enc:(fun (r : t) -> r.threshold)
@@ -320,97 +415,61 @@ module Service_tier_fallback_condition_params = struct
 
   let make ~threshold ?source_tier () =
     {
+      type_ = "service_tier_fallback_rate";
       threshold;
       source_tier = Stdlib.Option.map Stdlib.Option.some source_tier;
     }
 end
 
 module Create_health_alert_rule_body_condition = struct
-  type case =
+  type t =
     | Error_rate of Error_rate_condition_params.t
     | Prompt_cache_hit_rate of Prompt_cache_hit_rate_condition_params.t
     | Rate_limit_utilization of Rate_limit_utilization_condition_params.t
     | Service_tier_fallback_rate of Service_tier_fallback_condition_params.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "error_rate";
-             "prompt_cache_hit_rate";
-             "rate_limit_utilization";
-             "service_tier_fallback_rate";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Error_rate =
-           Jsont.Object.Case.map (Stdlib.Option.Some "error_rate")
-             (object_codec Error_rate_condition_params.jsont) ~dec:(fun x ->
-               Error_rate x)
-         in
-         let case_Prompt_cache_hit_rate =
-           Jsont.Object.Case.map (Stdlib.Option.Some "prompt_cache_hit_rate")
-             (object_codec Prompt_cache_hit_rate_condition_params.jsont)
-             ~dec:(fun x -> Prompt_cache_hit_rate x)
-         in
-         let case_Rate_limit_utilization =
-           Jsont.Object.Case.map (Stdlib.Option.Some "rate_limit_utilization")
-             (object_codec Rate_limit_utilization_condition_params.jsont)
-             ~dec:(fun x -> Rate_limit_utilization x)
-         in
-         let case_Service_tier_fallback_rate =
-           Jsont.Object.Case.map
-             (Stdlib.Option.Some "service_tier_fallback_rate")
-             (object_codec Service_tier_fallback_condition_params.jsont)
-             ~dec:(fun x -> Service_tier_fallback_rate x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Create_health_alert_rule_body_condition"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Error_rate x -> Jsont.Object.Case.value case_Error_rate x
-                | Prompt_cache_hit_rate x ->
-                    Jsont.Object.Case.value case_Prompt_cache_hit_rate x
-                | Rate_limit_utilization x ->
-                    Jsont.Object.Case.value case_Rate_limit_utilization x
-                | Service_tier_fallback_rate x ->
-                    Jsont.Object.Case.value case_Service_tier_fallback_rate x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Error_rate;
-                  make case_Prompt_cache_hit_rate;
-                  make case_Rate_limit_utilization;
-                  make case_Service_tier_fallback_rate;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Create_health_alert_rule_body_condition" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "error_rate" ->
+                 Error_rate
+                   (Openapi_runtime.Tagged.case
+                      Error_rate_condition_params.jsont j)
+             | Stdlib.Option.Some "prompt_cache_hit_rate" ->
+                 Prompt_cache_hit_rate
+                   (Openapi_runtime.Tagged.case
+                      Prompt_cache_hit_rate_condition_params.jsont j)
+             | Stdlib.Option.Some "rate_limit_utilization" ->
+                 Rate_limit_utilization
+                   (Openapi_runtime.Tagged.case
+                      Rate_limit_utilization_condition_params.jsont j)
+             | Stdlib.Option.Some "service_tier_fallback_rate" ->
+                 Service_tier_fallback_rate
+                   (Openapi_runtime.Tagged.case
+                      Service_tier_fallback_condition_params.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Error_rate x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "error_rate"
+                   Error_rate_condition_params.jsont x
+             | Prompt_cache_hit_rate x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "prompt_cache_hit_rate"
+                   Prompt_cache_hit_rate_condition_params.jsont x
+             | Rate_limit_utilization x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "rate_limit_utilization"
+                   Rate_limit_utilization_condition_params.jsont x
+             | Service_tier_fallback_rate x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "service_tier_fallback_rate"
+                   Service_tier_fallback_condition_params.jsont x
+             | Other j -> j)))
 end
 
 module Alert_rule_filters_params = struct
@@ -565,91 +624,54 @@ module Create_health_alert_rule_body = struct
 end
 
 module Update_health_alert_rule_body_condition = struct
-  type case =
+  type t =
     | Error_rate of Error_rate_condition_params.t
     | Prompt_cache_hit_rate of Prompt_cache_hit_rate_condition_params.t
     | Rate_limit_utilization of Rate_limit_utilization_condition_params.t
     | Service_tier_fallback_rate of Service_tier_fallback_condition_params.t
     | Other of Jsont.json
 
-  type t = { type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known =
-           [
-             "error_rate";
-             "prompt_cache_hit_rate";
-             "rate_limit_utilization";
-             "service_tier_fallback_rate";
-           ]
-         in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_Error_rate =
-           Jsont.Object.Case.map (Stdlib.Option.Some "error_rate")
-             (object_codec Error_rate_condition_params.jsont) ~dec:(fun x ->
-               Error_rate x)
-         in
-         let case_Prompt_cache_hit_rate =
-           Jsont.Object.Case.map (Stdlib.Option.Some "prompt_cache_hit_rate")
-             (object_codec Prompt_cache_hit_rate_condition_params.jsont)
-             ~dec:(fun x -> Prompt_cache_hit_rate x)
-         in
-         let case_Rate_limit_utilization =
-           Jsont.Object.Case.map (Stdlib.Option.Some "rate_limit_utilization")
-             (object_codec Rate_limit_utilization_condition_params.jsont)
-             ~dec:(fun x -> Rate_limit_utilization x)
-         in
-         let case_Service_tier_fallback_rate =
-           Jsont.Object.Case.map
-             (Stdlib.Option.Some "service_tier_fallback_rate")
-             (object_codec Service_tier_fallback_condition_params.jsont)
-             ~dec:(fun x -> Service_tier_fallback_rate x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Update_health_alert_rule_body_condition"
-           (fun type_ -> { type_ })
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | Error_rate x -> Jsont.Object.Case.value case_Error_rate x
-                | Prompt_cache_hit_rate x ->
-                    Jsont.Object.Case.value case_Prompt_cache_hit_rate x
-                | Rate_limit_utilization x ->
-                    Jsont.Object.Case.value case_Rate_limit_utilization x
-                | Service_tier_fallback_rate x ->
-                    Jsont.Object.Case.value case_Service_tier_fallback_rate x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [
-                  make case_Error_rate;
-                  make case_Prompt_cache_hit_rate;
-                  make case_Rate_limit_utilization;
-                  make case_Service_tier_fallback_rate;
-                  make case_other;
-                ]
-         |> Jsont.Object.finish))
-
-  let make ~type_ () = { type_ }
+        (Openapi_runtime.Tagged.union
+           ~kind:"Update_health_alert_rule_body_condition" ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "error_rate" ->
+                 Error_rate
+                   (Openapi_runtime.Tagged.case
+                      Error_rate_condition_params.jsont j)
+             | Stdlib.Option.Some "prompt_cache_hit_rate" ->
+                 Prompt_cache_hit_rate
+                   (Openapi_runtime.Tagged.case
+                      Prompt_cache_hit_rate_condition_params.jsont j)
+             | Stdlib.Option.Some "rate_limit_utilization" ->
+                 Rate_limit_utilization
+                   (Openapi_runtime.Tagged.case
+                      Rate_limit_utilization_condition_params.jsont j)
+             | Stdlib.Option.Some "service_tier_fallback_rate" ->
+                 Service_tier_fallback_rate
+                   (Openapi_runtime.Tagged.case
+                      Service_tier_fallback_condition_params.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Error_rate x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "error_rate"
+                   Error_rate_condition_params.jsont x
+             | Prompt_cache_hit_rate x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "prompt_cache_hit_rate"
+                   Prompt_cache_hit_rate_condition_params.jsont x
+             | Rate_limit_utilization x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "rate_limit_utilization"
+                   Rate_limit_utilization_condition_params.jsont x
+             | Service_tier_fallback_rate x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type"
+                   "service_tier_fallback_rate"
+                   Service_tier_fallback_condition_params.jsont x
+             | Other j -> j)))
 end
 
 module Update_webhook_params = struct

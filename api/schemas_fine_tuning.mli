@@ -304,6 +304,11 @@ end
 @canonical Openai_api.Grader_string_check *)
 module Grader_string_check : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [string_check].
+
+Always ["string_check"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     input : string;  (** The input text. This may include template strings. *)
     reference : string;
         (** The reference text. This may include template strings. *)
@@ -315,6 +320,7 @@ module Grader_string_check : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     input:string ->
     reference:string ->
     operation:Schemas_c58f4be4.Grader_string_check_operation.t ->
@@ -328,6 +334,11 @@ end
 @canonical Openai_api.Grader_text_similarity *)
 module Grader_text_similarity : sig
   type t = {
+    type_ : string;
+        (** The type of grader.
+
+Always ["text_similarity"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     input : string;  (** The text being graded. *)
     reference : string;  (** The text being graded against. *)
     evaluation_metric :
@@ -339,6 +350,7 @@ module Grader_text_similarity : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     input:string ->
     reference:string ->
     evaluation_metric:
@@ -353,6 +365,11 @@ end
 @canonical Openai_api.Grader_python *)
 module Grader_python : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [python].
+
+Always ["python"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     source : string;  (** The source code of the python script. *)
     image_tag : string option;
         (** The image tag to use for the python script. *)
@@ -361,7 +378,7 @@ module Grader_python : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : source:string -> ?image_tag:string -> unit -> t
+  val make : name:string -> source:string -> ?image_tag:string -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -370,6 +387,11 @@ end
 @canonical Openai_api.Grader_score_model *)
 module Grader_score_model : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [score_model].
+
+Always ["score_model"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     model : string;  (** The model to use for the evaluation. *)
     sampling_params :
       Schemas_c58f4be4.Grader_score_model_sampling_params.t option;
@@ -384,6 +406,7 @@ module Grader_score_model : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     model:string ->
     ?sampling_params:Schemas_c58f4be4.Grader_score_model_sampling_params.t ->
     input:Schemas_c58f4be4.Eval_item.t list ->
@@ -398,6 +421,11 @@ end
 @canonical Openai_api.Grader_label_model *)
 module Grader_label_model : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [label_model].
+
+Always ["label_model"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     model : string;
         (** The model to use for the evaluation. Must support structured outputs. *)
     input : Schemas_c58f4be4.Eval_item.t list;
@@ -411,6 +439,7 @@ module Grader_label_model : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     model:string ->
     input:Schemas_c58f4be4.Eval_item.t list ->
     labels:string list ->
@@ -424,26 +453,24 @@ end
 
 @canonical Openai_api.Grader_multi_graders_value *)
 module Grader_multi_graders_value : sig
-  type case =
-    | String_check of Grader_string_check.t
+  type t =
+    | String_check of Grader_string_check.t  (** [type = "string_check"] *)
     | Text_similarity of Grader_text_similarity.t
-    | Python of Grader_python.t
-    | Score_model of Grader_score_model.t
-    | Label_model of Grader_label_model.t
+        (** [type = "text_similarity"] *)
+    | Python of Grader_python.t  (** [type = "python"] *)
+    | Score_model of Grader_score_model.t  (** [type = "score_model"] *)
+    | Label_model of Grader_label_model.t  (** [type = "label_model"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    name : string;  (** The name of the grader. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : name:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val name : t -> string
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The name of the grader. *)
 end
 
 (** A MultiGrader object combines the output of multiple graders to produce a single score.
@@ -451,6 +478,11 @@ end
 @canonical Openai_api.Grader_multi *)
 module Grader_multi : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [multi].
+
+Always ["multi"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     graders : Grader_multi_graders_value.t Openapi_runtime.String_map.t;
     calculate_output : string;
         (** A formula to calculate the output based on grader results. *)
@@ -460,6 +492,7 @@ module Grader_multi : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     graders:Grader_multi_graders_value.t Openapi_runtime.String_map.t ->
     calculate_output:string ->
     unit ->
@@ -471,26 +504,24 @@ end
 
 @canonical Openai_api.Run_grader_request_grader *)
 module Run_grader_request_grader : sig
-  type case =
-    | String_check of Grader_string_check.t
+  type t =
+    | String_check of Grader_string_check.t  (** [type = "string_check"] *)
     | Text_similarity of Grader_text_similarity.t
-    | Python of Grader_python.t
-    | Score_model of Grader_score_model.t
-    | Multi of Grader_multi.t
+        (** [type = "text_similarity"] *)
+    | Python of Grader_python.t  (** [type = "python"] *)
+    | Score_model of Grader_score_model.t  (** [type = "score_model"] *)
+    | Multi of Grader_multi.t  (** [type = "multi"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    name : string;  (** The name of the grader. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : name:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val name : t -> string
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The name of the grader. *)
 end
 
 (** Level of reasoning effort.

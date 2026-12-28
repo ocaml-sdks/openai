@@ -124,6 +124,10 @@ module Live_client_delegation_param : sig
   type t = {
     acknowledgement_delay_ms : int option;
         (** Milliseconds to wait before requesting an automatic spoken acknowledgement for a delegation. The model may still speak before this delay. Any commentary or thinking appended to the session cancels all pending acknowledgements, including those for other delegations. Defaults to 400 for Decisions sessions and 0 (request immediately) for other sessions. Omission in a session update preserves the current value. Updates apply to subsequent delegations. *)
+    type_ : string;
+        (** The delegation owner. Always [client] for tasks handled by your application.
+
+Always ["client"]: [make] sets it. *)
   }
 
   val jsont : t Jsont.t
@@ -268,6 +272,10 @@ end
 @canonical Openai_api.Live_function_tool_input_param *)
 module Live_function_tool_input_param : sig
   type t = {
+    type_ : string;
+        (** The tool type. Always [function].
+
+Always ["function"]: [make] sets it. *)
     name : string;
         (** The name the delegated Responses model uses when calling this function. *)
     description : string option option;
@@ -318,11 +326,13 @@ module Live_container_memory_limit : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "allowlist"] in {!Openai_api.Live_hosted_shell_container_auto_param_network_policy.t}.
-
-@canonical Openai_api.Live_hosted_shell_network_policy_allowlist_param *)
+(** @canonical Openai_api.Live_hosted_shell_network_policy_allowlist_param *)
 module Live_hosted_shell_network_policy_allowlist_param : sig
   type t = {
+    type_ : string;
+        (** Allow outbound network access only to specified domains. Always [allowlist].
+
+Always ["allowlist"]: [make] sets it. *)
     allowed_domains : string list;
         (** A list of allowed domains when type is [allowlist]. *)
   }
@@ -338,27 +348,25 @@ end
 
 @canonical Openai_api.Live_hosted_shell_container_auto_param_network_policy *)
 module Live_hosted_shell_container_auto_param_network_policy : sig
-  type case =
-    | Disabled
+  type t =
+    | Disabled  (** [type = "disabled"] *)
     | Allowlist of Live_hosted_shell_network_policy_allowlist_param.t
+        (** [type = "allowlist"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "skill_reference"] in {!Openai_api.Live_hosted_shell_container_auto_param_skills_item.t}.
-
-@canonical Openai_api.Live_skill_reference_param *)
+(** @canonical Openai_api.Live_skill_reference_param *)
 module Live_skill_reference_param : sig
   type t = {
+    type_ : string;
+        (** References a skill created with the /v1/skills endpoint.
+
+Always ["skill_reference"]: [make] sets it. *)
     skill_id : string;  (** The ID of the referenced skill. *)
     version : string option option;
         (** Optional skill version. Use a positive integer or 'latest'. Omit for default.
@@ -396,11 +404,13 @@ Always ["application/zip"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "inline"] in {!Openai_api.Live_hosted_shell_container_auto_param_skills_item.t}.
-
-@canonical Openai_api.Live_inline_skill_param *)
+(** @canonical Openai_api.Live_inline_skill_param *)
 module Live_inline_skill_param : sig
   type t = {
+    type_ : string;
+        (** Defines an inline skill for this request.
+
+Always ["inline"]: [make] sets it. *)
     name : string;  (** The name of the skill. *)
     description : string;  (** The description of the skill. *)
     source : Live_inline_skill_source_param.t;  (** Inline skill payload *)
@@ -422,27 +432,25 @@ end
 
 @canonical Openai_api.Live_hosted_shell_container_auto_param_skills_item *)
 module Live_hosted_shell_container_auto_param_skills_item : sig
-  type case =
+  type t =
     | Skill_reference of Live_skill_reference_param.t
-    | Inline of Live_inline_skill_param.t
+        (** [type = "skill_reference"] *)
+    | Inline of Live_inline_skill_param.t  (** [type = "inline"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "container_auto"] in {!Openai_api.Live_hosted_shell_tool_input_param_environment.t}.
-
-@canonical Openai_api.Live_hosted_shell_container_auto_param *)
+(** @canonical Openai_api.Live_hosted_shell_container_auto_param *)
 module Live_hosted_shell_container_auto_param : sig
   type t = {
+    type_ : string;
+        (** Automatically creates a container for this request
+
+Always ["container_auto"]: [make] sets it. *)
     file_ids : string list option option;
         (** An optional list of uploaded files to make available to your code.
 
@@ -476,11 +484,15 @@ module Live_hosted_shell_container_auto_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "container_reference"] in {!Openai_api.Live_hosted_shell_tool_input_param_environment.t}.
-
-@canonical Openai_api.Live_container_reference_param *)
+(** @canonical Openai_api.Live_container_reference_param *)
 module Live_container_reference_param : sig
-  type t = { container_id : string  (** The ID of the referenced container. *) }
+  type t = {
+    type_ : string;
+        (** References a container created with the /v1/containers endpoint
+
+Always ["container_reference"]: [make] sets it. *)
+    container_id : string;  (** The ID of the referenced container. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -506,11 +518,13 @@ module Live_local_skill_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "local"] in {!Openai_api.Live_hosted_shell_tool_input_param_environment.t}.
-
-@canonical Openai_api.Live_local_environment_param *)
+(** @canonical Openai_api.Live_local_environment_param *)
 module Live_local_environment_param : sig
   type t = {
+    type_ : string;
+        (** Use a local computer environment.
+
+Always ["local"]: [make] sets it. *)
     skills : Live_local_skill_param.t list option option;
         (** An optional list of skills.
 
@@ -528,21 +542,18 @@ end
 
 @canonical Openai_api.Live_hosted_shell_tool_input_param_environment *)
 module Live_hosted_shell_tool_input_param_environment : sig
-  type case =
+  type t =
     | Container_auto of Live_hosted_shell_container_auto_param.t
+        (** [type = "container_auto"] *)
     | Container_reference of Live_container_reference_param.t
-    | Local of Live_local_environment_param.t
+        (** [type = "container_reference"] *)
+    | Local of Live_local_environment_param.t  (** [type = "local"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A Responses shell tool. Use a hosted container or return local shell results with response.item.create. Domain secrets are not supported.
@@ -550,6 +561,7 @@ end
 @canonical Openai_api.Live_hosted_shell_tool_input_param *)
 module Live_hosted_shell_tool_input_param : sig
   type t = {
+    type_ : string;  (** Always ["shell"]: [make] sets it. *)
     environment : Live_hosted_shell_tool_input_param_environment.t option option;
         (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with environment = Some None }]. *)
   }
@@ -676,11 +688,10 @@ module Live_callable_tool_allowed_caller : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "mcp"] in {!Openai_api.Live_responses_delegation_settings_input_param_tools_item.t}.
-
-@canonical Openai_api.Live_mcp_tool_input_param *)
+(** @canonical Openai_api.Live_mcp_tool_input_param *)
 module Live_mcp_tool_input_param : sig
   type t = {
+    type_ : string;  (** Always ["mcp"]: [make] sets it. *)
     server_label : string option;
         (** A label used to identify the MCP server. *)
     server_url : string option option;
@@ -752,31 +763,26 @@ end
 
 @canonical Openai_api.Live_responses_delegation_settings_input_param_tools_item *)
 module Live_responses_delegation_settings_input_param_tools_item : sig
-  type case =
-    | Function of Live_function_tool_input_param.t
-    | Web_search
-    | File_search
-    | Code_interpreter
-    | Shell of Live_hosted_shell_tool_input_param.t
-    | Image_generation
-    | Mcp of Live_mcp_tool_input_param.t
-    | Custom
-    | Namespace
-    | Tool_search
-    | Programmatic_tool_calling
-    | Computer
-    | Apply_patch
+  type t =
+    | Function of Live_function_tool_input_param.t  (** [type = "function"] *)
+    | Web_search  (** [type = "web_search"] *)
+    | File_search  (** [type = "file_search"] *)
+    | Code_interpreter  (** [type = "code_interpreter"] *)
+    | Shell of Live_hosted_shell_tool_input_param.t  (** [type = "shell"] *)
+    | Image_generation  (** [type = "image_generation"] *)
+    | Mcp of Live_mcp_tool_input_param.t  (** [type = "mcp"] *)
+    | Custom  (** [type = "custom"] *)
+    | Namespace  (** [type = "namespace"] *)
+    | Tool_search  (** [type = "tool_search"] *)
+    | Programmatic_tool_calling  (** [type = "programmatic_tool_calling"] *)
+    | Computer  (** [type = "computer"] *)
+    | Apply_patch  (** [type = "apply_patch"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** An alternative of {!Openai_api.Live_responses_delegation_settings_input_param_tool_choice.t}.
@@ -1022,79 +1028,29 @@ Always ["apply_patch"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "function"] in {!Openai_api.Live_allowed_tools_choice_param_tools_item.t}.
-
-@canonical Openai_api.Live_function_tool_choice_param_2 *)
-module Live_function_tool_choice_param_2 : sig
-  type t = { name : string  (** The name of the function tool to call. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : name:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "mcp"] in {!Openai_api.Live_allowed_tools_choice_param_tools_item.t}.
-
-@canonical Openai_api.Live_mcp_tool_choice_param_2 *)
-module Live_mcp_tool_choice_param_2 : sig
-  type t = {
-    server_label : string;  (** The label of the MCP server to call. *)
-    name : string option option;
-        (** The name of the MCP tool to call. If omitted, the server may choose a default.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with name = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : server_label:string -> ?name:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Members specific to [type = "custom"] in {!Openai_api.Live_allowed_tools_choice_param_tools_item.t}.
-
-@canonical Openai_api.Live_specific_custom_tool_param_2 *)
-module Live_specific_custom_tool_param_2 : sig
-  type t = { name : string  (** The name of the custom tool to call. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : name:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Type of the [tools] member of {!Openai_api.Live_allowed_tools_choice_param.t}.
 
 @canonical Openai_api.Live_allowed_tools_choice_param_tools_item *)
 module Live_allowed_tools_choice_param_tools_item : sig
-  type case =
-    | Function of Live_function_tool_choice_param_2.t
-    | Mcp of Live_mcp_tool_choice_param_2.t
-    | File_search
-    | Web_search
-    | Web_search_preview
-    | Image_generation
-    | Computer
-    | Code_interpreter
-    | Programmatic_tool_calling
-    | Shell
-    | Custom of Live_specific_custom_tool_param_2.t
-    | Apply_patch
+  type t =
+    | Function of Live_function_tool_choice_param.t  (** [type = "function"] *)
+    | Mcp of Live_mcp_tool_choice_param.t  (** [type = "mcp"] *)
+    | File_search  (** [type = "file_search"] *)
+    | Web_search  (** [type = "web_search"] *)
+    | Web_search_preview  (** [type = "web_search_preview"] *)
+    | Image_generation  (** [type = "image_generation"] *)
+    | Computer  (** [type = "computer"] *)
+    | Code_interpreter  (** [type = "code_interpreter"] *)
+    | Programmatic_tool_calling  (** [type = "programmatic_tool_calling"] *)
+    | Shell  (** [type = "shell"] *)
+    | Custom of Live_specific_custom_tool_param.t  (** [type = "custom"] *)
+    | Apply_patch  (** [type = "apply_patch"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [mode] member of {!Openai_api.Live_allowed_tools_choice_param.t}.
@@ -1239,6 +1195,10 @@ module Live_responses_delegation_param : sig
   type t = {
     acknowledgement_delay_ms : int option;
         (** Milliseconds to wait before requesting an automatic spoken acknowledgement for a delegation. The model may still speak before this delay. Any commentary or thinking appended to the session cancels all pending acknowledgements, including those for other delegations. Defaults to 400 for Decisions sessions and 0 (request immediately) for other sessions. Omission in a session update preserves the current value. Updates apply to subsequent delegations. *)
+    type_ : string;
+        (** The delegation owner. Always [responses] for tasks handled by the Responses API.
+
+Always ["responses"]: [make] sets it. *)
     responses : Live_responses_delegation_settings_input_param.t;
         (** Backend model, prompt, and tools used when the Live session delegates a task to Responses. *)
   }
@@ -1254,11 +1214,12 @@ module Live_responses_delegation_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "input_text"] in {!Openai_api.Live_decision_question_instructions_2_item.t}.
-
-@canonical Openai_api.Live_decision_input_text_param *)
+(** @canonical Openai_api.Live_decision_input_text_param *)
 module Live_decision_input_text_param : sig
-  type t = { text : string  (** The text input to the model. *) }
+  type t = {
+    type_ : string;  (** Always ["input_text"]: [make] sets it. *)
+    text : string;  (** The text input to the model. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -1288,11 +1249,10 @@ module Live_detail_enum : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "input_image"] in {!Openai_api.Live_decision_question_instructions_2_item.t}.
-
-@canonical Openai_api.Live_decision_input_image_param *)
+(** @canonical Openai_api.Live_decision_input_image_param *)
 module Live_decision_input_image_param : sig
   type t = {
+    type_ : string;  (** Always ["input_image"]: [make] sets it. *)
     image_url : string;
         (** A base64-encoded image data URL or a publicly accessible HTTP(S) image URL. *)
     detail : Live_detail_enum.t option option;
@@ -1319,11 +1279,12 @@ module Live_decision_input_json_param_data : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "input_json"] in {!Openai_api.Live_decision_question_instructions_2_item.t}.
-
-@canonical Openai_api.Live_decision_input_json_param *)
+(** @canonical Openai_api.Live_decision_input_json_param *)
 module Live_decision_input_json_param : sig
-  type t = { data : Live_decision_input_json_param_data.t }
+  type t = {
+    type_ : string;  (** Always ["input_json"]: [make] sets it. *)
+    data : Live_decision_input_json_param_data.t;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -1332,34 +1293,32 @@ module Live_decision_input_json_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** An alternative of {!Openai_api.Live_decision_question_instructions.t}.
+(** An alternative of {!Openai_api.Live_decision_score_question_param_instructions.t}.
 
-@canonical Openai_api.Live_decision_question_instructions_2_item *)
-module Live_decision_question_instructions_2_item : sig
-  type case =
+@canonical Openai_api.Live_decision_score_question_param_instructions_2_item *)
+module Live_decision_score_question_param_instructions_2_item : sig
+  type t =
     | Input_text of Live_decision_input_text_param.t
+        (** [type = "input_text"] *)
     | Input_image of Live_decision_input_image_param.t
+        (** [type = "input_image"] *)
     | Input_json of Live_decision_input_json_param.t
+        (** [type = "input_json"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [instructions] member of {!Openai_api.Live_decision_question.t}.
+(** Type of the [instructions] member of {!Openai_api.Live_decision_choice_question_param.t}.
 
-@canonical Openai_api.Live_decision_question_instructions *)
-module Live_decision_question_instructions : sig
+@canonical Openai_api.Live_decision_score_question_param_instructions *)
+module Live_decision_score_question_param_instructions : sig
   type t =
     | String of string
-    | List of Live_decision_question_instructions_2_item.t list
+    | List of Live_decision_score_question_param_instructions_2_item.t list
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
   val jsont : t Jsont.t
@@ -1396,16 +1355,43 @@ module Live_decision_choice_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "choice"] in {!Openai_api.Live_decision_question.t}.
-
-@canonical Openai_api.Live_decision_choice_question_param *)
+(** @canonical Openai_api.Live_decision_choice_question_param *)
 module Live_decision_choice_question_param : sig
-  type t = { choices : Live_decision_choice_param.t list }
+  type t = {
+    type_ : string;  (** Always ["choice"]: [make] sets it. *)
+    name : string option;
+    instructions : Live_decision_score_question_param_instructions.t;
+    choices : Live_decision_choice_param.t list;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : choices:Live_decision_choice_param.t list -> unit -> t
+  val make :
+    ?name:string ->
+    instructions:Live_decision_score_question_param_instructions.t ->
+    choices:Live_decision_choice_param.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Live_decision_predicate_question_param *)
+module Live_decision_predicate_question_param : sig
+  type t = {
+    type_ : string;  (** Always ["predicate"]: [make] sets it. *)
+    name : string option;
+    instructions : Live_decision_score_question_param_instructions.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?name:string ->
+    instructions:Live_decision_score_question_param_instructions.t ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1422,35 +1408,13 @@ module Live_decision_score_level_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "score"] in {!Openai_api.Live_decision_question.t}.
-
-@canonical Openai_api.Live_decision_score_question_param *)
+(** @canonical Openai_api.Live_decision_score_question_param *)
 module Live_decision_score_question_param : sig
-  type t = { levels : Live_decision_score_level_param.t list }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : levels:Live_decision_score_level_param.t list -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [questions] member of {!Openai_api.Live_decisions_settings_input_param.t}.
-
-@canonical Openai_api.Live_decision_question *)
-module Live_decision_question : sig
-  type case =
-    | Choice of Live_decision_choice_question_param.t
-    | Predicate
-    | Score of Live_decision_score_question_param.t
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
   type t = {
+    type_ : string;  (** Always ["score"]: [make] sets it. *)
     name : string option;
-    instructions : Live_decision_question_instructions.t;
-    type_ : case;  (** The member [type] selects the case. *)
+    instructions : Live_decision_score_question_param_instructions.t;
+    levels : Live_decision_score_level_param.t list;
   }
 
   val jsont : t Jsont.t
@@ -1458,11 +1422,31 @@ module Live_decision_question : sig
 
   val make :
     ?name:string ->
-    instructions:Live_decision_question_instructions.t ->
-    type_:case ->
+    instructions:Live_decision_score_question_param_instructions.t ->
+    levels:Live_decision_score_level_param.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [questions] member of {!Openai_api.Live_decisions_settings_input_param.t}.
+
+@canonical Openai_api.Live_decision_question *)
+module Live_decision_question : sig
+  type t =
+    | Choice of Live_decision_choice_question_param.t  (** [type = "choice"] *)
+    | Predicate of Live_decision_predicate_question_param.t
+        (** [type = "predicate"] *)
+    | Score of Live_decision_score_question_param.t  (** [type = "score"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val name : t -> string option
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be. *)
 end
 
 (** Type of the [decisions] member of {!Openai_api.Live_decisions_delegation_param.t}.
@@ -1483,13 +1467,12 @@ module Live_decisions_settings_input_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "decisions"] in {!Openai_api.Delegation.t}.
-
-@canonical Openai_api.Live_decisions_delegation_param *)
+(** @canonical Openai_api.Live_decisions_delegation_param *)
 module Live_decisions_delegation_param : sig
   type t = {
     acknowledgement_delay_ms : int option;
         (** Milliseconds to wait before requesting an automatic spoken acknowledgement for a delegation. The model may still speak before this delay. Any commentary or thinking appended to the session cancels all pending acknowledgements, including those for other delegations. Defaults to 400. Updates apply to subsequent delegations. *)
+    type_ : string;  (** Always ["decisions"]: [make] sets it. *)
     decisions : Live_decisions_settings_input_param.t;
   }
 
@@ -1508,21 +1491,18 @@ end
 
 @canonical Openai_api.Delegation *)
 module Delegation : sig
-  type case =
-    | Client of Live_client_delegation_param.t
+  type t =
+    | Client of Live_client_delegation_param.t  (** [type = "client"] *)
     | Responses of Live_responses_delegation_param.t
+        (** [type = "responses"] *)
     | Decisions of Live_decisions_delegation_param.t
+        (** [type = "decisions"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [event_type] member of {!Openai_api.Live_decision_trigger_input_param.t}.
@@ -1582,7 +1562,7 @@ module Live_decision_trigger_input_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [status] member of {!Openai_api.Live_initial_item.t}.
+(** Type of the [status] member of {!Openai_api.Live_initial_developer_message_item_param.t}.
 
 @canonical Openai_api.Live_initial_message_status *)
 module Live_initial_message_status : sig
@@ -1623,6 +1603,19 @@ end
 @canonical Openai_api.Live_initial_developer_message_item_param *)
 module Live_initial_developer_message_item_param : sig
   type t = {
+    id : string option option;
+        (** An optional identifier for the supplied history message. Live uses the message’s role and text to initialize the conversation.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    type_ : string option;  (** The history item type. Always [message]. *)
+    status : Live_initial_message_status.t option option;
+        (** The supplied message’s status. Live uses its text as history and does not resume an incomplete message.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
+    role : string;
+        (** The author of this history message. Always [developer].
+
+Always ["developer"]: [make] sets it. *)
     content : Live_initial_input_text_content_part_param.t list;
         (** The message content. Supply exactly one text part for the initial Live conversation history. *)
   }
@@ -1631,7 +1624,12 @@ module Live_initial_developer_message_item_param : sig
   (** JSON codec. *)
 
   val make :
-    content:Live_initial_input_text_content_part_param.t list -> unit -> t
+    ?id:string ->
+    ?type_:string ->
+    ?status:Live_initial_message_status.t ->
+    content:Live_initial_input_text_content_part_param.t list ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1639,74 +1637,6 @@ end
 
 @canonical Openai_api.Live_initial_user_message_item_param *)
 module Live_initial_user_message_item_param : sig
-  type t = {
-    content : Live_initial_input_text_content_part_param.t list;
-        (** The message content. Supply exactly one text part for the initial Live conversation history. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    content:Live_initial_input_text_content_part_param.t list -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [content] member of {!Openai_api.Live_initial_assistant_message_item_param.t}.
-
-@canonical Openai_api.Live_initial_assistant_message_item_param_content_item *)
-module Live_initial_assistant_message_item_param_content_item : sig
-  type case =
-    | Text
-    | Output_text
-    | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    text : string;
-        (** The message text to include in the Live session’s initial conversation history. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : text:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An assistant message included in the initial text history of a Live session.
-
-@canonical Openai_api.Live_initial_assistant_message_item_param *)
-module Live_initial_assistant_message_item_param : sig
-  type t = {
-    content : Live_initial_assistant_message_item_param_content_item.t list;
-        (** The message content. Supply exactly one text part for the initial Live conversation history. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    content:Live_initial_assistant_message_item_param_content_item.t list ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A developer, user, or assistant message supplied as text history before the Live session starts.
-
-@canonical Openai_api.Live_initial_item *)
-module Live_initial_item : sig
-  type case =
-    | Developer of Live_initial_developer_message_item_param.t
-    | User of Live_initial_user_message_item_param.t
-    | Assistant of Live_initial_assistant_message_item_param.t
-    | Other of Jsont.json
-        (** A [role] that was not known when these bindings were generated: the
-            object's members other than the common ones, [role] included. *)
-
   type t = {
     id : string option option;
         (** An optional identifier for the supplied history message. Live uses the message’s role and text to initialize the conversation.
@@ -1717,7 +1647,12 @@ module Live_initial_item : sig
         (** The supplied message’s status. Live uses its text as history and does not resume an incomplete message.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
-    role : case;  (** The member [role] selects the case. *)
+    role : string;
+        (** The author of this history message. Always [user].
+
+Always ["user"]: [make] sets it. *)
+    content : Live_initial_input_text_content_part_param.t list;
+        (** The message content. Supply exactly one text part for the initial Live conversation history. *)
   }
 
   val jsont : t Jsont.t
@@ -1727,10 +1662,131 @@ module Live_initial_item : sig
     ?id:string ->
     ?type_:string ->
     ?status:Live_initial_message_status.t ->
-    role:case ->
+    content:Live_initial_input_text_content_part_param.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
+end
+
+(** Assistant text supplied as conversation history when starting a Live session.
+
+@canonical Openai_api.Live_initial_text_content_part_param *)
+module Live_initial_text_content_part_param : sig
+  type t = {
+    type_ : string option;  (** The text content type. Always [text]. *)
+    text : string;
+        (** The message text to include in the Live session’s initial conversation history. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?type_:string -> text:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Assistant output text supplied as conversation history when starting a Live session.
+
+@canonical Openai_api.Live_initial_output_text_content_part_param *)
+module Live_initial_output_text_content_part_param : sig
+  type t = {
+    type_ : string;
+        (** The text content type. Always [output_text].
+
+Always ["output_text"]: [make] sets it. *)
+    text : string;
+        (** The message text to include in the Live session’s initial conversation history. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : text:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [content] member of {!Openai_api.Live_initial_assistant_message_item_param.t}.
+
+@canonical Openai_api.Live_initial_assistant_message_item_param_content_item *)
+module Live_initial_assistant_message_item_param_content_item : sig
+  type t =
+    | Text of Live_initial_text_content_part_param.t  (** [type = "text"] *)
+    | Output_text of Live_initial_output_text_content_part_param.t
+        (** [type = "output_text"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val text : t -> string
+  (** The member [text], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The message text to include in the Live session’s initial conversation history. *)
+end
+
+(** An assistant message included in the initial text history of a Live session.
+
+@canonical Openai_api.Live_initial_assistant_message_item_param *)
+module Live_initial_assistant_message_item_param : sig
+  type t = {
+    id : string option option;
+        (** An optional identifier for the supplied history message. Live uses the message’s role and text to initialize the conversation.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with id = Some None }]. *)
+    type_ : string option;  (** The history item type. Always [message]. *)
+    status : Live_initial_message_status.t option option;
+        (** The supplied message’s status. Live uses its text as history and does not resume an incomplete message.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with status = Some None }]. *)
+    role : string;
+        (** The author of this history message. Always [assistant].
+
+Always ["assistant"]: [make] sets it. *)
+    content : Live_initial_assistant_message_item_param_content_item.t list;
+        (** The message content. Supply exactly one text part for the initial Live conversation history. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?id:string ->
+    ?type_:string ->
+    ?status:Live_initial_message_status.t ->
+    content:Live_initial_assistant_message_item_param_content_item.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A developer, user, or assistant message supplied as text history before the Live session starts.
+
+@canonical Openai_api.Live_initial_item *)
+module Live_initial_item : sig
+  type t =
+    | Developer of Live_initial_developer_message_item_param.t
+        (** [role = "developer"] *)
+    | User of Live_initial_user_message_item_param.t  (** [role = "user"] *)
+    | Assistant of Live_initial_assistant_message_item_param.t
+        (** [role = "assistant"] *)
+    | Other of Jsont.json
+        (** An object whose [role] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val id : t -> string option option
+  (** The member [id], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+An optional identifier for the supplied history message. Live uses the message’s role and text to initialize the conversation. *)
+
+  val status : t -> Live_initial_message_status.t option option
+  (** The member [status], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The supplied message’s status. Live uses its text as history and does not resume an incomplete message. *)
 end
 
 (** Startup configuration for accepting an incoming Live SIP call. Follow the {{:https://developers.openai.com/api/docs/guides/live-prompting} Live prompting guide} when writing frontend and backend instructions.
@@ -1842,6 +1898,10 @@ end
 @canonical Openai_api.Live_session_audio_format_pcm_param *)
 module Live_session_audio_format_pcm_param : sig
   type t = {
+    type_ : string;
+        (** The audio encoding. Always [audio/pcm].
+
+Always ["audio/pcm"]: [make] sets it. *)
     rate : int;
         (** Audio sample rate in hertz. Live WebSocket PCM audio supports 16000 or 24000 Hz. *)
   }
@@ -1858,6 +1918,10 @@ end
 @canonical Openai_api.Live_session_audio_format_pcmu_param *)
 module Live_session_audio_format_pcmu_param : sig
   type t = {
+    type_ : string;
+        (** The audio encoding. Always [audio/pcmu].
+
+Always ["audio/pcmu"]: [make] sets it. *)
     rate : int;  (** Audio sample rate in hertz. G.711 audio uses 8000 Hz. *)
   }
 
@@ -1873,6 +1937,10 @@ end
 @canonical Openai_api.Live_session_audio_format_pcma_param *)
 module Live_session_audio_format_pcma_param : sig
   type t = {
+    type_ : string;
+        (** The audio encoding. Always [audio/pcma].
+
+Always ["audio/pcma"]: [make] sets it. *)
     rate : int;  (** Audio sample rate in hertz. G.711 audio uses 8000 Hz. *)
   }
 
@@ -1887,21 +1955,19 @@ end
 
 @canonical Openai_api.Live_audio_format *)
 module Live_audio_format : sig
-  type case =
+  type t =
     | Audio_pcm of Live_session_audio_format_pcm_param.t
+        (** [type = "audio/pcm"] *)
     | Audio_pcmu of Live_session_audio_format_pcmu_param.t
+        (** [type = "audio/pcmu"] *)
     | Audio_pcma of Live_session_audio_format_pcma_param.t
+        (** [type = "audio/pcma"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP negotiate their media format. Voice and format are immutable after startup.
@@ -1930,21 +1996,18 @@ end
 
 @canonical Openai_api.Live_session_create_params_delegation *)
 module Live_session_create_params_delegation : sig
-  type case =
-    | Client of Live_client_delegation_param.t
+  type t =
+    | Client of Live_client_delegation_param.t  (** [type = "client"] *)
     | Responses of Live_responses_delegation_param.t
+        (** [type = "responses"] *)
     | Decisions of Live_decisions_delegation_param.t
+        (** [type = "decisions"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Client event types that the frontend data channel may send. Use 'all' to allow every client event; an empty array allows none. Omission preserves the existing allow-all behavior.
@@ -2085,6 +2148,10 @@ module Live_session_start_event : sig
   type t = {
     event_id : string option;
         (** Optional client identifier for correlating this command with a server event's client_event_id or error.client_event_id. *)
+    type_ : string;
+        (** The Live client event type. Always [session.start].
+
+Always ["session.start"]: [make] sets it. *)
     session : Live_session_create_params.t;
         (** Initial configuration for a primary WebSocket. Send session.start first and wait for session.started before application commands. WebRTC creation already starts the session; do not send this event again on its data channel. *)
   }

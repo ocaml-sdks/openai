@@ -37,6 +37,10 @@ end
 @canonical Openai_api.Response_format_json_schema *)
 module Response_format_json_schema : sig
   type t = {
+    type_ : string;
+        (** The type of response format being defined. Always [json_schema].
+
+Always ["json_schema"]: [make] sets it. *)
     json_schema : Response_format_json_schema_json_schema.t;
         (** Structured Outputs configuration options, including a JSON Schema. *)
   }
@@ -77,5 +81,24 @@ Omitting [parameters] defines a function with an empty parameter list. *)
     ?strict:bool ->
     unit ->
     t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A function tool that can be used to generate a response.
+
+@canonical Openai_api.Chat_completion_tool *)
+module Chat_completion_tool : sig
+  type t = {
+    type_ : string;
+        (** The type of the tool. Currently, only [function] is supported.
+
+Always ["function"]: [make] sets it. *)
+    function_ : Function_object.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : function_:Function_object.t -> unit -> t
   (** A {!type-t}, from its fields. *)
 end

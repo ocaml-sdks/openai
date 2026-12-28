@@ -13,7 +13,7 @@ module Auto_code_interpreter_tool_param =
 module Callable_tool_allowed_caller =
   Schemas_967c5751.Callable_tool_allowed_caller
 
-module Chat_completion_tool_2 = Schemas_evals.Chat_completion_tool_2
+module Chat_completion_tool = Schemas_d1cc2fff.Chat_completion_tool
 module Code_interpreter_tool = Schemas_c650895d.Code_interpreter_tool
 
 module Code_interpreter_tool_container =
@@ -59,17 +59,17 @@ module Create_eval_completions_run_data_source =
 module Create_eval_completions_run_data_source_input_messages =
   Schemas_evals.Create_eval_completions_run_data_source_input_messages
 
-module Create_eval_completions_run_data_source_input_messages_Item_reference =
+module Create_eval_completions_run_data_source_input_messages_item_reference =
   Schemas_evals
-  .Create_eval_completions_run_data_source_input_messages_Item_reference
+  .Create_eval_completions_run_data_source_input_messages_item_reference
 
-module Create_eval_completions_run_data_source_input_messages_Template =
-  Schemas_evals.Create_eval_completions_run_data_source_input_messages_Template
+module Create_eval_completions_run_data_source_input_messages_template =
+  Schemas_evals.Create_eval_completions_run_data_source_input_messages_template
 
 module
-  Create_eval_completions_run_data_source_input_messages_Template_template_item =
+  Create_eval_completions_run_data_source_input_messages_template_template_item =
   Schemas_evals
-  .Create_eval_completions_run_data_source_input_messages_Template_template_item
+  .Create_eval_completions_run_data_source_input_messages_template_template_item
 
 module Create_eval_completions_run_data_source_sampling_params =
   Schemas_evals.Create_eval_completions_run_data_source_sampling_params
@@ -115,22 +115,22 @@ module Create_eval_responses_run_data_source =
 module Create_eval_responses_run_data_source_input_messages =
   Schemas_evals.Create_eval_responses_run_data_source_input_messages
 
-module Create_eval_responses_run_data_source_input_messages_Item_reference =
+module Create_eval_responses_run_data_source_input_messages_item_reference =
   Schemas_evals
-  .Create_eval_responses_run_data_source_input_messages_Item_reference
+  .Create_eval_responses_run_data_source_input_messages_item_reference
 
-module Create_eval_responses_run_data_source_input_messages_Template =
-  Schemas_evals.Create_eval_responses_run_data_source_input_messages_Template
-
-module
-  Create_eval_responses_run_data_source_input_messages_Template_template_item =
-  Schemas_evals
-  .Create_eval_responses_run_data_source_input_messages_Template_template_item
+module Create_eval_responses_run_data_source_input_messages_template =
+  Schemas_evals.Create_eval_responses_run_data_source_input_messages_template
 
 module
-  Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message =
+  Create_eval_responses_run_data_source_input_messages_template_template_item =
   Schemas_evals
-  .Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message
+  .Create_eval_responses_run_data_source_input_messages_template_template_item
+
+module
+  Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message =
+  Schemas_evals
+  .Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message
 
 module Create_eval_responses_run_data_source_sampling_params =
   Schemas_evals.Create_eval_responses_run_data_source_sampling_params
@@ -153,7 +153,6 @@ module Custom_grammar_format_param =
   Schemas_c650895d.Custom_grammar_format_param
 
 module Custom_tool_param = Schemas_c650895d.Custom_tool_param
-module Custom_tool_param_2 = Schemas_c650895d.Custom_tool_param_2
 module Custom_tool_param_format = Schemas_c650895d.Custom_tool_param_format
 module Easy_input_message = Schemas_c650895d.Easy_input_message
 module Easy_input_message_content = Schemas_c650895d.Easy_input_message_content
@@ -267,13 +266,12 @@ module Input_audio_input_audio_format =
 
 module Input_content = Schemas_c650895d.Input_content
 module Input_fidelity = Schemas_c489fd2c.Input_fidelity
-module Input_file_content_2 = Schemas_c650895d.Input_file_content_2
-module Input_image_content_2 = Schemas_c650895d.Input_image_content_2
-module Input_text_content_2 = Schemas_c650895d.Input_text_content_2
-module Input_text_content_3 = Schemas_9d7f5e59.Input_text_content_3
+module Input_file_content = Schemas_967c5751.Input_file_content
+module Input_image_content = Schemas_967c5751.Input_image_content
+module Input_text_content = Schemas_afa3a584.Input_text_content
 module Local_environment_param = Schemas_c650895d.Local_environment_param
 module Local_skill_param = Schemas_c650895d.Local_skill_param
-module Mcp_tool = Schemas_c650895d.Mcp_tool
+module Mcp_tool = Schemas_967c5751.Mcp_tool
 module Mcp_tool_allowed_tools = Schemas_967c5751.Mcp_tool_allowed_tools
 module Mcp_tool_connector_id = Schemas_967c5751.Mcp_tool_connector_id
 module Mcp_tool_filter = Schemas_967c5751.Mcp_tool_filter

@@ -77,7 +77,7 @@ let speech client ~model =
   let ct, on_response = content_type () in
   let on_event (e : A.Audio.Create_speech_response_stream_event.t) =
     events :=
-      (match e.type_ with
+      (match e with
       | Speech_audio_delta _ -> "delta"
       | Speech_audio_done _ -> "done"
       | Other _ -> "other")
@@ -102,7 +102,7 @@ let transcription client ~model audio =
   let ct, on_response = content_type () in
   let on_event (e : A.Audio.Create_transcription_response_stream_event.t) =
     events :=
-      (match e.type_ with
+      (match e with
       | Transcript_text_delta _ -> "delta"
       | Transcript_text_done _ -> "done"
       | Transcript_text_segment _ -> "segment"
@@ -136,7 +136,7 @@ let image client ~model =
   let ct, on_response = content_type () in
   let on_event (e : A.Images.Image_gen_stream_event.t) =
     events :=
-      (match e.type_ with
+      (match e with
       | Image_generation_partial_image _ -> "partial"
       | Image_generation_completed _ -> "completed"
       | Other _ -> "other")

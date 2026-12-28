@@ -2,6 +2,33 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
+(** Type of the [condition] member of {!Openai_api.Health_alert_rule_resource.t}.
+
+@canonical Openai_api.Health_alert_rule_resource_condition *)
+module Health_alert_rule_resource_condition : sig
+  type t =
+    | Error_rate of Schemas_organization.Error_rate_condition.t
+        (** [type = "error_rate"] *)
+    | Prompt_cache_hit_rate of
+        Schemas_organization.Prompt_cache_hit_rate_condition.t
+        (** [type = "prompt_cache_hit_rate"] *)
+    | Rate_limit_utilization of
+        Schemas_organization.Rate_limit_utilization_condition.t
+        (** [type = "rate_limit_utilization"] *)
+    | Service_tier_fallback_rate of
+        Schemas_organization.Service_tier_fallback_condition.t
+        (** [type = "service_tier_fallback_rate"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val threshold : t -> float
+  (** The member [threshold], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be. *)
+end
+
 (** Type of the [service_tiers] member of {!Openai_api.Alert_rule_filters.t}.
 
 @canonical Openai_api.Service_tier_2 *)
@@ -105,7 +132,7 @@ module Health_alert_rule_resource : sig
     organization_id : string;
     name : string;
     enabled : bool;
-    condition : Schemas_organization.Health_alert_rule_resource_condition.t;
+    condition : Health_alert_rule_resource_condition.t;
     filters : Alert_rule_filters.t;
     notifications : Alert_rule_notifications.t;
     version : int;
@@ -121,7 +148,7 @@ module Health_alert_rule_resource : sig
     organization_id:string ->
     name:string ->
     enabled:bool ->
-    condition:Schemas_organization.Health_alert_rule_resource_condition.t ->
+    condition:Health_alert_rule_resource_condition.t ->
     filters:Alert_rule_filters.t ->
     notifications:Alert_rule_notifications.t ->
     version:int ->
@@ -132,11 +159,10 @@ module Health_alert_rule_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "error_rate"] in {!Openai_api.Create_health_alert_rule_body_condition.t}.
-
-@canonical Openai_api.Error_rate_condition_params *)
+(** @canonical Openai_api.Error_rate_condition_params *)
 module Error_rate_condition_params : sig
   type t = {
+    type_ : string;  (** Always ["error_rate"]: [make] sets it. *)
     threshold : float;
     window_seconds : int;
         (** Evaluation window in seconds. Must be 300, 900, or 1800 (5, 15, or 30 minutes). *)
@@ -158,11 +184,12 @@ module Error_rate_condition_params : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "prompt_cache_hit_rate"] in {!Openai_api.Create_health_alert_rule_body_condition.t}.
-
-@canonical Openai_api.Prompt_cache_hit_rate_condition_params *)
+(** @canonical Openai_api.Prompt_cache_hit_rate_condition_params *)
 module Prompt_cache_hit_rate_condition_params : sig
-  type t = { threshold : float }
+  type t = {
+    type_ : string;  (** Always ["prompt_cache_hit_rate"]: [make] sets it. *)
+    threshold : float;
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -171,11 +198,10 @@ module Prompt_cache_hit_rate_condition_params : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "rate_limit_utilization"] in {!Openai_api.Create_health_alert_rule_body_condition.t}.
-
-@canonical Openai_api.Rate_limit_utilization_condition_params *)
+(** @canonical Openai_api.Rate_limit_utilization_condition_params *)
 module Rate_limit_utilization_condition_params : sig
   type t = {
+    type_ : string;  (** Always ["rate_limit_utilization"]: [make] sets it. *)
     metric : Schemas_organization.Rate_limit_metric1.t;
     threshold : float option option;
         (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with threshold = Some None }]. *)
@@ -195,11 +221,11 @@ module Rate_limit_utilization_condition_params : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "service_tier_fallback_rate"] in {!Openai_api.Create_health_alert_rule_body_condition.t}.
-
-@canonical Openai_api.Service_tier_fallback_condition_params *)
+(** @canonical Openai_api.Service_tier_fallback_condition_params *)
 module Service_tier_fallback_condition_params : sig
   type t = {
+    type_ : string;
+        (** Always ["service_tier_fallback_rate"]: [make] sets it. *)
     threshold : float;
     source_tier : string option option;
         (** [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with source_tier = Some None }]. *)
@@ -216,22 +242,20 @@ end
 
 @canonical Openai_api.Create_health_alert_rule_body_condition *)
 module Create_health_alert_rule_body_condition : sig
-  type case =
-    | Error_rate of Error_rate_condition_params.t
+  type t =
+    | Error_rate of Error_rate_condition_params.t  (** [type = "error_rate"] *)
     | Prompt_cache_hit_rate of Prompt_cache_hit_rate_condition_params.t
+        (** [type = "prompt_cache_hit_rate"] *)
     | Rate_limit_utilization of Rate_limit_utilization_condition_params.t
+        (** [type = "rate_limit_utilization"] *)
     | Service_tier_fallback_rate of Service_tier_fallback_condition_params.t
+        (** [type = "service_tier_fallback_rate"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [filters] member of {!Openai_api.Create_health_alert_rule_body.t}.
@@ -342,22 +366,20 @@ end
 
 @canonical Openai_api.Update_health_alert_rule_body_condition *)
 module Update_health_alert_rule_body_condition : sig
-  type case =
-    | Error_rate of Error_rate_condition_params.t
+  type t =
+    | Error_rate of Error_rate_condition_params.t  (** [type = "error_rate"] *)
     | Prompt_cache_hit_rate of Prompt_cache_hit_rate_condition_params.t
+        (** [type = "prompt_cache_hit_rate"] *)
     | Rate_limit_utilization of Rate_limit_utilization_condition_params.t
+        (** [type = "rate_limit_utilization"] *)
     | Service_tier_fallback_rate of Service_tier_fallback_condition_params.t
+        (** [type = "service_tier_fallback_rate"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [webhook] member of {!Openai_api.Update_alert_rule_notifications_params.t}.

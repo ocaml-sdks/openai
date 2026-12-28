@@ -121,12 +121,6 @@ module Chat_completion_request_message_content_part_refusal =
 module Chat_completion_request_message_content_part_text =
   Schemas_chat.Chat_completion_request_message_content_part_text
 
-module Chat_completion_request_message_content_part_text_2 =
-  Schemas_chat.Chat_completion_request_message_content_part_text_2
-
-module Chat_completion_request_message_content_part_text_3 =
-  Schemas_chat.Chat_completion_request_message_content_part_text_3
-
 module Chat_completion_request_system_message =
   Schemas_chat.Chat_completion_request_system_message
 
@@ -190,7 +184,7 @@ module Chat_completion_token_logprob =
 module Chat_completion_token_logprob_top_logprobs_item =
   Schemas_chat.Chat_completion_token_logprob_top_logprobs_item
 
-module Chat_completion_tool = Schemas_chat.Chat_completion_tool
+module Chat_completion_tool = Schemas_d1cc2fff.Chat_completion_tool
 
 module Chat_completion_tool_choice_option =
   Schemas_chat.Chat_completion_tool_choice_option
@@ -265,14 +259,14 @@ module Custom_tool_chat_completions_custom =
 module Custom_tool_chat_completions_custom_format =
   Schemas_chat.Custom_tool_chat_completions_custom_format
 
-module Custom_tool_chat_completions_custom_format_Grammar =
-  Schemas_chat.Custom_tool_chat_completions_custom_format_Grammar
+module Custom_tool_chat_completions_custom_format_grammar =
+  Schemas_chat.Custom_tool_chat_completions_custom_format_grammar
 
-module Custom_tool_chat_completions_custom_format_Grammar_grammar =
-  Schemas_chat.Custom_tool_chat_completions_custom_format_Grammar_grammar
+module Custom_tool_chat_completions_custom_format_grammar_grammar =
+  Schemas_chat.Custom_tool_chat_completions_custom_format_grammar_grammar
 
-module Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax =
-  Schemas_chat.Custom_tool_chat_completions_custom_format_Grammar_grammar_syntax
+module Custom_tool_chat_completions_custom_format_grammar_grammar_syntax =
+  Schemas_chat.Custom_tool_chat_completions_custom_format_grammar_grammar_syntax
 
 module Function_object = Schemas_d1cc2fff.Function_object
 module Moderation_config_param = Schemas_9e5aebac.Moderation_config_param
@@ -280,7 +274,7 @@ module Moderation_input_type = Schemas_9e5aebac.Moderation_input_type
 module Moderation_mode = Schemas_9e5aebac.Moderation_mode
 module Moderation_param = Schemas_9e5aebac.Moderation_param
 module Moderation_policy_param = Schemas_9e5aebac.Moderation_policy_param
-module Moderation_result_body = Schemas_chat.Moderation_result_body
+module Moderation_result_body = Schemas_9e5aebac.Moderation_result_body
 module Prediction_content = Schemas_chat.Prediction_content
 module Prediction_content_content = Schemas_chat.Prediction_content_content
 

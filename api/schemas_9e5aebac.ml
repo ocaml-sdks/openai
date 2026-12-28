@@ -189,3 +189,70 @@ module Moderation_input_type = struct
         (Jsont.map ~kind:"Moderation_input_type" ~dec:of_string ~enc:to_string
            Jsont.string))
 end
+
+module Moderation_result_body = struct
+  type t = {
+    type_ : string;
+    model : string;
+    flagged : bool;
+    categories : bool Openapi_runtime.String_map.t;
+    category_scores : float Openapi_runtime.String_map.t;
+    category_applied_input_types :
+      Moderation_input_type.t list Openapi_runtime.String_map.t;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Moderation_result_body"
+           (fun
+             type_
+             model
+             flagged
+             categories
+             category_scores
+             category_applied_input_types
+           ->
+             {
+               type_;
+               model;
+               flagged;
+               categories;
+               category_scores;
+               category_applied_input_types;
+             })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "flagged" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.flagged)
+        |> Jsont.Object.mem "categories"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.bool))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.categories)
+        |> Jsont.Object.mem "category_scores"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.number))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.category_scores)
+        |> Jsont.Object.mem "category_applied_input_types"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map
+                   (Jsont.list Moderation_input_type.jsont)))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.category_applied_input_types)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~model ~flagged ~categories ~category_scores
+      ~category_applied_input_types () =
+    {
+      type_ = "moderation_result";
+      model;
+      flagged;
+      categories;
+      category_scores;
+      category_applied_input_types;
+    }
+end

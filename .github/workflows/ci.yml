@@ -10,7 +10,7 @@ on:
 # openapi-gen is not released yet: pinned at a commit, bumped with the
 # code that needs it, so that its pushes do not break this build.
 env:
-  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#0fafeea26b8d0e75b36cc1a8149e3c855eecc04a
+  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#3c8d10c2104ab44e8b96ace4326cb59d07df5b3b
   # navette's packages, which openapi-gen's runtime and runners depend on,
   # are not on opam either: pinned at a commit, as the version 0.1 that
   # they ask for.

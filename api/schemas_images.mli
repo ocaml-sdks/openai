@@ -653,8 +653,15 @@ end
 @canonical Openai_api.Image_edit_partial_image_event *)
 module Image_edit_partial_image_event : sig
   type t = {
+    type_ : string;
+        (** The type of the event. Always [image_edit.partial_image].
+
+Always ["image_edit.partial_image"]: [make] sets it. *)
     b64_json : string;
         (** Base64-encoded partial image data, suitable for rendering as an image. *)
+    created_at : int;  (** The Unix timestamp when the event was created. *)
+    size : string;
+        (** The image dimensions as a [WIDTHxHEIGHT] string, for example [1536x864]. *)
     quality : Image_edit_partial_image_event_quality.t;
         (** The quality setting for the requested edited image. *)
     background : Image_edit_partial_image_event_background.t;
@@ -670,6 +677,8 @@ module Image_edit_partial_image_event : sig
 
   val make :
     b64_json:string ->
+    created_at:int ->
+    size:string ->
     quality:Image_edit_partial_image_event_quality.t ->
     background:Image_edit_partial_image_event_background.t ->
     output_format:Image_edit_partial_image_event_output_format.t ->
@@ -794,8 +803,15 @@ module Image_edit_completed_event : sig
         (** The image model ID for this request. For some model names, the API returns a dated version. For example, requesting [gpt-image-2] returns [gpt-image-2-2026-04-21]. Otherwise, the API returns the requested model ID or the endpoint’s default model ID. *)
     safety_identifier : string option;
         (** The effective safety identifier used for safety monitoring and abuse detection. This is the non-empty [safety_identifier] from the request, or the deprecated [user] value when [safety_identifier] is omitted, null, or empty. *)
+    type_ : string;
+        (** The type of the event. Always [image_edit.completed].
+
+Always ["image_edit.completed"]: [make] sets it. *)
     b64_json : string;
         (** Base64-encoded final edited image data, suitable for rendering as an image. *)
+    created_at : int;  (** The Unix timestamp when the event was created. *)
+    size : string;
+        (** The image dimensions as a [WIDTHxHEIGHT] string, for example [1536x864]. *)
     quality : Image_edit_completed_event_quality.t;
         (** The quality setting for the edited image. *)
     background : Image_edit_completed_event_background.t;
@@ -813,6 +829,8 @@ module Image_edit_completed_event : sig
     ?model:string ->
     ?safety_identifier:string ->
     b64_json:string ->
+    created_at:int ->
+    size:string ->
     quality:Image_edit_completed_event_quality.t ->
     background:Image_edit_completed_event_background.t ->
     output_format:Image_edit_completed_event_output_format.t ->
@@ -824,25 +842,22 @@ end
 
 (** @canonical Openai_api.Image_edit_stream_event *)
 module Image_edit_stream_event : sig
-  type case =
+  type t =
     | Image_edit_partial_image of Image_edit_partial_image_event.t
+        (** [type = "image_edit.partial_image"] *)
     | Image_edit_completed of Image_edit_completed_event.t
+        (** [type = "image_edit.completed"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    created_at : int;  (** The Unix timestamp when the event was created. *)
-    size : string;
-        (** The image dimensions as a [WIDTHxHEIGHT] string, for example [1536x864]. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : created_at:int -> size:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val created_at : t -> int
+  (** The member [created_at], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The Unix timestamp when the event was created. *)
 end
 
 (** The quality setting for the requested image.
@@ -913,8 +928,15 @@ end
 @canonical Openai_api.Image_gen_partial_image_event *)
 module Image_gen_partial_image_event : sig
   type t = {
+    type_ : string;
+        (** The type of the event. Always [image_generation.partial_image].
+
+Always ["image_generation.partial_image"]: [make] sets it. *)
     b64_json : string;
         (** Base64-encoded partial image data, suitable for rendering as an image. *)
+    created_at : int;  (** The Unix timestamp when the event was created. *)
+    size : string;
+        (** The image dimensions as a [WIDTHxHEIGHT] string, for example [1536x864]. *)
     quality : Image_gen_partial_image_event_quality.t;
         (** The quality setting for the requested image. *)
     background : Image_gen_partial_image_event_background.t;
@@ -930,6 +952,8 @@ module Image_gen_partial_image_event : sig
 
   val make :
     b64_json:string ->
+    created_at:int ->
+    size:string ->
     quality:Image_gen_partial_image_event_quality.t ->
     background:Image_gen_partial_image_event_background.t ->
     output_format:Image_gen_partial_image_event_output_format.t ->
@@ -1011,8 +1035,15 @@ module Image_gen_completed_event : sig
         (** The image model ID for this request. For some model names, the API returns a dated version. For example, requesting [gpt-image-2] returns [gpt-image-2-2026-04-21]. Otherwise, the API returns the requested model ID or the endpoint’s default model ID. *)
     safety_identifier : string option;
         (** The effective safety identifier used for safety monitoring and abuse detection. This is the non-empty [safety_identifier] from the request, or the deprecated [user] value when [safety_identifier] is omitted, null, or empty. *)
+    type_ : string;
+        (** The type of the event. Always [image_generation.completed].
+
+Always ["image_generation.completed"]: [make] sets it. *)
     b64_json : string;
         (** Base64-encoded image data, suitable for rendering as an image. *)
+    created_at : int;  (** The Unix timestamp when the event was created. *)
+    size : string;
+        (** The image dimensions as a [WIDTHxHEIGHT] string, for example [1536x864]. *)
     quality : Image_gen_completed_event_quality.t;
         (** The quality setting for the generated image. *)
     background : Image_gen_completed_event_background.t;
@@ -1030,6 +1061,8 @@ module Image_gen_completed_event : sig
     ?model:string ->
     ?safety_identifier:string ->
     b64_json:string ->
+    created_at:int ->
+    size:string ->
     quality:Image_gen_completed_event_quality.t ->
     background:Image_gen_completed_event_background.t ->
     output_format:Image_gen_completed_event_output_format.t ->
@@ -1041,25 +1074,22 @@ end
 
 (** @canonical Openai_api.Image_gen_stream_event *)
 module Image_gen_stream_event : sig
-  type case =
+  type t =
     | Image_generation_partial_image of Image_gen_partial_image_event.t
+        (** [type = "image_generation.partial_image"] *)
     | Image_generation_completed of Image_gen_completed_event.t
+        (** [type = "image_generation.completed"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    created_at : int;  (** The Unix timestamp when the event was created. *)
-    size : string;
-        (** The image dimensions as a [WIDTHxHEIGHT] string, for example [1536x864]. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : created_at:int -> size:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val created_at : t -> int
+  (** The member [created_at], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The Unix timestamp when the event was created. *)
 end
 
 (** Represents the content or the URL of an image generated by the OpenAI API.

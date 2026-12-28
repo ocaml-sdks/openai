@@ -2,81 +2,6 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
-(** A text input to the model.
-
-@canonical Openai_api.Input_text_content_2 *)
-module Input_text_content_2 : sig
-  type t = { text : string  (** The text input to the model. *) }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : text:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An image input to the model. Learn about {{:https://developers.openai.com/api/docs/guides/images-vision} image inputs}.
-
-@canonical Openai_api.Input_image_content_2 *)
-module Input_image_content_2 : sig
-  type t = {
-    image_url : string option option;
-        (** The URL of the image to be sent to the model. A fully qualified URL or base64 encoded image in a data URL.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with image_url = Some None }]. *)
-    file_id : string option option;
-        (** The ID of the file to be sent to the model.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
-    detail : Schemas_967c5751.Image_detail.t;
-        (** The detail level of the image to be sent to the model. One of [high], [low], [auto], or [original]. Defaults to [auto]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?image_url:string ->
-    ?file_id:string ->
-    detail:Schemas_967c5751.Image_detail.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A file input to the model.
-
-@canonical Openai_api.Input_file_content_2 *)
-module Input_file_content_2 : sig
-  type t = {
-    file_id : string option option;
-        (** The ID of the file to be sent to the model.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with file_id = Some None }]. *)
-    filename : string option;
-        (** The name of the file to be sent to the model. *)
-    file_data : string option;
-        (** The content of the file to be sent to the model. *)
-    file_url : string option;
-        (** The URL of the file to be sent to the model. *)
-    detail : Schemas_967c5751.File_input_detail.t option;
-        (** The detail level of the file to be sent to the model. Use [auto] to let the system select the detail level; for GPT-5.6 and later models, [auto] uses high-quality rendering, which may increase input token usage. Use [low] for lower-cost rendering, or [high] to render the file at higher quality. Defaults to [auto]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?file_id:string ->
-    ?filename:string ->
-    ?file_data:string ->
-    ?file_url:string ->
-    ?detail:Schemas_967c5751.File_input_detail.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Type of the [action] member of {!Openai_api.Image_gen_tool_call.t}.
 
 @canonical Openai_api.Image_gen_action_enum *)
@@ -478,85 +403,6 @@ Default: ["web_search"]. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}.
-
-@canonical Openai_api.Mcp_tool *)
-module Mcp_tool : sig
-  type t = {
-    type_ : string;
-        (** The type of the MCP tool. Always [mcp].
-
-Always ["mcp"]: [make] sets it. *)
-    server_label : string;
-        (** A label for this MCP server, used to identify it in tool calls. *)
-    server_url : string option;
-        (** The URL for the MCP server. One of [server_url], [connector_id], or [tunnel_id] must be provided. *)
-    connector_id : Schemas_967c5751.Mcp_tool_connector_id.t option;
-        (** Identifier for service connectors, like those available in ChatGPT. One of [server_url], [connector_id], or [tunnel_id] must be provided. Learn more about service connectors {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp#connectors} here}.
-
-This field is deprecated for models released after September 1, 2026. Use [server_url] to connect to a remote MCP server, or [tunnel_id] to connect through a Secure MCP Tunnel.
-
-Currently supported [connector_id] values are:
-
-{ul
-{- Dropbox: [connector_dropbox]}
-{- Gmail: [connector_gmail]}
-{- Google Calendar: [connector_googlecalendar]}
-{- Google Drive: [connector_googledrive]}
-{- Microsoft Teams: [connector_microsoftteams]}
-{- Outlook Calendar: [connector_outlookcalendar]}
-{- Outlook Email: [connector_outlookemail]}
-{- SharePoint: [connector_sharepoint]}}
-
-{b Deprecated.} *)
-    tunnel_id : string option;
-        (** The Secure MCP Tunnel ID to use instead of a direct server URL. One of [server_url], [connector_id], or [tunnel_id] must be provided. *)
-    authorization : string option;
-        (** An OAuth access token that can be used with a remote MCP server, either with a custom MCP server URL or a service connector. Your application must handle the OAuth authorization flow and provide the token here. *)
-    server_description : string option;
-        (** Optional description of the MCP server, used to provide more context. *)
-    headers : string Openapi_runtime.String_map.t option option;
-        (** Optional HTTP headers to send to the MCP server. Use for authentication or other purposes.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with headers = Some None }]. *)
-    allowed_tools : Schemas_967c5751.Mcp_tool_allowed_tools.t option option;
-        (** List of allowed tool names or a filter object.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_tools = Some None }]. *)
-    allowed_callers :
-      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
-        (** The tool invocation context(s).
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
-    require_approval :
-      Schemas_967c5751.Mcp_tool_require_approval.t option option;
-        (** Specify which of the MCP server's tools require approval.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with require_approval = Some None }]. *)
-    defer_loading : bool option;
-        (** Whether this MCP tool is deferred and discovered via tool search. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    server_label:string ->
-    ?server_url:string ->
-    ?connector_id:Schemas_967c5751.Mcp_tool_connector_id.t ->
-    ?tunnel_id:string ->
-    ?authorization:string ->
-    ?server_description:string ->
-    ?headers:string Openapi_runtime.String_map.t ->
-    ?allowed_tools:Schemas_967c5751.Mcp_tool_allowed_tools.t ->
-    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
-    ?require_approval:Schemas_967c5751.Mcp_tool_require_approval.t ->
-    ?defer_loading:bool ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
 (** Type of the [memory_limit] member of {!Openai_api.Auto_code_interpreter_tool_param.t}.
 
 @canonical Openai_api.Container_memory_limit *)
@@ -582,20 +428,16 @@ end
 
 @canonical Openai_api.Container_auto_param_network_policy *)
 module Container_auto_param_network_policy : sig
-  type case =
-    | Disabled
+  type t =
+    | Disabled  (** [type = "disabled"] *)
     | Allowlist of Schemas_40eb34e3.Container_network_policy_allowlist_param.t
+        (** [type = "allowlist"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Configuration for a code interpreter container. Optionally specify the IDs of the files to run the code on.
@@ -875,11 +717,13 @@ Always ["image_generation"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "container_auto"] in {!Openai_api.Function_shell_tool_param_environment.t}.
-
-@canonical Openai_api.Container_auto_param *)
+(** @canonical Openai_api.Container_auto_param *)
 module Container_auto_param : sig
   type t = {
+    type_ : string;
+        (** Automatically creates a container for this request
+
+Always ["container_auto"]: [make] sets it. *)
     file_ids : string list option;
         (** An optional list of uploaded files to make available to your code. *)
     memory_limit : Container_memory_limit.t option option;
@@ -922,11 +766,13 @@ module Local_skill_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "local"] in {!Openai_api.Function_shell_tool_param_environment.t}.
-
-@canonical Openai_api.Local_environment_param *)
+(** @canonical Openai_api.Local_environment_param *)
 module Local_environment_param : sig
   type t = {
+    type_ : string;
+        (** Use a local computer environment.
+
+Always ["local"]: [make] sets it. *)
     skills : Local_skill_param.t list option;  (** An optional list of skills. *)
   }
 
@@ -937,11 +783,13 @@ module Local_environment_param : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Members specific to [type = "container_reference"] in {!Openai_api.Function_shell_tool_param_environment.t}.
-
-@canonical Openai_api.Container_reference_param *)
+(** @canonical Openai_api.Container_reference_param *)
 module Container_reference_param : sig
   type t = {
+    type_ : string;
+        (** References a container created with the /v1/containers endpoint
+
+Always ["container_reference"]: [make] sets it. *)
     container_id : string;
         (** The ID of the referenced container.
 
@@ -959,21 +807,17 @@ end
 
 @canonical Openai_api.Function_shell_tool_param_environment *)
 module Function_shell_tool_param_environment : sig
-  type case =
-    | Container_auto of Container_auto_param.t
-    | Local of Local_environment_param.t
+  type t =
+    | Container_auto of Container_auto_param.t  (** [type = "container_auto"] *)
+    | Local of Local_environment_param.t  (** [type = "local"] *)
     | Container_reference of Container_reference_param.t
+        (** [type = "container_reference"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A tool that allows the model to execute shell commands.
@@ -1029,6 +873,10 @@ end
 @canonical Openai_api.Custom_grammar_format_param *)
 module Custom_grammar_format_param : sig
   type t = {
+    type_ : string;
+        (** Grammar format. Always [grammar].
+
+Always ["grammar"]: [make] sets it. *)
     syntax : Grammar_syntax1.t;
         (** The syntax of the grammar definition. One of [lark] or [regex]. *)
     definition : string;  (** The grammar definition. *)
@@ -1045,20 +893,15 @@ end
 
 @canonical Openai_api.Custom_tool_param_format *)
 module Custom_tool_param_format : sig
-  type case =
-    | Text
-    | Grammar of Custom_grammar_format_param.t
+  type t =
+    | Text  (** [type = "text"] *)
+    | Grammar of Custom_grammar_format_param.t  (** [type = "grammar"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools}
@@ -1113,9 +956,7 @@ module Empty_model_param : sig
   (** JSON codec. *)
 end
 
-(** Members specific to [type = "function"] in {!Openai_api.Namespace_tool_param_tools_item.t}.
-
-@canonical Openai_api.Function_tool_param *)
+(** @canonical Openai_api.Function_tool_param *)
 module Function_tool_param : sig
   type t = {
     name : string;
@@ -1127,12 +968,20 @@ module Function_tool_param : sig
         (** Whether to enforce strict parameter validation. If omitted, Responses attempts to use strict validation when the schema is compatible, and falls back to non-strict validation otherwise.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with strict = Some None }]. *)
+    type_ : string;  (** Always ["function"]: [make] sets it. *)
+    async : bool option;
+        (** Whether the tool response can be returned asynchronously versus immediately returned on next response creation. *)
     output_schema : Jsont.json Openapi_runtime.String_map.t option option;
         (** A JSON Schema describing the JSON value encoded in string outputs for this function tool. This does not describe content-array outputs.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with output_schema = Some None }]. *)
     defer_loading : bool option;
         (** Whether this function should be deferred and discovered via tool search. *)
+    allowed_callers :
+      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
+        (** The tool invocation context(s).
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
   }
 
   val jsont : t Jsont.t
@@ -1143,36 +992,10 @@ module Function_tool_param : sig
     ?description:string ->
     ?parameters:Empty_model_param.t ->
     ?strict:bool ->
+    ?async:bool ->
     ?output_schema:Jsont.json Openapi_runtime.String_map.t ->
     ?defer_loading:bool ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A custom tool that processes input using a specified format. Learn more about   {{:https://developers.openai.com/api/docs/guides/function-calling#custom-tools} custom tools}
-
-@canonical Openai_api.Custom_tool_param_2 *)
-module Custom_tool_param_2 : sig
-  type t = {
-    name : string;
-        (** The name of the custom tool, used to identify it in tool calls. *)
-    description : string option;
-        (** Optional description of the custom tool, used to provide more context. *)
-    format : Custom_tool_param_format.t option;
-        (** The input format for the custom tool. Default is unconstrained text. *)
-    defer_loading : bool option;
-        (** Whether this tool should be deferred and discovered via tool search. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    name:string ->
-    ?description:string ->
-    ?format:Custom_tool_param_format.t ->
-    ?defer_loading:bool ->
+    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -1182,34 +1005,26 @@ end
 
 @canonical Openai_api.Namespace_tool_param_tools_item *)
 module Namespace_tool_param_tools_item : sig
-  type case =
-    | Function of Function_tool_param.t
-    | Custom of Custom_tool_param_2.t
+  type t =
+    | Function of Function_tool_param.t  (** [type = "function"] *)
+    | Custom of Custom_tool_param.t  (** [type = "custom"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    async : bool option;
-        (** Whether the tool response can be returned asynchronously versus immediately returned on next response creation. *)
-    allowed_callers :
-      Schemas_967c5751.Callable_tool_allowed_caller.t list option option;
-        (** The tool invocation context(s).
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with allowed_callers = Some None }]. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make :
-    ?async:bool ->
-    ?allowed_callers:Schemas_967c5751.Callable_tool_allowed_caller.t list ->
-    type_:case ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
+  val async : t -> bool option
+  (** The member [async], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Whether the tool response can be returned asynchronously versus immediately returned on next response creation. *)
+
+  val allowed_callers :
+    t -> Schemas_967c5751.Callable_tool_allowed_caller.t list option option
+  (** The member [allowed_callers], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The tool invocation context(s). *)
 end
 
 (** Groups function/custom tools under a shared namespace.
@@ -1444,7 +1259,7 @@ module Tool : sig
         (** A tool that controls a virtual computer. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-computer-use} computer tool}. *)
     | Web_search_tool of Web_search_tool.t
         (** Search the Internet for sources related to the prompt. Learn more about the {{:https://developers.openai.com/api/docs/guides/tools-web-search} web search tool}. *)
-    | Mcp_tool of Mcp_tool.t
+    | Mcp_tool of Schemas_967c5751.Mcp_tool.t
         (** Give the model access to additional tools via remote Model Context Protocol (MCP) servers. {{:https://developers.openai.com/api/docs/guides/tools-connectors-mcp} Learn more about MCP}. *)
     | Code_interpreter_tool of Code_interpreter_tool.t
         (** A tool that runs Python code to help generate a response to a prompt. *)
@@ -1474,6 +1289,10 @@ end
 @canonical Openai_api.Text_response_format_json_schema *)
 module Text_response_format_json_schema : sig
   type t = {
+    type_ : string;
+        (** The type of response format being defined. Always [json_schema].
+
+Always ["json_schema"]: [make] sets it. *)
     description : string option;
         (** A description of what the response format is for, used by the model to determine how to respond in the format. *)
     name : string;
@@ -1503,30 +1322,25 @@ end
 
 @canonical Openai_api.Input_content *)
 module Input_content : sig
-  type case =
-    | Input_text of Input_text_content_2.t
-    | Input_image of Input_image_content_2.t
-    | Input_file of Input_file_content_2.t
+  type t =
+    | Input_text of Schemas_afa3a584.Input_text_content.t
+        (** [type = "input_text"] *)
+    | Input_image of Schemas_967c5751.Input_image_content.t
+        (** [type = "input_image"] *)
+    | Input_file of Schemas_967c5751.Input_file_content.t
+        (** [type = "input_file"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    prompt_cache_breakpoint :
-      Schemas_afa3a584.Prompt_cache_breakpoint_config.t option;
-        (** Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make :
-    ?prompt_cache_breakpoint:Schemas_afa3a584.Prompt_cache_breakpoint_config.t ->
-    type_:case ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
+  val prompt_cache_breakpoint :
+    t -> Schemas_afa3a584.Prompt_cache_breakpoint_config.t option
+  (** The member [prompt_cache_breakpoint], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Marks the exact end of a reusable prompt prefix. When [ttl] is omitted, the breakpoint inherits the request's [prompt_cache_options.ttl]; the boundary is not rounded to a token block. *)
 end
 
 (** Text, image, or audio input to the model, used to generate a response. Can also contain previous assistant responses.

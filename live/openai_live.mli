@@ -23,10 +23,10 @@
     ([Live.create]) instead. *)
 
 module Primary : sig
-  type client_event = Openai_api.Live.Live_client_event.case
+  type client_event = Openai_api.Live.Live_client_event.t
   (** An event that the client sends. *)
 
-  type server_event = Openai_api.Live.Live_server_event.case
+  type server_event = Openai_api.Live.Live_server_event.t
   (** An event that the server sends. Those that were not known when these
       bindings were generated are [Other]; [Response_event] holds an event of
       a delegated Responses stream as it came. *)
@@ -46,8 +46,8 @@ module Primary : sig
 end
 
 module Sideband : sig
-  type client_event = Openai_api.Live.Live_sideband_client_event.case
-  type server_event = Openai_api.Live.Live_sideband_server_event.case
+  type client_event = Openai_api.Live.Live_sideband_client_event.t
+  type server_event = Openai_api.Live.Live_sideband_server_event.t
 
   val url :
     ?base_url:string ->
@@ -66,7 +66,7 @@ module Sideband : sig
 end
 
 module Fork : sig
-  type client_event = Openai_api.Live.Live_fork_client_event.case
+  type client_event = Openai_api.Live.Live_fork_client_event.t
   (** An event that the client sends: the first is [session.start], with
       overrides of the stored session's settings, which may be empty. *)
 

@@ -4,6 +4,7 @@
 
 module Aws_external_storage_provider_response = struct
   type t = {
+    type_ : string;
     account_id : string;
     region : string;
     bucket : string;
@@ -15,8 +16,10 @@ module Aws_external_storage_provider_response = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Aws_external_storage_provider_response"
-           (fun account_id region bucket role_arn external_id ->
-             { account_id; region; bucket; role_arn; external_id })
+           (fun type_ account_id region bucket role_arn external_id ->
+             { type_; account_id; region; bucket; role_arn; external_id })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "account_id"
              (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
              ~enc:(fun (r : t) -> r.account_id)
@@ -32,11 +35,12 @@ module Aws_external_storage_provider_response = struct
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~account_id ~region ~bucket ~role_arn ~external_id () =
-    { account_id; region; bucket; role_arn; external_id }
+    { type_ = "aws"; account_id; region; bucket; role_arn; external_id }
 end
 
 module Azure_external_storage_provider_response = struct
   type t = {
+    type_ : string;
     tenant_id : string;
     subscription_id : string;
     resource_group : string;
@@ -50,6 +54,7 @@ module Azure_external_storage_provider_response = struct
       (lazy
         (Jsont.Object.map ~kind:"Azure_external_storage_provider_response"
            (fun
+             type_
              tenant_id
              subscription_id
              resource_group
@@ -58,6 +63,7 @@ module Azure_external_storage_provider_response = struct
              region
            ->
              {
+               type_;
                tenant_id;
                subscription_id;
                resource_group;
@@ -65,6 +71,8 @@ module Azure_external_storage_provider_response = struct
                container;
                region;
              })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "tenant_id"
              (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
              ~enc:(fun (r : t) -> r.tenant_id)
@@ -87,6 +95,7 @@ module Azure_external_storage_provider_response = struct
   let make ~tenant_id ~subscription_id ~resource_group ~account_name ~container
       ~region () =
     {
+      type_ = "azure";
       tenant_id;
       subscription_id;
       resource_group;
@@ -98,6 +107,7 @@ end
 
 module Gcp_external_storage_provider_response = struct
   type t = {
+    type_ : string;
     bucket : string;
     workload_identity_project_number : string;
     workload_identity_pool_id : string;
@@ -111,6 +121,7 @@ module Gcp_external_storage_provider_response = struct
       (lazy
         (Jsont.Object.map ~kind:"Gcp_external_storage_provider_response"
            (fun
+             type_
              bucket
              workload_identity_project_number
              workload_identity_pool_id
@@ -119,6 +130,7 @@ module Gcp_external_storage_provider_response = struct
              audience
            ->
              {
+               type_;
                bucket;
                workload_identity_project_number;
                workload_identity_pool_id;
@@ -126,6 +138,8 @@ module Gcp_external_storage_provider_response = struct
                region;
                audience;
              })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "bucket" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.bucket)
         |> Jsont.Object.mem "workload_identity_project_number"
@@ -146,6 +160,7 @@ module Gcp_external_storage_provider_response = struct
   let make ~bucket ~workload_identity_project_number ~workload_identity_pool_id
       ~workload_identity_provider_id ~region ~audience () =
     {
+      type_ = "gcp";
       bucket;
       workload_identity_project_number;
       workload_identity_pool_id;
@@ -156,13 +171,21 @@ module Gcp_external_storage_provider_response = struct
 end
 
 module Oci_external_storage_provider_response = struct
-  type t = { tenancy_ocid : string; region : string; bucket : string }
+  type t = {
+    type_ : string;
+    tenancy_ocid : string;
+    region : string;
+    bucket : string;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Oci_external_storage_provider_response"
-           (fun tenancy_ocid region bucket -> { tenancy_ocid; region; bucket })
+           (fun type_ tenancy_ocid region bucket ->
+             { type_; tenancy_ocid; region; bucket })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "tenancy_ocid"
              (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
              ~enc:(fun (r : t) -> r.tenancy_ocid)
@@ -172,5 +195,6 @@ module Oci_external_storage_provider_response = struct
              ~dec_absent:"" ~enc:(fun (r : t) -> r.bucket)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~tenancy_ocid ~region ~bucket () = { tenancy_ocid; region; bucket }
+  let make ~tenancy_ocid ~region ~bucket () =
+    { type_ = "oci"; tenancy_ocid; region; bucket }
 end

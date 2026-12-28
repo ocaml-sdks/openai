@@ -48,103 +48,121 @@ end
 
 module C2_pa_provenance_result = struct
   type t = {
+    type_ : string;
     outcome : Provenance_detection_result_api.t;
     validation_state : C2_pa_validation_state_api.t;
     issuer : string option;
+    model : string option;
+    generated_at : string option;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"C2_pa_provenance_result"
-           (fun outcome validation_state issuer ->
-             { outcome; validation_state; issuer })
+           (fun type_ outcome validation_state issuer model generated_at ->
+             { type_; outcome; validation_state; issuer; model; generated_at })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "outcome" Provenance_detection_result_api.jsont
              ~enc:(fun (r : t) -> r.outcome)
         |> Jsont.Object.mem "validation_state" C2_pa_validation_state_api.jsont
              ~enc:(fun (r : t) -> r.validation_state)
         |> Jsont.Object.mem "issuer" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.issuer)
+        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "generated_at" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.generated_at)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~outcome ~validation_state ?issuer () =
-    { outcome; validation_state; issuer }
+  let make ~outcome ~validation_state ?issuer ?model ?generated_at () =
+    { type_ = "c2pa"; outcome; validation_state; issuer; model; generated_at }
 end
 
 module Synth_id_provenance_result = struct
-  type t = { outcome : Provenance_detection_result_api.t }
+  type t = {
+    type_ : string;
+    outcome : Provenance_detection_result_api.t;
+    model : string option;
+    generated_at : string option;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Synth_id_provenance_result" (fun outcome ->
-             { outcome })
+        (Jsont.Object.map ~kind:"Synth_id_provenance_result"
+           (fun type_ outcome model generated_at ->
+             { type_; outcome; model; generated_at })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "outcome" Provenance_detection_result_api.jsont
              ~enc:(fun (r : t) -> r.outcome)
+        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.model)
+        |> Jsont.Object.mem "generated_at" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.generated_at)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~outcome () = { outcome }
+  let make ~outcome ?model ?generated_at () =
+    { type_ = "synthid"; outcome; model; generated_at }
 end
 
 module Provenance_resource_results_item = struct
-  type case =
+  type t =
     | C2pa of C2_pa_provenance_result.t
     | Synthid of Synth_id_provenance_result.t
     | Other of Jsont.json
 
-  type t = { model : string option; generated_at : string option; type_ : case }
-
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-         let known = [ "c2pa"; "synthid" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
-          fun t ->
-           match Jsont.Repr.of_t t with
-           | Jsont.Repr.Rec l ->
-               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
-           | _ -> t
-         in
-         let case_C2pa =
-           Jsont.Object.Case.map (Stdlib.Option.Some "c2pa")
-             (object_codec C2_pa_provenance_result.jsont) ~dec:(fun x -> C2pa x)
-         in
-         let case_Synthid =
-           Jsont.Object.Case.map (Stdlib.Option.Some "synthid")
-             (object_codec Synth_id_provenance_result.jsont) ~dec:(fun x ->
-               Synthid x)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Provenance_resource_results_item"
-           (fun model generated_at type_ -> { model; generated_at; type_ })
-         |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
-              ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.model)
-         |> Jsont.Object.mem "generated_at" (Jsont.option Jsont.string)
-              ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-                r.generated_at)
-         |> Jsont.Object.case_mem "type"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.type_)
-              ~enc_case:(function
-                | C2pa x -> Jsont.Object.Case.value case_C2pa x
-                | Synthid x -> Jsont.Object.Case.value case_Synthid x
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_C2pa; make case_Synthid; make case_other ]
-         |> Jsont.Object.finish))
+        (Openapi_runtime.Tagged.union ~kind:"Provenance_resource_results_item"
+           ~tag:"type"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "c2pa" ->
+                 C2pa
+                   (Openapi_runtime.Tagged.case C2_pa_provenance_result.jsont j)
+             | Stdlib.Option.Some "synthid" ->
+                 Synthid
+                   (Openapi_runtime.Tagged.case Synth_id_provenance_result.jsont
+                      j)
+             | _ -> Other j)
+           ~enc:(function
+             | C2pa x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "c2pa"
+                   C2_pa_provenance_result.jsont x
+             | Synthid x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"type" "synthid"
+                   Synth_id_provenance_result.jsont x
+             | Other j -> j)))
 
-  let make ?model ?generated_at ~type_ () = { model; generated_at; type_ }
+  module Shared__ = struct
+    type t = { model : string option; generated_at : string option }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Provenance_resource_results_item"
+             (fun model generated_at -> { model; generated_at })
+          |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
+               ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.model)
+          |> Jsont.Object.mem "generated_at" (Jsont.option Jsont.string)
+               ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+                 r.generated_at)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let model = function
+    | C2pa x -> x.model
+    | Synthid x -> x.model
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).model
+
+  let generated_at = function
+    | C2pa x -> x.generated_at
+    | Synthid x -> x.generated_at
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).generated_at
 end
 
 module Provenance_resource = struct

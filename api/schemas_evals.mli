@@ -11,6 +11,10 @@
 @canonical Openai_api.Create_eval_custom_data_source_config *)
 module Create_eval_custom_data_source_config : sig
   type t = {
+    type_ : string;
+        (** The type of data source. Always [custom].
+
+Always ["custom"]: [make] sets it. *)
     item_schema : Jsont.json;
         (** The json schema for each row in the data source. *)
     include_sample_schema : bool option;
@@ -29,6 +33,10 @@ end
 @canonical Openai_api.Create_eval_logs_data_source_config *)
 module Create_eval_logs_data_source_config : sig
   type t = {
+    type_ : string;
+        (** The type of data source. Always [logs].
+
+Always ["logs"]: [make] sets it. *)
     metadata : Jsont.json option;
         (** Metadata filters for the logs data source.
 
@@ -47,6 +55,10 @@ end
 @canonical Openai_api.Create_eval_stored_completions_data_source_config *)
 module Create_eval_stored_completions_data_source_config : sig
   type t = {
+    type_ : string;
+        (** The type of data source. Always [stored_completions].
+
+Always ["stored_completions"]: [make] sets it. *)
     metadata : Jsont.json option;
         (** Metadata filters for the stored completions data source.
 
@@ -64,21 +76,18 @@ end
 
 @canonical Openai_api.Create_eval_request_data_source_config *)
 module Create_eval_request_data_source_config : sig
-  type case =
+  type t =
     | Custom of Create_eval_custom_data_source_config.t
-    | Logs of Create_eval_logs_data_source_config.t
+        (** [type = "custom"] *)
+    | Logs of Create_eval_logs_data_source_config.t  (** [type = "logs"] *)
     | Stored_completions of Create_eval_stored_completions_data_source_config.t
+        (** [type = "stored_completions"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** An alternative of {!Openai_api.Create_eval_item.t}.
@@ -118,6 +127,11 @@ end
 @canonical Openai_api.Create_eval_label_model_grader *)
 module Create_eval_label_model_grader : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [label_model].
+
+Always ["label_model"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     model : string;
         (** The model to use for the evaluation. Must support structured outputs. *)
     input : Create_eval_item.t list;
@@ -132,6 +146,7 @@ module Create_eval_label_model_grader : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     model:string ->
     input:Create_eval_item.t list ->
     labels:string list ->
@@ -146,6 +161,11 @@ end
 @canonical Openai_api.Eval_grader_string_check *)
 module Eval_grader_string_check : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [string_check].
+
+Always ["string_check"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     input : string;  (** The input text. This may include template strings. *)
     reference : string;
         (** The reference text. This may include template strings. *)
@@ -157,6 +177,7 @@ module Eval_grader_string_check : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     input:string ->
     reference:string ->
     operation:Schemas_c58f4be4.Grader_string_check_operation.t ->
@@ -170,6 +191,11 @@ end
 @canonical Openai_api.Eval_grader_text_similarity *)
 module Eval_grader_text_similarity : sig
   type t = {
+    type_ : string;
+        (** The type of grader.
+
+Always ["text_similarity"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     input : string;  (** The text being graded. *)
     reference : string;  (** The text being graded against. *)
     evaluation_metric :
@@ -182,6 +208,7 @@ module Eval_grader_text_similarity : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     input:string ->
     reference:string ->
     evaluation_metric:
@@ -197,6 +224,11 @@ end
 @canonical Openai_api.Eval_grader_python *)
 module Eval_grader_python : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [python].
+
+Always ["python"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     source : string;  (** The source code of the python script. *)
     image_tag : string option;
         (** The image tag to use for the python script. *)
@@ -207,7 +239,12 @@ module Eval_grader_python : sig
   (** JSON codec. *)
 
   val make :
-    source:string -> ?image_tag:string -> ?pass_threshold:float -> unit -> t
+    name:string ->
+    source:string ->
+    ?image_tag:string ->
+    ?pass_threshold:float ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -216,6 +253,11 @@ end
 @canonical Openai_api.Eval_grader_score_model *)
 module Eval_grader_score_model : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [score_model].
+
+Always ["score_model"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     model : string;  (** The model to use for the evaluation. *)
     sampling_params :
       Schemas_c58f4be4.Grader_score_model_sampling_params.t option;
@@ -231,6 +273,7 @@ module Eval_grader_score_model : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     model:string ->
     ?sampling_params:Schemas_c58f4be4.Grader_score_model_sampling_params.t ->
     input:Schemas_c58f4be4.Eval_item.t list ->
@@ -245,26 +288,25 @@ end
 
 @canonical Openai_api.Create_eval_request_testing_criteria_item *)
 module Create_eval_request_testing_criteria_item : sig
-  type case =
+  type t =
     | Label_model of Create_eval_label_model_grader.t
-    | String_check of Eval_grader_string_check.t
+        (** [type = "label_model"] *)
+    | String_check of Eval_grader_string_check.t  (** [type = "string_check"] *)
     | Text_similarity of Eval_grader_text_similarity.t
-    | Python of Eval_grader_python.t
-    | Score_model of Eval_grader_score_model.t
+        (** [type = "text_similarity"] *)
+    | Python of Eval_grader_python.t  (** [type = "python"] *)
+    | Score_model of Eval_grader_score_model.t  (** [type = "score_model"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    name : string;  (** The name of the grader. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : name:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val name : t -> string
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The name of the grader. *)
 end
 
 (** @canonical Openai_api.Create_eval_request *)
@@ -309,11 +351,13 @@ module Eval_jsonl_file_content_source_content_item : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** EvalJsonlFileContentSource
-
-@canonical Openai_api.Eval_jsonl_file_content_source *)
+(** @canonical Openai_api.Eval_jsonl_file_content_source *)
 module Eval_jsonl_file_content_source : sig
   type t = {
+    type_ : string;
+        (** The type of jsonl source. Always [file_content].
+
+Always ["file_content"]: [make] sets it. *)
     content : Eval_jsonl_file_content_source_content_item.t list;
         (** The content of the jsonl file. *)
   }
@@ -326,11 +370,15 @@ module Eval_jsonl_file_content_source : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** EvalJsonlFileIdSource
-
-@canonical Openai_api.Eval_jsonl_file_id_source *)
+(** @canonical Openai_api.Eval_jsonl_file_id_source *)
 module Eval_jsonl_file_id_source : sig
-  type t = { id : string  (** The identifier of the file. *) }
+  type t = {
+    type_ : string;
+        (** The type of jsonl source. Always [file_id].
+
+Always ["file_id"]: [make] sets it. *)
+    id : string;  (** The identifier of the file. *)
+  }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
@@ -343,20 +391,16 @@ end
 
 @canonical Openai_api.Create_eval_jsonl_run_data_source_source *)
 module Create_eval_jsonl_run_data_source_source : sig
-  type case =
+  type t =
     | File_content of Eval_jsonl_file_content_source.t
-    | File_id of Eval_jsonl_file_id_source.t
+        (** [type = "file_content"] *)
+    | File_id of Eval_jsonl_file_id_source.t  (** [type = "file_id"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A JsonlRunDataSource object with that specifies a JSONL file that matches the eval
@@ -364,6 +408,10 @@ end
 @canonical Openai_api.Create_eval_jsonl_run_data_source *)
 module Create_eval_jsonl_run_data_source : sig
   type t = {
+    type_ : string;
+        (** The type of data source. Always [jsonl].
+
+Always ["jsonl"]: [make] sets it. *)
     source : Create_eval_jsonl_run_data_source_source.t;
         (** Determines what populates the [item] namespace in the data source. *)
   }
@@ -375,11 +423,11 @@ module Create_eval_jsonl_run_data_source : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [template] member of {!Openai_api.Create_eval_completions_run_data_source_input_messages_Template.t}.
+(** Type of the [template] member of {!Openai_api.Create_eval_completions_run_data_source_input_messages_template.t}.
 
-@canonical Openai_api.Create_eval_completions_run_data_source_input_messages_Template_template_item *)
+@canonical Openai_api.Create_eval_completions_run_data_source_input_messages_template_template_item *)
 module
-  Create_eval_completions_run_data_source_input_messages_Template_template_item : sig
+  Create_eval_completions_run_data_source_input_messages_template_template_item : sig
   type t =
     | Easy_input_message of Schemas_c650895d.Easy_input_message.t
         (** A message input to the model with a role indicating instruction following hierarchy. Instructions given with the [developer] or [system] role take precedence over instructions given with the [user] role. Messages with the [assistant] role are presumed to have been generated by the model in previous interactions. *)
@@ -393,11 +441,11 @@ end
 
 (** TemplateInputMessages
 
-@canonical Openai_api.Create_eval_completions_run_data_source_input_messages_Template *)
-module Create_eval_completions_run_data_source_input_messages_Template : sig
+@canonical Openai_api.Create_eval_completions_run_data_source_input_messages_template *)
+module Create_eval_completions_run_data_source_input_messages_template : sig
   type t = {
     template :
-      Create_eval_completions_run_data_source_input_messages_Template_template_item
+      Create_eval_completions_run_data_source_input_messages_template_template_item
       .t
       list;
         (** A list of chat messages forming the prompt or context. May include variable references to the [item] namespace, ie \{\{item.name\}\}. *)
@@ -408,7 +456,7 @@ module Create_eval_completions_run_data_source_input_messages_Template : sig
 
   val make :
     template:
-      Create_eval_completions_run_data_source_input_messages_Template_template_item
+      Create_eval_completions_run_data_source_input_messages_template_template_item
       .t
       list ->
     unit ->
@@ -418,8 +466,8 @@ end
 
 (** ItemReferenceInputMessages
 
-@canonical Openai_api.Create_eval_completions_run_data_source_input_messages_Item_reference *)
-module Create_eval_completions_run_data_source_input_messages_Item_reference : sig
+@canonical Openai_api.Create_eval_completions_run_data_source_input_messages_item_reference *)
+module Create_eval_completions_run_data_source_input_messages_item_reference : sig
   type t = {
     item_reference : string;
         (** A reference to a variable in the [item] namespace. Ie, "item.input_trajectory" *)
@@ -436,22 +484,19 @@ end
 
 @canonical Openai_api.Create_eval_completions_run_data_source_input_messages *)
 module Create_eval_completions_run_data_source_input_messages : sig
-  type case =
+  type t =
     | Template of
-        Create_eval_completions_run_data_source_input_messages_Template.t
+        Create_eval_completions_run_data_source_input_messages_template.t
+        (** [type = "template"] *)
     | Item_reference of
-        Create_eval_completions_run_data_source_input_messages_Item_reference.t
+        Create_eval_completions_run_data_source_input_messages_item_reference.t
+        (** [type = "item_reference"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** An object specifying the format that the model must output.
@@ -462,40 +507,17 @@ Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensure
 
 @canonical Openai_api.Create_eval_completions_run_data_source_sampling_params_response_format *)
 module Create_eval_completions_run_data_source_sampling_params_response_format : sig
-  type case =
-    | Text
+  type t =
+    | Text  (** [type = "text"] *)
     | Json_schema of Schemas_d1cc2fff.Response_format_json_schema.t
-    | Json_object
+        (** [type = "json_schema"] *)
+    | Json_object  (** [type = "json_object"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A function tool that can be used to generate a response.
-
-@canonical Openai_api.Chat_completion_tool_2 *)
-module Chat_completion_tool_2 : sig
-  type t = {
-    type_ : string;
-        (** The type of the tool. Currently, only [function] is supported.
-
-Always ["function"]: [make] sets it. *)
-    function_ : Schemas_d1cc2fff.Function_object.t;
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : function_:Schemas_d1cc2fff.Function_object.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the [sampling_params] member of {!Openai_api.Create_eval_completions_run_data_source.t}.
@@ -523,7 +545,7 @@ module Create_eval_completions_run_data_source_sampling_params : sig
 Setting to [{ "type": "json_schema", "json_schema": {...} }] enables Structured Outputs which ensures the model will match your supplied JSON schema. Learn more in the {{:https://developers.openai.com/api/docs/guides/structured-outputs} Structured Outputs guide}.
 
 Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensures the message the model generates is valid JSON. Using [json_schema] is preferred for models that support it. *)
-    tools : Chat_completion_tool_2.t list option;
+    tools : Schemas_d1cc2fff.Chat_completion_tool.t list option;
         (** A list of tools the model may call. Currently, only functions are supported as a tool. Use this to provide a list of functions the model may generate JSON inputs for. A max of 128 functions are supported. *)
   }
 
@@ -538,7 +560,7 @@ Setting to [{ "type": "json_object" }] enables the older JSON mode, which ensure
     ?seed:int ->
     ?response_format:
       Create_eval_completions_run_data_source_sampling_params_response_format.t ->
-    ?tools:Chat_completion_tool_2.t list ->
+    ?tools:Schemas_d1cc2fff.Chat_completion_tool.t list ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -549,6 +571,10 @@ end
 @canonical Openai_api.Eval_stored_completions_source *)
 module Eval_stored_completions_source : sig
   type t = {
+    type_ : string;
+        (** The type of source. Always [stored_completions].
+
+Always ["stored_completions"]: [make] sets it. *)
     metadata : string Openapi_runtime.String_map.t option option;
         (** Set of 16 key-value pairs that can be attached to an object. This can be useful for storing additional information about the object in a structured format.
 
@@ -591,21 +617,18 @@ end
 
 @canonical Openai_api.Create_eval_completions_run_data_source_source *)
 module Create_eval_completions_run_data_source_source : sig
-  type case =
+  type t =
     | File_content of Eval_jsonl_file_content_source.t
-    | File_id of Eval_jsonl_file_id_source.t
+        (** [type = "file_content"] *)
+    | File_id of Eval_jsonl_file_id_source.t  (** [type = "file_id"] *)
     | Stored_completions of Eval_stored_completions_source.t
+        (** [type = "stored_completions"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A CompletionsRunDataSource object describing a model sampling configuration.
@@ -613,6 +636,10 @@ end
 @canonical Openai_api.Create_eval_completions_run_data_source *)
 module Create_eval_completions_run_data_source : sig
   type t = {
+    type_ : string;
+        (** The type of run data source. Always [completions].
+
+Always ["completions"]: [make] sets it. *)
     input_messages :
       Create_eval_completions_run_data_source_input_messages.t option;
         (** Used when sampling from a model. Dictates the structure of the messages passed into the model. Can either be a reference to a prebuilt trajectory (ie, [item.input_trajectory]), or a template with variable references to the [item] namespace. *)
@@ -637,11 +664,11 @@ module Create_eval_completions_run_data_source : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** An alternative of {!Openai_api.Create_eval_responses_run_data_source_input_messages_Template_template_item.t}.
+(** An alternative of {!Openai_api.Create_eval_responses_run_data_source_input_messages_template_template_item.t}.
 
-@canonical Openai_api.Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message *)
+@canonical Openai_api.Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message *)
 module
-  Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message : sig
+  Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message : sig
   type t = {
     role : string;
         (** The role of the message (e.g. "system", "assistant", "user"). *)
@@ -655,14 +682,14 @@ module
   (** A {!type-t}, from its fields. *)
 end
 
-(** Type of the [template] member of {!Openai_api.Create_eval_responses_run_data_source_input_messages_Template.t}.
+(** Type of the [template] member of {!Openai_api.Create_eval_responses_run_data_source_input_messages_template.t}.
 
-@canonical Openai_api.Create_eval_responses_run_data_source_input_messages_Template_template_item *)
+@canonical Openai_api.Create_eval_responses_run_data_source_input_messages_template_template_item *)
 module
-  Create_eval_responses_run_data_source_input_messages_Template_template_item : sig
+  Create_eval_responses_run_data_source_input_messages_template_template_item : sig
   type t =
     | Chat_message of
-        Create_eval_responses_run_data_source_input_messages_Template_template_item_chat_message
+        Create_eval_responses_run_data_source_input_messages_template_template_item_chat_message
         .t  (** ChatMessage *)
     | Eval_item of Schemas_c58f4be4.Eval_item.t
         (** A message input to the model with a role indicating instruction following hierarchy. Instructions given with the [developer] or [system] role take precedence over instructions given with the [user] role. Messages with the [assistant] role are presumed to have been generated by the model in previous interactions. *)
@@ -674,11 +701,11 @@ end
 
 (** InputMessagesTemplate
 
-@canonical Openai_api.Create_eval_responses_run_data_source_input_messages_Template *)
-module Create_eval_responses_run_data_source_input_messages_Template : sig
+@canonical Openai_api.Create_eval_responses_run_data_source_input_messages_template *)
+module Create_eval_responses_run_data_source_input_messages_template : sig
   type t = {
     template :
-      Create_eval_responses_run_data_source_input_messages_Template_template_item
+      Create_eval_responses_run_data_source_input_messages_template_template_item
       .t
       list;
         (** A list of chat messages forming the prompt or context. May include variable references to the [item] namespace, ie \{\{item.name\}\}. *)
@@ -689,7 +716,7 @@ module Create_eval_responses_run_data_source_input_messages_Template : sig
 
   val make :
     template:
-      Create_eval_responses_run_data_source_input_messages_Template_template_item
+      Create_eval_responses_run_data_source_input_messages_template_template_item
       .t
       list ->
     unit ->
@@ -699,8 +726,8 @@ end
 
 (** InputMessagesItemReference
 
-@canonical Openai_api.Create_eval_responses_run_data_source_input_messages_Item_reference *)
-module Create_eval_responses_run_data_source_input_messages_Item_reference : sig
+@canonical Openai_api.Create_eval_responses_run_data_source_input_messages_item_reference *)
+module Create_eval_responses_run_data_source_input_messages_item_reference : sig
   type t = {
     item_reference : string;
         (** A reference to a variable in the [item] namespace. Ie, "item.name" *)
@@ -717,22 +744,19 @@ end
 
 @canonical Openai_api.Create_eval_responses_run_data_source_input_messages *)
 module Create_eval_responses_run_data_source_input_messages : sig
-  type case =
+  type t =
     | Template of
-        Create_eval_responses_run_data_source_input_messages_Template.t
+        Create_eval_responses_run_data_source_input_messages_template.t
+        (** [type = "template"] *)
     | Item_reference of
-        Create_eval_responses_run_data_source_input_messages_Item_reference.t
+        Create_eval_responses_run_data_source_input_messages_item_reference.t
+        (** [type = "item_reference"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Configuration options for a text response from the model. Can be plain text or structured JSON data. Learn more:
@@ -818,6 +842,10 @@ end
 @canonical Openai_api.Eval_responses_source *)
 module Eval_responses_source : sig
   type t = {
+    type_ : string;
+        (** The type of run data source. Always [responses].
+
+Always ["responses"]: [make] sets it. *)
     metadata : Jsont.json option option;
         (** Metadata filter for the responses. This is a query parameter used to select responses.
 
@@ -883,21 +911,17 @@ end
 
 @canonical Openai_api.Create_eval_responses_run_data_source_source *)
 module Create_eval_responses_run_data_source_source : sig
-  type case =
+  type t =
     | File_content of Eval_jsonl_file_content_source.t
-    | File_id of Eval_jsonl_file_id_source.t
-    | Responses of Eval_responses_source.t
+        (** [type = "file_content"] *)
+    | File_id of Eval_jsonl_file_id_source.t  (** [type = "file_id"] *)
+    | Responses of Eval_responses_source.t  (** [type = "responses"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A ResponsesRunDataSource object describing a model sampling configuration.
@@ -905,6 +929,10 @@ end
 @canonical Openai_api.Create_eval_responses_run_data_source *)
 module Create_eval_responses_run_data_source : sig
   type t = {
+    type_ : string;
+        (** The type of run data source. Always [responses].
+
+Always ["responses"]: [make] sets it. *)
     input_messages :
       Create_eval_responses_run_data_source_input_messages.t option;
         (** Used when sampling from a model. Dictates the structure of the messages passed into the model. Can either be a reference to a prebuilt trajectory (ie, [item.input_trajectory]), or a template with variable references to the [item] namespace. *)
@@ -933,21 +961,18 @@ end
 
 @canonical Openai_api.Create_eval_run_request_data_source *)
 module Create_eval_run_request_data_source : sig
-  type case =
-    | Jsonl of Create_eval_jsonl_run_data_source.t
+  type t =
+    | Jsonl of Create_eval_jsonl_run_data_source.t  (** [type = "jsonl"] *)
     | Completions of Create_eval_completions_run_data_source.t
+        (** [type = "completions"] *)
     | Responses of Create_eval_responses_run_data_source.t
+        (** [type = "responses"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** @canonical Openai_api.Create_eval_run_request *)
@@ -985,6 +1010,10 @@ end
 @canonical Openai_api.Eval_custom_data_source_config *)
 module Eval_custom_data_source_config : sig
   type t = {
+    type_ : string;
+        (** The type of data source. Always [custom].
+
+Always ["custom"]: [make] sets it. *)
     schema : Jsont.json;
         (** The json schema for the run data source items. Learn how to build JSON schemas {{:https://json-schema.org/} here}. *)
   }
@@ -1001,6 +1030,10 @@ end
 @canonical Openai_api.Eval_logs_data_source_config *)
 module Eval_logs_data_source_config : sig
   type t = {
+    type_ : string;
+        (** The type of data source. Always [logs].
+
+Always ["logs"]: [make] sets it. *)
     metadata : string Openapi_runtime.String_map.t option;
         (** Set of 16 key-value pairs that can be attached to an object. This can be useful for storing additional information about the object in a structured format.
 
@@ -1025,6 +1058,10 @@ end
 @canonical Openai_api.Eval_stored_completions_data_source_config *)
 module Eval_stored_completions_data_source_config : sig
   type t = {
+    type_ : string;
+        (** The type of data source. Always [stored_completions].
+
+Always ["stored_completions"]: [make] sets it. *)
     metadata : string Openapi_runtime.String_map.t option;
         (** Set of 16 key-value pairs that can be attached to an object. This can be useful for storing additional information about the object in a structured format.
 
@@ -1048,21 +1085,17 @@ end
 
 @canonical Openai_api.Eval_data_source_config *)
 module Eval_data_source_config : sig
-  type case =
-    | Custom of Eval_custom_data_source_config.t
-    | Logs of Eval_logs_data_source_config.t
+  type t =
+    | Custom of Eval_custom_data_source_config.t  (** [type = "custom"] *)
+    | Logs of Eval_logs_data_source_config.t  (** [type = "logs"] *)
     | Stored_completions of Eval_stored_completions_data_source_config.t
+        (** [type = "stored_completions"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** A LabelModelGrader object which uses a model to assign labels to each item in the evaluation.
@@ -1070,6 +1103,11 @@ end
 @canonical Openai_api.Eval_grader_label_model *)
 module Eval_grader_label_model : sig
   type t = {
+    type_ : string;
+        (** The object type, which is always [label_model].
+
+Always ["label_model"]: [make] sets it. *)
+    name : string;  (** The name of the grader. *)
     model : string;
         (** The model to use for the evaluation. Must support structured outputs. *)
     input : Schemas_c58f4be4.Eval_item.t list;
@@ -1083,6 +1121,7 @@ module Eval_grader_label_model : sig
   (** JSON codec. *)
 
   val make :
+    name:string ->
     model:string ->
     input:Schemas_c58f4be4.Eval_item.t list ->
     labels:string list ->
@@ -1096,26 +1135,24 @@ end
 
 @canonical Openai_api.Eval_testing_criteria_item *)
 module Eval_testing_criteria_item : sig
-  type case =
-    | Label_model of Eval_grader_label_model.t
-    | String_check of Eval_grader_string_check.t
+  type t =
+    | Label_model of Eval_grader_label_model.t  (** [type = "label_model"] *)
+    | String_check of Eval_grader_string_check.t  (** [type = "string_check"] *)
     | Text_similarity of Eval_grader_text_similarity.t
-    | Python of Eval_grader_python.t
-    | Score_model of Eval_grader_score_model.t
+        (** [type = "text_similarity"] *)
+    | Python of Eval_grader_python.t  (** [type = "python"] *)
+    | Score_model of Eval_grader_score_model.t  (** [type = "score_model"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = {
-    name : string;  (** The name of the grader. *)
-    type_ : case;  (** The member [type] selects the case. *)
-  }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : name:string -> type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
+  val name : t -> string
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The name of the grader. *)
 end
 
 (** An Eval object with a data source config and testing criteria. An Eval represents a task to be done for your LLM integration. Like:
@@ -1231,21 +1268,18 @@ end
 
 @canonical Openai_api.Eval_run_data_source *)
 module Eval_run_data_source : sig
-  type case =
-    | Jsonl of Create_eval_jsonl_run_data_source.t
+  type t =
+    | Jsonl of Create_eval_jsonl_run_data_source.t  (** [type = "jsonl"] *)
     | Completions of Create_eval_completions_run_data_source.t
+        (** [type = "completions"] *)
     | Responses of Create_eval_responses_run_data_source.t
+        (** [type = "responses"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** An object representing an error response from the Eval API.

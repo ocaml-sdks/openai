@@ -49,6 +49,8 @@ module Usage_completions_result : sig
     completion_window : Completion_window.t option;
     api_source : Costs_result_api_source.t option;
         (** When grouped by [api_source], [agents_api] identifies attributed Agents API activity and [unlabeled] includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null. *)
+    object_ : string;
+        (** Always ["organization.usage.completions.result"]: [make] sets it. *)
     input_tokens : int;
         (** The aggregated number of input tokens used, including cached and cache-write tokens. This includes text, audio, and image tokens. For customers subscribed to Scale Tier, this includes Scale Tier tokens. *)
     input_cached_tokens : int option;
@@ -135,6 +137,8 @@ end
 @canonical Openai_api.Usage_embeddings_result *)
 module Usage_embeddings_result : sig
   type t = {
+    object_ : string;
+        (** Always ["organization.usage.embeddings.result"]: [make] sets it. *)
     input_tokens : int;  (** The aggregated number of input tokens used. *)
     num_model_requests : int;  (** The count of requests made to the model. *)
     project_id : string option;
@@ -167,6 +171,8 @@ end
 @canonical Openai_api.Usage_moderations_result *)
 module Usage_moderations_result : sig
   type t = {
+    object_ : string;
+        (** Always ["organization.usage.moderations.result"]: [make] sets it. *)
     input_tokens : int;  (** The aggregated number of input tokens used. *)
     num_model_requests : int;  (** The count of requests made to the model. *)
     project_id : string option;
@@ -199,6 +205,8 @@ end
 @canonical Openai_api.Usage_images_result *)
 module Usage_images_result : sig
   type t = {
+    object_ : string;
+        (** Always ["organization.usage.images.result"]: [make] sets it. *)
     images : int;  (** The number of images processed. *)
     num_model_requests : int;  (** The count of requests made to the model. *)
     source : string option;
@@ -237,6 +245,8 @@ end
 @canonical Openai_api.Usage_audio_speeches_result *)
 module Usage_audio_speeches_result : sig
   type t = {
+    object_ : string;
+        (** Always ["organization.usage.audio_speeches.result"]: [make] sets it. *)
     characters : int;  (** The number of characters processed. *)
     num_model_requests : int;  (** The count of requests made to the model. *)
     project_id : string option;
@@ -269,6 +279,8 @@ end
 @canonical Openai_api.Usage_audio_transcriptions_result *)
 module Usage_audio_transcriptions_result : sig
   type t = {
+    object_ : string;
+        (** Always ["organization.usage.audio_transcriptions.result"]: [make] sets it. *)
     seconds : int64;  (** The number of seconds processed. *)
     num_model_requests : int;  (** The count of requests made to the model. *)
     project_id : string option;
@@ -301,6 +313,8 @@ end
 @canonical Openai_api.Usage_vector_stores_result *)
 module Usage_vector_stores_result : sig
   type t = {
+    object_ : string;
+        (** Always ["organization.usage.vector_stores.result"]: [make] sets it. *)
     usage_bytes : int;  (** The vector stores usage in bytes. *)
     project_id : string option;
         (** When [group_by=project_id], this field provides the project ID of the grouped usage result. *)
@@ -318,6 +332,8 @@ end
 @canonical Openai_api.Usage_code_interpreter_sessions_result *)
 module Usage_code_interpreter_sessions_result : sig
   type t = {
+    object_ : string;
+        (** Always ["organization.usage.code_interpreter_sessions.result"]: [make] sets it. *)
     num_sessions : int;  (** The number of code interpreter sessions. *)
     project_id : string option;
         (** When [group_by=project_id], this field provides the project ID of the grouped usage result. *)
@@ -335,6 +351,8 @@ end
 @canonical Openai_api.Usage_file_search_calls_result *)
 module Usage_file_search_calls_result : sig
   type t = {
+    object_ : string;
+        (** Always ["organization.usage.file_searches.result"]: [make] sets it. *)
     num_requests : int;  (** The count of file search calls. *)
     project_id : string option;
         (** When [group_by=project_id], this field provides the project ID of the grouped usage result. *)
@@ -367,6 +385,8 @@ module Usage_web_search_calls_result : sig
   type t = {
     api_source : Costs_result_api_source.t option;
         (** When grouped by [api_source], [agents_api] identifies attributed Agents API activity and [unlabeled] includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null. *)
+    object_ : string;
+        (** Always ["organization.usage.web_searches.result"]: [make] sets it. *)
     num_model_requests : int;  (** The count of model requests. *)
     num_requests : int;  (** The count of web search calls. *)
     project_id : string option;
@@ -421,6 +441,8 @@ module Costs_result : sig
   type t = {
     api_source : Costs_result_api_source.t option;
         (** When grouped by [api_source], [agents_api] identifies attributed Agents API activity and [unlabeled] includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null. *)
+    object_ : string;
+        (** Always ["organization.costs.result"]: [make] sets it. *)
     amount : Costs_result_amount.t option;
         (** The monetary value in its associated currency. *)
     line_item : string option;
@@ -458,32 +480,38 @@ end
 
 @canonical Openai_api.Usage_time_bucket_results_item *)
 module Usage_time_bucket_results_item : sig
-  type case =
+  type t =
     | Organization_usage_completions_result of Usage_completions_result.t
+        (** [object = "organization.usage.completions.result"] *)
     | Organization_usage_embeddings_result of Usage_embeddings_result.t
+        (** [object = "organization.usage.embeddings.result"] *)
     | Organization_usage_moderations_result of Usage_moderations_result.t
+        (** [object = "organization.usage.moderations.result"] *)
     | Organization_usage_images_result of Usage_images_result.t
+        (** [object = "organization.usage.images.result"] *)
     | Organization_usage_audio_speeches_result of Usage_audio_speeches_result.t
+        (** [object = "organization.usage.audio_speeches.result"] *)
     | Organization_usage_audio_transcriptions_result of
         Usage_audio_transcriptions_result.t
+        (** [object = "organization.usage.audio_transcriptions.result"] *)
     | Organization_usage_vector_stores_result of Usage_vector_stores_result.t
+        (** [object = "organization.usage.vector_stores.result"] *)
     | Organization_usage_code_interpreter_sessions_result of
         Usage_code_interpreter_sessions_result.t
+        (** [object = "organization.usage.code_interpreter_sessions.result"] *)
     | Organization_usage_file_searches_result of
         Usage_file_search_calls_result.t
+        (** [object = "organization.usage.file_searches.result"] *)
     | Organization_usage_web_searches_result of Usage_web_search_calls_result.t
+        (** [object = "organization.usage.web_searches.result"] *)
     | Organization_costs_result of Costs_result.t
+        (** [object = "organization.costs.result"] *)
     | Other of Jsont.json
-        (** A [object] that was not known when these bindings were generated: the
-            object's members other than the common ones, [object] included. *)
-
-  type t = { object_ : case  (** The member [object] selects the case. *) }
+        (** An object whose [object] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : object_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** @canonical Openai_api.Usage_time_bucket *)

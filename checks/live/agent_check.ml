@@ -50,7 +50,7 @@ let session_op model =
   A.Agents.create_session
     ~body:
       (A.Agents.Create_agent_session_params.make
-         ~environment:(A.Agents.Environment_param.make ~type_:None ())
+         ~environment:A.Agents.Environment_param.None
          ~agent:
            (A.Agents.Session_agent_config_param.make ~model
               ~instructions:"Answer in one short sentence." ())
@@ -63,7 +63,7 @@ let session_op model =
 (* The kinds of a stream's events, in order, with their counts. *)
 let kinds l =
   let kind (e : A.Agents.Session_event.t) =
-    match e.type_ with
+    match e with
     | Other j -> (
         match j with
         | Jsont.Object (ms, _) -> (
@@ -113,7 +113,7 @@ let text l =
     (List.rev
        (List.filter_map
           (fun (e : A.Agents.Session_event.t) ->
-            match e.type_ with
+            match e with
             | Agent_session_turn_output_text_delta d -> Some d.delta
             | _ -> None)
           l))
@@ -121,7 +121,7 @@ let text l =
 let errors l =
   List.filter_map
     (fun (e : A.Agents.Session_event.t) ->
-      match e.type_ with
+      match e with
       | Error e ->
           Some
             (Printf.sprintf "error event: %s, %s: %s" e.error.type_

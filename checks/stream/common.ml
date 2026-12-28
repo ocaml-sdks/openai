@@ -12,12 +12,9 @@ let chat_op model =
          ~stream:(model <> "whole")
          ~messages:
            [
-             A.Chat.Chat_completion_request_message.make
-               ~role:
-                 (User
-                    (A.Chat.Chat_completion_request_user_message.make
-                       ~content:(Text_content "Hi") ()))
-               ();
+             A.Chat.Chat_completion_request_message.User
+               (A.Chat.Chat_completion_request_user_message.make
+                  ~content:(Text_content "Hi") ());
            ]
          ())
     ()
@@ -48,7 +45,7 @@ let completion (c : A.Chat.Create_chat_completion_response.t) =
   | [] -> "no choice"
 
 let event (e : A.Responses.Response_stream_event.t) =
-  match e.type_ with
+  match e with
   | Response_created _ -> "created"
   | Response_output_text_delta d -> Printf.sprintf "%S" d.delta
   | Response_completed _ -> "completed"
@@ -59,12 +56,11 @@ let response (r : A.Responses.Response.t) =
   let text =
     List.concat_map
       (fun (item : A.Responses.Output_item.t) ->
-        match item.type_ with
+        match item with
         | Message m ->
             List.filter_map
               (function
-                | { A.Responses.Output_message_content.type_ = Output_text t }
-                  ->
+                | A.Responses.Output_message_content.Output_text t ->
                     Some t.text
                 | _ -> None)
               m.content
@@ -132,7 +128,7 @@ let image_edit_op model =
     ()
 
 let speech_event (e : A.Audio.Create_speech_response_stream_event.t) =
-  match e.type_ with
+  match e with
   | Speech_audio_delta _ -> "audio"
   | Speech_audio_done _ -> "done"
   | Other _ -> "other"
@@ -141,7 +137,7 @@ let audio s = Printf.sprintf "%S" s
 
 let transcription_event
     (e : A.Audio.Create_transcription_response_stream_event.t) =
-  match e.type_ with
+  match e with
   | Transcript_text_delta d -> Printf.sprintf "%S" d.delta
   | Transcript_text_done _ -> "done"
   | Transcript_text_segment _ -> "segment"
@@ -155,13 +151,13 @@ let transcription (t : A.Audio.Create_transcription_response.t) =
   | _ -> "another kind of transcription"
 
 let image_event (e : A.Images.Image_gen_stream_event.t) =
-  match e.type_ with
+  match e with
   | Image_generation_partial_image _ -> "partial"
   | Image_generation_completed _ -> "completed"
   | Other _ -> "other"
 
 let image_edit_event (e : A.Images.Image_edit_stream_event.t) =
-  match e.type_ with
+  match e with
   | Image_edit_partial_image _ -> "partial"
   | Image_edit_completed _ -> "completed"
   | Other _ -> "other"
@@ -236,12 +232,12 @@ let agent_op agent_id =
   A.Agents.create_session
     ~body:
       (A.Agents.Create_agent_session_params.make
-         ~environment:(A.Agents.Environment_param.make ~type_:None ())
-         ~agent_id ~stream:(agent_id <> "whole") ())
+         ~environment:A.Agents.Environment_param.None ~agent_id
+         ~stream:(agent_id <> "whole") ())
     ()
 
 let agent_event (e : A.Agents.Session_event.t) =
-  match e.type_ with
+  match e with
   | Agent_session_in_progress _ -> "in_progress"
   | Agent_session_turn_output_text_delta d -> Printf.sprintf "%S" d.delta
   | Agent_session_idle _ -> "idle"
