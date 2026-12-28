@@ -15,7 +15,10 @@ let () =
     Openai_eio.Client.from_env
       (Openapi_eio.make ~sw ~net ~clock:(Eio.Stdenv.clock env) ())
   in
-  match Openai_websocket_eio.connect ~sw ~net client ~model with
+  match
+    Openai_websocket_eio.connect ~sw ~net ~clock:(Eio.Stdenv.clock env) client
+      ~model
+  with
   | exception Openapi_runner.Error e ->
       Format.printf "connect: error: %a@." Openapi_runner.pp_error e
   | session -> (

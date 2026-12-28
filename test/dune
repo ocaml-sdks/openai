@@ -8,25 +8,30 @@
  (deps (glob_files data/*))
  (libraries openai_api openai_stream openapi-runtime openapi-runtime.runner jsont jsont.bytesrw))
 
-; A Realtime session with Eio, against a scripted WebSocket server at the
-; other end of a socket pair.
+; What the WebSocket tests share: a scripted WebSocket server, on a
+; local port, and its scripts.
+(library
+ (name ws_fixture)
+ (modules ws_fixture)
+ (libraries openai_api openai_realtime openai_live openai_responses_ws navette-ws
+  jsont jsont.bytesrw threads.posix unix))
+
+; Realtime, Live and Responses sessions with Eio, against the scripted
+; server.
 (test
  (name test_websocket_eio)
  (modules test_websocket_eio)
  (package openai-api-websocket-eio)
- (libraries openai_api openai_realtime openai_live openai_responses_ws openai_websocket_eio openapi-runtime.runner
-  eio eio.unix eio_main websocket cohttp cohttp-eio jsont jsont.bytesrw
-  mirage-crypto-rng.unix))
+ (libraries ws_fixture openai_api openai_eio openai_live openai_websocket_eio
+  openapi-runtime.runner openapi-eio eio eio_main))
 
-; The same session with Lwt, with the same output: the transport's own
-; IO on the server's side.
+; The same sessions with Lwt, with the same output.
 (test
  (name test_websocket_lwt)
  (modules test_websocket_lwt)
  (package openai-api-websocket-lwt)
- (libraries openai_api openai_realtime openai_live openai_responses_ws openai_websocket_lwt openapi-runtime.runner
-  lwt lwt.unix websocket cohttp jsont jsont.bytesrw
-  mirage-crypto-rng.unix))
+ (libraries ws_fixture openai_api openai_lwt openai_live openai_websocket_lwt
+  openapi-runtime.runner lwt lwt.unix))
 
 ; The Realtime events: the specification's examples of each, decoded
 ; (openai-api.realtime).

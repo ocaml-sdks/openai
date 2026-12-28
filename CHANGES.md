@@ -18,13 +18,12 @@ The first version.
   `RealtimeServerEvent`, to and from the text of WebSocket messages, and
   the URL and headers that open a session.
 - `openai-api-websocket-eio`, `Openai_websocket_eio`: a Realtime session
-  over WebSocket with Eio, with the `websocket` library's frames over a
-  TLS connection, and the key and base URL of an `Openai_eio` client.
+  over WebSocket with Eio, with navette's WebSocket client over a
+  connection of httpc, and the key and base URL of an `Openai_eio` client.
   It answers pings, puts together messages sent in several frames, and
   reports a refused session as the API's error.
 - `openai-api-websocket-lwt`, `Openai_websocket_lwt`: the same session
-  with Lwt on Unix, over a TLS connection of `tls-lwt`, with the key and
-  base URL of an `Openai_lwt` client.
+  with Lwt on Unix, with the key and base URL of an `Openai_lwt` client.
 - `openai-api-websocket-js`, `Openai_websocket_js`: a Realtime session,
   as above, for js_of_ocaml and wasm_of_ocaml, with the `WebSocket` of a
   browser or of node, the key sent as a subprotocol, as OpenAI asks of

@@ -7,8 +7,8 @@
     and plays what it receives.
 
     {[
-      let hello ~sw ~net client =
-        let s = Openai_websocket_eio.connect ~sw ~net client ~model:"gpt-realtime" in
+      let hello ~sw ~net ~clock client =
+        let s = Openai_websocket_eio.connect ~sw ~net ~clock client ~model:"gpt-realtime" in
         Openai_websocket_eio.send s
           (Response_create
              (Openai_api.Realtime.Realtime_client_event_response_create.make ()));
@@ -35,16 +35,21 @@ type t = (Openai_realtime.client_event, Openai_realtime.server_event) session
 val connect :
   sw:Eio.Switch.t ->
   net:_ Eio.Net.t ->
+  clock:_ Eio.Time.clock ->
   ?authenticator:X509.Authenticator.t ->
   ?max_message:int ->
   Openai_eio.Client.t ->
   model:string ->
   t
-(** [connect ~sw ~net client ~model] opens a session with the model
+(** [connect ~sw ~net ~clock client ~model] opens a session with the model
     [model], with the credentials, base URL and headers of [client]
-    ({!Openai_realtime.url}). The connection belongs to [sw].
-    [authenticator] checks the server's certificate, by default against
-    the system's CA certificates. [max_message] bounds the size of a
+    ({!Openai_realtime.url}). The connection belongs to [sw]: it is
+    navette's WebSocket ([navette-ws]), over a connection of an httpc
+    client of its own, made with [net] and [clock]. [authenticator] checks
+    the server's certificate, by default against the system's CA
+    certificates. As for the client's requests, a [ws://] URL, from an
+    [http://] base URL, may only name this machine, unless the client
+    allows plain http. [max_message] bounds the size of a
     message from the server, 16 MiB by default.
 
     The client's other settings, such as its retries and its credentials
@@ -54,20 +59,6 @@ val connect :
     session; as a [Transport] error when the connection fails. OpenAI
     opens a session even for a wrong key: its first event is then an
     [error] event, after which it closes the session. *)
-
-val of_flow :
-  sw:Eio.Switch.t ->
-  ?max_message:int ->
-  ?headers:(string * string) list ->
-  host:string ->
-  target:string ->
-  _ Eio.Flow.two_way ->
-  t
-(** [of_flow ~sw ~host ~target flow] opens a session over a connection
-    [flow] that is open already, such as a test's, by asking for [target],
-    the path and query of the URL, at [host], with the headers [headers].
-    It writes to [flow] from a fiber of [sw]. It raises as {!connect}
-    does. *)
 
 val send : ('c, 's) session -> 'c -> unit
 (** [send s e] sends the event [e]. Raises [Openapi_runner.Error] as a
@@ -84,8 +75,10 @@ val receive : ('c, 's) session -> 's option
     closed the session, or breaks the protocol. *)
 
 val close : ('c, 's) session -> unit
-(** [close s] closes the session: the server then closes the connection,
-    and {!receive} gives [None]. Raises [Openapi_runner.Error] as a
+(** [close s] closes the session, then the connection. It waits for the
+    server's answer, 5 seconds at most, and drops the events that come
+    before it. When a {!receive} is waiting, that [receive] gets those
+    events instead, then [None]. Raises [Openapi_runner.Error] as a
     [Transport] error when the connection is broken already, unless the
     server ended the session before. *)
 
@@ -120,47 +113,40 @@ module Live : sig
   val connect :
     sw:Eio.Switch.t ->
     net:_ Eio.Net.t ->
+    clock:_ Eio.Time.clock ->
     ?authenticator:X509.Authenticator.t ->
     ?max_message:int ->
     Openai_eio.Client.t ->
     primary
-  (** [connect ~sw ~net client] opens a new session
+  (** [connect ~sw ~net ~clock client] opens a new session
       ({!Openai_live.Primary.url}), as {!Openai_websocket_eio.connect}
       does. *)
 
   val attach :
     sw:Eio.Switch.t ->
     net:_ Eio.Net.t ->
+    clock:_ Eio.Time.clock ->
     ?authenticator:X509.Authenticator.t ->
     ?max_message:int ->
     ?graceful_close:bool ->
     Openai_eio.Client.t ->
     session_id:string ->
     sideband
-  (** [attach ~sw ~net client ~session_id] opens a sideband attached to the
+  (** [attach ~sw ~net ~clock client ~session_id] opens a sideband attached to the
       session [session_id] ({!Openai_live.Sideband.url}). It first gets
       the events of the last 3 seconds again. *)
 
   val fork :
     sw:Eio.Switch.t ->
     net:_ Eio.Net.t ->
+    clock:_ Eio.Time.clock ->
     ?authenticator:X509.Authenticator.t ->
     ?max_message:int ->
     Openai_eio.Client.t ->
     session_id:string ->
     fork
-  (** [fork ~sw ~net client ~session_id] opens a new session that starts
+  (** [fork ~sw ~net ~clock client ~session_id] opens a new session that starts
       from the stored session [session_id] ({!Openai_live.Fork.url}). *)
-
-  val of_flow :
-    sw:Eio.Switch.t ->
-    ?max_message:int ->
-    ?headers:(string * string) list ->
-    host:string ->
-    target:string ->
-    _ Eio.Flow.two_way ->
-    primary
-  (** [of_flow] is {!Openai_websocket_eio.of_flow} for a Live session. *)
 end
 
 (** The Responses API over WebSocket ({!Openai_responses_ws}): one
@@ -177,21 +163,12 @@ module Responses : sig
   val connect :
     sw:Eio.Switch.t ->
     net:_ Eio.Net.t ->
+    clock:_ Eio.Time.clock ->
     ?authenticator:X509.Authenticator.t ->
     ?max_message:int ->
     Openai_eio.Client.t ->
     t
-  (** [connect ~sw ~net client] opens the WebSocket
+  (** [connect ~sw ~net ~clock client] opens the WebSocket
       ({!Openai_responses_ws.url}), as {!Openai_websocket_eio.connect}
       does. *)
-
-  val of_flow :
-    sw:Eio.Switch.t ->
-    ?max_message:int ->
-    ?headers:(string * string) list ->
-    host:string ->
-    target:string ->
-    _ Eio.Flow.two_way ->
-    t
-  (** [of_flow] is {!Openai_websocket_eio.of_flow} for the Responses API. *)
 end

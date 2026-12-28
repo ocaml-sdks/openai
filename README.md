@@ -27,7 +27,7 @@ openapi-gen, and from navette, whose httpc sends the requests:
 
 <!-- $MDX skip -->
 ```sh
-for p in navette-kit navette-wire navette-httpc navette-httpd navette-lwt navette-eio navette-async; do
+for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-lwt navette-eio navette-async; do
   opam pin add -n $p.0.1 git+https://github.com/ocaml-sdks/navette.git
 done
 opam pin add -n git+https://github.com/ocaml-sdks/openapi-gen.git
@@ -297,7 +297,7 @@ let realtime_hello () =
   let net = Eio.Stdenv.net env in
   Eio.Switch.run @@ fun sw ->
   let client = Openai_eio.Client.from_env (Openapi_eio.make ~sw ~net ~clock:(Eio.Stdenv.clock env) ()) in
-  let session = Openai_websocket_eio.connect ~sw ~net client ~model:"gpt-realtime-mini" in
+  let session = Openai_websocket_eio.connect ~sw ~net ~clock:(Eio.Stdenv.clock env) client ~model:"gpt-realtime-mini" in
   Openai_websocket_eio.send session
     (Response_create
        (A.Realtime.Realtime_client_event_response_create.make

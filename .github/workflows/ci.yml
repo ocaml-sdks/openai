@@ -27,7 +27,7 @@ jobs:
           ocaml-compiler: "5.4"
       - run: opam pin add -n "$OPENAPI_GEN"
       - run: |
-          for p in navette-kit navette-wire navette-httpc navette-httpd navette-eio navette-lwt navette-async; do
+          for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
           done
       - run: opam install --deps-only --with-test $PACKAGES
@@ -85,7 +85,7 @@ jobs:
           ocaml-compiler: "5.4"
       - run: opam pin add -n "$OPENAPI_GEN"
       - run: |
-          for p in navette-kit navette-wire navette-httpc navette-httpd navette-eio navette-lwt navette-async; do
+          for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
           done
       - run: >
@@ -108,7 +108,7 @@ jobs:
           ocaml-compiler: "5.4"
       - run: opam pin add -n "$OPENAPI_GEN"
       - run: |
-          for p in navette-kit navette-wire navette-httpc navette-httpd navette-eio navette-lwt navette-async; do
+          for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
           done
       - run: opam install --deps-only --with-test ./openai-api.opam ./openai-api-lwt.opam ./openai-api-websocket-js.opam
@@ -139,7 +139,7 @@ jobs:
           ocaml-compiler: "4.14"
       - run: opam pin add -n "$OPENAPI_GEN"
       - run: |
-          for p in navette-kit navette-wire navette-httpc navette-httpd navette-eio navette-lwt navette-async; do
+          for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
           done
       - run: opam install --deps-only --with-test ./openai-api.opam ./openai-api-lwt.opam ./openai-api-websocket-lwt.opam ./openai-api-websocket-js.opam
@@ -158,7 +158,7 @@ jobs:
           ocaml-compiler: "5.4"
       - run: opam pin add -n "$OPENAPI_GEN"
       - run: |
-          for p in navette-kit navette-wire navette-httpc navette-httpd navette-eio navette-lwt navette-async; do
+          for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
           done
       - run: opam install $PACKAGES
@@ -178,7 +178,7 @@ jobs:
           ocaml-compiler: "5.4"
       - run: opam pin add -n "$OPENAPI_GEN"
       - run: |
-          for p in navette-kit navette-wire navette-httpc navette-httpd navette-eio navette-lwt navette-async; do
+          for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
           done
       - run: opam install --deps-only $PACKAGES

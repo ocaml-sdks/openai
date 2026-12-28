@@ -1,8 +1,7 @@
-; A Realtime session over WebSocket with Eio: websocket's frames over a
-; TLS connection of tls-eio.
+; A Realtime or Live session, or responses, over WebSocket with Eio:
+; navette's WebSocket client, over a connection of httpc's.
 (library
  (name openai_websocket_eio)
  (public_name openai-api-websocket-eio)
- (libraries openai_realtime openai_live openai_responses_ws openai_eio openapi-runtime openapi-runtime.runner
-  eio websocket cohttp cohttp-eio http tls tls-eio x509 ca-certs domain-name
-  mirage-crypto-rng mirage-crypto-rng.unix base64 uri))
+ (libraries openai_realtime openai_live openai_responses_ws openai_eio openai_api openapi-runtime openapi-runtime.runner
+  navette-ws navette-eio.httpc navette-httpc eio jsont x509))

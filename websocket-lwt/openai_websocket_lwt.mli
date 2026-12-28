@@ -25,10 +25,10 @@
         loop ()
     ]}
 
-    A write to a connection that the server has closed raises the signal
-    [SIGPIPE], which ends a program that does not handle it. A session
-    therefore sets [SIGPIPE] to be ignored, when the program left it to
-    its default action, as Eio does.
+    The WebSocket is navette's ([navette-ws]), over a connection of
+    httpc's. A write to a connection that the server has closed raises the
+    signal [SIGPIPE], which ends a program that does not handle it: httpc
+    makes the program ignore it, as Eio does.
 
     {!Live} opens the sessions of the Live API (GPT-Live) the same way,
     and {!Responses} a WebSocket for the Responses API; {!send},
@@ -50,7 +50,9 @@ val connect :
 (** [connect client ~model] opens a session with the model [model], with
     the credentials, base URL and headers of [client]
     ({!Openai_realtime.url}). [authenticator] checks the server's
-    certificate, by default against the system's CA certificates.
+    certificate, by default against the system's CA certificates. As for
+    the client's requests, a [ws://] URL, from an [http://] base URL, may
+    only name this machine, unless the client allows plain http.
     [max_message] bounds the size of a message from the server, 16 MiB by
     default.
 
@@ -61,19 +63,6 @@ val connect :
     session; as a [Transport] error when the connection fails. OpenAI
     opens a session even for a wrong key: its first event is then an
     [error] event, after which it closes the session. *)
-
-val of_channels :
-  ?max_message:int ->
-  ?headers:(string * string) list ->
-  host:string ->
-  target:string ->
-  Lwt_io.input_channel * Lwt_io.output_channel ->
-  t Lwt.t
-(** [of_channels ~host ~target (ic, oc)] opens a session over a
-    connection that is open already, such as a test's, by asking for
-    [target], the path and query of the URL, at [host], with the headers
-    [headers]. The session closes the channels when it ends. It fails as
-    {!connect} does. *)
 
 val send : ('c, 's) session -> 'c -> unit Lwt.t
 (** [send s e] sends the event [e]. Fails with [Openapi_runner.Error] as a
@@ -158,16 +147,6 @@ module Live : sig
     fork Lwt.t
   (** [fork client ~session_id] opens a new session that starts from the
       stored session [session_id] ({!Openai_live.Fork.url}). *)
-
-  val of_channels :
-    ?max_message:int ->
-    ?headers:(string * string) list ->
-    host:string ->
-    target:string ->
-    Lwt_io.input_channel * Lwt_io.output_channel ->
-    primary Lwt.t
-  (** [of_channels] is {!Openai_websocket_lwt.of_channels} for a Live
-      session. *)
 end
 
 (** The Responses API over WebSocket ({!Openai_responses_ws}): one
@@ -188,26 +167,4 @@ module Responses : sig
     t Lwt.t
   (** [connect client] opens the WebSocket ({!Openai_responses_ws.url}),
       as {!Openai_websocket_lwt.connect} does. *)
-
-  val of_channels :
-    ?max_message:int ->
-    ?headers:(string * string) list ->
-    host:string ->
-    target:string ->
-    Lwt_io.input_channel * Lwt_io.output_channel ->
-    t Lwt.t
-  (** [of_channels] is {!Openai_websocket_lwt.of_channels} for the
-      Responses API. *)
-end
-
-(**/**)
-
-module Private : sig
-  (** websocket's IO over Lwt_io's channels, for the tests' server. *)
-  module Io : sig
-    include
-      Cohttp.S.IO with type 'a t = 'a Lwt.t and type oc = Lwt_io.output_channel
-
-    val input : ?name:string -> Lwt_io.input_channel -> ic
-  end
 end

@@ -37,7 +37,7 @@ jobs:
       # the formatter.
       - run: opam pin add -n "$OPENAPI_GEN"
       - run: |
-          for p in navette-kit navette-wire navette-httpc navette-httpd navette-eio navette-lwt navette-async; do
+          for p in navette-kit navette-wire navette-httpc navette-httpd navette-ws navette-eio navette-lwt navette-async; do
             opam pin add -n --yes "$p.0.1" "$NAVETTE_KIT"
           done
       - run: opam install dune openapi-gen yojson ocamlformat.0.30.0

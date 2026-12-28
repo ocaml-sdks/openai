@@ -3,7 +3,7 @@ opam-version: "2.0"
 synopsis:
   "The OpenAI Realtime and Live APIs, and responses, over WebSocket, with Eio"
 description:
-  "A Realtime or Live session, or responses, over WebSocket with Eio: the events of openai-api.realtime, openai-api.live and openai-api.responses-ws, sent and received as WebSocket messages with the websocket library, over TLS from tls-eio, with the credentials and base URL of an openai-api-eio client."
+  "A Realtime or Live session, or responses, over WebSocket with Eio: the events of openai-api.realtime, openai-api.live and openai-api.responses-ws, sent and received as WebSocket messages with navette's WebSocket client (navette-ws), over a connection of httpc, with the credentials and base URL of an openai-api-eio client."
 maintainer: ["Jérôme Vouillon <jerome.vouillon@gmail.com>"]
 authors: ["Jérôme Vouillon"]
 license: "ISC"
@@ -19,17 +19,11 @@ depends: [
   "openapi-runtime" {>= "0.1.0"}
   "openapi-eio" {>= "0.1.0"}
   "eio" {>= "1.0"}
-  "websocket" {>= "2.18"}
-  "cohttp" {>= "6.0.0"}
-  "cohttp-eio" {>= "6.0.0"}
-  "tls" {>= "2.0.1"}
-  "tls-eio" {>= "2.0.1"}
+  "navette-ws" {>= "0.1"}
+  "navette-httpc" {>= "0.1"}
+  "navette-eio" {>= "0.1"}
+  "jsont" {>= "0.4.0"}
   "x509" {>= "1.0.0"}
-  "domain-name" {>= "0.3.0"}
-  "ca-certs" {>= "1.0.1"}
-  "mirage-crypto-rng" {>= "2.0.1"}
-  "base64" {>= "3.3.0"}
-  "uri" {>= "4.0.0"}
   "eio_main" {with-test}
   "odoc" {with-doc}
 ]
