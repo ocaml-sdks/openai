@@ -64,6 +64,50 @@ module Public_project_residency = struct
            ~enc:to_string Jsont.string))
 end
 
+module Public_project_cyber_access = struct
+  type t =
+    | Standard
+    | Daybreak_blue
+    | Daybreak_red
+    | Organization_managed
+    | Other of string
+
+  let of_string = function
+    | "standard" -> Standard
+    | "daybreak_blue" -> Daybreak_blue
+    | "daybreak_red" -> Daybreak_red
+    | "organization_managed" -> Organization_managed
+    | s -> Other s
+
+  let to_string = function
+    | Standard -> "standard"
+    | Daybreak_blue -> "daybreak_blue"
+    | Daybreak_red -> "daybreak_red"
+    | Organization_managed -> "organization_managed"
+    | Other s -> s
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Public_project_cyber_access" ~dec:of_string
+           ~enc:to_string Jsont.string))
+end
+
+module Public_project_access_programs = struct
+  type t = { cyber : Public_project_cyber_access.t }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Public_project_access_programs" (fun cyber ->
+             { cyber })
+        |> Jsont.Object.mem "cyber" Public_project_cyber_access.jsont
+             ~enc:(fun (r : t) -> r.cyber)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~cyber () = { cyber }
+end
+
 module Project = struct
   type t = {
     id : string;
@@ -74,6 +118,7 @@ module Project = struct
     status : string option;
     external_key_id : string option;
     residency : Public_project_residency.t option;
+    access_programs : Public_project_access_programs.t option;
   }
 
   let jsont =
@@ -89,6 +134,7 @@ module Project = struct
              status
              external_key_id
              residency
+             access_programs
            ->
              {
                id;
@@ -99,6 +145,7 @@ module Project = struct
                status;
                external_key_id;
                residency;
+               access_programs;
              })
         |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
@@ -122,10 +169,14 @@ module Project = struct
              (Jsont.option Public_project_residency.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.residency)
+        |> Jsont.Object.mem "access_programs"
+             (Jsont.option Public_project_access_programs.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.access_programs)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?name ~created_at ?archived_at ?status ?external_key_id
-      ?residency () =
+      ?residency ?access_programs () =
     {
       id;
       object_ = "organization.project";
@@ -135,6 +186,7 @@ module Project = struct
       status;
       external_key_id;
       residency;
+      access_programs;
     }
 end
 
@@ -971,8 +1023,46 @@ module Project_service_account_delete_response = struct
     { object_ = "organization.project.service_account.deleted"; id; deleted }
 end
 
+module Project_cyber_access_param = struct
+  type t = Standard | Daybreak_blue | Other of string
+
+  let of_string = function
+    | "standard" -> Standard
+    | "daybreak_blue" -> Daybreak_blue
+    | s -> Other s
+
+  let to_string = function
+    | Standard -> "standard"
+    | Daybreak_blue -> "daybreak_blue"
+    | Other s -> s
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Project_cyber_access_param" ~dec:of_string
+           ~enc:to_string Jsont.string))
+end
+
+module Update_project_access_programs_param = struct
+  type t = { cyber : Project_cyber_access_param.t option }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_project_access_programs_param"
+           (fun cyber -> { cyber })
+        |> Jsont.Object.mem "cyber"
+             (Jsont.option Project_cyber_access_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cyber)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ?cyber () = { cyber }
+end
+
 module Project_update_request = struct
   type t = {
+    access_programs : Update_project_access_programs_param.t option;
     name : string option option;
     external_key_id : string option option;
     geography : string option option;
@@ -982,8 +1072,12 @@ module Project_update_request = struct
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Project_update_request"
-           (fun name external_key_id geography ->
-             { name; external_key_id; geography })
+           (fun access_programs name external_key_id geography ->
+             { access_programs; name; external_key_id; geography })
+        |> Jsont.Object.mem "access_programs"
+             (Jsont.option Update_project_access_programs_param.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.access_programs)
         |> Jsont.Object.mem "name" (Openapi_runtime.nullable Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.name)
@@ -996,8 +1090,9 @@ module Project_update_request = struct
              ~enc:(fun (r : t) -> r.geography)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?name ?external_key_id ?geography () =
+  let make ?access_programs ?name ?external_key_id ?geography () =
     {
+      access_programs;
       name = Stdlib.Option.map Stdlib.Option.some name;
       external_key_id = Stdlib.Option.map Stdlib.Option.some external_key_id;
       geography = Stdlib.Option.map Stdlib.Option.some geography;

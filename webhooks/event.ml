@@ -9,6 +9,8 @@ type t =
     Openai_api.Webhook_agent_environment_suspended.t
   | `Agent_session_action_required of
     Openai_api.Webhook_agent_session_action_required.t
+  | `Agent_session_async_action_requested of
+    Openai_api.Webhook_agent_session_async_action_requested.t
   | `Agent_session_created of Openai_api.Webhook_agent_session_created.t
   | `Agent_session_failed of Openai_api.Webhook_agent_session_failed.t
   | `Agent_session_idle of Openai_api.Webhook_agent_session_idle.t
@@ -68,6 +70,9 @@ let decode body =
   | "agent.session.action_required" ->
       dec Openai_api.Webhook_agent_session_action_required.jsont (fun e ->
           `Agent_session_action_required e)
+  | "agent.session.async_action_requested" ->
+      dec Openai_api.Webhook_agent_session_async_action_requested.jsont
+        (fun e -> `Agent_session_async_action_requested e)
   | "agent.session.created" ->
       dec Openai_api.Webhook_agent_session_created.jsont (fun e ->
           `Agent_session_created e)
@@ -154,6 +159,8 @@ let type_ : t -> string = function
   | `Agent_environment_ready _ -> "agent.environment.ready"
   | `Agent_environment_suspended _ -> "agent.environment.suspended"
   | `Agent_session_action_required _ -> "agent.session.action_required"
+  | `Agent_session_async_action_requested _ ->
+      "agent.session.async_action_requested"
   | `Agent_session_created _ -> "agent.session.created"
   | `Agent_session_failed _ -> "agent.session.failed"
   | `Agent_session_idle _ -> "agent.session.idle"
@@ -191,6 +198,7 @@ let types =
     "agent.environment.ready";
     "agent.environment.suspended";
     "agent.session.action_required";
+    "agent.session.async_action_requested";
     "agent.session.created";
     "agent.session.failed";
     "agent.session.idle";

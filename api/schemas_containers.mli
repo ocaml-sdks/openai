@@ -147,7 +147,7 @@ module Container_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** Container expiration time in seconds relative to the 'anchor' time.
+(** The container expires after the specified number of minutes of inactivity.
 
 @canonical Openai_api.Create_container_body_expires_after *)
 module Create_container_body_expires_after : sig
@@ -210,7 +210,7 @@ module Create_container_body : sig
     file_ids : string list option;
         (** IDs of files to copy to the container. *)
     expires_after : Create_container_body_expires_after.t option;
-        (** Container expiration time in seconds relative to the 'anchor' time. *)
+        (** The container expires after the specified number of minutes of inactivity. *)
     skills : Schemas_40eb34e3.Container_auto_param_skills_item.t list option;
         (** An optional list of skills referenced by id or inline data. *)
     memory_limit : Create_container_body_memory_limit.t option;

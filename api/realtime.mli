@@ -551,6 +551,10 @@ module
   Schemas_realtime
   .Realtime_transcription_session_create_response_ga_audio_input_turn_detection
 
+module Realtime_transcription_session_create_response_turn_detection =
+  Schemas_realtime_2
+  .Realtime_transcription_session_create_response_turn_detection
+
 module Realtime_translation_client_secret_create_request =
   Schemas_realtime_2.Realtime_translation_client_secret_create_request
 
@@ -749,7 +753,9 @@ Client secrets are short-lived tokens that can be passed to a client app, such a
 
 You can also attach session configuration options to the client secret, which will be applied to any sessions created using that client secret, but these can also be overridden by the client connection.
 
-{{:https://developers.openai.com/api/docs/guides/realtime-webrtc} Learn more about authentication with client secrets over WebRTC}.
+To associate a safety identifier with the client secret, send the optional [OpenAI-Safety-Identifier] header from your server. Use a stable, privacy-preserving value of 128 characters or fewer. The Realtime API binds the identifier to the ephemeral token, so the client doesn't need to send the header when it connects.
+
+{{:https://developers.openai.com/api/docs/guides/voice-webrtc?api=realtime#creating-an-ephemeral-token} Learn more about using ephemeral tokens with WebRTC}.
 
 Returns the created client secret and the effective session object. The client secret is a string that looks like [ek_1234].
 
@@ -763,7 +769,9 @@ val create_session :
   Realtime_session_create_response.t Openapi_runtime.op
 (** Create session.
 
-Create an ephemeral API token for use in client-side applications with the Realtime API. Can be configured with the same session parameters as the [session.update] client event.
+For new integrations, use {{:https://developers.openai.com/api/docs/guides/realtime#beta-to-ga-migration} Realtime client secrets} via [POST /v1/realtime/client_secrets]. Set [session.type] to [realtime] and [session.model] to [gpt-realtime-2.1].
+
+This legacy route uses the older session format. Create an ephemeral API token for use in client-side applications with the Realtime API. Can be configured with the same session parameters as the [session.update] client event.
 
 It responds with a session object, plus a [client_secret] key which contains a usable ephemeral API token that can be used to authenticate browser clients for the Realtime API.
 
@@ -779,7 +787,9 @@ val create_transcription_session :
   Realtime_transcription_session_create_response.t Openapi_runtime.op
 (** Create transcription session.
 
-Create an ephemeral API token for use in client-side applications with the Realtime API specifically for realtime transcriptions. Can be configured with the same session parameters as the [transcription_session.update] client event.
+For new integrations, use {{:https://developers.openai.com/api/docs/guides/realtime#beta-to-ga-migration} Realtime client secrets} via [POST /v1/realtime/client_secrets]. Set [session.type] to [transcription] and [session.audio.input.transcription.model] to [gpt-live-transcribe].
+
+This legacy route uses the older session format. The example uses WebSocket transcription after a committed turn. Create an ephemeral API token for use in client-side applications with the Realtime API specifically for realtime transcriptions. Can be configured with the same session parameters as the [transcription_session.update] client event.
 
 It responds with a session object, plus a [client_secret] key which contains a usable ephemeral API token that can be used to authenticate browser clients for the Realtime API.
 

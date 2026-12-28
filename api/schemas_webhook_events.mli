@@ -213,6 +213,76 @@ Always ["agent.session.action_required"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
+(** Type of the [requested_action] member of {!Openai_api.Agent_session_async_action_requested_payload_resource.t}.
+
+@canonical Openai_api.Agent_session_requested_action_payload_resource *)
+module Agent_session_requested_action_payload_resource : sig
+  type t = {
+    type_ : string;  (** Always ["function_call"]: [make] sets it. *)
+    turn_id : string;
+        (** The ID of the turn that issued the async function call. *)
+    call_id : string;
+        (** The ID of the async function call. Match it against the function calls in the turn items. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : turn_id:string -> call_id:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [data] member of {!Openai_api.Webhook_agent_session_async_action_requested.t}.
+
+@canonical Openai_api.Agent_session_async_action_requested_payload_resource *)
+module Agent_session_async_action_requested_payload_resource : sig
+  type t = {
+    id : string;  (** The ID of the session. *)
+    requested_action : Agent_session_requested_action_payload_resource.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    requested_action:Agent_session_requested_action_payload_resource.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Sent when an agent requests an asynchronous action. The session continues running. For a function call, use the turn and call IDs in [data.requested_action] to retrieve the function name and arguments.
+
+@canonical Openai_api.Webhook_agent_session_async_action_requested *)
+module Webhook_agent_session_async_action_requested : sig
+  type t = {
+    id : string;  (** The unique ID of the event. *)
+    object_ : string;
+        (** The object type. Always [event].
+
+Always ["event"]: [make] sets it. *)
+    created_at : int;
+        (** The Unix timestamp, in seconds, when the event was created. *)
+    type_ : string;
+        (** The event type. Always [agent.session.async_action_requested].
+
+Always ["agent.session.async_action_requested"]: [make] sets it. *)
+    data : Agent_session_async_action_requested_payload_resource.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    created_at:int ->
+    data:Agent_session_async_action_requested_payload_resource.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Type of the [connect] member of {!Openai_api.Agent_session_created_payload_resource.t}.
 
 @canonical Openai_api.Agent_session_connect_payload_resource *)
@@ -886,12 +956,14 @@ module Webhook_live_transport_connected_data : sig
 Always ["webrtc"]: [make] sets it. *)
     session_id : string;
         (** The Live session ID to use with the sideband attach endpoint. *)
+    app : Jsont.json option;
+        (** Opaque application data supplied on the activated Instant Connect ticket. *)
   }
 
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : session_id:string -> unit -> t
+  val make : session_id:string -> ?app:Jsont.json -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 

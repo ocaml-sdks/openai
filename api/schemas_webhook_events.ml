@@ -268,6 +268,86 @@ module Webhook_agent_session_action_required = struct
     }
 end
 
+module Agent_session_requested_action_payload_resource = struct
+  type t = { type_ : string; turn_id : string; call_id : string }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Agent_session_requested_action_payload_resource"
+           (fun type_ turn_id call_id -> { type_; turn_id; call_id })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "turn_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.turn_id)
+        |> Jsont.Object.mem "call_id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.call_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~turn_id ~call_id () = { type_ = "function_call"; turn_id; call_id }
+end
+
+module Agent_session_async_action_requested_payload_resource = struct
+  type t = {
+    id : string;
+    requested_action : Agent_session_requested_action_payload_resource.t;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Agent_session_async_action_requested_payload_resource"
+           (fun id requested_action -> { id; requested_action })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "requested_action"
+             Agent_session_requested_action_payload_resource.jsont
+             ~enc:(fun (r : t) -> r.requested_action)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~id ~requested_action () = { id; requested_action }
+end
+
+module Webhook_agent_session_async_action_requested = struct
+  type t = {
+    id : string;
+    object_ : string;
+    created_at : int;
+    type_ : string;
+    data : Agent_session_async_action_requested_payload_resource.t;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Webhook_agent_session_async_action_requested"
+           (fun id object_ created_at type_ data ->
+             { id; object_; created_at; type_; data })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "object" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.object_)
+        |> Jsont.Object.mem "created_at" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.created_at)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "data"
+             Agent_session_async_action_requested_payload_resource.jsont
+             ~enc:(fun (r : t) -> r.data)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~id ~created_at ~data () =
+    {
+      id;
+      object_ = "event";
+      created_at;
+      type_ = "agent.session.async_action_requested";
+      data;
+    }
+end
+
 module Agent_session_connect_payload_resource = struct
   type t = { remote_url : string }
 
@@ -1005,21 +1085,24 @@ module Webhook_live_call_incoming = struct
 end
 
 module Webhook_live_transport_connected_data = struct
-  type t = { type_ : string; session_id : string }
+  type t = { type_ : string; session_id : string; app : Jsont.json option }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Webhook_live_transport_connected_data"
-           (fun type_ session_id -> { type_; session_id })
+           (fun type_ session_id app -> { type_; session_id; app })
         |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.mem "session_id"
              (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
              ~enc:(fun (r : t) -> r.session_id)
+        |> Jsont.Object.mem "app" (Jsont.option Jsont.json)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.app)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~session_id () = { type_ = "webrtc"; session_id }
+  let make ~session_id ?app () = { type_ = "webrtc"; session_id; app }
 end
 
 module Webhook_live_transport_connected = struct

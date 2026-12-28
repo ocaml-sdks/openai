@@ -2,6 +2,76 @@
 
 (** Part of the schemas of the OpenAI API: see {!Openai_api}. *)
 
+(** Type of the [response] member of {!Openai_api.Computer_use_approval_request_result_item_resource.t}.
+
+@canonical Openai_api.Computer_use_approval_response_kind_resource *)
+module Computer_use_approval_response_kind_resource : sig
+  type t =
+    | Submit of
+        Schemas_agents_2
+        .Computer_use_approval_response_kind_resource_browser_authentication_submit_resource
+        .t  (** [action = "submit"] *)
+    | Cancel of
+        Schemas_agents_2
+        .Computer_use_approval_response_kind_resource_browser_authentication_cancel_resource
+        .t  (** [action = "cancel"] *)
+    | Other of Jsont.json
+        (** An object whose [action] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** A credential-free record of an admitted response, not proof of completion.
+
+@canonical Openai_api.Computer_use_approval_request_result_item_resource *)
+module Computer_use_approval_request_result_item_resource : sig
+  type t = {
+    id : string;  (** The stable history item ID. *)
+    type_ : string;
+        (** Always ["computer_use_approval_request_result"]: [make] sets it. *)
+    turn_id : string;  (** The ID of the turn that contains this item. *)
+    request_id : string;  (** The registered request answered by this item. *)
+    response : Computer_use_approval_response_kind_resource.t;
+        (** The admitted response, without submitted credential values. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    turn_id:string ->
+    request_id:string ->
+    response:Computer_use_approval_response_kind_resource.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A search query or group of search queries.
+
+@canonical Openai_api.Web_search_action_resource_search *)
+module Web_search_action_resource_search : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [search].
+
+Always ["search"]: [make] sets it. *)
+    query : string option;
+        (** The search query, when a single query was used. *)
+    queries : string list option;
+        (** The search queries, when multiple queries were used. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?query:string -> ?queries:string list -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Opens a web page.
 
 @canonical Openai_api.Web_search_action_resource_open_page *)
@@ -46,8 +116,7 @@ end
 @canonical Openai_api.Web_search_action_resource *)
 module Web_search_action_resource : sig
   type t =
-    | Search of Schemas_agents_2.Web_search_action_resource_search.t
-        (** [type = "search"] *)
+    | Search of Web_search_action_resource_search.t  (** [type = "search"] *)
     | Open_page of Web_search_action_resource_open_page.t
         (** [type = "open_page"] *)
     | Find_in_page of Web_search_action_resource_find_in_page.t
@@ -351,7 +420,7 @@ module Session_turn_item_resource : sig
         Schemas_agents_2.Browser_authentication_request_item_resource.t
         (** [type = "computer_use_approval_request"] *)
     | Computer_use_approval_request_result of
-        Schemas_agents_2.Computer_use_approval_request_result_item_resource.t
+        Computer_use_approval_request_result_item_resource.t
         (** [type = "computer_use_approval_request_result"] *)
     | Web_search_call of Web_search_call_item_resource.t
         (** [type = "web_search_call"] *)
@@ -509,6 +578,123 @@ Always ["agent.session.turn"]: [make] sets it. *)
     unit ->
     t
   (** A {!type-t}, from its fields. *)
+end
+
+(** A project skill or a skill published by OpenAI.
+
+@canonical Openai_api.Agent_environment_skill_resource_skill_reference *)
+module Agent_environment_skill_resource_skill_reference : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [skill_reference].
+
+Always ["skill_reference"]: [make] sets it. *)
+    skill_id : string;  (** The referenced skill ID. *)
+    version : string option;
+        (** A version number, [latest], or null to use the default version. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : skill_id:string -> ?version:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A skill resolved when the session starts.
+
+@canonical Openai_api.Agent_environment_skill_resource *)
+module Agent_environment_skill_resource : sig
+  type t =
+    | Skill_reference of Agent_environment_skill_resource_skill_reference.t
+        (** [type = "skill_reference"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val skill_id : t -> string
+  (** The member [skill_id], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+The referenced skill ID. *)
+
+  val version : t -> string option
+  (** The member [version], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+A version number, [latest], or null to use the default version. *)
+end
+
+(** A setup command published by OpenAI.
+
+@canonical Openai_api.Setup_command_resource *)
+module Setup_command_resource : sig
+  type t = {
+    command : string;  (** The shell command to execute. *)
+    cwd : string option;
+        (** The working directory, or null to use the default of [/workspace]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : command:string -> ?cwd:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Sessions start in a fresh OpenAI-hosted sandbox.
+
+@canonical Openai_api.Agent_environment_resource_openai_hosted *)
+module Agent_environment_resource_openai_hosted : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [openai_hosted].
+
+Always ["openai_hosted"]: [make] sets it. *)
+    container_size : Schemas_agents.Container_size_resource.t option;
+        (** The CPU and memory tier, or null to use the project default. *)
+    packages : Schemas_agents.Environment_packages_resource.t;
+        (** Packages installed before setup commands run. *)
+    network : Schemas_agents.Network_policy_resource.t option;
+        (** Network access after setup, or null to use the session default. *)
+    desktop : Schemas_agents.Desktop_resource.t option;
+        (** Desktop provisioning, when configured. *)
+    skills : Agent_environment_skill_resource.t list option;
+        (** Skill references in order, or null if any skill uses a private inline archive. *)
+    setup_commands : Setup_command_resource.t list option;
+        (** All setup commands for an agent published by OpenAI, or null for a project agent. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?container_size:Schemas_agents.Container_size_resource.t ->
+    packages:Schemas_agents.Environment_packages_resource.t ->
+    ?network:Schemas_agents.Network_policy_resource.t ->
+    ?desktop:Schemas_agents.Desktop_resource.t ->
+    ?skills:Agent_environment_skill_resource.t list ->
+    ?setup_commands:Setup_command_resource.t list ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The agent's default environment, without private setup commands, variables or file contents.
+
+@canonical Openai_api.Agent_environment_resource *)
+module Agent_environment_resource : sig
+  type t =
+    | None  (** [type = "none"] *)
+    | Openai_hosted of Agent_environment_resource_openai_hosted.t
+        (** [type = "openai_hosted"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
 end
 
 (** A function defined by the application.
@@ -804,7 +990,7 @@ module Persisted_agent_tool_resource : sig
   (** JSON codec. *)
 end
 
-(** A reusable agent scoped to the caller's project.
+(** A reusable agent saved in your project or published by OpenAI.
 
 @canonical Openai_api.Agent_resource *)
 module Agent_resource : sig
@@ -822,6 +1008,8 @@ Always ["agent"]: [make] sets it. *)
         (** A human-readable name for the agent, or null if it is unnamed. *)
     metadata : string Openapi_runtime.String_map.t;
         (** Custom string key-value pairs attached to the agent. *)
+    default_environment : Agent_environment_resource.t option;
+        (** The agent's default environment, or null if no default is saved. *)
     model : string;  (** The requested model name used for inference. *)
     reasoning : Schemas_agents.Reasoning_resource.t;
         (** The resolved reasoning configuration, including the model default for an omitted effort. *)
@@ -850,6 +1038,7 @@ Always ["agent"]: [make] sets it. *)
     updated_at:int64 ->
     ?name:string ->
     metadata:string Openapi_runtime.String_map.t ->
+    ?default_environment:Agent_environment_resource.t ->
     model:string ->
     reasoning:Schemas_agents.Reasoning_resource.t ->
     text:Schemas_agents.Text_resource.t ->
@@ -862,6 +1051,92 @@ Always ["agent"]: [make] sets it. *)
     unit ->
     t
   (** A {!type-t}, from its fields. *)
+end
+
+(** Provision a new OpenAI-hosted sandbox for each session.
+
+@canonical Openai_api.Agent_environment_param_openai_hosted *)
+module Agent_environment_param_openai_hosted : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [openai_hosted].
+
+Always ["openai_hosted"]: [make] sets it. *)
+    packages : Schemas_agents.Environment_packages_param.t option option;
+        (** Packages to install in the environment. Defaults to empty package lists.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with packages = Some None }]. *)
+    setup_commands : Schemas_agents.Setup_command_param.t list option option;
+        (** Ordered, confidential setup commands. Command bodies are never returned.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with setup_commands = Some None }]. *)
+    network : Schemas_agents.Network_policy_param.t option option;
+        (** Network access policy for the environment. If omitted, the API version determines whether network access is enabled or disabled.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with network = Some None }]. *)
+    desktop : Schemas_agents.Desktop_param.t option option;
+        (** Desktop provisioning. Omission or null inherits the template setting, or defaults to disabled.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with desktop = Some None }]. *)
+    env : string Openapi_runtime.String_map.t option option;
+        (** Environment variables made available to the agent.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with env = Some None }]. *)
+    capability_directories : string list option option;
+        (** Directories that contain capabilities exposed to the agent. Defaults to an empty list.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with capability_directories = Some None }]. *)
+    skills : Schemas_agents.Hosted_skill_param.t list option option;
+        (** Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty list.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with skills = Some None }]. *)
+    plugins : Schemas_agents.Hosted_plugin_param.t list option option;
+        (** Plugins provided as inline ZIP archives. Defaults to an empty list.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with plugins = Some None }]. *)
+    files : Schemas_agents.Hosted_environment_file_param.t list option option;
+        (** Files available before the agent starts. Defaults to an empty list.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with files = Some None }]. *)
+    container_size : Schemas_agents.Container_size_param.t option option;
+        (** The container size. Omit or pass null to inherit the saved size or use the project default.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with container_size = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?packages:Schemas_agents.Environment_packages_param.t ->
+    ?setup_commands:Schemas_agents.Setup_command_param.t list ->
+    ?network:Schemas_agents.Network_policy_param.t ->
+    ?desktop:Schemas_agents.Desktop_param.t ->
+    ?env:string Openapi_runtime.String_map.t ->
+    ?capability_directories:string list ->
+    ?skills:Schemas_agents.Hosted_skill_param.t list ->
+    ?plugins:Schemas_agents.Hosted_plugin_param.t list ->
+    ?files:Schemas_agents.Hosted_environment_file_param.t list ->
+    ?container_size:Schemas_agents.Container_size_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An agent's default execution environment or an override for a single session.
+
+@canonical Openai_api.Agent_environment_param *)
+module Agent_environment_param : sig
+  type t =
+    | None  (** [type = "none"] *)
+    | Openai_hosted of Agent_environment_param_openai_hosted.t
+        (** [type = "openai_hosted"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
 end
 
 (** Experimental agent settings. These features may change.
@@ -1203,6 +1478,10 @@ end
 @canonical Openai_api.Create_agent_params *)
 module Create_agent_params : sig
   type t = {
+    default_environment : Agent_environment_param.t option option;
+        (** The default environment for new sessions. Omit it to choose an environment at session creation.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with default_environment = Some None }]. *)
     experimental : Experimental_config_param.t option;
         (** Experimental agent settings. All experimental features default to disabled. *)
     metadata : string Openapi_runtime.String_map.t option option;
@@ -1250,6 +1529,7 @@ module Create_agent_params : sig
   (** JSON codec. *)
 
   val make :
+    ?default_environment:Agent_environment_param.t ->
     ?experimental:Experimental_config_param.t ->
     ?metadata:string Openapi_runtime.String_map.t ->
     ?name:string ->
@@ -1300,6 +1580,10 @@ module Update_agent_params : sig
         (** Context compaction settings.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with compaction = Some None }]. *)
+    default_environment : Agent_environment_param.t option option;
+        (** Change the default environment for future sessions. Omit to keep it or pass null to remove it. With the same environment type, omitted or null fields keep their saved values. Each supplied value replaces the whole field. Supplying [env] replaces even the variables hidden by GET. Changing the type replaces the whole environment.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with default_environment = Some None }]. *)
     metadata : string Openapi_runtime.String_map.t option option;
         (** Replaces all metadata. Omit to leave unchanged, or pass null or \{\} to clear it. Up to 16 string key-value pairs, with keys up to 64 and values up to 512 characters.
 
@@ -1326,6 +1610,7 @@ module Update_agent_params : sig
     ?instructions:string ->
     ?multi_agent:Schemas_agents.Multi_agent_config_current_param.t ->
     ?compaction:Schemas_agents.Compaction_param.t ->
+    ?default_environment:Agent_environment_param.t ->
     ?metadata:string Openapi_runtime.String_map.t ->
     ?name:string ->
     ?tools:Persisted_agent_tool_config_param.t list ->
@@ -1559,6 +1844,339 @@ Always ["agent.environment.template.deleted"]: [make] sets it. *)
   (** A {!type-t}, from its fields. *)
 end
 
+(** The evaluation criteria, optionally accompanied by reference images.
+
+@canonical Openai_api.Outcome_input *)
+module Outcome_input : sig
+  type t =
+    | String of string
+    | List of Schemas_agents_2.Input_content_param.t list
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An outcome is evaluated after successful root turns until its iteration limit is reached.
+
+@canonical Openai_api.Outcome_params *)
+module Outcome_params : sig
+  type t = {
+    model : string;
+    input : Outcome_input.t;
+        (** The evaluation criteria, optionally accompanied by reference images. *)
+    max_iterations : int64;  (** Maximum number of evaluations, from 1 to 10. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    model:string -> input:Outcome_input.t -> max_iterations:int64 -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Install an outcome for the current and subsequent turns, replacing any previous outcome.
+
+@canonical Openai_api.Session_input_param_agent_session_input_set_outcome *)
+module Session_input_param_agent_session_input_set_outcome : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [agent.session.input.set_outcome].
+
+Always ["agent.session.input.set_outcome"]: [make] sets it. *)
+    outcome : Outcome_params.t;
+        (** An outcome is evaluated after successful root turns until its iteration limit is reached. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : outcome:Outcome_params.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [decision] member of {!Openai_api.Mcp_approval_response_param_mcp_tool_call.t}.
+
+@canonical Openai_api.Mcp_approval_decision_param *)
+module Mcp_approval_decision_param : sig
+  type t =
+    | Approve
+    | Deny
+    | Cancel
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** @canonical Openai_api.Mcp_approval_response_param_mcp_tool_call *)
+module Mcp_approval_response_param_mcp_tool_call : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [mcp_tool_call].
+
+Always ["mcp_tool_call"]: [make] sets it. *)
+    decision : Mcp_approval_decision_param.t;
+        (** Cancel dismisses this request without cancelling the session or turn. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : decision:Mcp_approval_decision_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The user's decision for a pending MCP tool call.
+
+@canonical Openai_api.Mcp_approval_response_param *)
+module Mcp_approval_response_param : sig
+  type t =
+    | Mcp_tool_call of Mcp_approval_response_param_mcp_tool_call.t
+        (** [type = "mcp_tool_call"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val decision : t -> Mcp_approval_decision_param.t
+  (** The member [decision], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Cancel dismisses this request without cancelling the session or turn. *)
+end
+
+(** Responds to a pending MCP tool-call approval request.
+
+@canonical Openai_api.Session_input_param_agent_session_input_mcp_approval_request_result *)
+module Session_input_param_agent_session_input_mcp_approval_request_result : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [agent.session.input.mcp_approval_request_result].
+
+Always ["agent.session.input.mcp_approval_request_result"]: [make] sets it. *)
+    request_id : string;
+        (** The opaque approval ID from the required action. *)
+    response : Mcp_approval_response_param.t;
+        (** The user's decision for a pending MCP tool call. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    request_id:string -> response:Mcp_approval_response_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** The user's decision for a browser origin access request.
+
+@canonical Openai_api.Browser_origin_access_decision_param *)
+module Browser_origin_access_decision_param : sig
+  type t =
+    | Approve
+    | Deny
+    | Cancel
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** @canonical Openai_api.Computer_use_approval_response_param_browser_origin_access_param *)
+module Computer_use_approval_response_param_browser_origin_access_param : sig
+  type t = {
+    type_ : string;  (** Always ["browser_origin_access"]: [make] sets it. *)
+    decision : Browser_origin_access_decision_param.t;
+        (** Whether to allow, deny, or cancel the requested origin access. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : decision:Browser_origin_access_decision_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [response] member of {!Openai_api.Session_input_param_agent_session_input_computer_use_approval_request_result.t}.
+
+@canonical Openai_api.Computer_use_approval_response_param *)
+module Computer_use_approval_response_param : sig
+  type t =
+    | Browser_authentication  (** [type = "browser_authentication"] *)
+    | Browser_origin_access of
+        Computer_use_approval_response_param_browser_origin_access_param.t
+        (** [type = "browser_origin_access"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Responds to a pending Computer Use approval request.
+
+@canonical Openai_api.Session_input_param_agent_session_input_computer_use_approval_request_result *)
+module
+  Session_input_param_agent_session_input_computer_use_approval_request_result : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [agent.session.input.computer_use_approval_request_result].
+
+Always ["agent.session.input.computer_use_approval_request_result"]: [make] sets it. *)
+    request_id : string;
+        (** The registered request ID from the required action. *)
+    response : Computer_use_approval_response_param.t;
+        (** The response for this request type. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    request_id:string ->
+    response:Computer_use_approval_response_param.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Adds one or more user messages and starts a turn.
+
+@canonical Openai_api.Session_input_param_agent_session_input_message *)
+module Session_input_param_agent_session_input_message : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [agent.session.input.message].
+
+Always ["agent.session.input.message"]: [make] sets it. *)
+    input : Schemas_agents_2.Input_message_param.t list;
+        (** The user messages to add to the session. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : input:Schemas_agents_2.Input_message_param.t list -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A function result represented as text or supported model-input content.
+
+@canonical Openai_api.Function_call_output_param *)
+module Function_call_output_param : sig
+  type t =
+    | String of string
+    | List of Schemas_agents_2.Input_content_param.t list
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Submits the result of a function call.
+
+@canonical Openai_api.Session_input_param_agent_session_input_tool_result *)
+module Session_input_param_agent_session_input_tool_result : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [agent.session.input.tool_result].
+
+Always ["agent.session.input.tool_result"]: [make] sets it. *)
+    turn_id : string;
+        (** The ID of the turn that requested the function call. *)
+    call_id : string;  (** The ID of the function call. *)
+    success : bool;  (** Whether the function call succeeded. *)
+    output : Function_call_output_param.t option option;
+        (** The function result when the call succeeded.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with output = Some None }]. *)
+    error : string option option;
+        (** The error message when the call failed.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with error = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    turn_id:string ->
+    call_id:string ->
+    success:bool ->
+    ?output:Function_call_output_param.t ->
+    ?error:string ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Input submitted to an existing session.
+
+@canonical Openai_api.Session_input_param *)
+module Session_input_param : sig
+  type t =
+    | Agent_session_input_set_outcome of
+        Session_input_param_agent_session_input_set_outcome.t
+        (** [type = "agent.session.input.set_outcome"] *)
+    | Agent_session_input_clear_outcome
+        (** [type = "agent.session.input.clear_outcome"] *)
+    | Agent_session_input_mcp_approval_request_result of
+        Session_input_param_agent_session_input_mcp_approval_request_result.t
+        (** [type = "agent.session.input.mcp_approval_request_result"] *)
+    | Agent_session_input_computer_use_approval_request_result of
+        Session_input_param_agent_session_input_computer_use_approval_request_result
+        .t
+        (** [type = "agent.session.input.computer_use_approval_request_result"] *)
+    | Agent_session_input_message of
+        Session_input_param_agent_session_input_message.t
+        (** [type = "agent.session.input.message"] *)
+    | Agent_session_input_cancel  (** [type = "agent.session.input.cancel"] *)
+    | Agent_session_input_tool_result of
+        Session_input_param_agent_session_input_tool_result.t
+        (** [type = "agent.session.input.tool_result"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Type of the [expires_after] member of {!Openai_api.Create_agent_session_params.t}.
+
+@canonical Openai_api.Session_expiration_param *)
+module Session_expiration_param : sig
+  type t = {
+    anchor : string;
+        (** Session timestamp from which to measure inactivity.
+
+Always ["last_active_at"]: [make] sets it. *)
+    minutes : int64;  (** Minutes of inactivity before the session expires. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : minutes:int64 -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Review applied to eligible actions in a session.
 
 @canonical Openai_api.Session_review_param *)
@@ -1594,13 +2212,374 @@ module Session_budget_control_params : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** Configuration for creating and coordinating subagents.
+
+@canonical Openai_api.Beta_session_agent_param_multi_agent *)
+module Beta_session_agent_param_multi_agent : sig
+  type t =
+    | Multi_agent_config_current_param of
+        Schemas_agents.Multi_agent_config_current_param.t
+        (** Explicit configuration for creating and coordinating subagents. *)
+    | Multi_agent_config_resource of
+        Schemas_agents.Multi_agent_config_resource.t
+        (** The resolved configuration for creating and coordinating subagents. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Inline settings, overrides for an agent ID, or an edited agent returned by GET. Changes apply only to the new session.
+
+@canonical Openai_api.Beta_session_agent_param *)
+module Beta_session_agent_param : sig
+  type t = {
+    experimental : Schemas_agents.Experimental_config_overrides_param.t option;
+        (** Experimental settings to merge by key. Omitted settings keep their current values. *)
+    model : string option;
+        (** The model to use for the agent. The requested model name is preserved. *)
+    reasoning : Schemas_agents.Reasoning_param.t option option;
+        (** Configuration for model reasoning. Omit to keep the current settings; pass [null] to reset to the model's default effort.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with reasoning = Some None }]. *)
+    text : Schemas_agents.Text_param.t option option;
+        (** Configuration for text generated by the agent.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with text = Some None }]. *)
+    service_tier : Schemas_agents.Service_tier_param.t option option;
+        (** The service tier used for model requests.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with service_tier = Some None }]. *)
+    instructions : string option option;
+        (** Additional instructions appended to the agent's default base instructions. Omit to leave unchanged.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with instructions = Some None }]. *)
+    multi_agent : Beta_session_agent_param_multi_agent.t option option;
+        (** Configuration for creating and coordinating subagents.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with multi_agent = Some None }]. *)
+    compaction : Schemas_agents.Compaction_param.t option option;
+        (** Context compaction settings.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with compaction = Some None }]. *)
+    tools : Schemas_agents.Agent_tool_config_param.t list option option;
+        (** Tools available to the agent. Omit to inherit, or pass null to clear them. The resolved tool list must fit within 8 MiB (8,388,608 bytes) of compact UTF-8 JSON.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with tools = Some None }]. *)
+    default_environment : Agent_environment_param.t option option;
+        (** Settings for this session. Omit or pass null to use the agent's defaults. With the same environment type, omitted or null fields keep their saved values. Each supplied value replaces the whole field, including all packages or all environment variables. Changing the type replaces the whole environment.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with default_environment = Some None }]. *)
+    id : string option;
+        (** The ID returned by GET. Include [object] and omit [agent_id] when using this form. *)
+    object_ : string option;
+        (** Always [agent] when passing an agent returned by GET. *)
+    name : string option option;
+        (** Ignored when passing an agent returned by GET.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with name = Some None }]. *)
+    metadata : string Openapi_runtime.String_map.t option;
+        (** Agent metadata is ignored. Pass session metadata at the top level. *)
+    created_at : int64 option;
+        (** Ignored when passing an agent returned by GET. *)
+    updated_at : int64 option;
+        (** Ignored when passing an agent returned by GET. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?experimental:Schemas_agents.Experimental_config_overrides_param.t ->
+    ?model:string ->
+    ?reasoning:Schemas_agents.Reasoning_param.t ->
+    ?text:Schemas_agents.Text_param.t ->
+    ?service_tier:Schemas_agents.Service_tier_param.t ->
+    ?instructions:string ->
+    ?multi_agent:Beta_session_agent_param_multi_agent.t ->
+    ?compaction:Schemas_agents.Compaction_param.t ->
+    ?tools:Schemas_agents.Agent_tool_config_param.t list ->
+    ?default_environment:Agent_environment_param.t ->
+    ?id:string ->
+    ?object_:string ->
+    ?name:string ->
+    ?metadata:string Openapi_runtime.String_map.t ->
+    ?created_at:int64 ->
+    ?updated_at:int64 ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [content] member of {!Openai_api.Session_message_param_user.t}.
+
+@canonical Openai_api.Session_message_param_user_content *)
+module Session_message_param_user_content : sig
+  type t =
+    | String of string
+    | User_content_parts of Schemas_agents_2.Input_content_param.t list
+        (** The content of the message. *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** A user message with text or structured content.
+
+@canonical Openai_api.Session_message_param_user *)
+module Session_message_param_user : sig
+  type t = {
+    role : string;
+        (** The type of the object. Always [user].
+
+Always ["user"]: [make] sets it. *)
+    type_ : string option;  (** The type of a message item. *)
+    content : Session_message_param_user_content.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?type_:string -> content:Session_message_param_user_content.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Session_input_text_param_input_text *)
+module Session_input_text_param_input_text : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [input_text].
+
+Always ["input_text"]: [make] sets it. *)
+    text : string;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : text:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Session_text_param.t}.
+
+@canonical Openai_api.Session_input_text_param *)
+module Session_input_text_param : sig
+  type t =
+    | Input_text of Session_input_text_param_input_text.t
+        (** [type = "input_text"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val text : t -> string
+  (** The member [text], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be. *)
+end
+
+(** Type of the [content] member of {!Openai_api.Session_message_param_developer.t}.
+
+@canonical Openai_api.Session_text_param *)
+module Session_text_param : sig
+  type t =
+    | String of string
+    | Input_text_parts of Session_input_text_param.t list  (** InputTextParts *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An alternative of {!Openai_api.Create_session_item_param.t}.
+
+@canonical Openai_api.Session_message_param_developer *)
+module Session_message_param_developer : sig
+  type t = {
+    role : string;
+        (** The type of the object. Always [developer].
+
+Always ["developer"]: [make] sets it. *)
+    type_ : string option;  (** The type of a message item. *)
+    content : Session_text_param.t;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : ?type_:string -> content:Session_text_param.t -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Openai_api.Session_output_text_param_output_text *)
+module Session_output_text_param_output_text : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [output_text].
+
+Always ["output_text"]: [make] sets it. *)
+    text : string;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : text:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Assistant_text_param.t}.
+
+@canonical Openai_api.Session_output_text_param *)
+module Session_output_text_param : sig
+  type t =
+    | Output_text of Session_output_text_param_output_text.t
+        (** [type = "output_text"] *)
+    | Other of Jsont.json
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val text : t -> string
+  (** The member [text], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be. *)
+end
+
+(** Type of the [content] member of {!Openai_api.Session_message_param_assistant.t}.
+
+@canonical Openai_api.Assistant_text_param *)
+module Assistant_text_param : sig
+  type t =
+    | String of string
+    | Input_text_parts of Session_input_text_param.t list  (** InputTextParts *)
+    | Output_text_parts of Session_output_text_param.t list
+        (** OutputTextParts *)
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** The phase of an assistant message.
+
+@canonical Openai_api.Message_phase_param_2 *)
+module Message_phase_param_2 : sig
+  type t =
+    | Commentary
+    | Final_answer
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** An alternative of {!Openai_api.Create_session_item_param.t}.
+
+@canonical Openai_api.Session_message_param_assistant *)
+module Session_message_param_assistant : sig
+  type t = {
+    role : string;
+        (** The type of the object. Always [assistant].
+
+Always ["assistant"]: [make] sets it. *)
+    type_ : string option;  (** The type of a message item. *)
+    content : Assistant_text_param.t;
+    phase : Message_phase_param_2.t option option;
+        (** The phase of an assistant message.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with phase = Some None }]. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    ?type_:string ->
+    content:Assistant_text_param.t ->
+    ?phase:Message_phase_param_2.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** A historical call. If a result is supplied, it must follow the call and use its ID.
+
+@canonical Openai_api.Session_function_param_function_call *)
+module Session_function_param_function_call : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [function_call].
+
+Always ["function_call"]: [make] sets it. *)
+    call_id : string;
+    name : string;
+    arguments : string;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : call_id:string -> name:string -> arguments:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Create_session_item_param.t}.
+
+@canonical Openai_api.Session_function_param_function_call_output *)
+module Session_function_param_function_call_output : sig
+  type t = {
+    type_ : string;
+        (** The type of the object. Always [function_call_output].
+
+Always ["function_call_output"]: [make] sets it. *)
+    call_id : string;
+    output : string;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : call_id:string -> output:string -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** An alternative of {!Openai_api.Create_session_input_param.t}.
+
+@canonical Openai_api.Create_session_item_param *)
+module Create_session_item_param : sig
+  type t =
+    | Session_message_param_user of Session_message_param_user.t
+        (** A user message with text or structured content. *)
+    | Session_message_param_developer of Session_message_param_developer.t
+    | Session_message_param_assistant of Session_message_param_assistant.t
+    | Session_function_param_function_call of
+        Session_function_param_function_call.t
+        (** A historical call. If a result is supplied, it must follow the call and use its ID. *)
+    | Session_function_param_function_call_output of
+        Session_function_param_function_call_output.t
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
 (** Initial input submitted when creating a session.
 
 @canonical Openai_api.Create_session_input_param *)
 module Create_session_input_param : sig
   type t =
     | String of string
-    | List of Schemas_agents_2.Input_message_param.t list
+    | List of Create_session_item_param.t list
     | Other of Jsont.json  (** A value that matches none of the alternatives. *)
 
   val jsont : t Jsont.t
@@ -1699,8 +2678,16 @@ end
 @canonical Openai_api.Create_agent_session_params *)
 module Create_agent_session_params : sig
   type t = {
-    environment : Schemas_agents_2.Environment_param.t;
-        (** An inline execution environment or a reference to an environment template. *)
+    environment : Schemas_agents_2.Environment_param.t option;
+        (** An execution environment or template for this session. Omit to use the agent's default environment. When overriding that default inline with the same type, omitted or null fields keep their saved values. Each supplied value replaces the whole field. Supply at most one of [environment] and [agent.default_environment]. *)
+    events : Session_input_param.t list option option;
+        (** Initial events may contain a set_outcome command, a message, or both in that order. Supply a message in either input or events, never both.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with events = Some None }]. *)
+    expires_after : Session_expiration_param.t option option;
+        (** Inactivity timeout. Send null to disable expiration. If session expiration is unavailable, omit this field. Even null is rejected.
+
+[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with expires_after = Some None }]. *)
     review : Session_review_param.t option;
         (** Action review mode. Omit to use none. *)
     spend_control : Session_budget_control_params.t option option;
@@ -1711,10 +2698,10 @@ module Create_agent_session_params : sig
         (** Up to 16 string key-value pairs, with keys up to 64 and values up to 512 characters. Omission or null defaults to an empty map.
 
 [Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with metadata = Some None }]. *)
-    agent : Schemas_agents.Session_agent_config_param.t option;
-        (** Agent configuration. With [agent_id], supplied fields override the saved agent for this session. Without [agent_id], [model] is required. *)
+    agent : Beta_session_agent_param.t option;
+        (** Pass an inline agent with a model, overrides alongside [agent_id], or an edited agent returned by GET. Changes apply only to this session. *)
     agent_id : string option;
-        (** The ID of a saved reusable agent. Omit [agent] to use its configuration unchanged. *)
+        (** The ID of an agent saved in your project or published by OpenAI. Omit [agent] to use its settings unchanged. *)
     vault_ids : string list option option;
         (** The IDs of vaults made available to the session.
 
@@ -1739,11 +2726,13 @@ module Create_agent_session_params : sig
   (** JSON codec. *)
 
   val make :
-    environment:Schemas_agents_2.Environment_param.t ->
+    ?environment:Schemas_agents_2.Environment_param.t ->
+    ?events:Session_input_param.t list ->
+    ?expires_after:Session_expiration_param.t ->
     ?review:Session_review_param.t ->
     ?spend_control:Session_budget_control_params.t ->
     ?metadata:string Openapi_runtime.String_map.t ->
-    ?agent:Schemas_agents.Session_agent_config_param.t ->
+    ?agent:Beta_session_agent_param.t ->
     ?agent_id:string ->
     ?vault_ids:string list ->
     ?input:Create_session_input_param.t ->
@@ -1756,67 +2745,15 @@ module Create_agent_session_params : sig
   (** A {!type-t}, from its fields. *)
 end
 
-(** An error payload with the same public fields as Responses API streaming errors.
+(** Type of the [status] member of {!Openai_api.Outcome_evaluation_resource.t}.
 
-@canonical Openai_api.Session_error_resource *)
-module Session_error_resource : sig
-  type t = {
-    type_ : string;  (** The error type. *)
-    code : string option;  (** The machine-readable error code, if any. *)
-    message : string;  (** A customer-safe explanation of the error. *)
-    param : string option;
-        (** The request parameter associated with the error, if any. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    type_:string -> ?code:string -> message:string -> ?param:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a turn or session fails.
-
-@canonical Openai_api.Session_event_error *)
-module Session_event_error : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [error].
-
-Always ["error"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    error : Session_error_resource.t;  (** The error that occurred. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    error:Session_error_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The connection status of a session environment.
-
-@canonical Openai_api.Session_environment_status_resource *)
-module Session_environment_status_resource : sig
+@canonical Openai_api.Evaluation_status_resource *)
+module Evaluation_status_resource : sig
   type t =
-    | Pending
-    | Ready
-    | Connected
-    | Disconnected
-    | Suspended
-    | Expired
+    | Queued
+    | In_progress
+    | Completed
+    | Interrupted
     | Failed
     | Other of string
         (** A value that was not known when these bindings were generated. *)
@@ -1830,1431 +2767,21 @@ module Session_environment_status_resource : sig
   (** JSON codec. *)
 end
 
-(** An error reported while preparing a session environment.
+(** Type of the [verdict] member of {!Openai_api.Outcome_evaluation_resource.t}.
 
-@canonical Openai_api.Session_environment_error_resource *)
-module Session_environment_error_resource : sig
-  type t = {
-    type_ : string;  (** The error type. *)
-    code : string;  (** A machine-readable error code. *)
-    message : string;  (** A human-readable error message. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : type_:string -> code:string -> message:string -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** The current state of a session environment.
-
-@canonical Openai_api.Session_environment_state_resource *)
-module Session_environment_state_resource : sig
-  type t = {
-    id : string;  (** The public ID of the environment. *)
-    type_ : string;  (** The environment type. *)
-    status : Session_environment_status_resource.t;
-        (** The environment's connection status. *)
-    error : Session_environment_error_resource.t option;
-        (** The error reported while preparing the environment, if any. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    type_:string ->
-    status:Session_environment_status_resource.t ->
-    ?error:Session_environment_error_resource.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a hosted session environment is ready to connect.
-
-@canonical Openai_api.Session_event_agent_session_environment_ready *)
-module Session_event_agent_session_environment_ready : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.environment.ready].
-
-Always ["agent.session.environment.ready"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    environment : Session_environment_state_resource.t;
-        (** The current environment state. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    environment:Session_environment_state_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted after an idle hosted session environment is checkpointed and stopped.
-
-@canonical Openai_api.Session_event_agent_session_environment_suspended *)
-module Session_event_agent_session_environment_suspended : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.environment.suspended].
-
-Always ["agent.session.environment.suspended"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    environment : Session_environment_state_resource.t;
-        (** The current environment state. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    environment:Session_environment_state_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted after a suspended hosted session environment and its checkpoint expire.
-
-@canonical Openai_api.Session_event_agent_session_environment_expired *)
-module Session_event_agent_session_environment_expired : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.environment.expired].
-
-Always ["agent.session.environment.expired"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    environment : Session_environment_state_resource.t;
-        (** The current environment state. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    environment:Session_environment_state_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted after a hosted sandbox is replaced. Conversation history survives; changes to the previous sandbox's files and processes do not.
-
-@canonical Openai_api.Session_event_agent_session_environment_reset *)
-module Session_event_agent_session_environment_reset : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.environment.reset].
-
-Always ["agent.session.environment.reset"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;  (** The associated turn, when applicable. *)
-    environment_id : string;
-        (** The stable environment ID, retained across sandbox replacements. *)
-    reset_count : int64;
-        (** Monotonically increasing reset number. Repeated notifications share this number. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    environment_id:string ->
-    reset_count:int64 ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when command execution produces an output delta.
-
-@canonical Openai_api.Session_event_agent_output_command_execution_output_delta *)
-module Session_event_agent_output_command_execution_output_delta : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.output.command_execution_output.delta].
-
-Always ["agent.output.command_execution_output.delta"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    item_id : string;  (** The ID of the command execution item. *)
-    output_index : int64;  (** The index of the item in the turn output. *)
-    delta : string;  (** The output text that was appended. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    item_id:string ->
-    output_index:int64 ->
-    delta:string ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a session is created.
-
-@canonical Openai_api.Session_event_agent_session_created *)
-module Session_event_agent_session_created : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.created].
-
-Always ["agent.session.created"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session : Schemas_agents_2.Session_resource.t;
-        (** The session that was created. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session:Schemas_agents_2.Session_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a turn is created.
-
-@canonical Openai_api.Session_event_agent_session_turn_created *)
-module Session_event_agent_session_turn_created : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.created].
-
-Always ["agent.session.turn.created"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string;  (** The ID of the turn associated with the event. *)
-    turn : Turn_resource.t;  (** The turn at the time it was created. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    turn_id:string ->
-    turn:Turn_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a turn starts running.
-
-@canonical Openai_api.Session_event_agent_session_turn_in_progress *)
-module Session_event_agent_session_turn_in_progress : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.in_progress].
-
-Always ["agent.session.turn.in_progress"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string;  (** The ID of the turn associated with the event. *)
-    turn : Turn_resource.t;  (** The turn at the time it started running. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    turn_id:string ->
-    turn:Turn_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a turn completes.
-
-@canonical Openai_api.Session_event_agent_session_turn_completed *)
-module Session_event_agent_session_turn_completed : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.completed].
-
-Always ["agent.session.turn.completed"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string;  (** The ID of the turn associated with the event. *)
-    turn : Turn_resource.t;  (** The completed turn. *)
-    usage : Schemas_agents_2.Token_usage_resource.t option;
-        (** Token usage by the root agent during the turn, when available. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    turn_id:string ->
-    turn:Turn_resource.t ->
-    ?usage:Schemas_agents_2.Token_usage_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a turn fails.
-
-@canonical Openai_api.Session_event_agent_session_turn_failed *)
-module Session_event_agent_session_turn_failed : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.failed].
-
-Always ["agent.session.turn.failed"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string;  (** The ID of the turn associated with the event. *)
-    turn : Turn_resource.t;  (** The failed turn. *)
-    usage : Schemas_agents_2.Token_usage_resource.t option;
-        (** Token usage by the root agent during the turn, when available. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    turn_id:string ->
-    turn:Turn_resource.t ->
-    ?usage:Schemas_agents_2.Token_usage_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a turn is cancelled.
-
-@canonical Openai_api.Session_event_agent_session_turn_cancelled *)
-module Session_event_agent_session_turn_cancelled : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.cancelled].
-
-Always ["agent.session.turn.cancelled"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string;  (** The ID of the turn associated with the event. *)
-    turn : Turn_resource.t;  (** The cancelled turn. *)
-    usage : Schemas_agents_2.Token_usage_resource.t option;
-        (** Token usage by the root agent during the turn, when available. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    turn_id:string ->
-    turn:Turn_resource.t ->
-    ?usage:Schemas_agents_2.Token_usage_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when an item is added to a turn.
-
-@canonical Openai_api.Session_event_agent_session_turn_item_added *)
-module Session_event_agent_session_turn_item_added : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.item.added].
-
-Always ["agent.session.turn.item.added"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    output_index : int64 option;
-        (** The index of the item in the turn output, when the item is agent output. *)
-    item : Session_turn_item_resource.t;  (** The item that was added. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    ?output_index:int64 ->
-    item:Session_turn_item_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a session becomes idle.
-
-@canonical Openai_api.Session_event_agent_session_idle *)
-module Session_event_agent_session_idle : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.idle].
-
-Always ["agent.session.idle"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session : Schemas_agents_2.Session_resource.t;
-        (** The session that became idle. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session:Schemas_agents_2.Session_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a session pauses because its spending limit was reached.
-
-@canonical Openai_api.Session_event_agent_session_budget_reached *)
-module Session_event_agent_session_budget_reached : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.budget_reached].
-
-Always ["agent.session.budget_reached"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session : Schemas_agents_2.Session_resource.t;  (** The paused session. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session:Schemas_agents_2.Session_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a session starts processing a turn.
-
-@canonical Openai_api.Session_event_agent_session_in_progress *)
-module Session_event_agent_session_in_progress : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.in_progress].
-
-Always ["agent.session.in_progress"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session : Schemas_agents_2.Session_resource.t;
-        (** The session that started processing. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session:Schemas_agents_2.Session_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a session is waiting for one or more required actions.
-
-@canonical Openai_api.Session_event_agent_session_requires_action *)
-module Session_event_agent_session_requires_action : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.requires_action].
-
-Always ["agent.session.requires_action"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session : Schemas_agents_2.Session_resource.t;
-        (** The session and its current required actions. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session:Schemas_agents_2.Session_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a session fails.
-
-@canonical Openai_api.Session_event_agent_session_failed *)
-module Session_event_agent_session_failed : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.failed].
-
-Always ["agent.session.failed"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session : Schemas_agents_2.Session_resource.t;  (** The failed session. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session:Schemas_agents_2.Session_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted while a session environment is being prepared.
-
-@canonical Openai_api.Session_event_agent_session_environment_pending *)
-module Session_event_agent_session_environment_pending : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.environment.pending].
-
-Always ["agent.session.environment.pending"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    environment : Session_environment_state_resource.t;
-        (** The current environment state. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    environment:Session_environment_state_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a session environment connects.
-
-@canonical Openai_api.Session_event_agent_session_environment_connected *)
-module Session_event_agent_session_environment_connected : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.environment.connected].
-
-Always ["agent.session.environment.connected"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    environment : Session_environment_state_resource.t;
-        (** The current environment state. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    environment:Session_environment_state_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a session environment disconnects.
-
-@canonical Openai_api.Session_event_agent_session_environment_disconnected *)
-module Session_event_agent_session_environment_disconnected : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.environment.disconnected].
-
-Always ["agent.session.environment.disconnected"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    environment : Session_environment_state_resource.t;
-        (** The current environment state. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    environment:Session_environment_state_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a session environment fails.
-
-@canonical Openai_api.Session_event_agent_session_environment_failed *)
-module Session_event_agent_session_environment_failed : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.environment.failed].
-
-Always ["agent.session.environment.failed"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    environment : Session_environment_state_resource.t;
-        (** The current environment state. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    environment:Session_environment_state_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a subagent is created.
-
-@canonical Openai_api.Session_event_agent_session_subagent_created *)
-module Session_event_agent_session_subagent_created : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.subagent.created].
-
-Always ["agent.session.subagent.created"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    subagent : Schemas_agents_2.Subagent_resource.t;
-        (** The subagent that was created. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    subagent:Schemas_agents_2.Subagent_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a closed subagent successfully resumes.
-
-@canonical Openai_api.Session_event_agent_session_subagent_active *)
-module Session_event_agent_session_subagent_active : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.subagent.active].
-
-Always ["agent.session.subagent.active"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    subagent : Schemas_agents_2.Subagent_resource.t;
-        (** The subagent that resumed. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    subagent:Schemas_agents_2.Subagent_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a subagent is closed.
-
-@canonical Openai_api.Session_event_agent_session_subagent_closed *)
-module Session_event_agent_session_subagent_closed : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.subagent.closed].
-
-Always ["agent.session.subagent.closed"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    subagent : Schemas_agents_2.Subagent_resource.t;
-        (** The subagent that was closed. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    subagent:Schemas_agents_2.Subagent_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An assistant message produced by the agent.
-
-@canonical Openai_api.Assistant_message_item_resource *)
-module Assistant_message_item_resource : sig
-  type t = {
-    type_ : string;
-        (** The item type. Always [message].
-
-Always ["message"]: [make] sets it. *)
-    id : string;  (** The ID of the message. *)
-    turn_id : string;  (** The ID of the turn that contains this item. *)
-    role : string;
-        (** The role of the message author. Always [assistant].
-
-Always ["assistant"]: [make] sets it. *)
-    status : Schemas_agents_2.Output_item_status_resource.t;
-        (** The status of the message. *)
-    content : Schemas_agents_2.Output_text_resource.t list;
-        (** The content of the message. *)
-    phase : Schemas_agents_2.Message_phase_resource.t option;
-        (** The phase of the assistant message. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    turn_id:string ->
-    status:Schemas_agents_2.Output_item_status_resource.t ->
-    content:Schemas_agents_2.Output_text_resource.t list ->
-    ?phase:Schemas_agents_2.Message_phase_resource.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An output item produced by an agent.
-
-@canonical Openai_api.Agent_output_item_resource *)
-module Agent_output_item_resource : sig
+@canonical Openai_api.Verdict_resource *)
+module Verdict_resource : sig
   type t =
-    | Message of Assistant_message_item_resource.t  (** [type = "message"] *)
-    | Reasoning of Schemas_agents_2.Reasoning_item_resource.t
-        (** [type = "reasoning"] *)
-    | Function_call of Schemas_agents_2.Function_call_item_resource.t
-        (** [type = "function_call"] *)
-    | Mcp_call of Schemas_agents_2.Mcp_call_item_resource.t
-        (** [type = "mcp_call"] *)
-    | Computer_use_call of Schemas_agents_2.Computer_use_call_item_resource.t
-        (** [type = "computer_use_call"] *)
-    | Computer_use_approval_request of
-        Schemas_agents_2.Browser_authentication_request_item_resource.t
-        (** [type = "computer_use_approval_request"] *)
-    | Web_search_call of Web_search_call_item_resource.t
-        (** [type = "web_search_call"] *)
-    | Command_execution of Command_execution_item_resource.t
-        (** [type = "command_execution"] *)
-    | Create_subagent_call of Create_subagent_call_item_resource.t
-        (** [type = "create_subagent_call"] *)
-    | Send_subagent_input_call of Send_subagent_input_call_item_resource.t
-        (** [type = "send_subagent_input_call"] *)
-    | Resume_subagent_call of Resume_subagent_call_item_resource.t
-        (** [type = "resume_subagent_call"] *)
-    | Wait_for_subagents_call of Wait_for_subagents_call_item_resource.t
-        (** [type = "wait_for_subagents_call"] *)
-    | Interrupt_subagent_call of Interrupt_subagent_call_item_resource.t
-        (** [type = "interrupt_subagent_call"] *)
-    | Close_subagent_call of Close_subagent_call_item_resource.t
-        (** [type = "close_subagent_call"] *)
-    | Other of Jsont.json
-        (** An object whose [type] was not known when these bindings were
-            generated, whole. *)
+    | Pass
+    | Needs_revision
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-end
-
-(** Emitted when an output item is complete.
-
-@canonical Openai_api.Session_event_agent_session_turn_item_done *)
-module Session_event_agent_session_turn_item_done : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.item.done].
-
-Always ["agent.session.turn.item.done"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    output_index : int64;
-        (** The index of the output item in the turn output. *)
-    item : Agent_output_item_resource.t;  (** The completed output item. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    output_index:int64 ->
-    item:Agent_output_item_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when an output text content part is added.
-
-@canonical Openai_api.Session_event_agent_session_turn_content_part_added *)
-module Session_event_agent_session_turn_content_part_added : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.content_part.added].
-
-Always ["agent.session.turn.content_part.added"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    item_id : string;  (** The ID of the message item. *)
-    output_index : int64;  (** The index of the item in the turn output. *)
-    content_index : int64;  (** The index of the content part in the message. *)
-    part : Schemas_agents_2.Output_text_resource.t;
-        (** The initial content part. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    item_id:string ->
-    output_index:int64 ->
-    content_index:int64 ->
-    part:Schemas_agents_2.Output_text_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when an output content part is complete.
-
-@canonical Openai_api.Session_event_agent_session_turn_content_part_done *)
-module Session_event_agent_session_turn_content_part_done : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.content_part.done].
-
-Always ["agent.session.turn.content_part.done"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    item_id : string;  (** The ID of the message item. *)
-    output_index : int64;  (** The index of the item in the turn output. *)
-    content_index : int64;  (** The index of the content part in the message. *)
-    part : Schemas_agents_2.Output_text_resource.t;
-        (** The completed content part. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    item_id:string ->
-    output_index:int64 ->
-    content_index:int64 ->
-    part:Schemas_agents_2.Output_text_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when text is appended to an output text content part.
-
-@canonical Openai_api.Session_event_agent_session_turn_output_text_delta *)
-module Session_event_agent_session_turn_output_text_delta : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.output_text.delta].
-
-Always ["agent.session.turn.output_text.delta"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    item_id : string;  (** The ID of the message item. *)
-    output_index : int64;  (** The index of the item in the turn output. *)
-    content_index : int64;  (** The index of the content part in the message. *)
-    delta : string;  (** The text that was appended. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    item_id:string ->
-    output_index:int64 ->
-    content_index:int64 ->
-    delta:string ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when an output text content part is complete.
-
-@canonical Openai_api.Session_event_agent_session_turn_output_text_done *)
-module Session_event_agent_session_turn_output_text_done : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.output_text.done].
-
-Always ["agent.session.turn.output_text.done"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    item_id : string;  (** The ID of the message item. *)
-    output_index : int64;  (** The index of the item in the turn output. *)
-    content_index : int64;  (** The index of the content part in the message. *)
-    text : string;  (** The complete output text. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    item_id:string ->
-    output_index:int64 ->
-    content_index:int64 ->
-    text:string ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a reasoning summary content part is added.
-
-@canonical Openai_api.Session_event_agent_session_turn_reasoning_summary_part_added *)
-module Session_event_agent_session_turn_reasoning_summary_part_added : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.reasoning_summary_part.added].
-
-Always ["agent.session.turn.reasoning_summary_part.added"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    item_id : string;  (** The ID of the reasoning item. *)
-    output_index : int64;  (** The index of the item in the turn output. *)
-    summary_index : int64;  (** The index of the summary content part. *)
-    part : Schemas_agents_2.Summary_text_resource.t;
-        (** The initial summary part. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    item_id:string ->
-    output_index:int64 ->
-    summary_index:int64 ->
-    part:Schemas_agents_2.Summary_text_resource.t ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a reasoning summary part is complete.
-
-@canonical Openai_api.Session_event_agent_session_turn_reasoning_summary_part_done *)
-module Session_event_agent_session_turn_reasoning_summary_part_done : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.reasoning_summary_part.done].
-
-Always ["agent.session.turn.reasoning_summary_part.done"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    item_id : string;  (** The ID of the reasoning item. *)
-    output_index : int64;  (** The index of the item in the turn output. *)
-    summary_index : int64;  (** The index of the summary part. *)
-    part : Schemas_agents_2.Summary_text_resource.t;
-        (** The completed summary part. *)
-    status : string option;
-        (** Present as [incomplete] when summary generation was interrupted.
-
-Always ["incomplete"]: [make] sets it. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    item_id:string ->
-    output_index:int64 ->
-    summary_index:int64 ->
-    part:Schemas_agents_2.Summary_text_resource.t ->
-    ?status:string ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when text is appended to a reasoning summary.
-
-@canonical Openai_api.Session_event_agent_session_turn_reasoning_summary_text_delta *)
-module Session_event_agent_session_turn_reasoning_summary_text_delta : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.reasoning_summary_text.delta].
-
-Always ["agent.session.turn.reasoning_summary_text.delta"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    item_id : string;  (** The ID of the reasoning item. *)
-    output_index : int64;  (** The index of the item in the turn output. *)
-    summary_index : int64;  (** The index of the summary content part. *)
-    delta : string;  (** The summary text that was appended. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    item_id:string ->
-    output_index:int64 ->
-    summary_index:int64 ->
-    delta:string ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Emitted when a reasoning summary content part is complete.
-
-@canonical Openai_api.Session_event_agent_session_turn_reasoning_summary_text_done *)
-module Session_event_agent_session_turn_reasoning_summary_text_done : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [agent.session.turn.reasoning_summary_text.done].
-
-Always ["agent.session.turn.reasoning_summary_text.done"]: [make] sets it. *)
-    event_id : string;  (** The unique ID of the event. *)
-    session_id : string;
-        (** The ID of the session associated with the event. *)
-    turn_id : string option;
-        (** The ID of the turn associated with the event, when applicable. *)
-    item_id : string;  (** The ID of the reasoning item. *)
-    output_index : int64;  (** The index of the item in the turn output. *)
-    summary_index : int64;  (** The index of the summary content part. *)
-    text : string;  (** The complete reasoning summary text. *)
-    obfuscation : string option;
-        (** Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    event_id:string ->
-    session_id:string ->
-    ?turn_id:string ->
-    item_id:string ->
-    output_index:int64 ->
-    summary_index:int64 ->
-    text:string ->
-    ?obfuscation:string ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** An event emitted by a Managed Agents session.
-
-@canonical Openai_api.Session_event *)
-module Session_event : sig
-  type t =
-    | Error of Session_event_error.t  (** [type = "error"] *)
-    | Agent_session_environment_ready of
-        Session_event_agent_session_environment_ready.t
-        (** [type = "agent.session.environment.ready"] *)
-    | Agent_session_environment_suspended of
-        Session_event_agent_session_environment_suspended.t
-        (** [type = "agent.session.environment.suspended"] *)
-    | Agent_session_environment_expired of
-        Session_event_agent_session_environment_expired.t
-        (** [type = "agent.session.environment.expired"] *)
-    | Agent_session_environment_reset of
-        Session_event_agent_session_environment_reset.t
-        (** [type = "agent.session.environment.reset"] *)
-    | Agent_output_command_execution_output_delta of
-        Session_event_agent_output_command_execution_output_delta.t
-        (** [type = "agent.output.command_execution_output.delta"] *)
-    | Agent_session_created of Session_event_agent_session_created.t
-        (** [type = "agent.session.created"] *)
-    | Agent_session_turn_created of Session_event_agent_session_turn_created.t
-        (** [type = "agent.session.turn.created"] *)
-    | Agent_session_turn_in_progress of
-        Session_event_agent_session_turn_in_progress.t
-        (** [type = "agent.session.turn.in_progress"] *)
-    | Agent_session_turn_completed of
-        Session_event_agent_session_turn_completed.t
-        (** [type = "agent.session.turn.completed"] *)
-    | Agent_session_turn_failed of Session_event_agent_session_turn_failed.t
-        (** [type = "agent.session.turn.failed"] *)
-    | Agent_session_turn_cancelled of
-        Session_event_agent_session_turn_cancelled.t
-        (** [type = "agent.session.turn.cancelled"] *)
-    | Agent_session_turn_item_added of
-        Session_event_agent_session_turn_item_added.t
-        (** [type = "agent.session.turn.item.added"] *)
-    | Agent_session_idle of Session_event_agent_session_idle.t
-        (** [type = "agent.session.idle"] *)
-    | Agent_session_budget_reached of
-        Session_event_agent_session_budget_reached.t
-        (** [type = "agent.session.budget_reached"] *)
-    | Agent_session_in_progress of Session_event_agent_session_in_progress.t
-        (** [type = "agent.session.in_progress"] *)
-    | Agent_session_requires_action of
-        Session_event_agent_session_requires_action.t
-        (** [type = "agent.session.requires_action"] *)
-    | Agent_session_failed of Session_event_agent_session_failed.t
-        (** [type = "agent.session.failed"] *)
-    | Agent_session_environment_pending of
-        Session_event_agent_session_environment_pending.t
-        (** [type = "agent.session.environment.pending"] *)
-    | Agent_session_environment_connected of
-        Session_event_agent_session_environment_connected.t
-        (** [type = "agent.session.environment.connected"] *)
-    | Agent_session_environment_disconnected of
-        Session_event_agent_session_environment_disconnected.t
-        (** [type = "agent.session.environment.disconnected"] *)
-    | Agent_session_environment_failed of
-        Session_event_agent_session_environment_failed.t
-        (** [type = "agent.session.environment.failed"] *)
-    | Agent_session_subagent_created of
-        Session_event_agent_session_subagent_created.t
-        (** [type = "agent.session.subagent.created"] *)
-    | Agent_session_subagent_active of
-        Session_event_agent_session_subagent_active.t
-        (** [type = "agent.session.subagent.active"] *)
-    | Agent_session_subagent_closed of
-        Session_event_agent_session_subagent_closed.t
-        (** [type = "agent.session.subagent.closed"] *)
-    | Agent_session_turn_item_done of
-        Session_event_agent_session_turn_item_done.t
-        (** [type = "agent.session.turn.item.done"] *)
-    | Agent_session_turn_content_part_added of
-        Session_event_agent_session_turn_content_part_added.t
-        (** [type = "agent.session.turn.content_part.added"] *)
-    | Agent_session_turn_content_part_done of
-        Session_event_agent_session_turn_content_part_done.t
-        (** [type = "agent.session.turn.content_part.done"] *)
-    | Agent_session_turn_output_text_delta of
-        Session_event_agent_session_turn_output_text_delta.t
-        (** [type = "agent.session.turn.output_text.delta"] *)
-    | Agent_session_turn_output_text_done of
-        Session_event_agent_session_turn_output_text_done.t
-        (** [type = "agent.session.turn.output_text.done"] *)
-    | Agent_session_turn_reasoning_summary_part_added of
-        Session_event_agent_session_turn_reasoning_summary_part_added.t
-        (** [type = "agent.session.turn.reasoning_summary_part.added"] *)
-    | Agent_session_turn_reasoning_summary_part_done of
-        Session_event_agent_session_turn_reasoning_summary_part_done.t
-        (** [type = "agent.session.turn.reasoning_summary_part.done"] *)
-    | Agent_session_turn_reasoning_summary_text_delta of
-        Session_event_agent_session_turn_reasoning_summary_text_delta.t
-        (** [type = "agent.session.turn.reasoning_summary_text.delta"] *)
-    | Agent_session_turn_reasoning_summary_text_done of
-        Session_event_agent_session_turn_reasoning_summary_text_done.t
-        (** [type = "agent.session.turn.reasoning_summary_text.done"] *)
-    | Other of Jsont.json
-        (** An object whose [type] was not known when these bindings were
-            generated, whole. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val event_id : t -> string
-  (** The member [event_id], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
-
-The unique ID of the event. *)
-
-  val obfuscation : t -> string option
-  (** The member [obfuscation], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
-
-Random alphanumeric padding. Present when stream obfuscation is enabled. *)
-end
-
-(** Type of the [access_programs] member of {!Openai_api.Update_agent_session_params.t}.
-
-@canonical Openai_api.Access_programs_update_param *)
-module Access_programs_update_param : sig
-  type t = {
-    cyber : Cyber_access_program_param.t option option;
-        (** Cyber access program for subsequent turns. Omit to keep the current selection or send null to restore the model default.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with cyber = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : ?cyber:Cyber_access_program_param.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Reasoning effort for subsequent turns. The reasoning summary stays unchanged.
-
-@canonical Openai_api.Update_session_reasoning_param *)
-module Update_session_reasoning_param : sig
-  type t = {
-    effort : Schemas_agents.Reasoning_effort_param.t option option;
-        (** Omit to keep the current effort. Null selects the model's default effort.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with effort = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : ?effort:Schemas_agents.Reasoning_effort_param.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Agent settings that can change after session creation.
-
-@canonical Openai_api.Update_session_agent_param *)
-module Update_session_agent_param : sig
-  type t = {
-    tools : Schemas_agents.Agent_tool_config_param.t list option option;
-        (** Replaces the session tools. Functions and MCP servers change on the next model call. Built-in tools change by the next turn. Omit to keep the current tools, or pass null or an empty array to clear them.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with tools = Some None }]. *)
-    model : string option;
-        (** The model for subsequent turns. Omit to keep the current model. *)
-    reasoning : Update_session_reasoning_param.t option;
-        (** Reasoning settings to update. Omit to keep the current effort. *)
-    service_tier : Schemas_agents.Service_tier_param.t option option;
-        (** Omit to keep the current tier. Null resets it to auto.
-
-[Some None] is [null] (e.g. to clear it), [None] leaves it out. [make] takes the value itself; to send [null], update the record: [{ (make ...) with service_tier = Some None }]. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    ?tools:Schemas_agents.Agent_tool_config_param.t list ->
-    ?model:string ->
-    ?reasoning:Update_session_reasoning_param.t ->
-    ?service_tier:Schemas_agents.Service_tier_param.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
 end

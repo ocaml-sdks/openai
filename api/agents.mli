@@ -8,14 +8,29 @@ module Access_programs_param_2 = Schemas_agents_3.Access_programs_param_2
 module Access_programs_resource = Schemas_agents_2.Access_programs_resource
 
 module Access_programs_update_param =
-  Schemas_agents_3.Access_programs_update_param
+  Schemas_agents_4.Access_programs_update_param
 
 module Agent_content_resource = Schemas_agents_2.Agent_content_resource
+module Agent_environment_param = Schemas_agents_3.Agent_environment_param
+
+module Agent_environment_param_openai_hosted =
+  Schemas_agents_3.Agent_environment_param_openai_hosted
+
+module Agent_environment_resource = Schemas_agents_3.Agent_environment_resource
+
+module Agent_environment_resource_openai_hosted =
+  Schemas_agents_3.Agent_environment_resource_openai_hosted
+
+module Agent_environment_skill_resource =
+  Schemas_agents_3.Agent_environment_skill_resource
+
+module Agent_environment_skill_resource_skill_reference =
+  Schemas_agents_3.Agent_environment_skill_resource_skill_reference
 
 module Agent_message_item_resource =
   Schemas_agents_2.Agent_message_item_resource
 
-module Agent_output_item_resource = Schemas_agents_3.Agent_output_item_resource
+module Agent_output_item_resource = Schemas_agents_4.Agent_output_item_resource
 module Agent_resource = Schemas_agents_3.Agent_resource
 module Agent_tool_config_param = Schemas_agents.Agent_tool_config_param
 
@@ -58,7 +73,9 @@ module Agent_tool_resource_web_search =
   Schemas_agents.Agent_tool_resource_web_search
 
 module Assistant_message_item_resource =
-  Schemas_agents_3.Assistant_message_item_resource
+  Schemas_agents_4.Assistant_message_item_resource
+
+module Assistant_text_param = Schemas_agents_3.Assistant_text_param
 
 module Automation_agent_config_resource =
   Schemas_agents.Automation_agent_config_resource
@@ -115,6 +132,11 @@ module Automation_target_resource_existing_session =
 module Automation_target_resource_new_session =
   Schemas_agents.Automation_target_resource_new_session
 
+module Beta_session_agent_param = Schemas_agents_3.Beta_session_agent_param
+
+module Beta_session_agent_param_multi_agent =
+  Schemas_agents_3.Beta_session_agent_param_multi_agent
+
 module Browser_authentication_field_resource =
   Schemas_agents_2.Browser_authentication_field_resource
 
@@ -133,7 +155,7 @@ module Browser_authentication_request_item_resource =
   Schemas_agents_2.Browser_authentication_request_item_resource
 
 module Browser_origin_access_decision_param =
-  Schemas_agents_4.Browser_origin_access_decision_param
+  Schemas_agents_3.Browser_origin_access_decision_param
 
 module Close_subagent_call_item_resource =
   Schemas_agents_3.Close_subagent_call_item_resource
@@ -159,10 +181,10 @@ module Computer_use_approval_request_kind_resource_browser_origin_access =
   .Computer_use_approval_request_kind_resource_browser_origin_access
 
 module Computer_use_approval_request_result_item_resource =
-  Schemas_agents_2.Computer_use_approval_request_result_item_resource
+  Schemas_agents_3.Computer_use_approval_request_result_item_resource
 
 module Computer_use_approval_response_kind_resource =
-  Schemas_agents_2.Computer_use_approval_response_kind_resource
+  Schemas_agents_3.Computer_use_approval_response_kind_resource
 
 module
   Computer_use_approval_response_kind_resource_browser_authentication_cancel_resource =
@@ -175,10 +197,10 @@ module
   .Computer_use_approval_response_kind_resource_browser_authentication_submit_resource
 
 module Computer_use_approval_response_param =
-  Schemas_agents_4.Computer_use_approval_response_param
+  Schemas_agents_3.Computer_use_approval_response_param
 
 module Computer_use_approval_response_param_browser_origin_access_param =
-  Schemas_agents_4
+  Schemas_agents_3
   .Computer_use_approval_response_param_browser_origin_access_param
 
 module Computer_use_call_item_resource =
@@ -217,6 +239,7 @@ module Create_session_events_params =
   Schemas_agents_4.Create_session_events_params
 
 module Create_session_input_param = Schemas_agents_3.Create_session_input_param
+module Create_session_item_param = Schemas_agents_3.Create_session_item_param
 
 module Create_subagent_call_item_resource =
   Schemas_agents_3.Create_subagent_call_item_resource
@@ -275,6 +298,8 @@ module Environment_template_resource =
   Schemas_agents_3.Environment_template_resource
 
 module Environment_type_resource = Schemas_agents_2.Environment_type_resource
+module Evaluation_error_resource = Schemas_agents_4.Evaluation_error_resource
+module Evaluation_status_resource = Schemas_agents_3.Evaluation_status_resource
 
 module Experimental_config_overrides_param =
   Schemas_agents.Experimental_config_overrides_param
@@ -290,7 +315,7 @@ module Function_call_item_resource =
 module Function_call_output_item_resource =
   Schemas_agents_2.Function_call_output_item_resource
 
-module Function_call_output_param = Schemas_agents_4.Function_call_output_param
+module Function_call_output_param = Schemas_agents_3.Function_call_output_param
 
 module Function_call_output_resource =
   Schemas_agents_2.Function_call_output_resource
@@ -391,7 +416,7 @@ module Interrupt_subagent_call_item_resource =
 module List_order_param = Schemas_ca201fe1.List_order_param
 
 module Mcp_approval_decision_param =
-  Schemas_agents_4.Mcp_approval_decision_param
+  Schemas_agents_3.Mcp_approval_decision_param
 
 module Mcp_approval_request_resource =
   Schemas_agents_2.Mcp_approval_request_resource
@@ -400,10 +425,10 @@ module Mcp_approval_request_resource_mcp_tool_call =
   Schemas_agents_2.Mcp_approval_request_resource_mcp_tool_call
 
 module Mcp_approval_response_param =
-  Schemas_agents_4.Mcp_approval_response_param
+  Schemas_agents_3.Mcp_approval_response_param
 
 module Mcp_approval_response_param_mcp_tool_call =
-  Schemas_agents_4.Mcp_approval_response_param_mcp_tool_call
+  Schemas_agents_3.Mcp_approval_response_param_mcp_tool_call
 
 module Mcp_call_item_resource = Schemas_agents_2.Mcp_call_item_resource
 module Mcp_connection_origin_param = Schemas_agents.Mcp_connection_origin_param
@@ -442,6 +467,7 @@ module Message_content_resource_output_text =
   Schemas_agents_2.Message_content_resource_output_text
 
 module Message_item_resource = Schemas_agents_2.Message_item_resource
+module Message_phase_param_2 = Schemas_agents_3.Message_phase_param_2
 module Message_phase_resource = Schemas_agents_2.Message_phase_resource
 
 module Multi_agent_config_current_param =
@@ -455,6 +481,13 @@ module Network_policy_resource = Schemas_agents.Network_policy_resource
 
 module Once_automation_status_resource =
   Schemas_agents.Once_automation_status_resource
+
+module Outcome_evaluation_resource =
+  Schemas_agents_4.Outcome_evaluation_resource
+
+module Outcome_input = Schemas_agents_3.Outcome_input
+module Outcome_input_resource = Schemas_agents_2.Outcome_input_resource
+module Outcome_params = Schemas_agents_3.Outcome_params
 
 module Output_item_status_resource =
   Schemas_agents_2.Output_item_status_resource
@@ -571,137 +604,203 @@ module Session_budget_control_params =
 module Session_budget_control_resource =
   Schemas_agents_2.Session_budget_control_resource
 
+module Session_budget_percentage_spend_control_resource =
+  Schemas_agents_4.Session_budget_percentage_spend_control_resource
+
 module Session_environment_error_resource =
-  Schemas_agents_3.Session_environment_error_resource
+  Schemas_agents_4.Session_environment_error_resource
 
 module Session_environment_state_resource =
-  Schemas_agents_3.Session_environment_state_resource
+  Schemas_agents_4.Session_environment_state_resource
 
 module Session_environment_status_resource =
-  Schemas_agents_3.Session_environment_status_resource
+  Schemas_agents_4.Session_environment_status_resource
 
-module Session_error_resource = Schemas_agents_3.Session_error_resource
-module Session_event = Schemas_agents_3.Session_event
+module Session_error_resource = Schemas_agents_4.Session_error_resource
+module Session_event = Schemas_agents_4.Session_event
 
 module Session_event_agent_output_command_execution_output_delta =
-  Schemas_agents_3.Session_event_agent_output_command_execution_output_delta
+  Schemas_agents_4.Session_event_agent_output_command_execution_output_delta
+
+module Session_event_agent_session_budget_consumed_percentage =
+  Schemas_agents_4.Session_event_agent_session_budget_consumed_percentage
 
 module Session_event_agent_session_budget_reached =
-  Schemas_agents_3.Session_event_agent_session_budget_reached
+  Schemas_agents_4.Session_event_agent_session_budget_reached
 
 module Session_event_agent_session_created =
-  Schemas_agents_3.Session_event_agent_session_created
+  Schemas_agents_4.Session_event_agent_session_created
 
 module Session_event_agent_session_environment_connected =
-  Schemas_agents_3.Session_event_agent_session_environment_connected
+  Schemas_agents_4.Session_event_agent_session_environment_connected
 
 module Session_event_agent_session_environment_disconnected =
-  Schemas_agents_3.Session_event_agent_session_environment_disconnected
+  Schemas_agents_4.Session_event_agent_session_environment_disconnected
 
 module Session_event_agent_session_environment_expired =
-  Schemas_agents_3.Session_event_agent_session_environment_expired
+  Schemas_agents_4.Session_event_agent_session_environment_expired
 
 module Session_event_agent_session_environment_failed =
-  Schemas_agents_3.Session_event_agent_session_environment_failed
+  Schemas_agents_4.Session_event_agent_session_environment_failed
 
 module Session_event_agent_session_environment_pending =
-  Schemas_agents_3.Session_event_agent_session_environment_pending
+  Schemas_agents_4.Session_event_agent_session_environment_pending
 
 module Session_event_agent_session_environment_ready =
-  Schemas_agents_3.Session_event_agent_session_environment_ready
+  Schemas_agents_4.Session_event_agent_session_environment_ready
 
 module Session_event_agent_session_environment_reset =
-  Schemas_agents_3.Session_event_agent_session_environment_reset
+  Schemas_agents_4.Session_event_agent_session_environment_reset
 
 module Session_event_agent_session_environment_suspended =
-  Schemas_agents_3.Session_event_agent_session_environment_suspended
+  Schemas_agents_4.Session_event_agent_session_environment_suspended
+
+module Session_event_agent_session_expired =
+  Schemas_agents_4.Session_event_agent_session_expired
 
 module Session_event_agent_session_failed =
-  Schemas_agents_3.Session_event_agent_session_failed
+  Schemas_agents_4.Session_event_agent_session_failed
 
 module Session_event_agent_session_idle =
-  Schemas_agents_3.Session_event_agent_session_idle
+  Schemas_agents_4.Session_event_agent_session_idle
 
 module Session_event_agent_session_in_progress =
-  Schemas_agents_3.Session_event_agent_session_in_progress
+  Schemas_agents_4.Session_event_agent_session_in_progress
+
+module Session_event_agent_session_outcome_cleared =
+  Schemas_agents_4.Session_event_agent_session_outcome_cleared
+
+module Session_event_agent_session_outcome_evaluation_completed =
+  Schemas_agents_4.Session_event_agent_session_outcome_evaluation_completed
+
+module Session_event_agent_session_outcome_evaluation_failed =
+  Schemas_agents_4.Session_event_agent_session_outcome_evaluation_failed
+
+module Session_event_agent_session_outcome_evaluation_heartbeat =
+  Schemas_agents_4.Session_event_agent_session_outcome_evaluation_heartbeat
+
+module Session_event_agent_session_outcome_evaluation_interrupted =
+  Schemas_agents_4.Session_event_agent_session_outcome_evaluation_interrupted
+
+module Session_event_agent_session_outcome_evaluation_started =
+  Schemas_agents_4.Session_event_agent_session_outcome_evaluation_started
+
+module Session_event_agent_session_outcome_set =
+  Schemas_agents_4.Session_event_agent_session_outcome_set
 
 module Session_event_agent_session_requires_action =
-  Schemas_agents_3.Session_event_agent_session_requires_action
+  Schemas_agents_4.Session_event_agent_session_requires_action
 
 module Session_event_agent_session_subagent_active =
-  Schemas_agents_3.Session_event_agent_session_subagent_active
+  Schemas_agents_4.Session_event_agent_session_subagent_active
 
 module Session_event_agent_session_subagent_closed =
-  Schemas_agents_3.Session_event_agent_session_subagent_closed
+  Schemas_agents_4.Session_event_agent_session_subagent_closed
 
 module Session_event_agent_session_subagent_created =
-  Schemas_agents_3.Session_event_agent_session_subagent_created
+  Schemas_agents_4.Session_event_agent_session_subagent_created
 
 module Session_event_agent_session_turn_cancelled =
-  Schemas_agents_3.Session_event_agent_session_turn_cancelled
+  Schemas_agents_4.Session_event_agent_session_turn_cancelled
 
 module Session_event_agent_session_turn_completed =
-  Schemas_agents_3.Session_event_agent_session_turn_completed
+  Schemas_agents_4.Session_event_agent_session_turn_completed
 
 module Session_event_agent_session_turn_content_part_added =
-  Schemas_agents_3.Session_event_agent_session_turn_content_part_added
+  Schemas_agents_4.Session_event_agent_session_turn_content_part_added
 
 module Session_event_agent_session_turn_content_part_done =
-  Schemas_agents_3.Session_event_agent_session_turn_content_part_done
+  Schemas_agents_4.Session_event_agent_session_turn_content_part_done
 
 module Session_event_agent_session_turn_created =
-  Schemas_agents_3.Session_event_agent_session_turn_created
+  Schemas_agents_4.Session_event_agent_session_turn_created
 
 module Session_event_agent_session_turn_failed =
-  Schemas_agents_3.Session_event_agent_session_turn_failed
+  Schemas_agents_4.Session_event_agent_session_turn_failed
 
 module Session_event_agent_session_turn_in_progress =
-  Schemas_agents_3.Session_event_agent_session_turn_in_progress
+  Schemas_agents_4.Session_event_agent_session_turn_in_progress
 
 module Session_event_agent_session_turn_item_added =
-  Schemas_agents_3.Session_event_agent_session_turn_item_added
+  Schemas_agents_4.Session_event_agent_session_turn_item_added
 
 module Session_event_agent_session_turn_item_done =
-  Schemas_agents_3.Session_event_agent_session_turn_item_done
+  Schemas_agents_4.Session_event_agent_session_turn_item_done
 
 module Session_event_agent_session_turn_output_text_delta =
-  Schemas_agents_3.Session_event_agent_session_turn_output_text_delta
+  Schemas_agents_4.Session_event_agent_session_turn_output_text_delta
 
 module Session_event_agent_session_turn_output_text_done =
-  Schemas_agents_3.Session_event_agent_session_turn_output_text_done
+  Schemas_agents_4.Session_event_agent_session_turn_output_text_done
 
 module Session_event_agent_session_turn_reasoning_summary_part_added =
-  Schemas_agents_3.Session_event_agent_session_turn_reasoning_summary_part_added
+  Schemas_agents_4.Session_event_agent_session_turn_reasoning_summary_part_added
 
 module Session_event_agent_session_turn_reasoning_summary_part_done =
-  Schemas_agents_3.Session_event_agent_session_turn_reasoning_summary_part_done
+  Schemas_agents_4.Session_event_agent_session_turn_reasoning_summary_part_done
 
 module Session_event_agent_session_turn_reasoning_summary_text_delta =
-  Schemas_agents_3.Session_event_agent_session_turn_reasoning_summary_text_delta
+  Schemas_agents_4.Session_event_agent_session_turn_reasoning_summary_text_delta
 
 module Session_event_agent_session_turn_reasoning_summary_text_done =
-  Schemas_agents_3.Session_event_agent_session_turn_reasoning_summary_text_done
+  Schemas_agents_4.Session_event_agent_session_turn_reasoning_summary_text_done
 
-module Session_event_error = Schemas_agents_3.Session_event_error
-module Session_input_param = Schemas_agents_4.Session_input_param
+module Session_event_error = Schemas_agents_4.Session_event_error
+module Session_expiration_param = Schemas_agents_3.Session_expiration_param
+
+module Session_expiration_resource =
+  Schemas_agents_2.Session_expiration_resource
+
+module Session_function_param_function_call =
+  Schemas_agents_3.Session_function_param_function_call
+
+module Session_function_param_function_call_output =
+  Schemas_agents_3.Session_function_param_function_call_output
+
+module Session_input_param = Schemas_agents_3.Session_input_param
 
 module
   Session_input_param_agent_session_input_computer_use_approval_request_result =
-  Schemas_agents_4
+  Schemas_agents_3
   .Session_input_param_agent_session_input_computer_use_approval_request_result
 
 module Session_input_param_agent_session_input_mcp_approval_request_result =
-  Schemas_agents_4
+  Schemas_agents_3
   .Session_input_param_agent_session_input_mcp_approval_request_result
 
 module Session_input_param_agent_session_input_message =
-  Schemas_agents_4.Session_input_param_agent_session_input_message
+  Schemas_agents_3.Session_input_param_agent_session_input_message
+
+module Session_input_param_agent_session_input_set_outcome =
+  Schemas_agents_3.Session_input_param_agent_session_input_set_outcome
 
 module Session_input_param_agent_session_input_tool_result =
-  Schemas_agents_4.Session_input_param_agent_session_input_tool_result
+  Schemas_agents_3.Session_input_param_agent_session_input_tool_result
+
+module Session_input_text_param = Schemas_agents_3.Session_input_text_param
+
+module Session_input_text_param_input_text =
+  Schemas_agents_3.Session_input_text_param_input_text
+
+module Session_message_param_assistant =
+  Schemas_agents_3.Session_message_param_assistant
+
+module Session_message_param_developer =
+  Schemas_agents_3.Session_message_param_developer
+
+module Session_message_param_user = Schemas_agents_3.Session_message_param_user
+
+module Session_message_param_user_content =
+  Schemas_agents_3.Session_message_param_user_content
 
 module Session_message_role_resource =
   Schemas_agents_2.Session_message_role_resource
+
+module Session_outcome_resource = Schemas_agents_2.Session_outcome_resource
+module Session_output_text_param = Schemas_agents_3.Session_output_text_param
+
+module Session_output_text_param_output_text =
+  Schemas_agents_3.Session_output_text_param_output_text
 
 module Session_required_action_resource =
   Schemas_agents_2.Session_required_action_resource
@@ -727,6 +826,8 @@ module Session_status_resource = Schemas_agents_2.Session_status_resource
 module Session_stream_options_param =
   Schemas_agents_3.Session_stream_options_param
 
+module Session_text_param = Schemas_agents_3.Session_text_param
+
 module Session_turn_error_code_resource =
   Schemas_agents_3.Session_turn_error_code_resource
 
@@ -739,6 +840,7 @@ module Session_turn_trace_resource =
   Schemas_agents_4.Session_turn_trace_resource
 
 module Setup_command_param = Schemas_agents.Setup_command_param
+module Setup_command_resource = Schemas_agents_3.Setup_command_resource
 module Store_params = Schemas_agents_2.Store_params
 module Subagent_resource = Schemas_agents_2.Subagent_resource
 module Subagent_status_resource = Schemas_agents_2.Subagent_status_resource
@@ -769,13 +871,14 @@ module Update_environment_template_params =
   Schemas_agents_3.Update_environment_template_params
 
 module Update_note_params = Schemas_agents_2.Update_note_params
-module Update_session_agent_param = Schemas_agents_3.Update_session_agent_param
+module Update_session_agent_param = Schemas_agents_4.Update_session_agent_param
 
 module Update_session_reasoning_param =
-  Schemas_agents_3.Update_session_reasoning_param
+  Schemas_agents_4.Update_session_reasoning_param
 
 module Verbosity_param = Schemas_agents.Verbosity_param
 module Verbosity_resource = Schemas_agents.Verbosity_resource
+module Verdict_resource = Schemas_agents_3.Verdict_resource
 
 module Wait_for_subagents_call_item_resource =
   Schemas_agents_3.Wait_for_subagents_call_item_resource
@@ -789,7 +892,7 @@ module Web_search_action_resource_open_page =
   Schemas_agents_3.Web_search_action_resource_open_page
 
 module Web_search_action_resource_search =
-  Schemas_agents_2.Web_search_action_resource_search
+  Schemas_agents_3.Web_search_action_resource_search
 
 module Web_search_call_item_resource =
   Schemas_agents_3.Web_search_call_item_resource
@@ -1727,6 +1830,42 @@ Lists items produced by the session's root agent, including its interactions wit
 @param order The order in which resources are returned. Defaults to [desc].
 
 @param after Return resources after this resource ID in the selected order. *)
+
+val list_session_outcome_evaluations :
+  session_id:string ->
+  outcome_id:string ->
+  ?limit:int64 ->
+  ?order:List_order_param.t ->
+  ?after:string ->
+  unit ->
+  Outcome_evaluation_resource.t Openapi_runtime.page Openapi_runtime.op
+(** List evaluations.
+
+Lists evaluations in turn order, including pending evaluations.
+
+{b Request:} [GET /agents/sessions/{session_id}/outcomes/{outcome_id}/evaluations]
+
+{b Sends:} [OpenAI-Beta: agents=v1].
+
+@param limit The maximum number of resources to return, between 1 and 100. Defaults to 20.
+
+@param order The order in which resources are returned. Defaults to [desc].
+
+@param after Return resources after this resource ID in the selected order. *)
+
+val get_session_outcome_evaluation :
+  session_id:string ->
+  outcome_id:string ->
+  evaluation_id:string ->
+  unit ->
+  Outcome_evaluation_resource.t Openapi_runtime.op
+(** Get an evaluation.
+
+Returns one evaluation and its latest status.
+
+{b Request:} [GET /agents/sessions/{session_id}/outcomes/{outcome_id}/evaluations/{evaluation_id}]
+
+{b Sends:} [OpenAI-Beta: agents=v1]. *)
 
 val list_session_traces :
   session_id:string ->

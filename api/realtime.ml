@@ -549,6 +549,10 @@ module
   Schemas_realtime
   .Realtime_transcription_session_create_response_ga_audio_input_turn_detection
 
+module Realtime_transcription_session_create_response_turn_detection =
+  Schemas_realtime_2
+  .Realtime_transcription_session_create_response_turn_detection
+
 module Realtime_translation_client_secret_create_request =
   Schemas_realtime_2.Realtime_translation_client_secret_create_request
 

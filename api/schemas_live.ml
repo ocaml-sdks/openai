@@ -2,10 +2,34 @@
 
 [@@@warning "-30"]
 
+module Live_speech_eagerness = struct
+  type t = Low | Medium | High | Other of string
+
+  let of_string = function
+    | "low" -> Low
+    | "medium" -> Medium
+    | "high" -> High
+    | s -> Other s
+
+  let to_string = function
+    | Low -> "low"
+    | Medium -> "medium"
+    | High -> "high"
+    | Other s -> s
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Live_speech_eagerness" ~dec:of_string ~enc:to_string
+           Jsont.string))
+end
+
 module Live_initial_session_audio_output_param_voice_2 = struct
   type t =
+    | Aabha
     | Alloy
     | Ash
+    | Bailin
     | Ballad
     | Beacon
     | Bossa
@@ -24,29 +48,39 @@ module Live_initial_session_audio_output_param_voice_2 = struct
     | Harema
     | Hornero
     | Juni
+    | Lino
     | Luciernaga
     | Marin
     | Meridian
+    | Nader
     | Nira
     | Noeul
     | Nuri
+    | Orkun
     | Pearl
     | Quartz
     | Ripple
     | Sage
+    | Sandeul
+    | Senda
     | Shida
     | Shimmer
     | Sillage
     | Stone
+    | Tanyang
     | Tempo
     | Verse
     | Vesper
     | Willow
+    | Yaz
+    | Yomna
     | Other of string
 
   let of_string = function
+    | "aabha" -> Aabha
     | "alloy" -> Alloy
     | "ash" -> Ash
+    | "bailin" -> Bailin
     | "ballad" -> Ballad
     | "beacon" -> Beacon
     | "bossa" -> Bossa
@@ -65,29 +99,39 @@ module Live_initial_session_audio_output_param_voice_2 = struct
     | "harema" -> Harema
     | "hornero" -> Hornero
     | "juni" -> Juni
+    | "lino" -> Lino
     | "luciernaga" -> Luciernaga
     | "marin" -> Marin
     | "meridian" -> Meridian
+    | "nader" -> Nader
     | "nira" -> Nira
     | "noeul" -> Noeul
     | "nuri" -> Nuri
+    | "orkun" -> Orkun
     | "pearl" -> Pearl
     | "quartz" -> Quartz
     | "ripple" -> Ripple
     | "sage" -> Sage
+    | "sandeul" -> Sandeul
+    | "senda" -> Senda
     | "shida" -> Shida
     | "shimmer" -> Shimmer
     | "sillage" -> Sillage
     | "stone" -> Stone
+    | "tanyang" -> Tanyang
     | "tempo" -> Tempo
     | "verse" -> Verse
     | "vesper" -> Vesper
     | "willow" -> Willow
+    | "yaz" -> Yaz
+    | "yomna" -> Yomna
     | s -> Other s
 
   let to_string = function
+    | Aabha -> "aabha"
     | Alloy -> "alloy"
     | Ash -> "ash"
+    | Bailin -> "bailin"
     | Ballad -> "ballad"
     | Beacon -> "beacon"
     | Bossa -> "bossa"
@@ -106,24 +150,32 @@ module Live_initial_session_audio_output_param_voice_2 = struct
     | Harema -> "harema"
     | Hornero -> "hornero"
     | Juni -> "juni"
+    | Lino -> "lino"
     | Luciernaga -> "luciernaga"
     | Marin -> "marin"
     | Meridian -> "meridian"
+    | Nader -> "nader"
     | Nira -> "nira"
     | Noeul -> "noeul"
     | Nuri -> "nuri"
+    | Orkun -> "orkun"
     | Pearl -> "pearl"
     | Quartz -> "quartz"
     | Ripple -> "ripple"
     | Sage -> "sage"
+    | Sandeul -> "sandeul"
+    | Senda -> "senda"
     | Shida -> "shida"
     | Shimmer -> "shimmer"
     | Sillage -> "sillage"
     | Stone -> "stone"
+    | Tanyang -> "tanyang"
     | Tempo -> "tempo"
     | Verse -> "verse"
     | Vesper -> "vesper"
     | Willow -> "willow"
+    | Yaz -> "yaz"
+    | Yomna -> "yomna"
     | Other s -> s
 
   let jsont =
@@ -167,8 +219,10 @@ module Live_initial_session_audio_output_param_voice = struct
                Openapi_runtime.Untagged.case
                  (Openapi_runtime.Untagged.Enum
                     [
+                      "aabha";
                       "alloy";
                       "ash";
+                      "bailin";
                       "ballad";
                       "beacon";
                       "bossa";
@@ -187,24 +241,32 @@ module Live_initial_session_audio_output_param_voice = struct
                       "harema";
                       "hornero";
                       "juni";
+                      "lino";
                       "luciernaga";
                       "marin";
                       "meridian";
+                      "nader";
                       "nira";
                       "noeul";
                       "nuri";
+                      "orkun";
                       "pearl";
                       "quartz";
                       "ripple";
                       "sage";
+                      "sandeul";
+                      "senda";
                       "shida";
                       "shimmer";
                       "sillage";
                       "stone";
+                      "tanyang";
                       "tempo";
                       "verse";
                       "vesper";
                       "willow";
+                      "yaz";
+                      "yomna";
                     ])
                  Live_initial_session_audio_output_param_voice_2.jsont
                  (fun x -> Live_initial_session_audio_output_param_voice_2 x);
@@ -228,20 +290,26 @@ module Live_initial_session_audio_output_param_voice = struct
 end
 
 module Live_initial_session_audio_output_param = struct
-  type t = { voice : Live_initial_session_audio_output_param_voice.t option }
+  type t = {
+    voice : Live_initial_session_audio_output_param_voice.t option;
+    gain_db : float option;
+  }
 
   let jsont =
     Jsont.rec'
       (lazy
         (Jsont.Object.map ~kind:"Live_initial_session_audio_output_param"
-           (fun voice -> { voice })
+           (fun voice gain_db -> { voice; gain_db })
         |> Jsont.Object.mem "voice"
              (Jsont.option Live_initial_session_audio_output_param_voice.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.voice)
+        |> Jsont.Object.mem "gain_db" (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.gain_db)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ?voice () = { voice }
+  let make ?voice ?gain_db () = { voice; gain_db }
 end
 
 module Live_media_session_audio_param = struct
@@ -1707,6 +1775,7 @@ module Live_responses_delegation_settings_input_param = struct
     tool_choice :
       Live_responses_delegation_settings_input_param_tool_choice.t option;
     parallel_tool_calls : bool option option;
+    include_input_audio : bool option;
   }
 
   let jsont =
@@ -1723,6 +1792,7 @@ module Live_responses_delegation_settings_input_param = struct
              tools
              tool_choice
              parallel_tool_calls
+             include_input_audio
            ->
              {
                model;
@@ -1734,6 +1804,7 @@ module Live_responses_delegation_settings_input_param = struct
                tools;
                tool_choice;
                parallel_tool_calls;
+               include_input_audio;
              })
         |> Jsont.Object.mem "model" (Openapi_runtime.lenient "" Jsont.string)
              ~dec_absent:"" ~enc:(fun (r : t) -> r.model)
@@ -1774,10 +1845,13 @@ module Live_responses_delegation_settings_input_param = struct
              (Openapi_runtime.nullable Jsont.bool)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.parallel_tool_calls)
+        |> Jsont.Object.mem "include_input_audio" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.include_input_audio)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~model ?instructions ?max_output_tokens ?service_tier ?reasoning
-      ?text ?tools ?tool_choice ?parallel_tool_calls () =
+      ?text ?tools ?tool_choice ?parallel_tool_calls ?include_input_audio () =
     {
       model;
       instructions = Stdlib.Option.map Stdlib.Option.some instructions;
@@ -1789,6 +1863,7 @@ module Live_responses_delegation_settings_input_param = struct
       tool_choice;
       parallel_tool_calls =
         Stdlib.Option.map Stdlib.Option.some parallel_tool_calls;
+      include_input_audio;
     }
 end
 
@@ -2690,6 +2765,7 @@ module Live_call_accept_session = struct
     model : string;
     safety_identifier : string option option;
     instructions : string option option;
+    speech_eagerness : Live_speech_eagerness.t option;
     audio : Live_media_session_audio_param.t option;
     delegation : Delegation.t option option;
     triggers : Live_decision_trigger_input_param.t list option;
@@ -2706,6 +2782,7 @@ module Live_call_accept_session = struct
              model
              safety_identifier
              instructions
+             speech_eagerness
              audio
              delegation
              triggers
@@ -2717,6 +2794,7 @@ module Live_call_accept_session = struct
                model;
                safety_identifier;
                instructions;
+               speech_eagerness;
                audio;
                delegation;
                triggers;
@@ -2734,6 +2812,10 @@ module Live_call_accept_session = struct
              (Openapi_runtime.nullable Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.instructions)
+        |> Jsont.Object.mem "speech_eagerness"
+             (Jsont.option Live_speech_eagerness.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.speech_eagerness)
         |> Jsont.Object.mem "audio"
              (Jsont.option Live_media_session_audio_param.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
@@ -2757,12 +2839,13 @@ module Live_call_accept_session = struct
              ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~model ?safety_identifier ?instructions ?audio ?delegation ?triggers
-      ?store ?input () =
+  let make ~model ?safety_identifier ?instructions ?speech_eagerness ?audio
+      ?delegation ?triggers ?store ?input () =
     {
       model;
       safety_identifier = Stdlib.Option.map Stdlib.Option.some safety_identifier;
       instructions = Stdlib.Option.map Stdlib.Option.some instructions;
+      speech_eagerness;
       audio;
       delegation = Stdlib.Option.map Stdlib.Option.some delegation;
       triggers;
@@ -3099,6 +3182,7 @@ module Live_session_create_params = struct
     model : string;
     safety_identifier : string option;
     instructions : string option;
+    speech_eagerness : Live_speech_eagerness.t option;
     input : Live_initial_item.t list option;
     audio : Live_initial_session_audio_param.t option;
     delegation : Live_session_create_params_delegation.t option;
@@ -3115,6 +3199,7 @@ module Live_session_create_params = struct
              model
              safety_identifier
              instructions
+             speech_eagerness
              input
              audio
              delegation
@@ -3126,6 +3211,7 @@ module Live_session_create_params = struct
                model;
                safety_identifier;
                instructions;
+               speech_eagerness;
                input;
                audio;
                delegation;
@@ -3141,6 +3227,10 @@ module Live_session_create_params = struct
         |> Jsont.Object.mem "instructions" (Jsont.option Jsont.string)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.instructions)
+        |> Jsont.Object.mem "speech_eagerness"
+             (Jsont.option Live_speech_eagerness.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.speech_eagerness)
         |> Jsont.Object.mem "input"
              (Jsont.option (Jsont.list Live_initial_item.jsont))
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
@@ -3166,12 +3256,13 @@ module Live_session_create_params = struct
              ~enc:(fun (r : t) -> r.client)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
-  let make ~model ?safety_identifier ?instructions ?input ?audio ?delegation
-      ?triggers ?store ?client () =
+  let make ~model ?safety_identifier ?instructions ?speech_eagerness ?input
+      ?audio ?delegation ?triggers ?store ?client () =
     {
       model;
       safety_identifier;
       instructions;
+      speech_eagerness;
       input;
       audio;
       delegation;
@@ -3204,104 +3295,4 @@ module Live_session_start_event = struct
 
   let make ?event_id ~session () =
     { event_id; type_ = "session.start"; session }
-end
-
-module Live_responses_delegation_settings_update_input_param = struct
-  type t = {
-    model : string option;
-    instructions : string option option;
-    max_output_tokens : int option option;
-    service_tier : Live_responses_service_tier.t option option;
-    reasoning : Live_delegation_reasoning_input_param.t option option;
-    text : Live_delegation_text_input_param.t option option;
-    tools :
-      Live_responses_delegation_settings_input_param_tools_item.t list option;
-    tool_choice :
-      Live_responses_delegation_settings_input_param_tool_choice.t option;
-    parallel_tool_calls : bool option option;
-  }
-
-  let jsont =
-    Jsont.rec'
-      (lazy
-        (Jsont.Object.map
-           ~kind:"Live_responses_delegation_settings_update_input_param"
-           (fun
-             model
-             instructions
-             max_output_tokens
-             service_tier
-             reasoning
-             text
-             tools
-             tool_choice
-             parallel_tool_calls
-           ->
-             {
-               model;
-               instructions;
-               max_output_tokens;
-               service_tier;
-               reasoning;
-               text;
-               tools;
-               tool_choice;
-               parallel_tool_calls;
-             })
-        |> Jsont.Object.mem "model" (Jsont.option Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.model)
-        |> Jsont.Object.mem "instructions"
-             (Openapi_runtime.nullable Jsont.string)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.instructions)
-        |> Jsont.Object.mem "max_output_tokens"
-             (Openapi_runtime.nullable Jsont.int)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.max_output_tokens)
-        |> Jsont.Object.mem "service_tier"
-             (Openapi_runtime.nullable Live_responses_service_tier.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.service_tier)
-        |> Jsont.Object.mem "reasoning"
-             (Openapi_runtime.nullable
-                Live_delegation_reasoning_input_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.reasoning)
-        |> Jsont.Object.mem "text"
-             (Openapi_runtime.nullable Live_delegation_text_input_param.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.text)
-        |> Jsont.Object.mem "tools"
-             (Jsont.option
-                (Jsont.list
-                   Live_responses_delegation_settings_input_param_tools_item
-                   .jsont))
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.tools)
-        |> Jsont.Object.mem "tool_choice"
-             (Jsont.option
-                Live_responses_delegation_settings_input_param_tool_choice.jsont)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.tool_choice)
-        |> Jsont.Object.mem "parallel_tool_calls"
-             (Openapi_runtime.nullable Jsont.bool)
-             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-             ~enc:(fun (r : t) -> r.parallel_tool_calls)
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
-
-  let make ?model ?instructions ?max_output_tokens ?service_tier ?reasoning
-      ?text ?tools ?tool_choice ?parallel_tool_calls () =
-    {
-      model;
-      instructions = Stdlib.Option.map Stdlib.Option.some instructions;
-      max_output_tokens = Stdlib.Option.map Stdlib.Option.some max_output_tokens;
-      service_tier = Stdlib.Option.map Stdlib.Option.some service_tier;
-      reasoning = Stdlib.Option.map Stdlib.Option.some reasoning;
-      text = Stdlib.Option.map Stdlib.Option.some text;
-      tools;
-      tool_choice;
-      parallel_tool_calls =
-        Stdlib.Option.map Stdlib.Option.some parallel_tool_calls;
-    }
 end

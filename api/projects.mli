@@ -32,6 +32,7 @@ module Project_api_key_status_filter =
   Schemas_projects.Project_api_key_status_filter
 
 module Project_create_request = Schemas_projects.Project_create_request
+module Project_cyber_access_param = Schemas_projects.Project_cyber_access_param
 module Project_model_permissions = Schemas_projects.Project_model_permissions
 
 module Project_model_permissions_delete_response =
@@ -84,8 +85,18 @@ module Project_user_update_request =
   Schemas_projects.Project_user_update_request
 
 module Properties_spend_limit = Schemas_projects.Properties_spend_limit
+
+module Public_project_access_programs =
+  Schemas_projects.Public_project_access_programs
+
+module Public_project_cyber_access =
+  Schemas_projects.Public_project_cyber_access
+
 module Public_project_residency = Schemas_projects.Public_project_residency
 module Spend_limit = Schemas_projects.Spend_limit
+
+module Update_project_access_programs_param =
+  Schemas_projects.Update_project_access_programs_param
 
 module Update_project_api_key_body =
   Schemas_projects.Update_project_api_key_body

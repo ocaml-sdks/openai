@@ -5,19 +5,46 @@
 (** {1 Types} *)
 
 module Delete_model_response = Schemas_models.Delete_model_response
-module List_models_response = Schemas_models.List_models_response
 module Model = Schemas_models.Model
+
+(** Type of the [order] parameter of {!val-list}. *)
+module List_order : sig
+  type t =
+    | Asc
+    | Desc
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
 
 (** {1 Operations}
 
     Each function returns an operation, which a runner sends. *)
 
-val list : unit -> List_models_response.t Openapi_runtime.op
+val list :
+  ?limit:int ->
+  ?order:List_order.t ->
+  ?after:string ->
+  unit ->
+  Model.t Openapi_runtime.page Openapi_runtime.op
 (** List models.
 
-Lists the currently available models, and provides basic information about each one such as the owner and availability.
+Lists the models available to your organization.
 
-{b Request:} [GET /models] *)
+{b Request:} [GET /models]
+
+@param limit Maximum number of models to return. Defaults to 10,000.
+
+@param order Sort by creation time. Use [desc] for newest first (the default) or [asc] for oldest first. Exact ties are ordered by model ID in the same direction. Keep the same order when continuing.
+
+@param after Pass the previous page's last_id to continue when has_more is true. Each request uses the current catalog and permissions. If the model is no longer visible, the request returns a 400 error. Omit after to restart from the beginning. *)
 
 val retrieve : model:string -> unit -> Model.t Openapi_runtime.op
 (** Retrieve model.

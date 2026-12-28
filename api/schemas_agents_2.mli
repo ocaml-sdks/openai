@@ -652,7 +652,7 @@ The file's absolute path inside the environment. *)
 The decoded file size in bytes. *)
 end
 
-(** A skill installed from the Skills API.
+(** A skill installed by reference.
 
 @canonical Openai_api.Hosted_skill_resource_skill_reference *)
 module Hosted_skill_resource_skill_reference : sig
@@ -995,6 +995,46 @@ module Deleted_history_store_resource : sig
   (** A {!type-t}, from its fields. *)
 end
 
+(** The evaluation criteria, optionally accompanied by reference images.
+
+@canonical Openai_api.Outcome_input_resource *)
+module Outcome_input_resource : sig
+  type t =
+    | String of string
+    | List of Schemas_agents.Input_content_resource.t list
+    | Other of Jsont.json  (** A value that matches none of the alternatives. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
+(** Type of the [outcome] member of {!Openai_api.Session_resource.t}.
+
+@canonical Openai_api.Session_outcome_resource *)
+module Session_outcome_resource : sig
+  type t = {
+    id : string;
+    model : string;
+    input : Outcome_input_resource.t;
+        (** The evaluation criteria, optionally accompanied by reference images. *)
+    max_iterations : int64;
+    remaining_iterations : int64;
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:string ->
+    model:string ->
+    input:Outcome_input_resource.t ->
+    max_iterations:int64 ->
+    remaining_iterations:int64 ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Cyber access program selected for a session.
 
 @canonical Openai_api.Cyber_access_program_resource *)
@@ -1097,6 +1137,25 @@ module Session_budget_control_resource : sig
   (** JSON codec. *)
 
   val make : ?limit:int64 -> ?consumed:int -> unit -> t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [expires_after] member of {!Openai_api.Session_resource.t}.
+
+@canonical Openai_api.Session_expiration_resource *)
+module Session_expiration_resource : sig
+  type t = {
+    anchor : string;
+        (** Session timestamp from which to measure inactivity.
+
+Always ["last_active_at"]: [make] sets it. *)
+    minutes : int64;  (** Minutes of inactivity before the session expires. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make : minutes:int64 -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -1627,12 +1686,14 @@ end
 @canonical Openai_api.Session_resource *)
 module Session_resource : sig
   type t = {
+    outcome : Session_outcome_resource.t option;
+        (** The outcome configured by input events, if any. *)
     access_programs : Access_programs_resource.t option;
         (** Access programs explicitly selected for this session. Omitted when the session uses the model default. *)
     prompt_cache_options : Prompt_cache_options_resource.t option;
         (** Default prompt cache lifetime for turns in this session, when configured. *)
     review : Session_review_resource.t option;
-        (** Review applied to eligible actions in this session. Omitted when review is none and automatic review is not enabled. Omission means none. *)
+        (** Review applied to eligible actions in this session. Omission means none. *)
     spend_control : Session_budget_control_resource.t;
         (** Spending limit and best-effort consumption, in USD cents. The limit is null for an unlimited session. Consumption is null when unavailable. *)
     metadata : string Openapi_runtime.String_map.t;
@@ -1646,6 +1707,8 @@ Always ["agent.session"]: [make] sets it. *)
         (** The Unix timestamp, in seconds, when the session was created. *)
     last_active_at : int64;
         (** The Unix timestamp, in seconds, when the session was last active. *)
+    expires_after : Session_expiration_resource.t option;
+        (** Inactivity timeout, or null if the session does not expire. *)
     status : Session_status_resource.t;
         (** The current status of the session. *)
     required_actions : Session_required_action_resource.t list;
@@ -1665,6 +1728,7 @@ Always ["agent.session"]: [make] sets it. *)
   (** JSON codec. *)
 
   val make :
+    ?outcome:Session_outcome_resource.t ->
     ?access_programs:Access_programs_resource.t ->
     ?prompt_cache_options:Prompt_cache_options_resource.t ->
     ?review:Session_review_resource.t ->
@@ -1673,6 +1737,7 @@ Always ["agent.session"]: [make] sets it. *)
     id:string ->
     created_at:int64 ->
     last_active_at:int64 ->
+    ?expires_after:Session_expiration_resource.t ->
     status:Session_status_resource.t ->
     required_actions:Session_required_action_resource.t list ->
     ?error:string ->
@@ -2478,73 +2543,5 @@ module
   (** JSON codec. *)
 
   val make : unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [response] member of {!Openai_api.Computer_use_approval_request_result_item_resource.t}.
-
-@canonical Openai_api.Computer_use_approval_response_kind_resource *)
-module Computer_use_approval_response_kind_resource : sig
-  type t =
-    | Submit of
-        Computer_use_approval_response_kind_resource_browser_authentication_submit_resource
-        .t  (** [action = "submit"] *)
-    | Cancel of
-        Computer_use_approval_response_kind_resource_browser_authentication_cancel_resource
-        .t  (** [action = "cancel"] *)
-    | Other of Jsont.json
-        (** An object whose [action] was not known when these bindings were
-            generated, whole. *)
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-end
-
-(** A credential-free record of an admitted response, not proof of completion.
-
-@canonical Openai_api.Computer_use_approval_request_result_item_resource *)
-module Computer_use_approval_request_result_item_resource : sig
-  type t = {
-    id : string;  (** The stable history item ID. *)
-    type_ : string;
-        (** Always ["computer_use_approval_request_result"]: [make] sets it. *)
-    turn_id : string;  (** The ID of the turn that contains this item. *)
-    request_id : string;  (** The registered request answered by this item. *)
-    response : Computer_use_approval_response_kind_resource.t;
-        (** The admitted response, without submitted credential values. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make :
-    id:string ->
-    turn_id:string ->
-    request_id:string ->
-    response:Computer_use_approval_response_kind_resource.t ->
-    unit ->
-    t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** A search query or group of search queries.
-
-@canonical Openai_api.Web_search_action_resource_search *)
-module Web_search_action_resource_search : sig
-  type t = {
-    type_ : string;
-        (** The type of the object. Always [search].
-
-Always ["search"]: [make] sets it. *)
-    query : string option;
-        (** The search query, when a single query was used. *)
-    queries : string list option;
-        (** The search queries, when multiple queries were used. *)
-  }
-
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : ?query:string -> ?queries:string list -> unit -> t
   (** A {!type-t}, from its fields. *)
 end
